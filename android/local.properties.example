@@ -1,0 +1,9 @@
+## Copy values into android/local.properties (already gitignored by Android tooling)
+## or pass as Gradle project properties / environment.
+
+sdk.dir=C\:\\Users\\YOU\\AppData\\Local\\Android\\Sdk
+
+# Optional cloud configuration (never commit real secrets):
+# SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+# SUPABASE_ANON_KEY=your-anon-key
+# REVENUECAT_API_KEY=

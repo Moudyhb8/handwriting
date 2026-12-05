@@ -1,0 +1,33 @@
+# Android / Gradle
+**/build/
+**/.gradle/
+**/local.properties
+**/*.apk
+**/*.aab
+**/*.ap_
+**/*.dex
+**/*.class
+captures/
+.externalNativeBuild/
+.cxx/
+*.iml
+.idea/
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+**/secrets.properties
+**/keystore.properties
+**/*.jks
+**/*.keystore
+
+# Node / Supabase local
+backend/supabase/.branches
+backend/supabase/.temp
+node_modules/
+
+# Exports / caches
+**/exports/
+*.log

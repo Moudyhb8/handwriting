@@ -1,0 +1,83 @@
+package com.handscript.app.data.model
+
+import com.handscript.app.ai.model.SolutionDocument
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+/**
+ * Structured editable document kept separate from rendered handwriting strokes.
+ */
+@Serializable
+data class DocumentContent(
+    val schemaVersion: Int = 1,
+    val title: String = "Untitled solution",
+    val body: String = "",
+    val mathLatex: String = "",
+    val sourceUri: String? = null,
+    val sourceMimeType: String? = null,
+    val extractedText: String? = null,
+    val pageCount: Int = 1,
+    val solution: SolutionDocument? = null,
+    val selectedProfileId: String? = null,
+    val pageBackground: String = "LINED",
+    val pageSize: String = "A4",
+    val notes: String = "",
+) {
+    fun toJson(json: Json = defaultJson): String = json.encodeToString(this)
+
+    companion object {
+        val defaultJson = Json {
+            ignoreUnknownKeys = true
+            encodeDefaults = true
+        }
+
+        fun fromJson(raw: String, json: Json = defaultJson): DocumentContent =
+            runCatching { json.decodeFromString<DocumentContent>(raw) }
+                .getOrElse {
+                    // Backward compatible with earlier map-shaped saves.
+                    runCatching {
+                        val map = json.decodeFromString<Map<String, String>>(raw)
+                        DocumentContent(
+                            title = map["title"].orEmpty().ifBlank { "Untitled solution" },
+                            body = map["body"].orEmpty(),
+                            mathLatex = map["mathLatex"].orEmpty(),
+                            sourceUri = map["uri"],
+                            sourceMimeType = map["mimeType"],
+                            extractedText = map["extractedText"],
+                            pageCount = map["pageCount"]?.toIntOrNull() ?: 1,
+                        )
+                    }.getOrElse { DocumentContent(body = raw) }
+                }
+
+        fun fromSolution(solution: SolutionDocument, title: String? = null): DocumentContent {
+            val first = solution.exercises.firstOrNull()
+            val body = buildString {
+                solution.exercises.forEachIndexed { index, ex ->
+                    if (solution.exercises.size > 1) {
+                        appendLine("Exercise ${index + 1}")
+                        appendLine(ex.recognizedQuestion)
+                        appendLine()
+                    }
+                    ex.steps.forEach { step ->
+                        append("${step.stepNumber}) ${step.explanation}")
+                        if (!step.mathLatex.isNullOrBlank()) append("  [${step.mathLatex}]")
+                        appendLine()
+                    }
+                    if (ex.finalResult.isNotBlank()) {
+                        appendLine("Final: ${ex.finalResult}")
+                    }
+                    if (index < solution.exercises.lastIndex) appendLine()
+                }
+            }.trim()
+            return DocumentContent(
+                title = title ?: first?.recognizedQuestion?.take(60) ?: "AI solution",
+                body = body,
+                mathLatex = first?.finalMathLatex
+                    ?: first?.steps?.mapNotNull { it.mathLatex }?.lastOrNull().orEmpty(),
+                solution = solution,
+                extractedText = first?.recognizedQuestion,
+            )
+        }
+    }
+}

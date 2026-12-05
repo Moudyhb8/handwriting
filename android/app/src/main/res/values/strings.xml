@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HandScript</string>
+    <string name="tagline">Your handwriting. Your solutions.</string>
+    <string name="transparency_notice">Generated handwriting is digitally synthesized. AI solutions may contain errors. Follow academic integrity rules.</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_documents">Documents</string>
+    <string name="nav_handwriting">Handwriting</string>
+    <string name="nav_settings">Settings</string>
+</resources>

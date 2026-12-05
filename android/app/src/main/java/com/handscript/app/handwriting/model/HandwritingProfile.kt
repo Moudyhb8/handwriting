@@ -1,0 +1,66 @@
+package com.handscript.app.handwriting.model
+
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class HandwritingProfile(
+    val id: String,
+    val name: String,
+    val glyphs: Map<String, List<Glyph>> = emptyMap(),
+    val averageCharacterSize: Float = 48f,
+    val writingAngleDegrees: Float = 0f,
+    val baselineSlack: Float = 2f,
+    val letterSpacing: Float = 4f,
+    val wordSpacing: Float = 18f,
+    val lineSpacing: Float = 28f,
+    val strokeThickness: Float = 2.2f,
+    val stylePreferences: WritingStylePreferences = WritingStylePreferences(),
+    val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    val createdAtEpochMs: Long = System.currentTimeMillis(),
+    val modifiedAtEpochMs: Long = System.currentTimeMillis(),
+) {
+    fun variantsFor(char: Char): List<Glyph> =
+        glyphs[Glyph.idFor(char)].orEmpty()
+
+    fun hasCharacter(char: Char): Boolean =
+        variantsFor(char).isNotEmpty()
+
+    fun missingCharacters(required: Collection<Char>): List<Char> =
+        required.filter { !hasCharacter(it) && !it.isWhitespace() }.distinct()
+
+    fun withGlyph(glyph: Glyph): HandwritingProfile {
+        val key = glyph.characterId
+        val existing = glyphs[key].orEmpty().toMutableList()
+        val idx = existing.indexOfFirst { it.variantId == glyph.variantId }
+        if (idx >= 0) existing[idx] = glyph else existing.add(glyph)
+        return copy(
+            glyphs = glyphs + (key to existing),
+            modifiedAtEpochMs = System.currentTimeMillis(),
+        )
+    }
+
+    fun removeVariant(characterId: String, variantId: String): HandwritingProfile {
+        val remaining = glyphs[characterId].orEmpty().filterNot { it.variantId == variantId }
+        val updated = if (remaining.isEmpty()) glyphs - characterId else glyphs + (characterId to remaining)
+        return copy(glyphs = updated, modifiedAtEpochMs = System.currentTimeMillis())
+    }
+
+    fun coveredCharacterCount(): Int = glyphs.keys.size
+
+    companion object {
+        const val CURRENT_SCHEMA_VERSION = 1
+
+        fun create(name: String, id: String = java.util.UUID.randomUUID().toString()): HandwritingProfile =
+            HandwritingProfile(id = id, name = name)
+    }
+}
+
+@Serializable
+data class WritingStylePreferences(
+    val enableVariantRotation: Boolean = true,
+    val enableBaselineJitter: Boolean = true,
+    val enablePositionJitter: Boolean = true,
+    val maxBaselineJitterPx: Float = 1.5f,
+    val maxPositionJitterPx: Float = 1.0f,
+    val penColorArgb: Long = 0xFF1A1A2E,
+)
