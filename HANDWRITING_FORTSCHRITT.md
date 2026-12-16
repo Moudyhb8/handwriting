@@ -1,3 +1,82 @@
+# HANDWRITING · Technische Abnahme am 16.12.2026
+
+Branch android_moudy · HEAD 220b2f735a202b7672bbf90008ade55b2103d8cc · zu Beginn sauber, Änderungen des Nachtauftrags bereits in HEAD.
+
+## Laufendes Protokoll, neuester Stand zuerst
+
+**Abschluss um 02:26 · Lokal geprüft.** 156/156 JVM- und 22/22 Android-Tests im Standard-Build bestanden. Lint meldet 0 Fehler und 29 Warnungen. Debug-APK, unsigniertes Offline-Bundle, PDF- und Galerieprüfung sowie `git diff --check` erfolgreich. Kein Commit, Push, Deployment oder externer Upload. Alle neuen Ergebnisse liegen im Arbeitsbaum. Der Nachtauftrag weiter unten ist archiviert.
+
+### PDF und Handschrift
+
+- **Frisch exportiert.** Medium_Phone, Android 17 / API 37, x86_64, Flugmodus, schreibgeschützt mit `-read-only -no-window -no-snapshot -no-audio -gpu swiftshader_indirect`. Über Android-Teilen das synthetische Profil [Demo](verification/Demo.pdf) und die [Eingabe](verification/Ebenen-Eingabe.pdf) geöffnet. Originalpositionen, Vorschau, Neu mischen, Prozessneustart, Stilkorrektur, SAF und Google Docs PDF-Viewer auf allen fünf Seiten geprüft. [Neue Ausgabe](verification/Ebenen-Abnahme.pdf) aus Downloads per adb pull gesichert. SHA-256 `c4467ea30ca19fa5bffb7b11cdd689430af3d0f65c57edeb6bba37808909aa08`. Die frühere Ebenen-Ausgabe bleibt als Referenz erhalten. [Sprung](verification/Abnahme-Sprung.png), [Vorschau](verification/Abnahme-Vorschau.png), [Viewer](verification/Abnahme-Viewer.png).
+- **Behoben** in `presentation/studio/Editor.kt`. Der Sprung änderte nur den Seitenindex. Jetzt scrollt PageView nach dem Laden zur skalierten Markierung, auch auf der bereits geöffneten Seite. Nach Neumischen blieb der Seed beim Neustart erhalten. 100 % sperrte die Ausgabe trotz Bestätigung der drei Originalseiten. Bei 90 % war eine weitere automatische Anpassung sichtbar und der Export freigegeben.
+- **Messung** mit PyMuPDF an diesem Export. Seitenmaße, Drehung, CropBox, Bilder und Vektoren erhalten. Auf Seite 1 und 3 sind 65 und 4 Masken vorhanden, ohne verbliebene Textausgaben. Die maximale Grundlinienabweichung beträgt 0,119 bzw. 0,046 pt. Die linken Maskenkanten liegen bis 4,494 bzw. 2,798 pt vom Zeichenursprung entfernt. Die Kontur einer Handschrift kann abweichen. Seite 2 (Bild), 4 (Text-Clip) und 5 (gemeinsam verwendete Form) waren vor dem Speichern gekennzeichnet und blieben gerendert pixelgleich. Der zusätzliche Android-Test prüft eine sichtbar ausgeschnittene Schrift.
+- **[Schriftvergleich](verification/Schriftvergleich.pdf)** mit sechs [Originalen](verification/Vergleich), Seed 35 und „So sieht es aus. So schreibe ich. Sie steht still.“ Je Modus feste Probe, wechselnde Proben ohne geometrische Variation und wechselnde Proben mit 80 % Variation. Nach JSON-Neuladen gleiche Glyphen, Positionen und Pixel bei erneutem Export. Zwischen den Einstellungen sichtbare Unterschiede. Einzelprobe und Mehrfachproben synthetisch geprüft. Auch der bestehende CompactTest prüft den Seedwechsel. Für eine Änderung der Paarabstände oder Normalisierung fehlte ein konkreter Befund.
+- **Einzelmessung im Emulator** mit laufendem Docker, bereits geladenem Profil und `android/app/src/androidTest/assets/pages24.pdf` (18.734 Bytes, 24 Seiten, wiederverwendetes Bild 900 × 600, enge Tabelle). 3.197 ms Import inklusive privater Hintergrunddatei. 4.248 ms ab Importbeginn bis zur ersten mit PaperPainter auf Bitmap gerenderten Seite einschließlich Hintergrund bei zweifacher Auflösung. Der tatsächliche Compose-Bildschirmaufbau ist darin nicht gemessen. 1.039 ms Export bis zum Schließen der privaten PDF ohne SAF. [Ausgabe](verification/Vergleich/pages24-output.pdf) mit 319.502 Bytes. Test der Zellgrenzen und Nachbarmasken, Abbruch am Importbeginn und auf Exportseite 3, Neuöffnung nach Entfernen der Quelle und Kontrolle der temporären Dateien bestanden.
+
+### Builds und Prüfkommandos
+
+Alle vier Debug-APKs, Test-APKs und Release-Manifeste erfolgreich erzeugt. [Messprotokoll mit SHA-256](verification/build-matrix.json). Der gemeinsame Ausgabepfad enthält zuletzt die Standardvariante. Die Größen sind Einzelwerte dieser inkrementellen Builds.
+
+| Variante | Debug-APK in Bytes | Netzwerk im Release | Android-Prüfung |
+| --- | ---: | --- | --- |
+| Standard | 36.578.539 | nein | 22/22 einschließlich AcceptanceTest sowie manueller SAF-Durchlauf |
+| HW_AUTH | 36.667.562 | ja | 3/3 AuthTest und PDF-Hintergrund, zusätzlich 2/2 LiveAccountTest mit lokalem Testserver im separaten Debug-Build |
+| HW_OCR | 75.006.573 | nein | 2/2 ScanTest und PDF-Hintergrund |
+| HW_AUTH und HW_OCR | 75.006.573 | ja | 10/10 ScanTest, PositionTest, AuthTest und SmokeNavigationTest nach frischer Installation im Flugmodus. Start ohne Konto, erste OCR mit DE/EN, PDF und Navigation bestanden |
+
+Alle Debug-Manifeste enthalten INTERNET, ACCESS_NETWORK_STATE, CAMERA und BILLING. Kein Release-Manifest enthält CAMERA oder BILLING. INTERNET und ACCESS_NETWORK_STATE sind dort nur mit Auth vorhanden. Alle Varianten besitzen eine eigene dynamische Receiver-Berechtigung. Nur für Standard wurde das Bundle erzeugt.
+
+Ab `android` je Variante das erste Kommando mit den jeweiligen Flags ausgeführt. Auth erhielt `-PHW_AUTH=true -PSUPABASE_URL=https://auth.invalid -PSUPABASE_ANON_KEY=sb_publishable_synthetic`, OCR erhielt `-PHW_OCR=true`. Die beiden letzten Befehle liefen abschließend ohne Flags.
+
+```powershell
+.\gradlew.bat assembleDebug assembleDebugAndroidTest processReleaseManifest --max-workers=3 --offline :app:dependencies --configuration releaseRuntimeClasspath
+.\gradlew.bat testDebugUnitTest assembleDebug connectedDebugAndroidTest --max-workers=3 --offline
+.\gradlew.bat testDebugUnitTest assembleDebug lintDebug bundleRelease --offline --continue :app:dependencyInsight --configuration debugRuntimeClasspath --dependency bcpkix
+```
+
+Jeweils direkt nach Bau im Projektstamm `python verification/build_record.py standard` bzw. mit auth, ocr oder combined. Für die Vergleichsdateien vor dem Bauen bei Bedarf `python verification/acceptance_fixtures.py` ausführen. Nach Installation beider Debug-APKs per `adb install -r -t` auf dem Test-AVD mit `adb shell am instrument -w -e class com.handscript.app.AcceptanceTest com.handscript.app.debug.test/androidx.test.runner.AndroidJUnitRunner` die Android-Beispiele neu erzeugen. Vor Deinstallation mit `python verification/collect_acceptance.py` sichern. Die SAF-Datei separat über die App erzeugen. Ein späterer Aufruf von check.py prüft die gesicherten Referenzen.
+
+- **Mathe-Test** zusätzlich acht isolierte Wiederholungen bestanden. Kein reproduzierbarer Timeout. Testablauf und 15-Sekunden-Grenze blieben unverändert.
+- **TLS und PDF**. Die vier Release-Abhängigkeitsberichte und die Standard-Debug-Analyse zeigen PDFBox-Android 2.0.27.0 mit Bouncy Castle jdk15to18 1.72 (bcpkix, bcprov, bcutil). Drei TrustAllX509TrustManager-Hinweise in bcpkix. Prüfung per `javap -c -p` zeigt in JcaJceUtils$1 zwei leere Methoden und in $2 die leere Clientprüfung. Im App-Code keine eigene TrustManager- oder HostnameVerifier-Konfiguration gefunden. Der Kontoclient nutzt OkHttp 4.12.0. Keine Einträge für JcaJceUtils im R8-Mapping des Standard-Bundles. Daraus allein lässt sich das TLS-Verhalten eines ausgelieferten Auth-Builds nicht bestimmen. Keine Bibliothek geändert.
+- **Standardartefakte** unter `android/app/build/outputs`. `apk/debug/app-debug.apk` hat SHA-256 `457bc96fbaba808e51baa23d02319b491a053363655634b174937399dfc8674a`. `bundle/release/app-release.aab` hat 11.904.406 Bytes und SHA-256 `ab296651dc7f6aca9d0fc14bb8c75453702f9b7812428dae5b3eeeb5ff117448`. Berichte unter `android/app/build/reports` in tests/testDebugUnitTest, androidTests/connected/debug und lint-results-debug.html.
+
+### Server und verbleibende Abnahme
+
+Zwei Läufe gegen lokales Supabase Auth, Mailpit und PostgREST erfolgreich. Migration 20261216010000 angewendet. Eigene Datensätze in beiden Tabellen angelegt und geändert, fremdes Lesen, Anlegen und Ändern verweigert. Der Löschhandler verwendete die Identität des gültigen Tokens auch bei abweichender ID im Request. Beide Konten und abhängige Zeilen nachweislich entfernt. Android prüfte gültige Links, erneute Verwendung und Sitzungswiederherstellung nach Prozessende. Ablaufmeldungen waren simuliert, die lokale PKCE-Frist wurde mit Testuhr geprüft. Die echte Wartezeit bis zum Ablauf eines Mail-Links bleibt offen.
+
+**Offen** ist die Ausführung über das Supabase Edge Gateway. Die CLI blieb beim Einrichten stehen, HTTP 503. Die automatische Freigabeprüfung blockierte den manuellen Containerstart mit lokaler Servervariable. Der produktive Handler lief daher mit Deno auf Loopback. [Anleitung und Kommandos](supabase/README.md) für beide Pfade. Testbrücke, adb reverse, temporärer privater Schlüssel, Test-AVD und eigener Stack entfernt bzw. beendet. Docker Desktop blieb nach dem Start wegen anderer automatisch gestarteter Container aktiv.
+
+**Nächster ausführbarer Schritt** im Projektstamm zur Referenzprüfung von [verification/check.py](verification/check.py).
+
+```powershell
+$env:PYTHONPATH="$env:TEMP\hw-view"
+python verification/check.py
+git diff --check
+```
+
+Für die ausstehende Integration den isolierten Teststack gemäß Anleitung mit funktionsfähiger Edge Runtime starten. Im Testverzeichnis `supabase functions serve delete-account` für `supabase/functions/delete-account/index.ts` ausführen. In einer zweiten Shell im Projektstamm mit den Lab-Variablen und ohne HW_LOCAL_DENO `python supabase/tests/local_stack.py` wiederholen. Für [PILOT.md](PILOT.md) fehlen zwei freigegebene Goodnotes-Exporte derselben ausgefüllten V2-Vorlage, bearbeitbar und flach. Die persönliche Wiedererkennbarkeit bleibt offen. Für weitere Gerätemessungen fehlt ein physisches Android-Gerät oder ein älteres Systemabbild.
+
+### Zwischenstände
+
+02:22 · Standard 3/3 weitere isolierte Math-Tests (5,475–6,399 s), danach Gesamtlauf mit 22/22 Android und Unit-Build grün. Unverändertes Timeout. Emulator beendet. Temporärer Supabase-Stack gezielt mit stop --project-id hw-sb-220b2f7-lab --no-backup entfernt. Keine übrig gebliebenen Projektcontainer oder Volumes. Docker Desktop läuft wegen anderer Container weiter. Zweiter Backend-Lauf mit wiederholtem Mail-Link und PKCE-Abweisung bestanden. Lint, Bundle, endgültiger Dateivergleich laufen.
+
+02:19 · Auth allein 3/3, OCR allein 2/2, Kombination 10/10 mit ScanTest, PositionTest, AuthTest und SmokeNavigationTest. Vor kombiniertem Build beide eigenen Test-APKs entfernt, frische Installation und Start im Flugmodus. Fünf weitere einzelne Mathe-Läufe bestanden (5,162–5,630 s Testlaufzeit). Neue Prüfung der sechs Vergleichs-PDFs und der 24 Seiten inkl. Spalten- und Maskengrenzen bestanden. Offline-Berechtigungsprüfung im kombinierten Manifest erwartungsgemäß rot. Für den Abschluss Standardvariante wiederherstellen und separat prüfen.
+
+02:16 · Reale Android-Bestätigung und Passwort-Reset zusätzlich im Auth-Debug-Build mit temporärer HTTPS-Testbrücke über adb reverse. LiveAccountTest#create und nach am force-stop #resumeAndDelete 2/2. Übertragung der echten Mailpit-Links per ACTION_VIEW, Wiederholung und simulierte otp_expired-Rückmeldungen abgewiesen. Account nach Neustart verifiziert, neues Passwort, Ab-/Anmeldung, Deno-Löschhandler und verweigerte Anmeldung. Die Testbrücke musste Connection: close senden, um bei HTTP/1.0 keine geschlossene Verbindung wiederzuverwenden. Der Produktclient blieb unverändert. Kein privater Schlüssel im Projekt. Als Nächstes Build-Matrix und wiederholter Mathetest.
+
+02:13 · CLI 2.122.1 start und functions serve lieferten keine laufende Edge Runtime, /functions/v1/delete-account antwortete mit 503. Ein manueller Containerstart mit Übergabe der lokalen Serverumgebung wurde vor Ausführung von der automatischen Prüfung abgewiesen. Sichere Alternative mit Deno 2.9.9 auf Loopback und beschränktem Netzzugriff umgesetzt. supabase/tests/local_stack.py mit HW_LOCAL_DENO=1 erfolgreich. Zwei Konten, Mailpit, PKCE, Refresh, Logout, Reset, echtes PostgREST und produktiver removeAccount-Handler gegen lokales Auth. Login nach Löschung verweigert und Kaskaden mit separater lokaler Admin-Abfrage bestätigt. Vorläufe zeigten 404 bei erneuter Codeverwendung und 400 bei PATCH ohne Filter, Test entsprechend konkretisiert.
+
+02:08 · Android AcceptanceTest 3/3 per am instrument. verification/collect_acceptance.py liest sechs neue PDFs, comparison.csv und timings.txt aus dem Debug-Cache. Schriftvergleich.pdf enthält Ausschnitte. Pro Satz 6 kleine s. Freier Umbruch nutzt 1/2/2 verschiedene s, Layout 1/3/3. Keine Überläufe. 24-Seiten-Messung mit Bildern und knapper Tabelle, 3197 ms Import, 4248 ms bis erste gerenderte Seite, 1039 ms Export. Abbruch beim Importstart und auf Ausgabeseite 3, Neuöffnung ohne Quell-PDF, keine zusätzlichen .part-/hw_in_-Dateien. Echte sichtbare Clip-Maske pixelgleich. Supabase-Migration 20261216010000 in lokaler Datenbank bestätigt. Nächster Schritt Mailpit, PKCE, PostgREST und Edge Function.
+
+02:06 · verification/check.py wertet ausdrücklich Ebenen-Abnahme.pdf aus. 69 Masken, größte Abweichung zur Grundlinie 0,119 pt, linke Konturkante zum ursprünglichen Zeichenursprung 4,494 pt. 17 Zeichen in Tabellenzellen, Vektoren und Bilddaten erhalten, kein Text in get_texttrace auf 1/3, restliche drei Seiten pixelgleich. Der Clip der alten Fixture lässt nur eine blaue Fläche sehen, daher zusätzliche sichtbare Textmaske im neuen Test. Nächster Schritt Qualitätsvergleich und Zeitmessung.
+
+02:04 · Editor.PageView verwendet nach der Größenmessung BringIntoViewRequester. Derselbe gespeicherte Entwurf nach APK-Update und Neustart wieder geöffnet. Erneuter Sprung auf derselben Seite zeigt rote Markierung, siehe verification/Abnahme-Sprung.png. Bei 90 %, Variation 80 %, Revision 1 und Seed -4621731518040089514 Export erlaubt. Android-Download via SAF, adb pull nach verification/Ebenen-Abnahme.pdf (60.582 Bytes). Vorschau und Docs-PDF-Viewer als Abnahme-Vorschau.png und Abnahme-Viewer.png. Docker Desktop erfolgreich gestartet, CLI 2.122.1 separat im TEMP, isolierter Stack im Aufbau.
+
+02:01 · Standard-Debug im AVD API 37, Flugmodus, ACTION_SEND Demo.pdf und Ebenen-Eingabe.pdf. Nach Neumischen bei 100 % Überlauf Seite 1 (192,142) pt reproduziert. Status 2/4/5 sichtbar, Export trotz Bestätigung gesperrt. Fehler reproduziert: nach Scrollen bis zum Seitenende bewirkt „Zum ersten Überlauf“ auf derselben Seite nichts. Editor wechselt nur die Seitenzahl. Als Nächstes gezielt den markierten Bereich in die Ansicht holen und erneut über SAF prüfen.
+
+Beginn 01:59. Kein AGENTS.md gefunden. README, PILOT, Fortschritt, check.py und Supabase-Anleitung geprüft. Git-Status und Diff leer. Ein AVD Medium_Phone. Kein angeschlossenes Gerät. Keine freigegebenen Goodnotes-Dateien in verification. Docker-CLI vorhanden, Engine-Pipe fehlt, Supabase-CLI fehlt. Nächster Schritt frischer SAF-Export mit dem Standard-Build.
+
 # HANDWRITING · Nachtauftrag 16.12.2026
 
 Branch android_moudy · Baseline cc25fa5f94f5c8caa17dacb9aea35e0a26114f7d · anfangs sauber · allein, keine Veröffentlichung.

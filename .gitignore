@@ -26,6 +26,9 @@ captures/
 # Node / Supabase local
 backend/supabase/.branches
 backend/supabase/.temp
+supabase/.temp/
+supabase/.branches/
+__pycache__/
 node_modules/
 
 # Exports / caches

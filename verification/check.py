@@ -65,7 +65,11 @@ def vectors(page):
     return [{k: v for k, v in path.items() if k != "seqno"} for path in page.get_drawings()]
 
 
-with pymupdf.open(root / "Ebenen-Eingabe.pdf") as src, pymupdf.open(root / "Ebenen-Ausgabe.pdf") as dst:
+# This file is the fresh Android SAF acceptance export. Never fall back to the older reference.
+accepted = root / "Ebenen-Abnahme.pdf"
+assert accepted.read_bytes() != (root / "Ebenen-Ausgabe.pdf").read_bytes()
+print("Checking saved SAF export", accepted.name, sha256(accepted.read_bytes()).hexdigest())
+with pymupdf.open(root / "Ebenen-Eingabe.pdf") as src, pymupdf.open(accepted) as dst:
     assert len(src) == len(dst) == 5
     assert len(vectors(src[0])) == 7
     for i, (a, b) in enumerate(zip(src, dst)):
@@ -80,17 +84,76 @@ with pymupdf.open(root / "Ebenen-Eingabe.pdf") as src, pymupdf.open(root / "Eben
             assert a.get_text() == b.get_text()
             continue
         assert a.get_text().strip() and not b.get_text().strip()
+        assert not b.get_texttrace()
+        assert not any("text" in kind for kind, _ in b.get_bboxlog())
         assert len(images) == (66 if i == 0 else 4)
+        chars = [(ch["c"], ch["origin"], span["size"])
+                 for block in a.get_text("rawdict")["blocks"] for line in block.get("lines", [])
+                 for span in line["spans"] for ch in span["chars"] if not ch["c"].isspace()]
+        source_images = {img["digest"] for img in a.get_image_info(hashes=True)}
+        masks = [img for img in images if img["digest"] not in source_images]
+        assert len(chars) == len(masks)
+        dx, dy = [], []
+        for (c, (x, y), size), m in zip(chars, masks):
+            x0, y0, x1, y1 = m["bbox"]
+            # Demo normalizes the descender of g to 30% of its mask height.
+            baseline = y0 + (y1-y0) * (0.7 if c == "g" else 1)
+            dx.append(abs(x0-x))
+            dy.append(abs(baseline-y))
+            assert dx[-1] < size * .31 and dy[-1] < .15, (i, c, dx[-1], dy[-1])
+        print(f"Page {i+1}: {len(chars)} masks, max left edge vs origin {max(dx):.3f} pt, baseline {max(dy):.3f} pt")
         if i == 2:
             assert b.rotation == 90 and b.cropbox != b.mediabox
             word = pymupdf.Rect(a.get_text("words")[0][:4])
             assert all(word.contains(pymupdf.Rect(img["bbox"])) for img in images)
             assert all(abs(img["bbox"][3] - 88) < .15 for img in images)
         else:
-            for x0, y0, x1, y1 in (img["bbox"] for img in images if 180 < img["bbox"][1] < 260):
+            cells = [img["bbox"] for img in masks if 180 < img["bbox"][1] < 260]
+            assert len(cells) == 17
+            for x0, y0, x1, y1 in cells:
                 assert 38 <= x0 < x1 <= 442 and (x1 <= 250 or x0 >= 250)
                 assert y1 <= 220 or 220 <= y0 < y1 <= 260
 print("Layered export OK: 5 pages, image digests, vectors, table, rotated crop, text removal and original pages")
+
+
+comparison = root / "Vergleich"
+assert (assets / "demo-accept.pdf").read_bytes() == (root / "Demo.pdf").read_bytes()
+with pymupdf.open(assets / "quality.pdf") as source:
+    sentence = source[0].get_text().strip()
+    assert sentence == "So sieht es aus. So schreibe ich. Sie steht still."
+letters = "".join(sentence.split())
+for mode in ("Flow", "Layout"):
+    renders = set()
+    for setting in ("Fest", "Proben", "Natuerlich"):
+        with pymupdf.open(comparison / f"{mode}-{setting}.pdf") as doc:
+            assert len(doc) == 1
+            images = doc[0].get_image_info(hashes=True)
+            assert len(images) == len(letters)
+            forms = {img["digest"] for char, img in zip(letters, images) if char == "s"}
+            assert len(forms) == 1 if setting == "Fest" else len(forms) > 1
+            renders.add(sha256(doc[0].get_pixmap(matrix=pymupdf.Matrix(2, 2)).samples).digest())
+    assert len(renders) == 3
+with pymupdf.open(root / "Schriftvergleich.pdf") as overview:
+    assert len(overview) == 2 and all(len(page.get_image_info()) == len(letters)*3 for page in overview)
+print("Six distinct mode/setting exports OK, fixed and multiple s masks")
+
+with pymupdf.open(assets / "pages24.pdf") as src, pymupdf.open(comparison / "pages24-output.pdf") as dst:
+    assert len(src) == len(dst) == 24
+    for a, b in zip(src, dst):
+        assert a.rect == b.rect and vectors(a) == vectors(b)
+        assert not b.get_texttrace()
+        original = a.get_image_info(hashes=True)[0]
+        images = b.get_image_info(hashes=True)
+        assert len(images) == len("".join(a.get_text().split())) + 1
+        assert [(m["digest"],m["bbox"]) for m in images if m["width"]==900] == [(original["digest"],original["bbox"])]
+        masks = [m["bbox"] for m in images if m["width"]!=900]
+        cell = [r for r in masks if 325 < r[1] < 365]
+        assert len([r for r in cell if 32 <= r[0] < r[2] <= 91]) == 6
+        assert all(r[2] <= 91 or r[0] >= 91 for r in cell)
+        # Horizontal writing, top-to-bottom, same size and tight cells in this specific fixture.
+        for r, s in zip(masks, masks[1:]):
+            assert r[2] <= s[0] + .02 or r[3] <= s[1] + .02, (b.number, r, s)
+print("24 illustrated pages OK, table bounds and adjacent mask separation checked")
 
 
 class Gallery(HTMLParser):

@@ -2,7 +2,7 @@
 
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
 
-[Rundgang mit 38 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
+[Schriftvergleich in beiden Modi](verification/Schriftvergleich.pdf) · [Frischer Android-Export](verification/Ebenen-Abnahme.pdf) · [Rundgang mit 38 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
 
 ## Erste Schritte
 
@@ -23,7 +23,7 @@ Beim Nachzeichnen auf der Schreibfläche lässt sich eine Form optional dem Satz
 
 ## PDF mit Originalpositionen
 
-[PDF mit Bild und Tabelle](verification/Ebenen-Eingabe.pdf) · [Android-Ausgabe](verification/Ebenen-Ausgabe.pdf) · [Aktuelle Ansichten](Bilder_APP/index.html#ebenen) · [Früheres Layout-Beispiel](verification/Layout-Ausgabe.pdf)
+[PDF mit Bild und Tabelle](verification/Ebenen-Eingabe.pdf) · [Android-Ausgabe](verification/Ebenen-Abnahme.pdf) · [Aktuelle Ansichten](Bilder_APP/index.html#ebenen) · [Früheres Layout-Beispiel](verification/Layout-Ausgabe.pdf)
 
 1. **PDF öffnen → Originalpositionen** oder eine PDF über Android mit Handwriting teilen. Die App speichert eine private Seitenkopie für den Hintergrund.
 2. Unter **Layout** alle Seiten prüfen. Die Miniatur setzt die erkannten Zeichen zur Kontrolle in Standardschrift. Der Seitenstatus zeigt, wo eine komplette Seite im Original bleibt.
@@ -47,7 +47,7 @@ Der Build mit `-PHW_OCR=true` bietet **PDF öffnen → Scan lesen**. Das [eingeb
 
 ## Konto · optional
 
-Über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die Serverabnahme mit echten Bestätigungsmails steht aus.
+Über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die lokale Abnahme mit Mailpit, Android und PostgREST ist erfolgt. Für den Löschhandler lief Deno separat. Die Edge Runtime der CLI bleibt offen.
 
 ## Lokal bauen
 
@@ -75,7 +75,9 @@ Die Instrumentierung auf einem entbehrlichen Test-AVD ausführen. Gradle install
 
 ## Nachweise
 
-Im Projektstamm erzeugt `python verification/layer_fixtures.py` mit PyMuPDF die Ebenen-Eingabe und synthetische Android-Assets. `verification/Ebenen-Ausgabe.pdf` wurde über den Android-Dateidialog gespeichert. `python verification/check.py` vergleicht Seitenmaße, Drehung, Ausschnitt, Bildinhalte und Positionen, Vektoren, Tabellenbereiche, Textentfernung und die gerenderten unveränderten Seiten. Der Test liest gespeicherte Beispiele und die letzten Gradle-Berichte. Vorher den Standard-Build samt Tests ausführen.
+Im Projektstamm erzeugt `python verification/layer_fixtures.py` mit PyMuPDF die Ebenen-Eingabe und synthetische Android-Assets. `verification/Ebenen-Abnahme.pdf` wurde mit dem überarbeiteten Editor über den Android-Dateidialog gespeichert. `Ebenen-Ausgabe.pdf` ist die frühere Referenz. [Sprung zum Überlauf](verification/Abnahme-Sprung.png) · [Vorschau](verification/Abnahme-Vorschau.png) · [Zweiter Viewer](verification/Abnahme-Viewer.png). `python verification/check.py` vergleicht Seitenmaße, Drehung, Ausschnitt, Bildinhalte und Positionen, Vektoren, Tabellenbereiche, Textentfernung und die gerenderten unveränderten Seiten. Der Test liest gespeicherte Beispiele und die letzten Gradle-Berichte. Vorher den Standard-Build samt Tests ausführen.
+
+Die [technische Abnahme](HANDWRITING_FORTSCHRITT.md) dokumentiert den neuen Durchlauf. `verification/acceptance_fixtures.py` erzeugt synthetische Android-Testdaten. Der [Vergleich](verification/Schriftvergleich.pdf) zeigt den gleichen Satz mit fester Form, wechselnden Proben und natürlicher Variation. Die sechs Android-Originale und Messwerte liegen in [Vergleich](verification/Vergleich). `verification/collect_acceptance.py` liest sie nach manueller Instrumentierung aus dem Debug-Cache. Der reguläre Gradle-Test deinstalliert die Test-App nach dem Lauf. `verification/build_record.py` prüft die gerade gebaute Debug-APK und die zusammengeführten Manifeste. Die vier Ergebnisse stehen in [build-matrix.json](verification/build-matrix.json).
 
 Für den separaten OCR-Test im Verzeichnis android beim ersten Aufruf den Download der Bibliothek zulassen. Nach dem Auflösen der Abhängigkeiten ist der Test mit `--offline` möglich. Den Test-AVD vor dem ersten Start der App in den Flugmodus versetzen.
 

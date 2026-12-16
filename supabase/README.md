@@ -1,6 +1,6 @@
 # HANDWRITING · lokaler Kontotest
 
-**Stand** Android-Client und verschlüsselte Sitzungen wurden auf einem Test-AVD mit einem OkHttp-Interceptor geprüft. Für die SQL-Regeln lief PostgreSQL in PGlite. Die Funktion wurde mit einem simulierten HTTP-Transport geprüft. Die lokale Supabase-CLI fehlt auf dem Entwicklungsrechner und der Docker-Daemon war gestoppt. Es gab keinen echten Mailversand, keinen Test mit einem Supabase-Server und keine Veröffentlichung.
+**Abnahme vom 16.12.2026** Lokale Supabase Auth, Mailpit, PostgREST, RLS und Android-Sitzung nach Prozessneustart wurden mit synthetischen Konten geprüft. Der produktive Löschhandler lief mit Deno 2.9.9 gegen den lokalen Auth-Server. Die Edge Runtime unter Docker Desktop blieb beim Start hängen. Die Prüfung dieses Gateways und der zugehörigen Laufzeit steht aus. Keine externen E-Mails und keine Veröffentlichung.
 
 ## Build und Einstieg
 
@@ -73,6 +73,63 @@ node supabase/tests/rls.cjs
 node supabase/tests/delete-account.mjs
 ```
 
-Getestet mit Node 24. Der SQL-Test erstellt eine flüchtige PostgreSQL-Datenbank mit den Rollen `anon`, `authenticated` und einer Nachbildung von `auth.uid()`. Er führt die echte Migration aus. Der zweite Test prüft den produktiven Handler mit sieben lokalen HTTP-Szenarien. Die Deno-Laufzeit und eine echte JWT-Prüfung gehören zur noch offenen Abnahme.
+Getestet mit Node 24. Der SQL-Test erstellt eine flüchtige PostgreSQL-Datenbank mit den Rollen `anon`, `authenticated` und einer Nachbildung von `auth.uid()`. Er führt die echte Migration aus. Der zweite Test prüft den produktiven Handler mit sieben lokalen HTTP-Szenarien. Die separate Prüfung mit dem lokalen Auth-Dienst ist im folgenden Abschnitt beschrieben.
 
 Sitzungen und ausstehende Linkschlüssel liegen in einem AES-GCM-Datensatz mit Schlüssel aus dem AndroidKeyStore. Beim Start entfällt die alte unverschlüsselte Debug-Sitzung, die Neuanmeldung ist einmalig nötig. Bei Abmeldung wird der lokale Datensatz entfernt. Eine ausgebliebene Bestätigung des Servers wird gesondert angezeigt. Lokale Dateien verbleiben auf dem Gerät.
+
+## Lokale Integrationstests mit Mailpit und Android
+
+Diese Befehle gelten für einen **eigenen, entbehrlichen Teststack**. Nur auf einem isolierten Testrechner verwenden. Die Skripte prüfen die erwartete Projekt-ID und die lokalen Ports 54321 und 54324. Docker Desktop kann Ports auch auf weiteren Schnittstellen veröffentlichen. Die Testskripte selbst senden Anfragen ausschließlich an Loopback. Keine Hosted-Projekte verbinden. CLI-Ausgaben mit lokal erzeugten Schlüsseln nicht kopieren oder in Logdateien umleiten.
+
+Für die automatisierten Tests den Abschnitt zur lokalen Einrichtung mit folgendem festen Arbeitsverzeichnis ausführen. In einem bereits vorhandenen Abnahmeordner die Initialisierung überspringen, die Dateien mit dem Checkout abgleichen und die Konfiguration überprüfen.
+
+```powershell
+$lab = Join-Path $env:TEMP 'hw-sb-220b2f7-lab'
+$env:HW_SUPABASE_LAB = $lab
+$env:HW_SUPABASE_CLI = "$lab\node_modules\.bin\supabase.cmd"
+$env:HW_DENO = "$lab\node_modules\deno\deno.exe"
+$env:OPENSSL = "C:\Program Files\Git\usr\bin\openssl.exe"
+$env:PYTHONDONTWRITEBYTECODE = '1'
+New-Item -ItemType Directory -Path $lab
+Set-Location $lab
+npm.cmd install --no-fund --no-audit supabase@2.122.1 deno@2.9.9
+& $env:HW_SUPABASE_CLI init
+Copy-Item -Path C:\handwriting\supabase\migrations,C:\handwriting\supabase\functions -Destination .\supabase -Recurse
+```
+
+In `supabase/config.toml` die ID `hw-sb-220b2f7-lab`, die beiden Debug-Redirects und `auth.email.enable_confirmations = true` setzen. Nur in diesem Teststack `auth.rate_limit.email_sent = 50` für die wiederholten Mailtests verwenden. Die CLI wendet die Migration beim ersten Start an. Für den regulären Versuch mit dem Edge Gateway die Funktion wie oben starten. Bei der Abnahme blieben `start` und `functions serve delete-account` beim Einrichten der Edge Runtime stehen. Der Gateway lieferte HTTP 503. Die übrigen Container waren betriebsbereit. Bei Wiederholung mit separatem Deno-Handler kann man den Edge-Container gezielt auslassen.
+
+```powershell
+Set-Location $env:HW_SUPABASE_LAB
+& $env:HW_SUPABASE_CLI start -x realtime,storage-api,imgproxy,postgres-meta,studio,logflare,vector,supavisor,edge-runtime
+Set-Location C:\handwriting
+$env:HW_LOCAL_DENO = '1'
+python supabase/tests/local_stack.py
+```
+
+Ohne `HW_LOCAL_DENO` adressiert der Test den normalen lokalen Gateway. Mit dem Schalter bindet `local_delete.ts` ausschließlich an 127.0.0.1 auf Port 55431. Deno erhält Zugriff auf die lokale Auth-API, den eigenen Port und die Servervariable. Der Test liest die benötigten lokalen Einstellungen im Speicher. Er prüft zwei Registrierungen, verweigerte Anmeldung vor Bestätigung, Mailpit, PKCE, Ablehnung bereits verwendeter Links und Codes, Abmeldung, Erneuerung, Passwort-Reset, Zugriff auf beide Tabellen, Abweisung fremder Änderungen, Löschung trotz fremder ID im Body und beide Kaskaden. Die App hat keinen Zugriff auf die Admin-Abfragen.
+
+### Android mit echter lokaler Auth
+
+Auf einem entbehrlichen Test-AVD mit den oben gesetzten Variablen ausführen. Der Test erzeugt eine auf einen Tag befristete TLS-Konfiguration im temporären Verzeichnis. Das Gradle-Init-Skript bindet das Zertifikat ausschließlich im Debug-Manifest für localhost ein. Die Brücke verwendet den öffentlichen Schlüssel des Teststacks, verarbeitet die Mailpit-Bestätigung und übergibt die tatsächliche Weiterleitung an die App. Keine produktiven Zugangsdaten, keine deaktivierte Zertifikatsprüfung. Der öffentliche Platzhalter im Build hat selbst keine Berechtigung.
+
+```powershell
+Set-Location C:\handwriting
+python supabase/tests/android_loopback.py prepare
+$bridge = Start-Process -FilePath python -ArgumentList 'supabase/tests/android_loopback.py serve' -WindowStyle Hidden -PassThru
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb reverse tcp:55443 tcp:55443
+Set-Location android
+.\gradlew.bat assembleDebug assembleDebugAndroidTest processReleaseManifest --offline --max-workers=3 -I ../supabase/tests/local_android.gradle -PHW_AUTH=true -PSUPABASE_URL=https://localhost:55443 -PSUPABASE_ANON_KEY=sb_publishable_loopback
+& $adb install -r -t app/build/outputs/apk/debug/app-debug.apk
+& $adb install -r -t app/build/outputs/apk/androidTest/debug/app-debug-androidTest.apk
+foreach ($method in 'create','resumeAndDelete') {
+    & $adb shell am force-stop com.handscript.app.debug
+    & $adb shell am instrument -w -e class "com.handscript.app.LiveAccountTest#$method" com.handscript.app.debug.test/androidx.test.runner.AndroidJUnitRunner
+}
+Set-Location ..
+python supabase/tests/android_loopback.py stop
+& $adb reverse --remove tcp:55443
+```
+
+Die beiden Methoden müssen nacheinander in getrennten Prozessen laufen. Sie nutzen die echte Activity, das Kontomodell und den Produktionsclient. Der Test verwendet echte gültige Links, einen erneut verwendeten Code und synthetische Rückmeldungen für abgelaufene Links. Der Zeitablauf des gespeicherten Verifiers ist separat im AuthTest mit einer Testuhr geprüft. Ein tatsächliches Abwarten der Ablaufzeit des Mailservers steht aus. Nach Abschluss im Testverzeichnis den eigenen Stack beenden. Im Abnahmelauf wurde nur die eigens erstellte Instanz `hw-sb-220b2f7-lab` ohne Backup verworfen.

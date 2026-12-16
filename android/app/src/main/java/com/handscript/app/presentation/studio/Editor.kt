@@ -45,13 +45,17 @@ import com.handscript.app.data.model.DocumentContent
 
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.TextRange
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.TextStyle
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun PageView(paper: Paper,page: Int,strip: Boolean=false) {
+fun PageView(paper: Paper,page: Int,strip: Boolean=false, reveal: FitNote?=null, revealed: ()->Unit={}) {
     val painter=remember(paper) { PaperPainter(paper) }
     val cfg=paper.dimensions(page)
     val ctx=LocalContext.current
@@ -82,7 +86,20 @@ fun PageView(paper: Paper,page: Int,strip: Boolean=false) {
         return
     }
     val desc=tr("Papiervorschau, Seite ","Paper preview, page ")+(page+1)
-    Canvas(Modifier.fillMaxWidth().aspectRatio(cfg.pageWidthPt/(if(strip) 130f else cfg.pageHeightPt))
+    val requester=remember { BringIntoViewRequester() }
+    var pixels by remember(page) { mutableIntStateOf(0) }
+    // Wait for the requested page to have an actual size. Its bitmap is loaded asynchronously.
+    LaunchedEffect(reveal,pixels) {
+        if (reveal!=null && pixels>0) {
+            val scale=pixels/cfg.pageWidthPt
+            val radius=(reveal.pt*1.5f+12f)*scale
+            requester.bringIntoView(androidx.compose.ui.geometry.Rect(
+                center=Offset(reveal.x*scale,reveal.y*scale),radius=radius))
+            revealed()
+        }
+    }
+    Canvas(Modifier.fillMaxWidth().bringIntoViewRequester(requester).onSizeChanged { pixels=it.width }
+        .aspectRatio(cfg.pageWidthPt/(if(strip) 130f else cfg.pageHeightPt))
         .clipToBounds().semantics {contentDescription=desc}) {
         val c=drawContext.canvas.nativeCanvas
         c.save()
@@ -134,6 +151,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
     val fallback=paper?.missing.orEmpty()
     val unchanged=doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") }
     var accepted by rememberSaveable(d.id) { mutableStateOf(false) }
+    var jump by remember(d.id,tab) { mutableStateOf(false) }
     val issues=paper?.pages.orEmpty().flatMapIndexed { i,p -> p.fitNotes.filter { it.overflow }.map { i+1 to it } }
     val enabled=issues.isEmpty() && (unchanged.isEmpty() || accepted) && paper!=null && (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
         (fallback.isEmpty() || doc.fallbackAllowed)
@@ -171,7 +189,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                             Text("$format   ·   ${index+1} / ${paper.pages.size}",color=muted,fontSize=14.sp,modifier=Modifier.weight(1f),textAlign=TextAlign.Center)
                             IconButton({page=index+1},enabled=index<paper.pages.lastIndex) { Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page")) }
                         }
-                        Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) { PageView(paper,index) }
+                        Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) {
+                            val target=issues.firstOrNull()?.takeIf { jump && it.first==index+1 }
+                            key(index) { PageView(paper,index,reveal=target?.second, revealed={jump=false}) }
+                        }
                         if (doc.layerId!=null) {
                             Detail(pageStatus(doc.pageKinds[index]))
                             val fitted=paper.pages.flatMap { it.fitNotes }.filterNot { it.overflow }
@@ -180,7 +201,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                             if(issues.isNotEmpty()) {
                                 Text(tr("Überlauf · Seite und Position in pt","Overflow · page and position in pt"),color=scheme.error)
                                 Text(issues.joinToString("   ",limit=24) { (p,n)-> "$p (${n.x.toInt()}, ${n.y.toInt()})" })
-                                Action(tr("Zum ersten Überlauf","Go to first overflow")) {page=issues.first().first-1}
+                                Action(tr("Zum ersten Überlauf","Go to first overflow")) {
+                                    page=issues.first().first-1
+                                    jump=true
+                                }
                                 Action(tr("Größe unter Stil anpassen","Adjust size under Style")) {tab=1}
                                 Action(tr("Bearbeitbare Kopie","Editable copy")) {vm.editableCopy(d)}
                             }

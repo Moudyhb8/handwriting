@@ -16,6 +16,13 @@ Vor Beginn Zweck, Aufbewahrung, Widerruf, lokale Löschung und freiwillige Teiln
 8. DE und EN mit TalkBack, 200 % Schrift, Hardwaretastatur, Hoch- und Querformat, Tablet, Dunkelmodus, Finger und echtem Stift prüfen. Fokus, verständliche Schaltflächen, 48-dp-Ziele, Kontrast, Undo/Redo, Wechsel zwischen Stift und Handballen sowie Systemabbruch einer Berührung testen. Bei Stiftproblemen Modell und Android-Version aufnehmen.
 9. Nach dem Test lokale Profile, Dokumente, zwischengespeicherte Ausgaben und die eigens dafür erzeugten externen Dateien löschen. Keine Testdaten weitergeben.
 
+### Zwei Exporte derselben V2-Probe
+
+1. Eine freigegebene V2-Vorlage einmal ausfüllen. Vor dem Export eine Liste der absichtlich leeren und der korrekt ausgefüllten Feld-IDs anlegen. Das kleine s dreimal schreiben. Für diesen Vergleich wird auch ein großes S benötigt, daher den kompletten V2-Satz verwenden.
+2. Dieselbe Seite ohne Änderungen aus Goodnotes einmal bearbeitbar und einmal flach exportieren. Beide PDFs unter demselben Testcode mit identischen Importbedingungen jeweils in ein leeres Profil laden. Keinen Import als Ergänzung des anderen verwenden.
+3. Pro Exportart getrennt die Treffer vor Korrektur durch die Anzahl gültiger Felder teilen. Falsch angenommene leere Felder, fehlende Punkte, notwendige Zuschnitte, Neuzeichnungen und Korrekturzeit zählen. Im Messblatt die beiden Zeilen um diese Angaben ergänzen. Keine Testdateien ins Repository legen.
+4. **So sieht es aus. So schreibe ich. Sie steht still.** In beiden Modi dieselbe Größe und denselben Seed verwenden. Feste Form, echte Proben und Proben mit Variation vergleichen. Auf „ch“, „ei“, „st“, Satzanfänge, Abstände und Lesbarkeit achten. Die Testhilfe steht in `AcceptanceTest.comparison`. [Synthetische Referenz](verification/Schriftvergleich.pdf). Wiedererkennbarkeit nur mit einer echten Probe bewerten.
+
 ### Messblatt
 
 | Testcode | Gerät / Build | Exportart | Schreiben s | Import s | korrekt / gültig | falsche Annahmen | Textfolge | Blindtreffer | 10 S. ms | 30 S. / Neustart |

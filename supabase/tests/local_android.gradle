@@ -1,0 +1,12 @@
+// Explicit test invocation only. The test certificate never enters the release source set.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.afterEvaluate {
+            def lab = new File(System.getenv('HW_SUPABASE_LAB'), 'mobile')
+            assert lab.isDirectory() && project.findProperty("HW_AUTH") == "true"
+            project.android.sourceSets.debug.res.srcDir(new File(lab, 'res'))
+            project.android.sourceSets.debug.manifest.srcFile(new File(lab, 'AndroidManifest.xml'))
+            project.android.sourceSets.androidTest.java.srcDir("src/liveTest/java")
+        }
+    }
+}

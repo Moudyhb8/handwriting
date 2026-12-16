@@ -1,0 +1,66 @@
+{
+  "auth": {
+    "apkBytes": 36667562,
+    "apkSHA256": "4ebc14f40b3f762f033a66e42703032a4433b3af4accd24b27473ac35bb3e51d",
+    "bundledOcr": false,
+    "debug": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA",
+      "android.permission.INTERNET",
+      "com.android.vending.BILLING",
+      "com.handscript.app.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "release": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.INTERNET",
+      "com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ]
+  },
+  "combined": {
+    "apkBytes": 75006573,
+    "apkSHA256": "027fe535d0e91741f57d3370802fe2b3a45aa7e1c4ca6f134157c01d2c859f7c",
+    "bundledOcr": true,
+    "debug": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA",
+      "android.permission.INTERNET",
+      "com.android.vending.BILLING",
+      "com.handscript.app.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "release": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.INTERNET",
+      "com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ]
+  },
+  "ocr": {
+    "apkBytes": 75006573,
+    "apkSHA256": "c316ccb2cbb687698d6c99d83ff77823e1bf5149ec1732be62ff5fd5773cc1c7",
+    "bundledOcr": true,
+    "debug": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA",
+      "android.permission.INTERNET",
+      "com.android.vending.BILLING",
+      "com.handscript.app.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "release": [
+      "com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ]
+  },
+  "standard": {
+    "apkBytes": 36578539,
+    "apkSHA256": "457bc96fbaba808e51baa23d02319b491a053363655634b174937399dfc8674a",
+    "bundledOcr": false,
+    "debug": [
+      "android.permission.ACCESS_NETWORK_STATE",
+      "android.permission.CAMERA",
+      "android.permission.INTERNET",
+      "com.android.vending.BILLING",
+      "com.handscript.app.debug.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ],
+    "release": [
+      "com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+    ]
+  }
+}
