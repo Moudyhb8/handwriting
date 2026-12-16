@@ -24,7 +24,7 @@ import javax.inject.Inject
 fun tr(de: String,en: String) = if (java.util.Locale.getDefault().language=="de") de else en
 val standard = HandwritingProfile.create("Standard","standard")
 
-enum class PdfMode { SAMPLE, FLOW, POSITIONED }
+enum class PdfMode { SAMPLE, FLOW, POSITIONED, SCAN }
 data class Work(val label: String,val done: Int=0,val total: Int=0)
 data class Draft(val id: String,val doc: DocumentContent,val profile: HandwritingProfile)
 
@@ -39,6 +39,7 @@ class StudioModel @Inject constructor(
     val busy = MutableStateFlow<Work?>(null)
     val notice = MutableStateFlow("")
     val draft = MutableStateFlow<Draft?>(null)
+    val scans = MutableStateFlow<List<ScanPage>>(emptyList())
     val review = MutableStateFlow<List<Sample>>(emptyList())
     val incoming = MutableStateFlow<Uri?>(null)
     val undo = ArrayDeque<Draft>()
@@ -67,6 +68,10 @@ class StudioModel @Inject constructor(
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            val layers=File(app.filesDir,"layers").listFiles().orEmpty()
+            for(file in layers) {
+                if (file.extension=="part" || (file.extension=="pdf" && dao.getById(file.nameWithoutExtension)==null)) file.delete()
+            }
             app.cacheDir.listFiles()?.filter { it.name.startsWith("hw_in_") }?.forEach { it.delete() }
             directory.listFiles()?.filter { System.currentTimeMillis()-it.lastModified()>86400000 }?.forEach { it.delete() }
         }
@@ -101,17 +106,45 @@ class StudioModel @Inject constructor(
     fun cancel() { running?.cancel() }
 
     fun read(uri: Uri, mode: PdfMode, done: ()->Unit) = task(tr("Einlesen","Reading")) {
-        if (mode==PdfMode.SAMPLE) {
+        if (mode==PdfMode.SCAN) {
+            try {
+                scans.value=ScanReader.read(input,uri,::progress)
+            } catch (e: CancellationException) { throw e }
+            catch (_: ScanLimit) {
+                notice.value=tr("Für OCR höchstens sechs Seiten wählen.","Choose up to six pages for OCR.")
+                return@task
+            } catch (_: Exception) {
+                notice.value=tr("Scan nicht lesbar. PDF, Dateirechte und Speicher prüfen.",
+                    "Scan unreadable. Check PDF, permissions and storage.")
+                return@task
+            }
+        } else if (mode==PdfMode.SAMPLE) {
             review.value=input.samples(uri,::progress)
         } else if (mode==PdfMode.POSITIONED) {
-            val layout=input.positioned(uri,::progress)
-            val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
-            val first=layout.pages.first { it.anchors.isNotEmpty() }
-            val start=first.anchors.maxBy { it.pt }.offset
-            val title=first.text.substring(start).substringBefore('\n').take(65).trim()
-            new(layout.body,packed,layout.pages.size,title)
-            val empty=layout.pages.count { it.anchors.isEmpty() }
-            if (empty>0) notice.value=tr("Seiten ohne lesbaren Text bleiben leer · $empty","Pages without readable text stay blank · $empty")
+            val id=UUID.randomUUID().toString()
+            var kept=false
+            try {
+                val (layout,kinds)=input.layered(uri,id,::progress)
+                val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
+                val first=layout.pages.firstOrNull { it.anchors.isNotEmpty() }
+                val start=first?.anchors?.maxByOrNull { it.pt }?.offset ?: 0
+                val title=first?.text?.substring(start)?.substringBefore('\n')?.take(65)?.trim() ?: tr("Bildseiten","Image pages")
+                val profile=store.activeProfile() ?: standard
+                val doc=DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
+                    renderVersion=2,pageKinds=kinds,pageCount=kinds.size,selectedProfileId=profile.id,profileRevision=profile.revision,
+                    seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
+                val imported=Draft(id,doc,profile)
+                flush()
+                withContext(NonCancellable) {
+                    persist(imported)
+                    kept=true
+                }
+                replace(imported)
+            } catch (e: java.io.IOException) {
+                notice.value=tr("PDF nicht sicher trennbar. Bitte erneut öffnen und Text neu umbrechen wählen.",
+                    "PDF layers could not be separated. Reopen and choose Reflow text.")
+                return@task
+            } finally { if (!kept) layerFile(app,id).delete() }
         } else {
             val value=input.text(uri,::progress)
             new(value)
@@ -150,13 +183,14 @@ class StudioModel @Inject constructor(
             saved.remove<String>("draft")
         }
         dao.delete(id)
+        if(runCatching { UUID.fromString(id).toString()==id }.getOrDefault(false)) layerFile(app,id).delete()
     } }
 
     fun new(body: String="",layout: String?=null,pages: Int=1,title: String="") {
         flush()
         val p=store.activeProfile() ?: standard
         val id=UUID.randomUUID().toString()
-        val doc=DocumentContent(title=title,body=body,naturalness=.8f,originalLayout=layout,
+        val doc=DocumentContent(title=title,body=body,renderVersion=2,naturalness=.8f,originalLayout=layout,
             pageCount=pages,seed=UUID.randomUUID().leastSignificantBits,
             selectedProfileId=p.id,profileRevision=p.revision)
         replace(Draft(id,doc,p))
@@ -166,7 +200,7 @@ class StudioModel @Inject constructor(
     fun editableCopy(source: Draft) {
         flush()
         val doc=source.doc.copy(title=source.doc.title.take(90)+tr(" · Kopie"," · Copy"),
-            originalLayout=null,pageCount=1)
+            originalLayout=null,layerId=null,pageKinds=emptyList(),pageCount=1)
         replace(source.copy(id=UUID.randomUUID().toString(),doc=doc))
         changed()
     }
@@ -205,6 +239,11 @@ class StudioModel @Inject constructor(
         draft.value=before.copy(doc=doc.copy(selectedProfileId=p.id,profileRevision=p.revision,
             fallbackAllowed=doc.fallbackAllowed && p==before.profile && doc.body==before.doc.body && doc.mathLatex==before.doc.mathLatex),profile=p)
         changed()
+    }
+    fun shuffle() {
+        val d=draft.value ?: return
+        change(d.doc.copy(seed=UUID.randomUUID().leastSignificantBits))
+        flush()
     }
     fun history(back: Boolean) {
         val from=if(back) undo else redo
@@ -251,7 +290,7 @@ class StudioModel @Inject constructor(
                 val temp=File.createTempFile("sheet_",".pdf",directory)
                 try { temp.outputStream().use { CompactSheet.write(it,book) }; temp }
                 catch (e: Exception) { temp.delete(); throw e }
-            } else PaperPainter(paper).export(directory,::progress)
+            } else PaperPainter(paper,app).export(directory,::progress)
         }
         if (choose!=null) {
             saved["pendingPdf"]=result.name

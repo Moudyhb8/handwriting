@@ -24,6 +24,7 @@ data class Glyph(
     val maskPng: String? = null,
     val form: String = "strokes",
     val source: String = "pad",
+    val wordForm: String = "",
     val quality: String = "OK",
     val isFallback: Boolean = false,
     val createdAtEpochMs: Long = System.currentTimeMillis(),

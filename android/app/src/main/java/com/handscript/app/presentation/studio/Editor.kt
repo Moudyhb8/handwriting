@@ -2,6 +2,11 @@
 package com.handscript.app.presentation.studio
 
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.pdf.PdfRenderer
+import android.os.ParcelFileDescriptor
+import kotlinx.coroutines.*
+import kotlin.math.*
 import android.net.Uri
 import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts.*
@@ -49,6 +54,33 @@ import androidx.compose.ui.text.TextStyle
 fun PageView(paper: Paper,page: Int,strip: Boolean=false) {
     val painter=remember(paper) { PaperPainter(paper) }
     val cfg=paper.dimensions(page)
+    val ctx=LocalContext.current
+    val sourceIndex=paper.pages[page].originalPage
+    val layer=paper.layerId
+    var failed by remember(layer,sourceIndex) { mutableStateOf(false) }
+    val background by produceState<Bitmap?>(null,layer,sourceIndex) {
+        value=null
+        if(layer!=null) {
+            try {
+                value=withContext(Dispatchers.IO) {
+                    val fd=ParcelFileDescriptor.open(layerFile(ctx,layer),ParcelFileDescriptor.MODE_READ_ONLY)
+                    fd.use { PdfRenderer(it).use { pdf -> pdf.openPage(sourceIndex).use { p ->
+                        val scale=min(2.5f,1600f/max(p.width,p.height))
+                        val bmp=Bitmap.createBitmap(max(1,(p.width*scale).roundToInt()),max(1,(p.height*scale).roundToInt()),Bitmap.Config.ARGB_8888)
+                        bmp.eraseColor(android.graphics.Color.WHITE)
+                        p.render(bmp,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        bmp
+                    } } }
+                }
+            } catch(e: CancellationException) { throw e }
+            catch (_: Exception) { failed=true }
+        }
+    }
+    if(layer!=null && background==null) {
+        if(failed) Detail(tr("PDF-Hintergrund fehlt. Quelle erneut importieren.","Background missing. Reimport the source."))
+        else LinearProgressIndicator(Modifier.fillMaxWidth())
+        return
+    }
     val desc=tr("Papiervorschau, Seite ","Paper preview, page ")+(page+1)
     Canvas(Modifier.fillMaxWidth().aspectRatio(cfg.pageWidthPt/(if(strip) 130f else cfg.pageHeightPt))
         .clipToBounds().semantics {contentDescription=desc}) {
@@ -56,7 +88,16 @@ fun PageView(paper: Paper,page: Int,strip: Boolean=false) {
         c.save()
         val scale=size.width/cfg.pageWidthPt
         c.scale(scale,scale)
-        painter.draw(c,page)
+        painter.draw(c,page,background)
+        for(note in paper.pages[page].fitNotes.filter { it.overflow }) {
+            c.save()
+            c.translate(note.x,note.y)
+            c.rotate(note.angle)
+            c.drawRect(0f,-note.pt,note.length,note.pt*.35f,android.graphics.Paint().apply {
+                color=0x70ed4035
+            })
+            c.restore()
+        }
         c.restore()
     }
 }
@@ -91,7 +132,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
     val keyboard=LocalSoftwareKeyboardController.current
     val save=rememberLauncherForActivityResult(CreateDocument("application/pdf"),vm::finishSave)
     val fallback=paper?.missing.orEmpty()
-    val enabled=paper!=null && (doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
+    val unchanged=doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") }
+    var accepted by rememberSaveable(d.id) { mutableStateOf(false) }
+    val issues=paper?.pages.orEmpty().flatMapIndexed { i,p -> p.fitNotes.filter { it.overflow }.map { i+1 to it } }
+    val enabled=issues.isEmpty() && (unchanged.isEmpty() || accepted) && paper!=null && (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
         (fallback.isEmpty() || doc.fallbackAllowed)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide=maxWidth>=840.dp
@@ -128,6 +172,30 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                             IconButton({page=index+1},enabled=index<paper.pages.lastIndex) { Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page")) }
                         }
                         Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) { PageView(paper,index) }
+                        if (doc.layerId!=null) {
+                            Detail(pageStatus(doc.pageKinds[index]))
+                            val fitted=paper.pages.flatMap { it.fitNotes }.filterNot { it.overflow }
+                            if(fitted.isNotEmpty()) Detail(tr("Abstände angepasst · verkleinerte Bereiche","Spacing adjusted · scaled runs")+
+                                " "+fitted.count { it.factor<.999f }+" · "+(doc.originalScale*100+.5f).toInt()+" %")
+                            if(issues.isNotEmpty()) {
+                                Text(tr("Überlauf · Seite und Position in pt","Overflow · page and position in pt"),color=scheme.error)
+                                Text(issues.joinToString("   ",limit=24) { (p,n)-> "$p (${n.x.toInt()}, ${n.y.toInt()})" })
+                                Action(tr("Zum ersten Überlauf","Go to first overflow")) {page=issues.first().first-1}
+                                Action(tr("Größe unter Stil anpassen","Adjust size under Style")) {tab=1}
+                                Action(tr("Bearbeitbare Kopie","Editable copy")) {vm.editableCopy(d)}
+                            }
+                            if(unchanged.isNotEmpty()) {
+                                Text(unchanged.joinToString("\n") { "${it+1} · "+pageStatus(doc.pageKinds[it]) },color=muted)
+                                Row(Modifier.fillMaxWidth().clickable { accepted=!accepted },verticalAlignment=Alignment.CenterVertically) {
+                                    Checkbox(accepted,{accepted=it})
+                                    Text(tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"))
+                                }
+                                if(doc.body.isNotBlank()) TextButton({vm.editableCopy(d)}) {
+                                    Text(tr("Nur Text neu umbrechen","Reflow text only"))
+                                }
+                            }
+                        } else if (fixed) Detail(tr("Älteres Dokument ohne PDF-Hintergrund. Für Grafiken bitte neu importieren.",
+                            "Legacy document without a background. Reimport to include graphics."))
                         if (fallback.isNotEmpty()) {
                             Detail(tr("Fehlende Zeichen","Missing characters")+" · "+fallback.joinToString(" ",limit=80))
                             val next=fallback.firstOrNull { it.length==1 }
@@ -156,7 +224,8 @@ fun EditorText(vm: StudioModel,d: Draft) {
     val field=if (value.text==doc.body) value else TextFieldValue(doc.body,TextRange(doc.body.length))
     val bodyHint=tr("Text schreiben oder einfügen","Type or paste text")
     val titleHint=tr("Dokumentname","Document name")
-    var showSymbols by rememberSaveable { mutableStateOf(false) }
+    var showSymbols by rememberSaveable(d.id) { mutableStateOf(false) }
+    val keyboard=LocalSoftwareKeyboardController.current
     val ink=scheme.onSurface
     Group {
         Column(Modifier.padding(20.dp,20.dp,20.dp,4.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
@@ -179,7 +248,10 @@ fun EditorText(vm: StudioModel,d: Draft) {
             IconButton({vm.history(true)},enabled=vm.undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Undo,tr("Rückgängig","Undo")) }
             IconButton({vm.history(false)},enabled=vm.redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Redo,tr("Wiederholen","Redo")) }
             Spacer(Modifier.weight(1f))
-            TextButton({showSymbols=!showSymbols}) { Text("√  "+tr("Mathe","Math"),fontSize=15.sp) }
+            TextButton({
+                if (!showSymbols) keyboard?.hide()
+                showSymbols=!showSymbols
+            }) { Text("√  "+tr("Mathe","Math"),fontSize=15.sp) }
         }
     }
     if(showSymbols) {
@@ -202,11 +274,11 @@ fun EditorText(vm: StudioModel,d: Draft) {
 fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val doc=d.doc
     val p=d.profile
-    val preview=remember(p,doc.naturalness,doc.sizePt,doc.pageBackground) {
+    val preview=remember(p,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
         val sample=listOf("so sieht es aus  sss","miagä?","√(9) + 2² = 7").firstOrNull {
             p.missingCharacters(it.toList()).isEmpty()
         } ?: if(p==standard) tr("Meine Notizen","My notes") else p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
-        preparePaper(DocumentContent(body=sample,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
+        preparePaper(DocumentContent(body=sample,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
             pageNumbers=false,pageBackground=doc.pageBackground,naturalness=doc.naturalness),p)
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -226,12 +298,20 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             Level(tr("Natürliche Variation","Natural variation"),"${(doc.naturalness*100+.5f).toInt()} %",doc.naturalness,0f..1f,19) {
                 vm.change(doc.copy(naturalness=it))
             }
-            Detail(if(doc.originalLayout!=null) tr("Die Proben wechseln. Schriftgröße und Grundlinie bleiben fest.",
-                "Samples alternate. Type size and baselines stay fixed.") else tr("Deine Proben wechseln sich ab. Größe, Neigung und Abstand variieren leicht.",
+            TextButton({vm.shuffle()}) {
+                Icon(Icons.Outlined.Shuffle,null)
+                Spacer(Modifier.width(6.dp))
+                Text(tr("Varianten neu mischen","Shuffle variants"))
+            }
+            Detail(if(doc.originalLayout!=null) tr("Die Proben wechseln. Prüfe Abstände und Größe in der Vorschau.",
+                "Samples alternate. Review spacing and size in the preview.") else tr("Deine Proben wechseln sich ab. Größe, Neigung und Abstand variieren leicht.",
                 "Your samples alternate with gentle changes in size, angle and spacing."))
         }
     }
     if (doc.originalLayout!=null) {
+        if (doc.layerId!=null) Level(tr("Schrift im Original","Writing scale"),"${(doc.originalScale*100+.5f).toInt()} %",
+            doc.originalScale,.45f..1f,10) { vm.change(doc.copy(originalScale=it)) }
+        if(doc.body.isBlank()) return
         Group {
             Option(Icons.Outlined.GridView,tr("Originalpositionen","Original positions"),
                 tr("Für andere Ränder oder Schriftgrößen eine bearbeitbare Kopie anlegen.","Make an editable copy to change margins or type size.")) {

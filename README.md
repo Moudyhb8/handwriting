@@ -2,7 +2,7 @@
 
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
 
-[Rundgang mit 28 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
+[Rundgang mit 38 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
 
 ## Erste Schritte
 
@@ -15,18 +15,39 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 
 Für den Probesatz **so sieht es aus** brauchst du nur die acht verschiedenen Buchstaben a, e, h, i, o, s, t und u. Schreibe das s auf Wunsch zusätzlich in die beiden Variantenfelder. Für einen Test ohne eigene Schriftprobe kannst du [Demo.pdf](verification/Demo.pdf) importieren. Sie enthält eine künstliche Beispielschrift. Der [zweite PDF-Viewer](verification/Android-PDF-Viewer.png) zeigt das exportierte Mathebeispiel.
 
+## Schriftvarianten
+
+Unter **Stil → Varianten neu mischen** speicherst du einen neuen Zufallswert für das ganze Dokument. Bei derselben Profilrevision und denselben Einstellungen bleibt die Auswahl beim Öffnen, in der Vorschau und beim Export gleich. Mehrere echte Proben erweitern die Auswahl. Mit nur einer Probe variiert die App bei aktiver natürlicher Variation Breite, Neigung, Abstand und Grundlinie vorsichtig. Es werden keine neuen Proben gespeichert.
+
+Beim Nachzeichnen auf der Schreibfläche lässt sich eine Form optional dem Satzanfang, Wortanfang, der Wortmitte oder dem Wortende zuordnen. Ohne passende Markierung verwendet die App die normalen Proben. Ein kleines „s“ ersetzt niemals ein großes „S“. Die Erkennung verwendet Unicode-Wortgrenzen und zusätzliche Regeln für Abkürzungen und Dezimalzahlen. Sie ist eine Heuristik. Für gespeicherte Dokumente ohne Versionsangabe bleibt die bisherige Zeichenberechnung aktiv.
+
 ## PDF mit Originalpositionen
 
-[Beispiel-Eingabe](verification/Layout-Eingabe.pdf) · [Handschriftliche Ausgabe](verification/Layout-Ausgabe.pdf) · [Bilder 21–28](Bilder_APP/index.html#pdf-layout)
+[PDF mit Bild und Tabelle](verification/Ebenen-Eingabe.pdf) · [Android-Ausgabe](verification/Ebenen-Ausgabe.pdf) · [Aktuelle Ansichten](Bilder_APP/index.html#ebenen) · [Früheres Layout-Beispiel](verification/Layout-Ausgabe.pdf)
 
-1. Auf der Startseite **PDF öffnen** wählen und eine PDF mit markierbarem Text auswählen. Alternativ die PDF über Android mit Handwriting teilen.
-2. **Originalpositionen** antippen. Unter **Layout** zeigen die Pfeile jede eingelesene Seite. Die Miniatur setzt die erkannten Zeichen zum Prüfen in Standardschrift. Die Werte darunter zeigen die Seitenmaße und die kleinste und größte Schriftgröße in PDF-Punkten.
-3. Unter **Stil** das eigene Profil wählen und unter **Vorschau** das Ergebnis prüfen. Wenn Zeichen fehlen, nachtragen oder die Ersatzschrift zulassen. Über **PDF speichern** oder **Teilen** alle Seiten ausgeben.
-4. Über **Text prüfen** lässt sich der extrahierte Text auswählen. **Bearbeitbare Kopie** erhält den aktuellen Entwurf und öffnet ein neues Dokument mit frei fließendem Text. Bei mehreren Spalten die Reihenfolge der Kopie prüfen.
+1. **PDF öffnen → Originalpositionen** oder eine PDF über Android mit Handwriting teilen. Die App speichert eine private Seitenkopie für den Hintergrund.
+2. Unter **Layout** alle Seiten prüfen. Die Miniatur setzt die erkannten Zeichen zur Kontrolle in Standardschrift. Der Seitenstatus zeigt, wo eine komplette Seite im Original bleibt.
+3. Unter **Stil** das Schriftprofil wählen. Die Vorschau zeigt erforderliche Abstands- und Größenanpassungen. Rot markierte Überläufe blockieren den Export. Zum ersten Überlauf springen, eine andere Schrift wählen, die Größe reduzieren oder eine **Bearbeitbare Kopie** im freien Textmodus öffnen. Beim Beispiel passte die synthetische Schrift mit 90 %.
+4. Fehlende Zeichen ergänzen oder die Ersatzschrift zulassen. Unveränderte Seiten vor dem Speichern ausdrücklich bestätigen. **PDF speichern** oder **Teilen** exportiert alle Seiten.
+5. **Text prüfen** zeigt den extrahierten Text. Eine bearbeitbare Kopie enthält ausschließlich lesbaren Text. Bei mehreren Spalten, Bildseiten und ungewöhnlichen Schriftarten auf Reihenfolge und Lücken prüfen.
 
-Der Modus erhält die sichtbaren Seitenmaße, Grundlinien, Zeichenpositionen, Schreibrichtungen und Punktgrößen. Eine handgeschriebene Form hat eigene Konturen. Die App richtet sie an der Versalhöhe der Quelle aus und begrenzt ihre Breite auf den verfügbaren Platz. Beim Umwandeln von Ligaturen teilen sich mehrere Buchstaben den Platz der ursprünglichen Glyphe. Bei fehlender Versalhöhe verwendet die App 72 % des Schriftgrads. Farbe, Originalschriftart, Bilder, grafische Linien, Tabellenrahmen, Formulare und Anmerkungen werden nicht mitkopiert. Reine Bild-PDFs brauchen vorher eine Textebene. Seiten ohne lesbaren Text bleiben in gemischten PDFs leer.
+### Was im PDF bleibt
+
+Bei unterstützten Seiten entfernt PageLayers die Textausgabe aus dem Seiteninhalt. Bilder, farbige Flächen und Vektorlinien bleiben stehen. Die App platziert Handschrift über dem bereinigten Hintergrund. Beim Export bleibt die Vektorgrafik erhalten. Die Vorschau rastert nur die benötigte Hintergrundseite mit höchstens 1.600 Pixeln an der langen Kante. Die App legt keine zusätzliche durchsuchbare Textebene an. Handschriftmasken und Pfade sind im PDF nicht als Text kopierbar. Standardschrift und beibehaltene Seiten können weiterhin extrahierbare Zeichen enthalten. Die Quelldatei bleibt unverändert. Dieses Verfahren eignet sich nicht zum Schwärzen vertraulicher Inhalte.
+
+Die Geometrie verwendet PDF-Punkte, den sichtbaren Ausschnitt und die Drehung. Schriftgrad und Versalhöhe bestimmen die Größe. Bei unbekannter Versalhöhe gelten 72 % des Schriftgrads. Ligaturen teilen ihren Platz unter den Buchstaben auf. Die App misst benachbarte Zeichen innerhalb eines Wortes. Reicht der Platz nicht, reduziert sie zunächst die seitlichen Abstände auf bis zu 20 % und danach die ganze Gruppe um höchstens 6 %. Sie prüft zusätzlich überlappende Begrenzungsrahmen paralleler Handschriftzeichen. Dies ist keine vollständige Analyse von Tabellenzellen, sich kreuzenden Zeilen oder Grafiken.
+
+Bildseiten, Konturen ohne Text, unsichere Zuordnungen, Form-XObjects und bestimmte Masken oder versteckte Texte werden seitenweise im Original behalten. Text in Bildern und Pfaden bleibt auch auf gemischten Seiten sichtbar. Formulare mit interaktiven Feldern und sichtbare Annotationen können den Import verhindern. Links, Aktionen, Metadaten, Originalschriftfarbe und unsichtbare Dokumentstruktur werden nicht originalgetreu übertragen. Alte Entwürfe mit reinen Positionsdaten brauchen für den Hintergrund einen erneuten Import.
 
 PositionReader erfasst die Positionen über PDFBox im isolierten Dienst auf allen unterstützten Android-Versionen. TextLayout speichert Text und Geometrie komprimiert im Dokument. Grenzen sind 50 Seiten, 50.000 UTF-16-Codeeinheiten, 50 bis 3.000 Punkte je Seitenkante und 550.000 Bytes für den komprimierten Datensatz. Bei komplexen oder ungewöhnlich großen Dateien ist der freie Textmodus eine Alternative. Fehlende Unicode-Zuordnungen, versteckte Inhalte, Beschneidung durch Pfade, extreme Scherung und komplexe Schriftsysteme können zu Abweichungen führen.
+
+## Scan lesen · optional
+
+Der Build mit `-PHW_OCR=true` bietet **PDF öffnen → Scan lesen**. Das [eingebettete lateinische Modell von ML Kit](https://developers.google.com/ml-kit/vision/text-recognition/v2/android) wurde auf dem API-37-Emulator im Flugmodus mit einem [deutsch-englischen Bild-PDF](android/app/src/androidTest/assets/ocr.pdf) getestet. Bis zu sechs Seiten werden einzeln mit höchstens 1.920 Pixeln Kantenlänge verarbeitet. Die [Korrekturansicht](Bilder_APP/index.html#scan) markiert erkannte Zeilen. Die Markierungen beziehen sich auf das Ausgangsbild. Prüfe jede Seite, bevor du den Text in ein neues Dokument übernimmst. Es gibt keinen Austausch des Bildtexts im Scan. Ungespeicherte Prüfdaten verfallen beim Prozessende.
+
+## Konto · optional
+
+Über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die Serverabnahme mit echten Bestätigungsmails steht aus.
 
 ## Lokal bauen
 
@@ -39,19 +60,28 @@ Set-Location C:\handwriting\android
 .\gradlew.bat lintDebug bundleRelease
 ```
 
-Die Instrumentierung auf einem entbehrlichen Test-AVD ausführen. Gradle installiert und entfernt die Debug-App dafür. Die alte Werkzeugoberfläche ist im Debug-Build getrennt zugänglich. Der neue Ablauf steckt in MainActivity und presentation/studio. Der Paketname bleibt com.handscript.app, mit .debug für Debug. Release entfernt Internet-, Netzwerkstatus-, Kamera- und Billing-Rechte im Manifest. Keine Schlüssel im Repository.
+Die Instrumentierung auf einem entbehrlichen Test-AVD ausführen. Gradle installiert und entfernt die Debug-App dafür. Die alte Werkzeugoberfläche ist im Debug-Build getrennt zugänglich. Der neue Ablauf steckt in MainActivity und presentation/studio. Der Paketname bleibt com.handscript.app, mit .debug für Debug. Das Standard-Release entfernt Internet-, Netzwerkstatus-, Kamera- und Billing-Rechte im Manifest. Keine Schlüssel im Repository.
 
 ## Daten und Grenzen
 
 * Der Android-Dateidialog oder ACTION_SEND liefert eine content-URI. PdfInput prüft MIME soweit angegeben, die Signatur und Seitenzahl. Obergrenzen sind 32 MiB, 50 Textseiten, 50.000 UTF-16-Codeeinheiten, 150 Ausgabeseiten und maximal sechs Vorlagenseiten pro Import. Innerhalb einer Datei müssen Version und Seitencodes zusammenpassen. Jede Seite darf nur einmal vorkommen. Bei Abbruch oder Prozessende beginnt der Import erneut. Ungespeicherte Prüfausschnitte sind flüchtig.
 * CompactSheet (V2) und Sheet (V1) erzeugen A4, Feldpositionen und Referenzlinien in Punkten. Register prüft vier Ecken, Seitencode, Verhältnis und vier Vierteldrehungen. Kleine Beschnitte und Skalierungen mit sichtbaren Marken sind vorgesehen. Perspektivische Fotos, farbiges Papier und beliebige Formulare sind offen. Die Rasteranalyse verwendet Kacheln mit 216 dpi, Helligkeitsvergleich und achtfach verbundene Komponenten. Die Prüfung ist heuristisch.
-* PdfWorker liest optional InkList in PDF-Koordinaten. Pfade innerhalb eines Felds werden bei plausiblen Grenzen übernommen. Fehlende Zeitwerte haben den Platzhalter 0, das Druckprofil bleibt leer. Die aus Bilddaten gewonnenen Formen sind transparente PNG-Masken. Handschriftliche Buchstaben werden über feste IDs zugeordnet. OCR ist nicht aktiv.
+* PdfWorker liest optional InkList in PDF-Koordinaten. Pfade innerhalb eines Felds werden bei plausiblen Grenzen übernommen. Fehlende Zeitwerte haben den Platzhalter 0, das Druckprofil bleibt leer. Die aus Bilddaten gewonnenen Formen sind transparente PNG-Masken. Handschriftliche Buchstaben werden über feste IDs zugeordnet. Der optionale OCR-Import ist davon getrennt.
 * Für den freien Textimport liefert Android ab API 35 [PDF-Textinhalte](https://developer.android.com/develop/ui/views/layout/pdf/pdf-viewer). Auf früheren Versionen nutzt die App PDFTextStripper mit Positionssortierung. [PdfBox-Android 2.0.27.0](https://github.com/TomRoush/PdfBox-Android/releases/tag/v2.0.27.0) ist ein älterer [Apache-2.0-Port](https://github.com/TomRoush/PdfBox-Android/blob/master/LICENSE.txt). Der Parser läuft im separaten isolierten Dienst mit lesendem Dateideskriptor, limitiertem Rückgabepaket und 20 s Wartezeit. Der optionale JP2-Decoder wird nicht benötigt. Android rendert die Seiten im App-Prozess. Vor Veröffentlichung [Upstream-Sicherheit](https://pdfbox.apache.org/security.html), Port-Wartung, Android-Patchstand, Drittanbieterhinweise und Alternativen erneut prüfen. Ein Time-out begrenzt die Wartezeit des Clients. Für nicht vertrauenswürdige PDFs bleibt eine vollständige Prozessisolation des Renderers offen.
 * HandwritingProfileStore migriert gültige v1-JSON-Dateien aus files/handwriting/profiles. Room 1 → 2 ergänzt ProfileHead. Unveränderliche Revisionen mit Strichen und Base64-PNGs liegen in versions. Eine neue Datei wird synchronisiert und umbenannt, danach publiziert eine Room-Transaktion den Kopf. Beim nächsten Start bleiben aktuelle und von Dokumenten referenzierte Revisionen erhalten. Profil löschen entfernt auch frühere Revisionen. Zugehörige Dokumente brauchen dann eine neue Schriftwahl. Kein Cloud-Backup. Die App verwendet privaten Speicher ohne eigene zusätzliche Verschlüsselung.
-* DocumentContent hält Ursprungstext, Revision, Seed, Gestaltung und Fallback. Paper.kt erzeugt gemeinsame Zeichenpositionen. PaperPainter rendert das gleiche Layout am Bildschirm und in PdfDocument. Die Variantenwahl hängt von Seed, Absatzinhalt und Position ab. Bei aktiver Variation erhalten auch wiederholte Absätze eine eigene Folge. Der gespeicherte Wert naturalness beträgt standardmäßig 0,8 für neue Dokumente und 0 für alte. Die Formelseite ist Beta. Sehr breite Formeln und komplexes Shaping sind offen.
+* DocumentContent hält Ursprungstext, Revision, Seed, Gestaltung und Fallback. Paper.kt erzeugt gemeinsame Zeichenpositionen. PaperPainter rendert das gleiche Layout am Bildschirm und in PdfDocument. Die Variantenwahl hängt vom Seed, dem Absatz oder der PDF-Seite und der Zeichenposition ab. Bei aktiver Variation erhalten auch wiederholte Absätze eine eigene Folge. Der gespeicherte Wert naturalness beträgt standardmäßig 0,8 für neue Dokumente und 0 für alte. Die Formelseite ist Beta. Sehr breite Formeln und komplexes Shaping sind offen.
+* Bereinigte Seiten und unveränderte Ausnahmeseiten liegen in `files/layers/<Dokument-ID>.pdf` mit einem Limit von 32 MiB. Der Entwurf enthält die ID und den Status jeder Seite. Löschen des Dokuments entfernt die Kopie. Beim Start entfernt die App verwaiste Dateien. Die Zusatzfelder in Dokument- und Profil-JSON haben kompatible Vorgaben. Das Room-Schema bleibt unverändert.
 * Exporte entstehen vollständig im privaten Cache vor dem Speicher-Dialog. Die letzte Kopie lässt sich nicht bei jedem externen Dateianbieter atomar durchführen. Geteilte PDFs erhalten temporäre Leserechte. Die App räumt alte Exporte nach 24 Stunden beim nächsten Start auf. Ein Zielanbieter kann synchronisieren, wenn die Person ihn auswählt.
 
 ## Nachweise
+
+Im Projektstamm erzeugt `python verification/layer_fixtures.py` mit PyMuPDF die Ebenen-Eingabe und synthetische Android-Assets. `verification/Ebenen-Ausgabe.pdf` wurde über den Android-Dateidialog gespeichert. `python verification/check.py` vergleicht Seitenmaße, Drehung, Ausschnitt, Bildinhalte und Positionen, Vektoren, Tabellenbereiche, Textentfernung und die gerenderten unveränderten Seiten. Der Test liest gespeicherte Beispiele und die letzten Gradle-Berichte. Vorher den Standard-Build samt Tests ausführen.
+
+Für den separaten OCR-Test im Verzeichnis android beim ersten Aufruf den Download der Bibliothek zulassen. Nach dem Auflösen der Abhängigkeiten ist der Test mit `--offline` möglich. Den Test-AVD vor dem ersten Start der App in den Flugmodus versetzen.
+
+```powershell
+.\gradlew.bat connectedDebugAndroidTest -PHW_OCR=true '-Pandroid.testInstrumentationRunnerArguments.class=com.handscript.app.ScanTest'
+```
 
 Die Dateien Layout-Eingabe.pdf und Layout-Ausgabe.pdf verwenden zwei unterschiedliche Papierformate. Das Android-Beispiel wurde mit dem synthetischen Profil aus Demo.pdf über den Systemdialog gespeichert. Mit PyMuPDF erzeugt `python verification/layout_fixtures.py` die Eingabe und die Testdateien für gedrehte und beschnittene Seiten. `python verification/check.py` vergleicht die Größen und Ursprünge aller 653 Zeichen anhand der Transformationen der ausgegebenen Masken. Die Messung gilt für diese Testdateien. Ein optisch identischer Umriss oder eine Garantie für andere PDF-Ersteller lässt sich daraus nicht ableiten.
 

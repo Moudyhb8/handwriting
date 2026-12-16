@@ -59,6 +59,24 @@ class PdfInput(private val context: Context, private val available: (File)->Long
         } finally { file.delete() }
     }
 
+    suspend fun layered(uri: Uri, id: String, progress: (Int,Int)->Unit): Pair<TextLayout,List<String>> =
+        open(uri) { file,pdf ->
+            val saved=layerFile(context,id)
+            val temp=File.createTempFile("layer_",".part",saved.parentFile)
+            try {
+                progress(0,pdf.pageCount)
+                val data=PdfWorker.read(context,file,PdfWorker.LAYERS,temp)
+                val layout=TextLayout.unpack(requireNotNull(data.getByteArray("layout")))
+                val kinds=requireNotNull(data.getStringArrayList("pages"))
+                require(layout.pages.size==pdf.pageCount && kinds.size==pdf.pageCount)
+                require(temp.length() in 1..32L*1024*1024)
+                currentCoroutineContext().ensureActive()
+                check(!saved.exists() && temp.renameTo(saved))
+                progress(pdf.pageCount,pdf.pageCount)
+                layout to kinds
+            } finally { temp.delete() }
+        }
+
     suspend fun positioned(uri: Uri, progress: (Int,Int)->Unit): TextLayout = open(uri) { file,pdf ->
         progress(0,pdf.pageCount)
         val data=PdfWorker.read(context,file,PdfWorker.POSITIONS)
@@ -195,4 +213,9 @@ fun Ink.glyph(ch: Char,version: Int=1): Glyph {
     }
     return Glyph(Glyph.idFor(ch),ch.code,emptyList(),BoundingBox(0f,0f,w,h),base,w,h,w+9f,4f,5f,
         variantId=UUID.randomUUID().toString(),maskPng=encoded,form="mask",source="sheet-v$version")
+}
+
+fun layerFile(context: Context,id: String): File {
+    require(UUID.fromString(id).toString()==id)
+    return File(File(context.filesDir,"layers").apply { mkdirs() },"$id.pdf")
 }

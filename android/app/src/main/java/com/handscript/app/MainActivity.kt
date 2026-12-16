@@ -16,11 +16,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    private val account: AccountModel by viewModels()
     private val vm: StudioModel by viewModels()
     private val received = MutableStateFlow<Intent?>(null)
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         received.value=intent
+    }
+    override fun onStart() {
+        super.onStart()
+        account.checkSession()
     }
     override fun onStop() {
         vm.flush()
@@ -40,7 +45,7 @@ class MainActivity : ComponentActivity() {
                 Surface(color=MaterialTheme.colorScheme.background) {
                     when {
                         failed -> Text(tr("Speicher prüfen und neu starten.","Check storage and restart."))
-                        ready -> Studio(vm,received)
+                        ready -> Studio(vm,received,account)
                         else -> Box(Modifier.fillMaxSize(),contentAlignment=Alignment.Center) { CircularProgressIndicator() }
                     }
                 }

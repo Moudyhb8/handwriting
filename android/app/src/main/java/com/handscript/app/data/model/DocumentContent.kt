@@ -31,6 +31,10 @@ data class DocumentContent(
     val pageBackground: String = "LINED",
     val pageSize: String = "A4",
     val originalLayout: String? = null,
+    val layerId: String? = null,
+    val pageKinds: List<String> = emptyList(),
+    val renderVersion: Int = 1,
+    val originalScale: Float = 1f,
     val notes: String = "",
 ) {
     fun toJson(json: Json = defaultJson): String = json.encodeToString(this)

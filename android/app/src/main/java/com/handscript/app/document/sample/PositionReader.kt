@@ -22,6 +22,15 @@ internal class PositionReader : PDFTextStripper() {
     private lateinit var sheets: List<SheetData>
     private val current get()=sheets[currentPageNo-1]
     private var remaining=55000
+    val issues=mutableMapOf<Int,String>()
+
+    override fun showGlyph(matrix: com.tom_roush.pdfbox.util.Matrix, font: com.tom_roush.pdfbox.pdmodel.font.PDFont,
+                           code: Int, unicode: String?, displacement: com.tom_roush.pdfbox.util.Vector) {
+        if (unicode.isNullOrEmpty() || unicode.any { it=='\ufffd' || it=='\u0000' || Character.getType(it)==Character.PRIVATE_USE.toInt() })
+            issues[currentPageNo-1]="unicode"
+        if (font.isVertical) issues[currentPageNo-1]="vertical"
+        super.showGlyph(matrix,font,code,unicode,displacement)
+    }
 
     fun extract(doc: PDDocument): TextLayout {
         sheets=doc.pages.map { SheetData(it) }
@@ -32,6 +41,7 @@ internal class PositionReader : PDFTextStripper() {
 
     override fun processTextPosition(text: TextPosition) {
         val mode=graphicsState.textState.renderingMode
+        if (mode.isClip || (!mode.isFill && !mode.isStroke)) issues[currentPageNo-1]="clip"
         if (!mode.isFill && !mode.isStroke) return
         remaining-=text.unicode.length
         require(remaining>=0)

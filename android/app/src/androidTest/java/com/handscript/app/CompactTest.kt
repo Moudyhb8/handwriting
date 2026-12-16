@@ -39,6 +39,39 @@ class CompactTest {
         }
     }
 
+    private suspend fun compareExports(profile: HandwritingProfile) {
+        val s="s".repeat(32)
+        val free=DocumentContent(body=s,renderVersion=2,sizePt=20f,naturalness=.8f)
+        val anchors=s.indices.map { Anchor(it,20f+it*14,60f,18f,14f,0f,.72f) }
+        val layout=TextLayout(listOf(TextPage(500f,180f,s,anchors)))
+        val fixed=free.copy(originalLayout=java.util.Base64.getEncoder().encodeToString(layout.pack()))
+        suspend fun rendered(d:DocumentContent):Bitmap {
+            val paper=preparePaper(d,profile)
+            val letters=paper.pages.single().letters
+            assertEquals(32,letters.size)
+            assertEquals(profile.variantsFor('s').size,letters.map { it.glyph!!.variantId }.distinct().size)
+            val file=PaperPainter(paper).export(dir) { _,_-> }
+            try {
+                return input.open(uri(file)) { _,pdf ->
+                    pdf.openPage(0).use { page ->
+                        Bitmap.createBitmap(page.width,page.height,Bitmap.Config.ARGB_8888).also {
+                            it.eraseColor(Color.WHITE)
+                            page.render(it,null,null,1)
+                        }
+                    }
+                }
+            } finally { file.delete() }
+        }
+        for (d in listOf(free,fixed)) {
+            val first=rendered(d)
+            val second=rendered(DocumentContent.fromJson(d.toJson()))
+            val changed=rendered(d.copy(seed=97L))
+            assertTrue(first.sameAs(second))
+            assertFalse(first.sameAs(changed))
+            listOf(first,second,changed).forEach { it.recycle() }
+        }
+    }
+
     @Test fun demo() = runBlocking {
         val file=File(dir,"Demo.pdf")
         val font=Typeface.createFromAsset(context.assets,"fonts/caveat.ttf")
@@ -61,6 +94,8 @@ class CompactTest {
         assertTrue("missing "+paper.missing,paper.missing.isEmpty())
         val result=PaperPainter(paper).export(dir) { _,_-> }
         result.copyTo(File(dir,"Varianten.pdf"),true)
+        compareExports(p)
+        compareExports(HandwritingProfile.create("Single").withGlyph(p.variantsFor('s').first()))
         Unit
     }
 }

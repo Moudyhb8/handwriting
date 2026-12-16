@@ -8,10 +8,10 @@ import com.handscript.app.math.parser.LatexMathParser
 import java.text.Normalizer
 
 
-data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null)
-data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null)
+data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null)
+data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList())
 data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
-                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false) {
+                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null) {
     fun dimensions(index: Int): PageConfig = pages[index].source?.let {
         config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
     } ?: config
@@ -19,30 +19,43 @@ data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val 
 
 private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: TextLayout): Paper {
     require(doc.body==layout.body)
+    if (doc.layerId!=null) require(doc.pageKinds.size==layout.pages.size)
     val missing=linkedSetOf<String>()
     val style=NaturalWriting(profile,doc.naturalness)
+    val forms=if (doc.renderVersion>=2) WordForms(layout.body,profile.language) else null
+    var offset=0
     val pages=layout.pages.mapIndexed { index,page ->
+        val pageStart=offset
+        offset+=page.text.length+2 // TextLayout joins pages with a blank line.
+        if (doc.layerId!=null && doc.pageKinds[index] !in listOf("text","mixed"))
+            return@mapIndexed PaperPage(emptyList(),source=page,originalPage=index)
         style.startParagraph()
         val key=doc.seed xor (index.toLong() shl 32)
+        var word=0
         val letters=page.anchors.map { a ->
             val value=String(Character.toChars(page.text.codePointAt(a.offset)))
-            val options=if(value.length==1) profile.variantsFor(value[0]) else emptyList()
+            when (forms?.context(pageStart+a.offset)) { "sentence","start" -> word=a.offset }
+            val base=if(value.length==1) profile.variantsFor(value[0]) else emptyList()
+            val options=forms?.variants(base,pageStart+a.offset) ?: base
             val glyph=when {
                 options.isEmpty() -> { missing+=value; null }
                 options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
                 else -> style.select(options,key,a.offset)
             }
-            // Keep each baseline origin and size fixed even if the personal style uses jitter.
+            // Keep legacy placement intact. New documents apply a reduced pose before fitting.
             val pose=if(glyph==null) Pose() else {
-                val sampled=style.pose(glyph.char,key,index,a.offset)
-                Pose(width=sampled.width,shear=sampled.shear)
+                val sampled=style.pose(glyph.char,key,if(forms==null) index else word,a.offset)
+                if (forms==null) Pose(width=sampled.width,shear=sampled.shear)
+                else sampled.copy(height=1f+(sampled.height-1f)*.35f,shift=sampled.shift*.3f,
+                    degrees=0f,shear=sampled.shear*.6f,spacing=sampled.spacing*.5f)
             }
             Letter(value,a.x,a.y,a.advance,glyph,pose,a)
         }
-        PaperPage(letters,source=page)
+        val placed=PaperPage(letters,source=page,originalPage=index)
+        if(forms==null) placed else fitRuns(placed,doc.originalScale)
     }
     val first=layout.pages.first()
-    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile)
+    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId)
 }
 
 /** Points throughout. Glyph coordinates use the engine's 100-unit em. */
@@ -89,8 +102,12 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     val widths = mutableMapOf<String,Float>()
     val text = Normalizer.normalize(doc.body.replace("\r\n","\n").replace('\r','\n'),Normalizer.Form.NFC)
     require(text.length <= 50000)
+    val forms=if(doc.renderVersion>=2) WordForms(text,profile.language) else null
+    var lineStart=0
     val tokens = Regex("\\s+|\\S+")
     text.split('\n').forEachIndexed { index, paragraph ->
+        val paragraphStart=lineStart
+        lineStart+=paragraph.length+1
         if (cards && paragraph.isBlank()) {
             if (line.isNotEmpty() && line.last().baseline==y && x>left()) nextArea()
             return@forEachIndexed
@@ -100,7 +117,7 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         val occurrence=occurrences[paragraph] ?: 0
         occurrences[paragraph]=occurrence+1
         val key = doc.seed xor (paragraph.hashCode().toLong() shl 16) xor
-            (if (doc.naturalness>0) occurrence.toLong()*0x482c01bL else 0L)
+            (if (doc.naturalness>0 || forms!=null) occurrence.toLong()*0x482c01bL else 0L)
         for (token in tokens.findAll(paragraph)) {
             if (token.value.first().isWhitespace()) {
                 for (space in token.value) x += if (space=='\t') size*1.6f else size*.43f
@@ -112,7 +129,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             while (pos < token.value.length) {
                 val cp = token.value.codePointAt(pos)
                 val value = String(Character.toChars(cp))
-                val options = if (value.length==1) profile.variantsFor(value[0]) else emptyList()
+                val base = if (value.length==1) profile.variantsFor(value[0]) else emptyList()
+                val options=forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
                 val glyph = when {
                     options.isEmpty() -> null
                     options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()

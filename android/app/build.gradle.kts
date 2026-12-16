@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -5,6 +7,21 @@ plugins {
     id("org.jetbrains.kotlin.plugin.serialization")
     id("com.google.dagger.hilt.android")
     id("com.google.devtools.ksp")
+}
+
+val ocrEnabled = providers.gradleProperty("HW_OCR").orNull == "true"
+val authEnabled = providers.gradleProperty("HW_AUTH").orNull == "true"
+val authUrl = if (authEnabled) providers.gradleProperty("SUPABASE_URL").orNull.orEmpty().trimEnd('/') else ""
+val publicKey = if (authEnabled) providers.gradleProperty("SUPABASE_ANON_KEY").orNull.orEmpty() else ""
+require(authUrl.isEmpty() || authUrl.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?"))) {
+    "SUPABASE_URL must be an HTTPS origin"
+}
+val anonJwt = publicKey.matches(Regex("[A-Za-z0-9_-]+[.][A-Za-z0-9_-]+[.][A-Za-z0-9_-]+")) && runCatching {
+    val claims = String(Base64.getUrlDecoder().decode(publicKey.split('.')[1]))
+    (groovy.json.JsonSlurper().parseText(claims) as Map<*, *>)["role"] == "anon"
+}.getOrDefault(false)
+require(publicKey.isEmpty() || publicKey.matches(Regex("sb_publishable_[a-zA-Z0-9_-]+")) || anonJwt) {
+    "Only a public Supabase publishable or anon key can be packaged"
 }
 
 android {
@@ -20,8 +37,8 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        buildConfigField("String", "SUPABASE_URL", "\"${project.findProperty("SUPABASE_URL") ?: ""}\"")
-        buildConfigField("String", "SUPABASE_ANON_KEY", "\"${project.findProperty("SUPABASE_ANON_KEY") ?: ""}\"")
+        buildConfigField("String", "SUPABASE_URL", "\"$authUrl\"")
+        buildConfigField("String", "SUPABASE_ANON_KEY", "\"$publicKey\"")
         buildConfigField("String", "REVENUECAT_API_KEY", "\"${project.findProperty("REVENUECAT_API_KEY") ?: ""}\"")
         buildConfigField("boolean", "USE_MOCK_AI", "true")
 
@@ -29,6 +46,10 @@ android {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
     }
+
+    sourceSets["main"].java.srcDir(if (ocrEnabled) "src/ocr/java" else "src/noOcr/java")
+    if (ocrEnabled) sourceSets["androidTest"].java.srcDir("src/ocrTest/java")
+    if (authEnabled) sourceSets["release"].manifest.srcFile("src/network/AndroidManifest.xml")
 
     buildTypes {
         debug {
@@ -44,7 +65,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("boolean", "USE_MOCK_AI", "false")
+            buildConfigField("boolean", "USE_MOCK_AI", "true")
         }
     }
 
@@ -76,6 +97,7 @@ android {
 }
 
 dependencies {
+    if (ocrEnabled) implementation("com.google.mlkit:text-recognition:16.0.1")
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)
     androidTestImplementation(composeBom)

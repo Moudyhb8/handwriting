@@ -77,7 +77,7 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
 
 @Suppress("DEPRECATION")
 @Composable
-fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Unit,legacy: ()->Unit) {
+fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Unit,account: ()->Unit,legacy: ()->Unit) {
     val context=LocalContext.current
     val keyguard=context.getSystemService(KeyguardManager::class.java)
     var name by rememberSaveable { mutableStateOf(startName) }
@@ -112,6 +112,7 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
                 if(request!=null) confirm.launch(request) else cancelled=true
             } else done(name.trim())
         }
+        Action(tr("Online-Konto","Online account"),false,true,onClick=account)
         if(!first) {
             TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
             Detail(tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",

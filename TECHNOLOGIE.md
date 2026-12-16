@@ -10,6 +10,12 @@
 4. Unter **Stil** lässt sich die Stärke ändern. In neuen Dokumenten steht sie auf 80 %. Bei 0 % bleiben Formen und Grundlinie unverändert. Mehrere echte Varianten dürfen weiterhin wechseln. Ältere Dokumente starten ohne zusätzliche Verformung. Die Quelldaten bleiben erhalten.
 5. Layout und Export greifen auf dieselbe Folge von Positionen und Transformationen zu. Der Dokumentwert für den Zufallsgenerator, Absatz, Wiederholung, Wortanfang und Zeichenposition sorgen für reproduzierbare Ergebnisse. Der Umbruch berücksichtigt die veränderten Breiten. Nach einer inhaltlichen Änderung kann der betroffene Absatz anders aussehen.
 
+## Wie erfolgt die Auswahl bei vorgegebenem PDF-Layout?
+
+Die aktuelle Version verwendet Seitenindex und Zeichenposition für die Auswahl. Die Satzanalyse berücksichtigt auch Text über Zeilen- und Seitengrenzen. Eine ausdrücklich als Wortende markierte Form hat dort Vorrang vor den gewöhnlichen Proben desselben Zeichens. Auf der Schreibfläche lassen sich auch Satzanfang, Wortanfang und Wortmitte markieren. Importierte Einzelproben bleiben ohne solche Angaben. **Varianten neu mischen** ändert den gespeicherten Zufallswert. Bei einer einzigen unveränderten Probe und ausgeschalteter Variation kann das Bild dabei gleich bleiben.
+
+Im Modus **Originalpositionen** nimmt der Renderer nur einen Teil der normalen Höhen-, Grundlinien- und Neigungsänderung vor. Die Zeichen folgen dem Winkel der Quelle. [Beispiel mit Tabelle](verification/Ebenen-Ausgabe.pdf) und [Grenzen der Einpassung](README.md#was-im-pdf-bleibt) zeigen das Verhalten bei wenig Platz.
+
 ## Wie stark darf sich die Form ändern?
 
 Für jeden mehrfach erfassten Buchstaben berechnet die App die mittlere absolute relative Abweichung seiner Breiten vom eigenen Mittelwert. Der mittlere Eintrag der sortierten Werte bestimmt die maximale Breitenänderung. Die Grenze liegt zwischen 2 und 6 %, ohne Mehrfachprobe bei 4,3 %. Diese Grenzen sind vorläufige Gestaltungsentscheidungen. Die reale Verteilung persönlicher Handschriften ist noch zu messen.

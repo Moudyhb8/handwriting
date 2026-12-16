@@ -29,6 +29,57 @@ class PositionTest {
         return anchors.singleOrNull { it.offset==offset } ?: error("Missing $value in $text")
     }
 
+    @Test fun keepBackground() = runBlocking {
+        val temp=File(dir,"layers.pdf")
+        instrumentation.context.assets.open(temp.name).use { src -> temp.outputStream().use { src.copyTo(it) } }
+        fun uri(f: File)=FileProvider.getUriForFile(context,context.packageName+".fileprovider",f)
+        val id=java.util.UUID.randomUUID().toString()
+        try {
+            val (layout,status)=input.layered(uri(temp),id) { _,_-> }
+            assertEquals(listOf("mixed","image","text","clip","form"),status)
+            val doc=DocumentContent(body=layout.body,originalLayout=Base64.getEncoder().encodeToString(layout.pack()),
+                layerId=id,pageKinds=status,pageCount=5)
+            val paper=preparePaper(DocumentContent.fromJson(doc.toJson()),HandwritingProfile.create("Test"))
+            val result=PaperPainter(paper,context).export(dir) { _,_-> }
+            val again=input.positioned(uri(result)) { _,_-> }
+            assertEquals(5,again.pages.size)
+            assertEquals(layout.pages[0].anchors.size,again.pages[0].anchors.size)
+            assertEquals(62f,again.pages[2].at("S").y,.05f)
+            assertEquals(332f,again.pages[2].at("S").x,.05f)
+            assertEquals(3,Regex("Form").findAll(again.pages.last().text).count())
+            input.open(uri(result)) { _,pdf ->
+                for(index in 0..1) pdf.openPage(index).use { page ->
+                    val b=android.graphics.Bitmap.createBitmap(480,610,android.graphics.Bitmap.Config.ARGB_8888)
+                    b.eraseColor(android.graphics.Color.WHITE)
+                    page.render(b,null,null,1)
+                    assertTrue(android.graphics.Color.red(b.getPixel(60,350))<100)
+                    assertTrue(android.graphics.Color.red(b.getPixel(70,20))<245)
+                    assertTrue((179..181).any { android.graphics.Color.red(b.getPixel(110,it))<200 })
+                }
+            }
+        } finally { layerFile(context,id).delete() }
+        Unit
+    }
+
+    @Test fun specialCases() = runBlocking {
+        val temp=File(dir,"special.pdf")
+        instrumentation.context.assets.open(temp.name).use { src -> temp.outputStream().use { src.copyTo(it) } }
+        val id=java.util.UUID.randomUUID().toString()
+        try {
+            val (layout,status)=input.layered(FileProvider.getUriForFile(context,context.packageName+".fileprovider",temp),id) { _,_-> }
+            assertEquals(listOf("text","unicode","image","text","text"),status)
+            val ligature=layout.pages.first()
+            assertEquals("fi",ligature.text)
+            val (f,i)=ligature.anchors
+            assertEquals(f.advance,i.advance,.001f)
+            assertEquals(f.x+f.advance,i.x,.001f)
+            assertTrue(f.advance>0)
+            assertEquals("So sieht es aus. So schreibe ich.",layout.pages[3].text)
+            assertEquals(248f,layout.pages[4].at("S").angle,.02f)
+        } finally { layerFile(context,id).delete() }
+        Unit
+    }
+
     @Test fun coordinates() = runBlocking {
         val layout=read("positions.pdf")
         val page=layout.pages.first()

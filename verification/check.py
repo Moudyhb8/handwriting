@@ -54,6 +54,45 @@ with pymupdf.open(root / "Layout-Eingabe.pdf") as src, pymupdf.open(root / "Layo
         print("Layout", count, "origins and sizes, max error in pt", round(max(errors), 6))
 
 
+assets = root.parent / "android/app/src/androidTest/assets"
+assert (assets / "layers.pdf").read_bytes() == (root / "Ebenen-Eingabe.pdf").read_bytes()
+with pymupdf.open(assets / "ocr.pdf") as scan:
+    assert not scan[0].get_text().strip() and len(scan[0].get_images()) == 1
+print("OCR fixture OK: image only")
+
+# Compare the real layered SAF export and synthetic source independently of PDFBox.
+def vectors(page):
+    return [{k: v for k, v in path.items() if k != "seqno"} for path in page.get_drawings()]
+
+
+with pymupdf.open(root / "Ebenen-Eingabe.pdf") as src, pymupdf.open(root / "Ebenen-Ausgabe.pdf") as dst:
+    assert len(src) == len(dst) == 5
+    assert len(vectors(src[0])) == 7
+    for i, (a, b) in enumerate(zip(src, dst)):
+        assert (a.mediabox, a.cropbox, a.rotation) == (b.mediabox, b.cropbox, b.rotation)
+        assert vectors(a) == vectors(b)
+        images = b.get_image_info(hashes=True)
+        for original in a.get_image_info(hashes=True):
+            assert sum((img["digest"], img["bbox"]) == (original["digest"], original["bbox"])
+                       for img in images) == 1
+        if i in (1, 3, 4):
+            assert a.get_pixmap().samples == b.get_pixmap().samples
+            assert a.get_text() == b.get_text()
+            continue
+        assert a.get_text().strip() and not b.get_text().strip()
+        assert len(images) == (66 if i == 0 else 4)
+        if i == 2:
+            assert b.rotation == 90 and b.cropbox != b.mediabox
+            word = pymupdf.Rect(a.get_text("words")[0][:4])
+            assert all(word.contains(pymupdf.Rect(img["bbox"])) for img in images)
+            assert all(abs(img["bbox"][3] - 88) < .15 for img in images)
+        else:
+            for x0, y0, x1, y1 in (img["bbox"] for img in images if 180 < img["bbox"][1] < 260):
+                assert 38 <= x0 < x1 <= 442 and (x1 <= 250 or x0 >= 250)
+                assert y1 <= 220 or 220 <= y0 < y1 <= 260
+print("Layered export OK: 5 pages, image digests, vectors, table, rotated crop, text removal and original pages")
+
+
 class Gallery(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -80,7 +119,7 @@ class Gallery(HTMLParser):
 
 gallery = Gallery()
 gallery.feed((root.parent / "Bilder_APP/index.html").read_text(encoding="utf-8"))
-assert len(gallery.images) == 28 and len(gallery.pages) == 8
+assert len(gallery.images) == 38 and len(gallery.pages) == 10
 print("Gallery OK", len(gallery.images), "unique PNGs,", len(gallery.pages), "PDF links")
 
 for reports in ("test-results/testDebugUnitTest", "outputs/androidTest-results/connected/debug"):

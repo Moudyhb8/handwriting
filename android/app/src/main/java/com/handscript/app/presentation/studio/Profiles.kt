@@ -198,6 +198,7 @@ fun Capture(vm: StudioModel,ch: Char,profile: HandwritingProfile?,done: (Handwri
     val recorder=remember(ch) { StrokeRecorder() }
     val strokes by recorder.strokes.collectAsState()
     val count=profile?.variantsFor(ch)?.size ?: 0
+    var form by rememberSaveable(ch) { mutableStateOf("") }
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Text("„$ch“",style=MaterialTheme.typography.displayLarge)
         Text(tr("Mit Finger oder Stift schreiben. Varianten","Use a finger or stylus. Variants")+" $count / 5")
@@ -206,12 +207,18 @@ fun Capture(vm: StudioModel,ch: Char,profile: HandwritingProfile?,done: (Handwri
             TextButton({recorder.undoLastStroke()}) { Text(tr("Rückgängig","Undo")) }
             TextButton({recorder.clear()}) { Text(tr("Leeren","Clear")) }
         }
+        if(ch.isLetter()) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
+            listOf("" to "Standard","sentence" to tr("Satzanfang","Sentence start"),"start" to tr("Wortanfang","Word start"),
+                "middle" to tr("Wortmitte","Middle"),"end" to tr("Wortende","End")).forEach { (key,title) ->
+                FilterChip(form==key,{form=key},{Text(title)})
+            }
+        }
         Action(if (count>=5) tr("Älteste Variante ersetzen","Replace oldest variant") else tr("Zeichen speichern","Save character"),
             true,strokes.isNotEmpty() && profile!=null) {
             val p=profile ?: return@Action
             val data=recorder.snapshot()
             if (data.isEmpty()) return@Action
-            val glyph=GlyphNormalizer().normalize(ch,data)
+            val glyph=GlyphNormalizer().normalize(ch,data).copy(wordForm=form)
             val old=p.variantsFor(ch).minByOrNull { it.createdAtEpochMs }
             val base=if (count>=5 && old!=null) p.removeVariant(old.characterId,old.variantId) else p
             vm.saveProfile(base.withGlyph(glyph)) { vm.store.activeProfile()?.let(done) }

@@ -43,7 +43,7 @@ class SettingsViewModel @Inject constructor(
 
     fun deleteLocalData() {
         viewModelScope.launch {
-            authRepository.deleteLocalAccountData()
+            authRepository.signOut()
             _status.value = "Local session cleared"
         }
     }

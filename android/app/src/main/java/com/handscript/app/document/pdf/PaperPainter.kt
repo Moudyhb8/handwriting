@@ -1,6 +1,9 @@
 package com.handscript.app.document.pdf
 
 import android.graphics.*
+import android.content.Context
+import com.handscript.app.document.sample.PdfWorker
+import com.handscript.app.document.sample.layerFile
 import android.graphics.pdf.PdfDocument
 import android.util.Base64
 import com.handscript.app.data.model.DocumentContent
@@ -20,7 +23,7 @@ fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     }
 }
 
-class PaperPainter(private val paper: Paper) {
+class PaperPainter(private val paper: Paper, private val context: Context?=null) {
     private val cache = mutableMapOf<String,Bitmap>()
     private val ink = 0xff1b2426.toInt()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
@@ -49,13 +52,14 @@ class PaperPainter(private val paper: Paper) {
         else glyph.strokes.forEach { stroke(c,it,5.6f) }
     }
 
-    fun draw(c: Canvas,index: Int) {
+    fun draw(c: Canvas,index: Int,background: Bitmap?=null) {
         val page = paper.pages[index]
         val cfg = paper.dimensions(index)
         val m = cfg.marginTopPt
         val xEnd = cfg.pageWidthPt-m
         val yEnd = cfg.pageHeightPt-m
-        c.drawColor(if (page.source!=null) Color.WHITE else 0xfffffefa.toInt())
+        if (paper.layerId==null) c.drawColor(if (page.source!=null) Color.WHITE else 0xfffffefa.toInt())
+        else if(background!=null) c.drawBitmap(background,null,RectF(0f,0f,cfg.pageWidthPt,cfg.pageHeightPt),paint)
         paint.color = 0xffccdcdf.toInt()
         paint.strokeWidth = .48f
         val step = if (cfg.background==PageBackground.LINED) paper.pitch else paper.pitch/2
@@ -104,7 +108,8 @@ class PaperPainter(private val paper: Paper) {
             val fixed=letter.anchor
             if (fixed!=null) {
                 c.save()
-                c.translate(fixed.x,fixed.y)
+                if (letter.fitted!=null && glyph!=null) c.translate(letter.x,letter.baseline)
+                else c.translate(fixed.x,fixed.y)
                 c.rotate(fixed.angle)
                 if (glyph==null) {
                     paint.textSize=fixed.pt
@@ -112,13 +117,13 @@ class PaperPainter(private val paper: Paper) {
                     if (natural>0f && fixed.advance>0f) c.scale(fixed.advance/natural,1f)
                     c.drawText(letter.value,0f,0f,paint)
                 } else {
-                    val height=fixed.pt*fixed.cap/100f
+                    val height=letter.fitted ?: (fixed.pt*fixed.cap/100f)
                     val width=height*letter.pose.width
                     // Use the source advance as the available width. Leave room for the pen.
-                    val fit=if(fixed.advance>0f) min(width,fixed.advance/glyph.advanceWidth.coerceAtLeast(1f)) else width
+                    val fit=if(letter.fitted!=null) width else if(fixed.advance>0f) min(width,fixed.advance/glyph.advanceWidth.coerceAtLeast(1f)) else width
                     c.skew(letter.pose.shear,0f)
-                    c.scale(fit,height)
-                    c.translate(glyph.leftBearing,-glyph.baseline)
+                    c.scale(fit,height*letter.pose.height)
+                    c.translate(if(letter.fitted!=null) 0f else glyph.leftBearing,-glyph.baseline)
                     drawGlyph(c,glyph)
                 }
                 c.restore()
@@ -157,6 +162,7 @@ class PaperPainter(private val paper: Paper) {
     }
 
     suspend fun export(directory: File,progress: (Int,Int)->Unit): File {
+        require(paper.pages.none { p -> p.fitNotes.any { it.overflow } })
         directory.mkdirs()
         val tmp = File.createTempFile("paper_",".part",directory)
         val pdf = PdfDocument()
@@ -179,7 +185,14 @@ class PaperPainter(private val paper: Paper) {
             tmp.outputStream().use { pdf.writeTo(it) }
             currentCoroutineContext().ensureActive()
             val output = File(directory,tmp.nameWithoutExtension+".pdf")
-            if (fractional) {
+            if (paper.layerId!=null) {
+                val ctx=requireNotNull(context)
+                try {
+                    PdfWorker.read(ctx,layerFile(ctx,paper.layerId),PdfWorker.COMBINE,output,tmp)
+                    currentCoroutineContext().ensureActive()
+                    check(output.length()>0)
+                } catch (e: Exception) { output.delete(); throw e }
+            } else if (fractional) {
                 // Android accepts integer points only. Trim the generated pages from the bottom
                 // and right, keeping the top-left origin and all original drawing coordinates.
                 try {

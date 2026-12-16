@@ -1,0 +1,25 @@
+// The only source of the target id is the verified Supabase Auth response.
+export async function removeAccount(request: Request, origin: string, key: string, send = fetch) {
+  const fail = (status: number) => Response.json({deleted: false}, {status})
+  if (request.method !== "POST") return fail(405)
+  const auth = request.headers.get("authorization")
+  if (!auth || !/^Bearer [^\s]+$/i.test(auth)) return fail(401)
+  if (!origin || !key) return fail(503)
+  const base = origin.replace(/\/$/, "") + "/auth/v1"
+  try {
+    const user = await send(base + "/user", {
+      headers: {apikey: key, Authorization: auth}, redirect: "error"
+    })
+    if (!user.ok) return fail(user.status >= 500 ? 503 : 401)
+    const {id} = await user.json()
+    if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return fail(401)
+    const result = await send(base + "/admin/users/" + id, {
+      method: "DELETE", redirect: "error",
+      headers: {apikey: key, Authorization: "Bearer " + key}
+    })
+    if (!result.ok) return fail(502)
+    return Response.json({deleted: true})
+  } catch {
+    return fail(503)
+  }
+}

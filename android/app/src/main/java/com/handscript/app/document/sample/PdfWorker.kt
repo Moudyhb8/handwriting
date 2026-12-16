@@ -13,7 +13,7 @@ import java.io.IOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-/** No app permissions or profile directory in this process. Only a read-only descriptor crosses in. */
+/** No app permissions or profile directory in this process. Only explicit input and private output descriptors cross in. */
 class PdfWorker : Service() {
     private val worker = HandlerThread("pdf").apply { start() }
     override fun onBind(intent: Intent): IBinder = Messenger(Handler(worker.looper) { msg ->
@@ -25,7 +25,24 @@ class PdfWorker : Service() {
                 PDDocument.load(stream).use { doc ->
                     require(!doc.isEncrypted && doc.numberOfPages in 1..50)
                     val output = Bundle()
-                    if (msg.what==POSITIONS) {
+                    if (msg.what==LAYERS || msg.what==COMBINE) {
+                        @Suppress("DEPRECATION")
+                        val out=requireNotNull(msg.data.getParcelable<ParcelFileDescriptor>("out"))
+                        ParcelFileDescriptor.AutoCloseOutputStream(out).use { target ->
+                            if (msg.what==LAYERS) {
+                                val reader=PositionReader()
+                                val layout=reader.extract(doc)
+                                output.putByteArray("layout",layout.pack())
+                                output.putStringArrayList("pages",PageLayers.prepare(doc,layout,reader.issues,target))
+                            } else {
+                                @Suppress("DEPRECATION")
+                                val ink=requireNotNull(msg.data.getParcelable<ParcelFileDescriptor>("ink"))
+                                ParcelFileDescriptor.AutoCloseInputStream(ink).use { input ->
+                                    PDDocument.load(input).use { PageLayers.combine(doc,it,target) }
+                                }
+                            }
+                        }
+                    } else if (msg.what==POSITIONS) {
                         output.putByteArray("layout",PositionReader().extract(doc).pack())
                     } else {
                         var remaining = 55000
@@ -90,7 +107,9 @@ class PdfWorker : Service() {
         const val TEXT = 1
         const val INK = 2
         const val POSITIONS = 3
-        suspend fun read(context: Context, file: File, mode: Int): Bundle = withContext(Dispatchers.Main) {
+        const val LAYERS=4
+        const val COMBINE=5
+        suspend fun read(context: Context, file: File, mode: Int, target: File?=null, overlay: File?=null): Bundle = withContext(Dispatchers.Main) {
             var bound = false
             lateinit var connection: ServiceConnection
             try {
@@ -102,14 +121,22 @@ class PdfWorker : Service() {
                             override fun onServiceConnected(name: ComponentName, binder: IBinder) {
                                 runCatching {
                                     ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY).use { fd ->
+                                        val write=ParcelFileDescriptor.MODE_WRITE_ONLY or ParcelFileDescriptor.MODE_TRUNCATE or ParcelFileDescriptor.MODE_CREATE
+                                        target?.let { ParcelFileDescriptor.open(it,write) }.use { out ->
+                                        overlay?.let { ParcelFileDescriptor.open(it,ParcelFileDescriptor.MODE_READ_ONLY) }.use { ink ->
                                         Messenger(binder).send(Message.obtain().apply {
                                             what = mode
-                                            data = Bundle().apply { putParcelable("file",fd) }
+                                            data = Bundle().apply {
+                                                putParcelable("file",fd)
+                                                if(out!=null) putParcelable("out",out)
+                                                if(ink!=null) putParcelable("ink",ink)
+                                            }
                                             replyTo = Messenger(Handler(Looper.getMainLooper()) {
                                                 if (it.what != 1) fail() else if (cont.isActive) cont.resume(it.data)
                                                 true
                                             })
                                         })
+                                        } }
                                     }
                                 }.onFailure { fail() }
                             }

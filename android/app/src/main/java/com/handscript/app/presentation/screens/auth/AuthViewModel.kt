@@ -35,6 +35,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = authRepository.signIn(email, password)) {
                 is AuthResult.Success -> _message.value = "Signed in as ${result.session.email}"
+                is AuthResult.Notice -> _message.value = result.message
                 is AuthResult.Error -> _message.value = result.message
             }
         }
@@ -44,6 +45,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = authRepository.register(email, password, displayName)) {
                 is AuthResult.Success -> _message.value = "Account created for ${result.session.email}"
+                is AuthResult.Notice -> _message.value = result.message
                 is AuthResult.Error -> _message.value = result.message
             }
         }
@@ -53,6 +55,7 @@ class AuthViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = authRepository.requestPasswordReset(email)) {
                 is AuthResult.Success -> _message.value = "Signed in"
+                is AuthResult.Notice -> _message.value = result.message
                 is AuthResult.Error -> _message.value = result.message
             }
         }

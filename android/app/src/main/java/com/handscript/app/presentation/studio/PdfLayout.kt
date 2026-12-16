@@ -26,7 +26,7 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import java.text.DecimalFormat
 
 @Composable
-fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->Unit) {
+fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->Unit, scan: ()->Unit) {
     ModalBottomSheet(onDismissRequest=close,containerColor=scheme.background) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp,0.dp,20.dp,28.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
@@ -39,8 +39,12 @@ fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->
                 Option(Icons.AutoMirrored.Outlined.Notes,tr("Text neu umbrechen","Reflow text"),
                     tr("Text bearbeiten und Papier frei wählen","Edit text and choose your own paper"),onClick=flow)
             }
-            Detail(tr("Beide Optionen übernehmen lesbaren PDF-Text. Bilder und Grafiken entfallen.",
-                "Both options use readable PDF text. Images and graphics are omitted."))
+            if (com.handscript.app.document.sample.ScanReader.available) Group {
+                Option(Icons.Outlined.DocumentScanner,tr("Scan lesen · Beta","Read scan · Beta"),
+                    tr("Offline-OCR für Deutsch und Englisch · bis 6 Seiten","Offline OCR for German and English · up to 6 pages"),onClick=scan)
+            }
+            Detail(tr("Originalpositionen behält Grafiken und speichert eine lokale Seitenkopie. Neu umbrechen übernimmt nur Text.",
+                "Original positions keeps graphics and a private page copy. Reflow imports text only."))
             Group {
                 Option(Icons.Outlined.Draw,tr("Goodnotes-Vorlage","Goodnotes sheet"),
                     tr("Ausgefüllte Schriftprobe importieren","Import handwriting samples"),onClick=sample)
@@ -75,7 +79,7 @@ fun LayoutInfo(vm: StudioModel,d: Draft,paper: Paper?,page: Int,select: (Int)->U
     if(current!=null) {
         val standardPage=remember(paper,page) {
             val part=paper.pages[page]
-            paper.copy(pages=listOf(part.copy(letters=part.letters.map { it.copy(glyph=null) })))
+            paper.copy(pages=listOf(part.copy(letters=part.letters.map { it.copy(glyph=null) },fitNotes=emptyList())))
         }
         val sizes=remember(current) { current.anchors.map { it.pt }.distinct().sorted() }
         Group {
@@ -100,6 +104,7 @@ fun LayoutInfo(vm: StudioModel,d: Draft,paper: Paper?,page: Int,select: (Int)->U
                 },fontSize=13.sp,color=accent,fontWeight=FontWeight.SemiBold)
             }
         }
+        doc.pageKinds.getOrNull(page)?.let { Detail(pageStatus(it)) }
         Action(if(wide) tr("Schrift wählen","Choose handwriting") else tr("Vorschau öffnen","Open preview"),true,
             icon=if(wide) Icons.Outlined.Draw else Icons.Outlined.Visibility,onClick=show)
         Group {
@@ -112,10 +117,20 @@ fun LayoutInfo(vm: StudioModel,d: Draft,paper: Paper?,page: Int,select: (Int)->U
                 }
             }
             Rule()
-            Option(Icons.Outlined.ContentCopy,tr("Bearbeitbare Kopie","Editable copy"),
+            if(doc.body.isNotBlank()) Option(Icons.Outlined.ContentCopy,tr("Bearbeitbare Kopie","Editable copy"),
                 tr("Text in einem neuen Dokument umbrechen","Reflow text in a new document")) {
                 vm.editableCopy(d)
             }
         }
     } else LinearProgressIndicator(Modifier.fillMaxWidth())
+}
+
+fun pageStatus(kind:String): String = when(kind) {
+    "mixed" -> tr("Text ersetzt · Bilder und Grafiken bleiben erhalten.","Text replaced · images and graphics retained.")
+    "text" -> tr("Text ersetzt · Grafiken und Konturen bleiben erhalten.","Text replaced · graphics and outlines retained.")
+    "image" -> tr("Bild, Konturen oder leere Seite · unverändert","Image, outlines or blank page · unchanged")
+    "form" -> tr("Eingebettetes Formular · ganze Seite unverändert","Embedded form · whole page unchanged")
+    "clip" -> tr("Schnittmaske oder unsichtbarer Text · unverändert","Clipping or hidden text · unchanged")
+    "unicode" -> tr("Zeichenzuordnung unsicher · unverändert","Uncertain character mapping · unchanged")
+    else -> tr("Komplexe Seite · unverändert","Complex page · unchanged")
 }

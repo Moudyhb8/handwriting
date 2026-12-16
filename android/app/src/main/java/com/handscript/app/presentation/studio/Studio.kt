@@ -34,7 +34,7 @@ import androidx.core.content.IntentCompat
 import com.handscript.app.presentation.navigation.Routes
 
 @Composable
-fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
+fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: AccountModel) {
     val nav=rememberNavController()
     val context=LocalContext.current
     val current by nav.currentBackStackEntryAsState()
@@ -50,12 +50,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
     fun go(page: String) { nav.navigate(page) { launchSingleTop=true } }
     fun back() {
         if (route=="studio-editor") vm.flush()
+        if (route=="scan") vm.scans.value=emptyList()
         if (route=="review") vm.review.value=emptyList()
         nav.popBackStack()
     }
     fun read(uri: Uri, mode: PdfMode) {
         vm.incoming.value=null
-        vm.read(uri,mode) { go(if (mode==PdfMode.SAMPLE) "review" else "studio-editor") }
+        vm.read(uri,mode) { go(when(mode) { PdfMode.SAMPLE -> "review"; PdfMode.SCAN -> "scan"; else -> "studio-editor" }) }
     }
     val template=rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         vm.finishSave(uri)
@@ -74,6 +75,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
     var screen by rememberSaveable { mutableStateOf(
         if (prefs.getBoolean("entered",false) || profile!=null || intent?.action==Intent.ACTION_SEND) "app" else "welcome"
     ) }
+    var showAccount by rememberSaveable { mutableStateOf(false) }
+    if (showAccount) Account(account) { showAccount=false }
     LaunchedEffect(intent,work,screen) {
         val i=intent ?: return@LaunchedEffect
         if (work!=null) return@LaunchedEffect
@@ -82,6 +85,12 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
             return@LaunchedEffect
         }
         received.value=null
+        if (i.action==Intent.ACTION_VIEW) {
+            i.data?.takeIf(account.auth::accepts)?.let {
+                showAccount=true
+                account.callback(it)
+            }
+        }
         if (i.action==Intent.ACTION_SEND) {
             when(i.type) {
                 "application/pdf" -> {
@@ -96,7 +105,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
         }
     }
     pdf?.let { uri ->
-        ImportOptions({vm.incoming.value=null},{read(uri,PdfMode.POSITIONED)},{read(uri,PdfMode.FLOW)},{read(uri,PdfMode.SAMPLE)})
+        ImportOptions({vm.incoming.value=null},{read(uri,PdfMode.POSITIONED)},{read(uri,PdfMode.FLOW)},{read(uri,PdfMode.SAMPLE)},{read(uri,PdfMode.SCAN)})
     }
     val copying=work?.label==tr("Datei schreiben","Writing file")
     if (work!=null) AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(work!!.label)},text={
@@ -123,7 +132,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
         "first","personal" -> {
             fun leave() {screen=if(screen=="first") "welcome" else "app"}
             BackHandler { leave() }
-            Personal(name,screen=="first",::leave,::enter) { screen="app";go("legacy") }
+            Personal(name,screen=="first",::leave,::enter,{showAccount=true}) { screen="app";go("legacy") }
             return
         }
     }
@@ -134,6 +143,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
                 RoundButton(Icons.Outlined.ChevronLeft,tr("Zurück","Back")) { back() }
                 Text(when(route) {
                     Routes.Handwriting -> tr("Handschrift","Handwriting")
+                    "scan" -> tr("Scan prüfen","Review scan")
                     "review" -> tr("Schrift prüfen","Review samples")
                     "studio-editor" -> tr("Dokument","Document")
                     Routes.Capture -> tr("Schreibfläche","Writing pad")
@@ -160,6 +170,17 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>) {
                 Profiles(vm,profile,all,
                     {go("sheets")},::collectSheet,
                     {go(Routes.capture(it))},{vm.new(); go("studio-editor")})
+            }
+            composable("scan") {
+                BackHandler { back() }
+                val pages by vm.scans.collectAsState()
+                if (pages.isEmpty()) {
+                    Detail(tr("Prüfung beendet. Scan erneut öffnen.","Review closed. Reopen scan."))
+                } else ScanReview(pages) { text ->
+                    vm.new(text)
+                    vm.scans.value=emptyList()
+                    nav.navigate("studio-editor") { popUpTo("scan") { inclusive=true } }
+                }
             }
             composable("review") {
                 BackHandler { back() }
