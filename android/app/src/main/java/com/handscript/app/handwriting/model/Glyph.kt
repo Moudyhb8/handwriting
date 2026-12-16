@@ -28,6 +28,7 @@ data class Glyph(
     val quality: String = "OK",
     val isFallback: Boolean = false,
     val createdAtEpochMs: Long = System.currentTimeMillis(),
+    val inkGrid: String = "",
 ) {
     val char: Char get() = unicode.toChar()
 

@@ -2,7 +2,7 @@
 
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
 
-[Schriftvergleich in beiden Modi](verification/Schriftvergleich.pdf) · [Frischer Android-Export](verification/Ebenen-Abnahme.pdf) · [Rundgang mit 38 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
+[Schriftvergleich in beiden Modi](verification/Schriftvergleich.pdf) · [Frischer Android-Export](verification/Ebenen-Abnahme.pdf) · [Rundgang mit 43 Screenshots](Bilder_APP/index.html) · [Technik und KI-Recherche](TECHNOLOGIE.md) · [Beispiel mit Mathe](verification/Mathe-Beispiel.pdf) · [Buchstabenvarianten](verification/Varianten.pdf)
 
 ## Erste Schritte
 
@@ -14,6 +14,21 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 ### Erst einmal ausprobieren
 
 Für den Probesatz **so sieht es aus** brauchst du nur die acht verschiedenen Buchstaben a, e, h, i, o, s, t und u. Schreibe das s auf Wunsch zusätzlich in die beiden Variantenfelder. Für einen Test ohne eigene Schriftprobe kannst du [Demo.pdf](verification/Demo.pdf) importieren. Sie enthält eine künstliche Beispielschrift. Der [zweite PDF-Viewer](verification/Android-PDF-Viewer.png) zeigt das exportierte Mathebeispiel.
+
+## Eigene Mitschrift ohne KI verwenden
+
+[PDF zum Ausprobieren](verification/Mitschrift-Demo.pdf) · [Android-Ausgabe](verification/Mitschrift-Ausgabe.pdf) · [Bilder der neuen Schritte](Bilder_APP/index.html#mitschrift)
+
+1. Öffne **Schrift einrichten → Aus Mitschrift lernen** oder wähle den gleichnamigen Eintrag über **PDF öffnen**. Nimm bis zu sechs Seiten deiner eigenen, möglichst waagerechten Notizen mit dunkler Tinte auf hellem Papier. In Goodnotes als PDF exportieren. Wenn bei bearbeitbaren Dateien Inhalte fehlen, den flachen Export versuchen. Das aktive Profil wird ergänzt. Ohne Profil entsteht beim ersten Speichern „Meine Mitschrift“.
+2. Prüfe jede Zeile. Mit dem Regler lässt sich der Ausschnitt auf ein Wort oder eine Verbindung eingrenzen. Tippe den sichtbaren Text mit Leerzeichen ab oder prüfe einen Vorschlag. Bei passender Zeilenzahl übernimmt die App vorhandenen PDF-Text als Vorschlag. Wiederholungen können anhand zuvor zugeordneter Formen erkannt werden. Einzelne Wörter dürfen bis zu 24 lateinische Buchstaben enthalten. Satzzeichen und Unterschriften auslassen.
+3. Die blauen Striche zeigen die Aufteilung an den größten Lücken. Vergleiche die Wortbilder mit ihren Beschriftungen. Für klar getrennte Buchstaben kannst du auch Einzelzeichen und die Folgen **sch, ch, ei, st** übernehmen. Bei durchgeschriebenen Wörtern bleibt die Tinte zusammen. Um eine durchgehende Verbindung separat zu speichern, wähle sie selbst aus und aktiviere **Auch innerhalb anderer Wörter verwenden**.
+4. **Auswahl ins Profil übernehmen** speichert die bestätigten Formen direkt. **Fertig** verlässt die Prüfung. Bis zu fünf unterschiedliche Varianten pro Eintrag und insgesamt 300 verschiedene Wörter und Verbindungen pro Profil. Zusätzliche oder gleiche Proben können entfallen. Unbestätigte Auswahl und Seitenbilder sind flüchtig.
+5. Unter **Wörter und Verbindungen** kannst du Wörter und beliebige eigene Buchstabenfolgen mit Finger oder Stift am Stück schreiben, ergänzen, ersetzen und löschen. **Stil → Wort korrigieren** schlägt häufige Wörter des Dokuments vor. Das Speichern verwendet die aktuelle Profilversion auch für dieses Dokument. Andere gespeicherte Dokumente behalten ihre bisherige Version.
+6. Bei Lücken bietet **Vorschau → Buchstaben annähern** für unterstützte deutsche und englische Buchstaben Ersatzformen an. Die App passt die mitgelieferte Schrift Caveat je nach verfügbaren Proben in Breite und Neigung an. Diese Formen werden im Profil gespeichert und in der Vorschau benannt. Eine eigene Einzelprobe ersetzt die Annäherung automatisch. Du kannst im Profil alle Ersatzformen entfernen.
+
+Beim Schreiben haben vollständige Wörter Vorrang. Dann folgt die längste passende Verbindung, zuletzt ein einzelnes Zeichen. Groß- und Kleinschreibung bleiben getrennt. Das gilt für freien Text und den Positionsmodus bei zusammenhängenden PDF-Ankern. Bei getrennter Platzierung, unterschiedlichen Grundlinien oder Schriftgrößen überspringt die App solche Verbindungen. Beim freien Umbruch werden zu breite Formen in kürzere Einheiten aufgelöst. Die separate Formelseite nutzt weiter einzelne Zeichen.
+
+Die Verarbeitung läuft lokal ohne Konto, KI oder OCR-Modell. Die automatische Zuordnung vergleicht Tintenverteilung und Proportionen. Bei unbekannten oder mehrdeutigen Formen braucht sie deine Beschriftung. Unruhige Hintergründe, kleine Punkte, schräg geschriebene oder überlappende Zeilen können die Trennung verfälschen. Bei vorhandenen PDF-Ink-Pfaden werden diese bevorzugt. Eine vollständige Schreibschrift entsteht nur dort, wo du zusammenhängende Formen hinterlegt hast.
 
 ## Schriftvarianten
 

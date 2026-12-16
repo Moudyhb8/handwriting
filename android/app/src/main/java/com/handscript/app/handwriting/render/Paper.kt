@@ -23,6 +23,8 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
     val missing=linkedSetOf<String>()
     val style=NaturalWriting(profile,doc.naturalness)
     val forms=if (doc.renderVersion>=2) WordForms(layout.body,profile.language) else null
+    val matcher=if(forms!=null && (profile.words.isNotEmpty() || profile.joins.isNotEmpty() ||
+        profile.approximations.isNotEmpty())) SequenceMatcher(profile) else null
     var offset=0
     val pages=layout.pages.mapIndexed { index,page ->
         val pageStart=offset
@@ -32,10 +34,10 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
         style.startParagraph()
         val key=doc.seed xor (index.toLong() shl 32)
         var word=0
-        val letters=page.anchors.map { a ->
-            val value=String(Character.toChars(page.text.codePointAt(a.offset)))
+        val groups=matcher?.groups(page) ?: page.anchors.map { it to String(Character.toChars(page.text.codePointAt(it.offset))) }
+        val letters=groups.map { (a,value) ->
             when (forms?.context(pageStart+a.offset)) { "sentence","start" -> word=a.offset }
-            val base=if(value.length==1) profile.variantsFor(value[0]) else emptyList()
+            val base=matcher?.options(page.text,a.offset,value) ?: if(value.length==1) profile.variantsFor(value[0]) else emptyList()
             val options=forms?.variants(base,pageStart+a.offset) ?: base
             val glyph=when {
                 options.isEmpty() -> { missing+=value; null }
@@ -103,6 +105,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     val text = Normalizer.normalize(doc.body.replace("\r\n","\n").replace('\r','\n'),Normalizer.Form.NFC)
     require(text.length <= 50000)
     val forms=if(doc.renderVersion>=2) WordForms(text,profile.language) else null
+    val matcher=if(forms!=null && (profile.words.isNotEmpty() || profile.joins.isNotEmpty() ||
+        profile.approximations.isNotEmpty())) SequenceMatcher(profile) else null
     var lineStart=0
     val tokens = Regex("\\s+|\\S+")
     text.split('\n').forEachIndexed { index, paragraph ->
@@ -128,8 +132,12 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             var pos = 0
             while (pos < token.value.length) {
                 val cp = token.value.codePointAt(pos)
-                val value = String(Character.toChars(cp))
-                val base = if (value.length==1) profile.variantsFor(value[0]) else emptyList()
+                val value = matcher?.match(token.value,pos) { n ->
+                    // Keep enough room for a complete form even in a narrow study card.
+                    val label=token.value.substring(pos,pos+n)
+                    matcher.options(token.value,pos,label).all { (it.advanceWidth*1.07f+7f)*size/100f<=right()-left() }
+                } ?: String(Character.toChars(cp))
+                val base = matcher?.options(token.value,pos,value) ?: if (value.length==1) profile.variantsFor(value[0]) else emptyList()
                 val options=forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
                 val glyph = when {
                     options.isEmpty() -> null

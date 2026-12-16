@@ -44,7 +44,7 @@ import com.handscript.app.presentation.components.StrokeCaptureCanvas
 
 @Composable
 fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,template: ()->Unit,
-             collect: ()->Unit,capture: (Char)->Unit,create: ()->Unit) {
+             collect: ()->Unit,capture: (Char)->Unit,create: ()->Unit,notes: ()->Unit,forms: ()->Unit) {
     var name by remember(p?.id,p?.revision) { mutableStateOf(p?.name.orEmpty()) }
     var remove by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
@@ -81,11 +81,24 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 }
             }
             Detail("${p.coveredCharacterCount()} "+tr("Zeichen","characters")+"   ·   ${p.glyphs.values.sumOf { it.size }} "+tr("Proben","samples"))
+            Detail("${p.words.size} "+tr("Wörter","words")+" · ${p.joins.size} "+tr("Verbindungen","connections"))
+            if(p.approximations.isNotEmpty()) {
+                Detail(tr("Ersatzformen · ","Estimates · ")+p.approximations.keys.joinToString(" "))
+                TextButton({ vm.saveProfile(p.copy(approximations=emptyMap())) {} }) {
+                    Text(tr("Ersatzformen entfernen","Remove estimates"))
+                }
+            }
             TestLine(p)
             Action(tr("Neues Dokument","New document"),true,icon=Icons.Outlined.Add,onClick=create)
         }
         SectionTitle(if (p==null) tr("So geht’s","Get started") else tr("Weitere Proben","More samples"))
         Group {
+            Option(Icons.Outlined.HistoryEdu,tr("Aus Mitschrift lernen","Learn from notes"),
+                tr("Eigene PDF · bis zu 6 Seiten","Your PDF · up to 6 pages"),onClick=notes)
+            Rule()
+            Option(Icons.Outlined.Gesture,tr("Wörter und Verbindungen","Words and connections"),
+                tr("Schreibschrift, etwa sch, ch, ei und st","Joined handwriting, e.g. sch, ch, ei and st"),onClick=forms)
+            Rule()
             Option(Icons.Outlined.GridView,tr("Schreibvorlagen","Writing sheets"),tr("Startblatt, Alphabet und Mathe","Starter, alphabet and math"),onClick=template)
             Rule()
             Option(Icons.Outlined.UploadFile,tr("PDF importieren","Import PDF"),tr("Aus Goodnotes oder Dateien","From Goodnotes or files"),onClick=collect)
@@ -126,10 +139,10 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
 fun TestLine(p: HandwritingProfile) {
     val initial=remember(p) {
         listOf("so sieht es aus","miagä?","√(9) + 2² = 7").firstOrNull { p.missingCharacters(it.toList()).isEmpty() }
-            ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
+            ?: p.example()
     }
     var text by remember(p.id,p.revision) { mutableStateOf(initial) }
-    val paper = remember(text,p) { preparePaper(DocumentContent(body=text,sizePt=30f,marginMm=9f,pageNumbers=false,naturalness=.8f),p) }
+    val paper = remember(text,p) { preparePaper(DocumentContent(body=text,renderVersion=2,sizePt=30f,marginMm=9f,pageNumbers=false,naturalness=.8f),p) }
     Group {
         TextField(text,{text=it.take(100)},modifier=Modifier.fillMaxWidth(),label={Text(tr("Probesatz","Try a sentence"))},
             singleLine=true,colors=TextFieldDefaults.colors(unfocusedContainerColor=scheme.surface,focusedContainerColor=scheme.surface,

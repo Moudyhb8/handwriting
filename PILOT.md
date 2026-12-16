@@ -2,6 +2,14 @@
 
 Stand 15.12.2026. Nur lokale Vorbereitung. Es gab keinen Pilot mit Menschen, keine Play-Anmeldung und keinen Upload. Synthetische Messwerte stehen in HANDWRITING_FORTSCHRITT.md.
 
+## Mitschriften ohne KI
+
+Mit drei eigens für den Test geschriebenen Seiten ohne persönliche Daten starten. „Ich schreibe heute“, „Ich schreibe schnell“ und „sch ch ei st“ mehrfach verwenden. Sowohl deutlich getrennte Buchstaben als auch zusammenhängende Wörter testen. Eine vierte Zeile für den späteren Vergleich auf Papier zurückhalten.
+
+- Dieselben Seiten bearbeitbar und flach aus Goodnotes exportieren. Pro Exportart ein frisches Profil nutzen. Gefundene Zeilen, falsche Trennungen, nötige Eingaben und korrekte Vorschläge getrennt zählen. Bei unbekannten Wörtern die Zuordnung vor dem Speichern kontrollieren.
+- Eine Verbindung und eine ganze Wortform übernehmen. Eine Wiederholung bestätigen und dann in einem neuen Text in beiden PDF-Modi prüfen. Anzahl der Ersatzformen vor und nach einer eigenen Probe notieren.
+- Über **Stil → Wort korrigieren** genau eine Form ersetzen. Nach Neustart das korrigierte Dokument und ein zuvor mit derselben Schrift gespeichertes zweites Dokument vergleichen. Nur das erste sollte die Korrektur zeigen. Erkennbarkeit am zurückgehaltenen Text getrennt nach echter Probe und Ersatzform beurteilen.
+
 ## Prüfplan für fünf bis zehn einwilligende Personen
 
 Vor Beginn Zweck, Aufbewahrung, Widerruf, lokale Löschung und freiwillige Teilnahme erklären. Keine Unterschriften, personenbezogenen Beispieltexte, Kontodaten oder privaten Notizen sammeln. Dokumente bleiben bei den Testenden. Nur Messwerte unter zufälliger Kennung nach Zustimmung erfassen. Einwilligung getrennt halten. Für die endgültige Blindquote zehn Personen erreichen.

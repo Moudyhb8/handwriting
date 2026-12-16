@@ -135,7 +135,7 @@ fun Tabs(labels: List<String>,active: Int,select: (Int)->Unit) {
 }
 
 @Composable
-fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->Unit,setup: ()->Unit) {
+fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->Unit,setup: ()->Unit,correct: ()->Unit) {
     val current by vm.draft.collectAsState()
     val d=current ?: return
     val preview by vm.preview.collectAsState()
@@ -174,7 +174,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                                 Option(Icons.Outlined.Tune,d.profile.name+"   ·   ${doc.sizePt.toInt()} pt",tr("Schrift und Papier","Writing and paper")) {tab=1}
                             }
                         }
-                    } else StyleControls(vm,d,profiles,setup)
+                    } else {
+                        Action(tr("Wort korrigieren","Correct a word"),icon=Icons.Outlined.Gesture,onClick=correct)
+                        StyleControls(vm,d,profiles,setup)
+                    }
                 }
             }
             if (tab==2 || wide) Column(Modifier.weight(1f).padding(horizontal=20.dp),
@@ -220,7 +223,20 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                             }
                         } else if (fixed) Detail(tr("Älteres Dokument ohne PDF-Hintergrund. Für Grafiken bitte neu importieren.",
                             "Legacy document without a background. Reimport to include graphics."))
+                        val estimates=remember(paper) {
+                            paper.pages.flatMap { it.letters }.filter { it.glyph?.source=="caveat-estimate" }.map { it.value }.distinct()
+                        }
+                        if(estimates.isNotEmpty()) Detail(tr("Angepasste Ersatzformen · ","Adjusted estimates · ")+estimates.joinToString(" "))
                         if (fallback.isNotEmpty()) {
+                            val possible=LetterDrafts.eligible(fallback)
+                            if(possible.isNotEmpty() && doc.renderVersion>=2 && d.profile in profiles &&
+                                (d.profile.glyphs.isNotEmpty() || d.profile.words.isNotEmpty() || d.profile.joins.isNotEmpty())) {
+                                Detail(tr("Caveat an deine Proportionen anpassen und als Ersatz im Profil speichern. Eigene Proben haben Vorrang.",
+                                    "Fit Caveat to your proportions and save estimates in your profile. Your samples take priority."))
+                                Action(tr("Buchstaben annähern","Estimate letters")+" · "+possible.joinToString("",limit=12)) {
+                                    vm.approximate(d,fallback)
+                                }
+                            }
                             Detail(tr("Fehlende Zeichen","Missing characters")+" · "+fallback.joinToString(" ",limit=80))
                             val next=fallback.firstOrNull { it.length==1 }
                             if (next!=null) Action(tr("Jetzt schreiben","Write now")+" · $next") { capture(next.first()) }
@@ -301,7 +317,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
     val preview=remember(p,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
         val sample=listOf("so sieht es aus  sss","miagä?","√(9) + 2² = 7").firstOrNull {
             p.missingCharacters(it.toList()).isEmpty()
-        } ?: if(p==standard) tr("Meine Notizen","My notes") else p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
+        } ?: if(p==standard) tr("Meine Notizen","My notes") else p.example()
         preparePaper(DocumentContent(body=sample,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
             pageNumbers=false,pageBackground=doc.pageBackground,naturalness=doc.naturalness),p)
     }

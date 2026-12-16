@@ -50,18 +50,20 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     fun go(page: String) { nav.navigate(page) { launchSingleTop=true } }
     fun back() {
         if (route=="studio-editor") vm.flush()
+        if (route=="notes") vm.notes.value=emptyList()
         if (route=="scan") vm.scans.value=emptyList()
         if (route=="review") vm.review.value=emptyList()
         nav.popBackStack()
     }
     fun read(uri: Uri, mode: PdfMode) {
         vm.incoming.value=null
-        vm.read(uri,mode) { go(when(mode) { PdfMode.SAMPLE -> "review"; PdfMode.SCAN -> "scan"; else -> "studio-editor" }) }
+        vm.read(uri,mode) { go(when(mode) { PdfMode.NOTES -> "notes"; PdfMode.SAMPLE -> "review"; PdfMode.SCAN -> "scan"; else -> "studio-editor" }) }
     }
     val template=rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
         vm.finishSave(uri)
     }
     val collect=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.SAMPLE) } }
+    val notebook=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.NOTES) } }
     val typed=rememberLauncherForActivityResult(OpenDocument()) { it?.let { vm.incoming.value=it } }
     LaunchedEffect(Unit) { vm.restore() }
     LaunchedEffect(msg) {
@@ -105,7 +107,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     pdf?.let { uri ->
-        ImportOptions({vm.incoming.value=null},{read(uri,PdfMode.POSITIONED)},{read(uri,PdfMode.FLOW)},{read(uri,PdfMode.SAMPLE)},{read(uri,PdfMode.SCAN)})
+        ImportOptions({vm.incoming.value=null},{read(uri,PdfMode.POSITIONED)},{read(uri,PdfMode.FLOW)},{read(uri,PdfMode.SAMPLE)},{read(uri,PdfMode.SCAN)},{read(uri,PdfMode.NOTES)})
     }
     val copying=work?.label==tr("Datei schreiben","Writing file")
     if (work!=null) AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(work!!.label)},text={
@@ -143,6 +145,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                 RoundButton(Icons.Outlined.ChevronLeft,tr("Zurück","Back")) { back() }
                 Text(when(route) {
                     Routes.Handwriting -> tr("Handschrift","Handwriting")
+                    "notes" -> tr("Mitschrift prüfen","Review notes")
+                    "correct","forms" -> tr("Wortformen","Word forms")
                     "scan" -> tr("Scan prüfen","Review scan")
                     "review" -> tr("Schrift prüfen","Review samples")
                     "studio-editor" -> tr("Dokument","Document")
@@ -169,7 +173,22 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             composable(Routes.Handwriting) {
                 Profiles(vm,profile,all,
                     {go("sheets")},::collectSheet,
-                    {go(Routes.capture(it))},{vm.new(); go("studio-editor")})
+                    {go(Routes.capture(it))},{vm.new(); go("studio-editor")},
+                    { notebook.launch(arrayOf("application/pdf")) },{go("forms")})
+            }
+            composable("notes") {
+                BackHandler { back() }
+                val lines by vm.notes.collectAsState()
+                if(lines.isEmpty()) Detail(tr("PDF erneut öffnen.","Reopen the PDF."))
+                else NoteReview(vm,lines,profile) {
+                    vm.notes.value=emptyList()
+                    nav.navigate(Routes.Handwriting) { popUpTo(Routes.Home); launchSingleTop=true }
+                }
+            }
+            composable("forms") { WordLibrary(vm,profile,null) { back() } }
+            composable("correct") {
+                val draft by vm.draft.collectAsState()
+                draft?.let { d -> WordLibrary(vm,all.find { it.id==d.profile.id },d) { back() } }
             }
             composable("scan") {
                 BackHandler { back() }
@@ -206,7 +225,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                     val p=vm.draft.value?.profile ?: standard
                     if (p==standard) vm.saveProfile(HandwritingProfile.create(tr("Meine Schrift","My writing"))) { go(Routes.capture(ch)) }
                     else vm.store.setActive(p.id).also { go(Routes.capture(ch)) }
-                },{go(Routes.Handwriting)})
+                },{go(Routes.Handwriting)},{go("correct")})
             }
         }
     }

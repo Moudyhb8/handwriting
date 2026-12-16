@@ -14,13 +14,22 @@ for name, pages in (("template-v1", 6), ("synthetic", 6), ("typed", 2),
                     ("result", 1), ("manual-export", 1), ("typed-export", 1),
                     ("Handwriting-Start", 1), ("Handwriting-Komplett", 2),
                     ("Handwriting-Mathe", 1), ("Demo", 2), ("Varianten", 1),
-                    ("Mathe-Beispiel", 1)):
+                    ("Mathe-Beispiel", 1), ("Mitschrift-Demo", 3), ("Mitschrift-Ausgabe", 1)):
     with pymupdf.open(root / (name + ".pdf")) as doc:
         assert len(doc) == pages
         for page in doc:
             assert (page.rect.width, page.rect.height) == (595, 842)
             pix = page.get_pixmap(colorspace=pymupdf.csGRAY)
             assert min(pix.samples) < 70
+        if name == "Mitschrift-Demo":
+            assert all(not page.get_text().strip() and page.get_images() for page in doc)
+        if name == "Mitschrift-Ausgabe":
+            # Two repeated words, five letters, then the taught sch and four letters.
+            masks = doc[0].get_image_info(hashes=True)
+            assert len(masks) == 14 and doc[0].get_text().strip() == "1 / 1"
+            for first, second in [(0, 7), (1, 8)]:
+                assert masks[first]["digest"] == masks[second]["digest"]
+            assert masks[9]["width"] > masks[9]["height"]
         if name == "typed":
             assert [page.get_text().strip() for page in doc] == ["Mia mag", "Apfel"]
         if name.endswith("export") or name in ("result", "Mathe-Beispiel", "Varianten"):
@@ -182,7 +191,7 @@ class Gallery(HTMLParser):
 
 gallery = Gallery()
 gallery.feed((root.parent / "Bilder_APP/index.html").read_text(encoding="utf-8"))
-assert len(gallery.images) == 38 and len(gallery.pages) == 10
+assert len(gallery.images) == 43 and len(gallery.pages) == 12
 print("Gallery OK", len(gallery.images), "unique PNGs,", len(gallery.pages), "PDF links")
 
 for reports in ("test-results/testDebugUnitTest", "outputs/androidTest-results/connected/debug"):

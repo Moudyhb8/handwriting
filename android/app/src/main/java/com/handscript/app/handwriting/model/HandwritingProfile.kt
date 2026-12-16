@@ -21,6 +21,9 @@ data class HandwritingProfile(
     val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val createdAtEpochMs: Long = System.currentTimeMillis(),
     val modifiedAtEpochMs: Long = System.currentTimeMillis(),
+    val words: Map<String,List<Glyph>> = emptyMap(),
+    val joins: Map<String,List<Glyph>> = emptyMap(),
+    val approximations: Map<String,Glyph> = emptyMap(),
 ) {
     fun variantsFor(char: Char): List<Glyph> =
         glyphs[Glyph.idFor(char)].orEmpty()
@@ -38,6 +41,7 @@ data class HandwritingProfile(
         if (idx >= 0) existing[idx] = glyph else existing.add(glyph)
         return copy(
             glyphs = glyphs + (key to existing),
+            approximations = approximations - glyph.char.toString(),
             modifiedAtEpochMs = System.currentTimeMillis(),
         )
     }

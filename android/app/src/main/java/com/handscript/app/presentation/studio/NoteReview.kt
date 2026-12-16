@@ -1,0 +1,135 @@
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.handscript.app.presentation.studio
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.unit.dp
+import com.handscript.app.document.sample.*
+import com.handscript.app.handwriting.model.*
+import kotlin.math.*
+
+@Composable
+private fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
+    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth().clickable { set(!checked) }) {
+        Checkbox(checked,set)
+        Text(label)
+    }
+}
+
+@Composable
+fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,done:()->Unit) {
+    var index by rememberSaveable { mutableIntStateOf(0) }
+    val p=profile ?: remember { HandwritingProfile.create(tr("Meine Mitschrift","My notes")) }
+    val line=lines[index]
+    val image=remember(line) { line.preview().asImageBitmap() }
+    var text by rememberSaveable(index) { mutableStateOf(line.hint) }
+    var left by rememberSaveable(index) { mutableFloatStateOf(0f) }
+    var right by rememberSaveable(index) { mutableFloatStateOf(1f) }
+    var learnLetters by rememberSaveable(index) { mutableStateOf(false) }
+    var learnConnections by rememberSaveable(index) { mutableStateOf(false) }
+    var part by rememberSaveable(index) { mutableStateOf(false) }
+    val known=remember(p) { NoteMatch(p) }
+    val words=text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    val valid=words.isNotEmpty() && words.all(::validLabel)
+    val range=(left*(line.width-1)).roundToInt()..(right*(line.width-1)).roundToInt()
+    val suggestion by produceState<String?>(null,line,known,range) {
+        value=null
+        kotlinx.coroutines.delay(180)
+        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            line.crop(range)?.let(known::suggest)
+        }
+    }
+    val cuts=remember(line,range,words.size) { line.regions(range,words.size.takeIf { it>0 }) }
+    val samples=remember(line,cuts) { cuts.mapNotNull { line.crop(it) } }
+    val ready=valid && samples.size==words.size
+    val pieces=remember(samples,words) {
+        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label) } else emptyList()
+    }
+    val links=remember(samples,words) {
+        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.connections(label) } else emptyList()
+    }
+    val connection=part && words.size==1 && words.first().length>1
+    val canNext=index<lines.lastIndex
+    PageColumn {
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+            SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+tr("Zeile ","Line ")+(index+1)+" / "+lines.size)
+            TextButton(done) { Text(tr("Fertig","Done")) }
+        }
+        LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
+        Detail(tr("Nur eigene Schrift übernehmen. Prüfe jede Trennung und lasse Unterschriften aus.",
+            "Use only your own handwriting. Check every split and skip signatures."))
+        Group {
+            Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Image(image,tr("Zeile der Mitschrift","Handwriting line"),
+                    Modifier.fillMaxWidth().aspectRatio((line.width.toFloat()/line.height).coerceIn(2f,9f)).background(Color.White)
+                        .drawWithContent {
+                            drawContent()
+                            val ratio=image.width.toFloat()/image.height
+                            val w=min(size.width,size.height*ratio)
+                            val origin=(size.width-w)/2
+                            val shade=Color(0x889da7bf)
+                            drawRect(shade,size=androidx.compose.ui.geometry.Size(origin+w*left,size.height))
+                            drawRect(shade,topLeft=androidx.compose.ui.geometry.Offset(origin+w*right,0f))
+                            for(cut in cuts.drop(1)) {
+                                val x=origin+w*cut.first/line.width
+                                drawLine(Color(0xff5353dc),androidx.compose.ui.geometry.Offset(x,0f),
+                                    androidx.compose.ui.geometry.Offset(x,size.height),2.dp.toPx())
+                            }
+                        })
+                RangeSlider(left..right,{ left=it.start; right=it.endInclusive },modifier=Modifier.fillMaxWidth())
+                Detail(tr("Ausschnitt eingrenzen oder die ganze Zeile abtippen.","Narrow the selection or type the complete line."))
+                suggestion?.takeIf { it!=text }?.let { label ->
+                    TextButton({text=label}) { Text(tr("Ähnliche Form · ","Similar shape · ")+label) }
+                }
+                OutlinedTextField(text,{text=it.take(250)},Modifier.fillMaxWidth(),
+                    label={ Text(tr("Was steht im Ausschnitt?","Text in selection")) },
+                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Satzzeichen ausschneiden.",
+                        "Separate words with spaces. Crop out punctuation."))})
+            }
+        }
+        if(!ready && text.isNotBlank()) Detail(tr("Aufteilung unklar. Wähle ein Wort mit dem Regler aus. Bis zu 24 lateinische Buchstaben je Wort.",
+            "Unclear split. Select one word with the slider. Up to 24 Latin letters per word."))
+        if(ready) {
+            SectionTitle(tr("Vorschau","Preview")+" · "+p.name)
+            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                samples.forEachIndexed { i,tile ->
+                    Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                        Image(remember(tile) { tile.preview().asImageBitmap() },null,
+                            Modifier.height(60.dp).width((tile.width*60f/tile.height).coerceIn(40f,300f).dp).background(Color.White))
+                        Text(words[i])
+                    }
+                }
+            }
+            if(words.size==1 && words.first().length>1)
+                Toggle(tr("Auch innerhalb anderer Wörter verwenden","Use within other words"),part) { part=it }
+            if(links.isNotEmpty()) Toggle(tr("Verbindungen übernehmen · ","Also learn connections · ")+
+                links.joinToString(" ") { it.first },learnConnections) { learnConnections=it }
+            if(pieces.isNotEmpty()) Toggle(tr("Getrennte Zeichen zusätzlich lernen · ","Also learn separated letters · ")+
+                pieces.joinToString(" ") { it.first },learnLetters) { learnLetters=it }
+        }
+        Action(tr("Auswahl ins Profil übernehmen","Add selection to profile"),true,ready) {
+            var next=p
+            val before=p.words.values.sumOf { it.size }+p.joins.values.sumOf { it.size }+p.glyphs.values.sumOf { it.size }
+            for((label,tile) in words.zip(samples)) next=next.learn(label,tile.sample(label),connection)
+            if(learnConnections) for((label,tile) in links) next=next.learn(label,tile.sample(label),true)
+            if(learnLetters) for((label,tile) in pieces) next=next.learn(label,tile.sample(label))
+            if(next==p) vm.notice.value=tr("Schon vorhanden oder kein Platz für weitere Varianten.",
+                "Already saved or no room for more variants.")
+            else vm.updateWriting(next,false) {
+                val count=next.words.values.sumOf { it.size }+next.joins.values.sumOf { it.size }+next.glyphs.values.sumOf { it.size }-before
+                vm.notice.value=tr("$count neue Proben · ","$count new samples · ")+next.name
+                if(range.first==0 && range.last==line.width-1 && canNext) index++
+            }
+        }
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+            TextButton({index--},enabled=index>0) { Text(tr("Vorherige","Previous")) }
+            TextButton({if(canNext) index++ else done()}) { Text(if(canNext) tr("Weiter","Next") else tr("Abschließen","Finish")) }
+        }
+    }
+}

@@ -24,7 +24,7 @@ import javax.inject.Inject
 fun tr(de: String,en: String) = if (java.util.Locale.getDefault().language=="de") de else en
 val standard = HandwritingProfile.create("Standard","standard")
 
-enum class PdfMode { SAMPLE, FLOW, POSITIONED, SCAN }
+enum class PdfMode { SAMPLE, FLOW, POSITIONED, SCAN, NOTES }
 data class Work(val label: String,val done: Int=0,val total: Int=0)
 data class Draft(val id: String,val doc: DocumentContent,val profile: HandwritingProfile)
 
@@ -39,6 +39,7 @@ class StudioModel @Inject constructor(
     val busy = MutableStateFlow<Work?>(null)
     val notice = MutableStateFlow("")
     val draft = MutableStateFlow<Draft?>(null)
+    val notes = MutableStateFlow<List<NoteLine>>(emptyList())
     val scans = MutableStateFlow<List<ScanPage>>(emptyList())
     val review = MutableStateFlow<List<Sample>>(emptyList())
     val incoming = MutableStateFlow<Uri?>(null)
@@ -106,7 +107,18 @@ class StudioModel @Inject constructor(
     fun cancel() { running?.cancel() }
 
     fun read(uri: Uri, mode: PdfMode, done: ()->Unit) = task(tr("Einlesen","Reading")) {
-        if (mode==PdfMode.SCAN) {
+        if (mode==PdfMode.NOTES) {
+            notes.value=try { Notebook.read(app,input,uri,::progress) }
+            catch(_:NoteLimit) {
+                notice.value=tr("Für Mitschriften bis zu sechs Seiten wählen.","Choose up to six pages of notes.")
+                return@task
+            }
+            if(notes.value.isEmpty()) {
+                notice.value=tr("Keine Zeilen gefunden. Dunkle Schrift auf hellem Papier verwenden.",
+                    "No lines found. Use dark ink on light paper.")
+                return@task
+            }
+        } else if (mode==PdfMode.SCAN) {
             try {
                 scans.value=ScanReader.read(input,uri,::progress)
             } catch (e: CancellationException) { throw e }
@@ -162,6 +174,25 @@ class StudioModel @Inject constructor(
         store.setActiveAsync(updated.id)
         review.value=emptyList()
         done()
+    }
+
+    fun updateWriting(profile: HandwritingProfile, editor:Boolean, done:()->Unit) =
+        task(tr("Schrift speichern","Saving writing")) {
+            val updated=store.save(profile)
+            store.setActiveAsync(updated.id)
+            if(editor) draft.value?.let { change(it.doc.copy(renderVersion=2),updated) }
+            done()
+        }
+
+    fun approximate(d:Draft,missing:Set<String>) = task(tr("Ersatzformen","Letter estimates")) {
+        val p=d.profile
+        val drafts=withContext(Dispatchers.Default) { LetterDrafts.create(app,p,missing) }
+        if(drafts.isEmpty()) {
+            notice.value=tr("Keine passenden Ersatzformen.","No matching estimates.")
+            return@task
+        }
+        val updated=store.save(p.copy(approximations=p.approximations+drafts))
+        if(draft.value==d) change(d.doc,updated)
     }
 
     fun removeProfile(id: String) = task(tr("Löschen","Deleting")) {

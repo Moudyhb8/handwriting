@@ -26,8 +26,9 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import java.text.DecimalFormat
 
 @Composable
-fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->Unit, scan: ()->Unit) {
-    ModalBottomSheet(onDismissRequest=close,containerColor=scheme.background) {
+fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->Unit, scan: ()->Unit, notes: ()->Unit) {
+    ModalBottomSheet(onDismissRequest=close,containerColor=scheme.background,
+        sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp,0.dp,20.dp,28.dp),
             verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Heading(tr("PDF öffnen","Open PDF"),28)
@@ -46,6 +47,9 @@ fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->
             Detail(tr("Originalpositionen behält Grafiken und speichert eine lokale Seitenkopie. Neu umbrechen übernimmt nur Text.",
                 "Original positions keeps graphics and a private page copy. Reflow imports text only."))
             Group {
+                Option(Icons.Outlined.HistoryEdu,tr("Aus Mitschrift lernen","Learn from notes"),
+                    tr("Eigene Zeilen und Wörter prüfen","Review personal lines and words"),onClick=notes)
+                Rule()
                 Option(Icons.Outlined.Draw,tr("Goodnotes-Vorlage","Goodnotes sheet"),
                     tr("Ausgefüllte Schriftprobe importieren","Import handwriting samples"),onClick=sample)
             }
