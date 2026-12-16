@@ -1,0 +1,148 @@
+package com.handscript.app.handwriting.render
+
+import com.handscript.app.data.model.DocumentContent
+import com.handscript.app.document.pdf.*
+import com.handscript.app.handwriting.model.*
+import com.handscript.app.math.layout.MathLayoutEngine
+import com.handscript.app.math.parser.LatexMathParser
+import java.text.Normalizer
+
+
+data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null)
+data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null)
+data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
+                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false) {
+    fun dimensions(index: Int): PageConfig = pages[index].source?.let {
+        config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
+    } ?: config
+}
+
+private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: TextLayout): Paper {
+    require(doc.body==layout.body)
+    val missing=linkedSetOf<String>()
+    val style=NaturalWriting(profile,doc.naturalness)
+    val pages=layout.pages.mapIndexed { index,page ->
+        style.startParagraph()
+        val key=doc.seed xor (index.toLong() shl 32)
+        val letters=page.anchors.map { a ->
+            val value=String(Character.toChars(page.text.codePointAt(a.offset)))
+            val options=if(value.length==1) profile.variantsFor(value[0]) else emptyList()
+            val glyph=when {
+                options.isEmpty() -> { missing+=value; null }
+                options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
+                else -> style.select(options,key,a.offset)
+            }
+            // Keep each baseline origin and size fixed even if the personal style uses jitter.
+            val pose=if(glyph==null) Pose() else {
+                val sampled=style.pose(glyph.char,key,index,a.offset)
+                Pose(width=sampled.width,shear=sampled.shear)
+            }
+            Letter(value,a.x,a.y,a.advance,glyph,pose,a)
+        }
+        PaperPage(letters,source=page)
+    }
+    val first=layout.pages.first()
+    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile)
+}
+
+/** Points throughout. Glyph coordinates use the engine's 100-unit em. */
+fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
+                             measure: (String, Float)->Float = { _,size -> size*.65f }): Paper {
+    doc.originalLayout?.let { return positioned(doc,profile,TextLayout.fromSaved(it)) }
+    val size = doc.sizePt.coerceIn(10f,32f)
+    val margin = doc.marginMm.coerceIn(8f,35f)*72f/25.4f
+    val config = (if (doc.pageSize=="LETTER") PageConfig.letter(margin) else PageConfig.a4(margin))
+        .copy(background=PageBackground.entries.find { it.name==doc.pageBackground } ?: PageBackground.BLANK)
+    val pitch = size*1.65f
+    val cards=doc.studyCards
+    var slot=0
+    fun left() = if (slot%2==1) config.pageWidthPt/2+margin/2 else margin
+    fun right() = if (cards && slot%2==0) config.pageWidthPt/2-margin/2 else config.pageWidthPt-margin
+    fun top() = if (slot>=2) config.pageHeightPt/2+margin/2 else margin
+    fun bottom() = (if (cards && slot<2) config.pageHeightPt/2-margin/2 else config.pageHeightPt-margin)-size*.36f
+    val missing = linkedSetOf<String>()
+    val pages = mutableListOf<PaperPage>()
+    var line = mutableListOf<Letter>()
+    var x = margin
+    var y = margin+size
+    fun page() {
+        pages.add(PaperPage(line))
+        require(pages.size <= 150)
+        line = mutableListOf()
+        y = margin+size
+    }
+    fun nextArea() {
+        if (!cards || slot==3) {
+            page()
+            slot=0
+        } else slot++
+        x=left()
+        y=top()+size
+    }
+    fun nextLine() {
+        x = left()
+        y += pitch
+        if (y > bottom()) nextArea()
+    }
+    val style=NaturalWriting(profile,doc.naturalness)
+    val occurrences=mutableMapOf<String,Int>()
+    val widths = mutableMapOf<String,Float>()
+    val text = Normalizer.normalize(doc.body.replace("\r\n","\n").replace('\r','\n'),Normalizer.Form.NFC)
+    require(text.length <= 50000)
+    val tokens = Regex("\\s+|\\S+")
+    text.split('\n').forEachIndexed { index, paragraph ->
+        if (cards && paragraph.isBlank()) {
+            if (line.isNotEmpty() && line.last().baseline==y && x>left()) nextArea()
+            return@forEachIndexed
+        }
+        if (index>0 && (!cards || x>left())) nextLine()
+        style.startParagraph()
+        val occurrence=occurrences[paragraph] ?: 0
+        occurrences[paragraph]=occurrence+1
+        val key = doc.seed xor (paragraph.hashCode().toLong() shl 16) xor
+            (if (doc.naturalness>0) occurrence.toLong()*0x482c01bL else 0L)
+        for (token in tokens.findAll(paragraph)) {
+            if (token.value.first().isWhitespace()) {
+                for (space in token.value) x += if (space=='\t') size*1.6f else size*.43f
+                continue
+            }
+            var width = 0f
+            val word = mutableListOf<Letter>()
+            var pos = 0
+            while (pos < token.value.length) {
+                val cp = token.value.codePointAt(pos)
+                val value = String(Character.toChars(cp))
+                val options = if (value.length==1) profile.variantsFor(value[0]) else emptyList()
+                val glyph = when {
+                    options.isEmpty() -> null
+                    options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
+                    else -> style.select(options,key,token.range.first+pos)
+                }
+                if (glyph==null) missing += value
+                val pose=if (glyph==null) Pose() else style.pose(glyph.char,key,token.range.first,token.range.first+pos)
+                val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
+                    else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing)*size
+                word += Letter(value,0f,0f,advance,glyph,pose)
+                pos += value.length
+                width += advance
+            }
+            if (x>left() && x+width>right()) nextLine()
+            for (letter in word) {
+                if (x>left() && x+letter.advance>right()) nextLine()
+                line += letter.copy(x=x,baseline=y)
+                x += letter.advance
+            }
+        }
+    }
+    if (line.isNotEmpty() || pages.isEmpty() && doc.mathLatex.isBlank()) page()
+    if (doc.mathLatex.isNotBlank()) {
+        require(doc.mathLatex.length <= 500)
+        val expr = LatexMathParser().parse(doc.mathLatex)
+        val render = RenderConfig(characterSizePx=size,seed=doc.seed,enableBaselineJitter=false,enablePositionJitter=false)
+        MathLayoutEngine(this).renderToPages(listOf(expr),profile,config,render).forEach { math ->
+            math.glyphs.filter { it.isFallback }.forEach { missing += it.character }
+            pages += PaperPage(emptyList(),math)
+        }
+    }
+    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards)
+}

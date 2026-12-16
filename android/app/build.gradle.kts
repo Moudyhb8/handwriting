@@ -68,6 +68,8 @@ android {
         }
     }
 
+    sourceSets["androidTest"].assets.srcDir("schemas/com.handscript.app.data.local.HandScriptDatabase")
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -78,6 +80,7 @@ dependencies {
     implementation(composeBom)
     androidTestImplementation(composeBom)
 
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
@@ -124,6 +127,6 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.14.1")
 
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
-    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.8.0-alpha04")
     androidTestImplementation("androidx.compose.ui:ui-test-junit4")
 }

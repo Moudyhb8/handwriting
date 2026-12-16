@@ -31,3 +31,5 @@ node_modules/
 # Exports / caches
 **/exports/
 *.log
+
+**/.kotlin/

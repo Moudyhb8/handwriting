@@ -75,7 +75,8 @@ object AppModule {
     fun provideProfileStore(
         @ApplicationContext context: Context,
         preferences: AppPreferences,
-    ): HandwritingProfileStore = HandwritingProfileStore(context, preferences)
+        db: HandScriptDatabase,
+    ): HandwritingProfileStore = HandwritingProfileStore(context, preferences, db)
 
     @Provides
     @Singleton
@@ -89,7 +90,6 @@ object AppModule {
         @ApplicationContext context: Context,
     ): HandScriptDatabase =
         Room.databaseBuilder(context, HandScriptDatabase::class.java, "handscript.db")
-            .fallbackToDestructiveMigration()
             .build()
 
     @Provides

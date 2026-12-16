@@ -20,8 +20,17 @@ data class DocumentContent(
     val pageCount: Int = 1,
     val solution: SolutionDocument? = null,
     val selectedProfileId: String? = null,
+    val profileRevision: Long = 0,
+    val seed: Long = 42,
+    val sizePt: Float = 16f,
+    val marginMm: Float = 18f,
+    val naturalness: Float = 0f,
+    val studyCards: Boolean = false,
+    val pageNumbers: Boolean = true,
+    val fallbackAllowed: Boolean = false,
     val pageBackground: String = "LINED",
     val pageSize: String = "A4",
+    val originalLayout: String? = null,
     val notes: String = "",
 ) {
     fun toJson(json: Json = defaultJson): String = json.encodeToString(this)

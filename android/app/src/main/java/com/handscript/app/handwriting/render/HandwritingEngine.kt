@@ -129,7 +129,8 @@ class HandwritingEngine {
                             pressureScale = effectiveConfig.strokeWidthPx / glyph.strokeThickness.coerceAtLeast(0.5f),
                         )
                     }
-                    val placedBounds = BoundingBox.fromStrokes(placedStrokes)
+                    val placedBounds = if (glyph.maskPng != null) glyph.boundingBox.scaled(scale,scale).translated(originX,originY)
+                        else BoundingBox.fromStrokes(placedStrokes)
 
                     pageGlyphs += PlacedGlyph(
                         character = char.toString(),

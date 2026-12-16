@@ -1,0 +1,82 @@
+package com.handscript.app.document.sample
+
+import android.graphics.*
+import android.graphics.pdf.PdfDocument
+import java.io.OutputStream
+
+/** Slot IDs, independent of PDF page order. V1 templates remain readable in Sheet. */
+enum class Workbook(val pages: List<Int>, val filename: String) {
+    QUICK(listOf(0),"Handwriting-Start"),
+    FULL(listOf(0,1),"Handwriting-Komplett"),
+    MATH(listOf(2),"Handwriting-Mathe")
+}
+
+object CompactSheet {
+    const val LOWER="abcdefghijklmnopqrstuvwxyzäöüß"
+    const val UPPER="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"
+    const val NUMBERS="0123456789"
+    const val OPERATORS="()[]+-=×÷/√²³π±·"
+    const val MORE="{}<>≤≥≠≈∞∑∫∆^∂θ°αβγ"
+    const val PUNCT=".,:;!?"
+    const val OTHER="–—'’„“”\"%&@#€$"
+    val sets=listOf(LOWER+"ss"+NUMBERS+PUNCT+OPERATORS,UPPER+OTHER+MORE,NUMBERS+OPERATORS+MORE+"%")
+    val alphabet=sets.joinToString("").toList().distinct().joinToString("")
+    val codes=listOf(0xD53,0xD6C,0xD95)
+    fun cells(index: Int): List<Cell> {
+        val cols=if(index==2) 6 else 8
+        val step=528/cols
+        return sets[index].mapIndexed { i,ch ->
+            Cell(ch,37+(i%cols)*step,122+(i/cols)*76,step-7,54)
+        }
+    }
+
+    fun write(out: OutputStream, book: Workbook, overlay: (Canvas,Int)->Unit={ _,_-> }) {
+        val pdf=PdfDocument()
+        try {
+            book.pages.forEachIndexed { pos,index ->
+                val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,pos+1).create())
+                try {
+                    draw(page.canvas,index)
+                    overlay(page.canvas,index)
+                } finally { pdf.finishPage(page) }
+            }
+            pdf.writeTo(out)
+        } finally { pdf.close() }
+    }
+
+    fun draw(c: Canvas,index: Int) {
+        c.drawColor(Color.WHITE)
+        val ink=0xff171933.toInt()
+        val blue=0xff4056d6.toInt()
+        val grey=0xff535f78.toInt()
+        val p=Paint(Paint.ANTI_ALIAS_FLAG).apply {color=ink}
+        Sheet.corners.forEach { (x,y) -> c.drawRect(x-7f,y-7f,x+7f,y+7f,p) }
+        for (i in 0..11) if (codes[index] and (1 shl i)!=0)
+            c.drawRect(233f+i*11,21f,240f+i*11,28f,p)
+        fun text(s: String,x: Int,y: Int,size: Float,color: Int=ink,bold: Boolean=false) {
+            p.textSize=size
+            p.color=color
+            p.typeface=if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            c.drawText(s,x.toFloat(),y.toFloat(),p)
+        }
+        text(listOf("Meine Schrift","Großbuchstaben & Extras","Mathematik")[index],37,62,21f,ink,true)
+        text("HANDWRITING    /    V2",449,60,10f,blue,true)
+        text("Schreibe mit dunkler Tinte. Lass frei, was du nicht brauchst.   /   Use dark ink. Skip any field.",37,86,10f,grey)
+        cells(index).forEachIndexed { i,cell ->
+            val (ch,x,y,w,h)=cell
+            text("$ch",x+2,y-5,15f,blue,true)
+            if (index==0 && (i==30 || i==31)) text("Var.",x+19,y-5,8f,grey)
+            c.save()
+            c.translate(x.toFloat(),y.toFloat())
+            Sheet.guides(c,w,h)
+            c.restore()
+        }
+        text(if(index==2) "Probe    √(9) + 2² = 7" else "Probe    so sieht es aus",37,730,12f,blue,true)
+        c.save()
+        c.translate(37f,741f)
+        Sheet.guides(c,521,47)
+        c.restore()
+        text("Eckmarken frei lassen    /    Keep marks clear",37,813,9f,grey)
+        text("A4     /     0${index+1}",485,813,10f,blue,true)
+    }
+}

@@ -3,7 +3,8 @@ package com.handscript.app.presentation.components
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -46,21 +47,19 @@ fun StrokeCaptureCanvas(
             modifier = Modifier
                 .fillMaxSize()
                 .pointerInput(recorder) {
-                    detectDragGestures(
-                        onDragStart = { offset ->
-                            recorder.onDown(offset, System.currentTimeMillis())
-                        },
-                        onDrag = { change, _ ->
-                            change.consume()
-                            recorder.onMove(
-                                change.position,
-                                System.currentTimeMillis(),
-                                pressure = change.pressure.takeIf { it > 0f } ?: 1f,
-                            )
-                        },
-                        onDragEnd = { recorder.onUp() },
-                        onDragCancel = { recorder.onUp() },
-                    )
+                    awaitEachGesture {
+                        val down=awaitFirstDown(requireUnconsumed=false)
+                        down.consume()
+                        recorder.onDown(down.position,down.uptimeMillis,down.pressure)
+                        while (true) {
+                            val event=awaitPointerEvent()
+                            val point=event.changes.find { it.id==down.id } ?: break
+                            point.consume()
+                            if (!point.pressed) break
+                            recorder.onMove(point.position,point.uptimeMillis,point.pressure)
+                        }
+                        recorder.onUp()
+                    }
                 },
         ) {
             // baseline guide
@@ -117,6 +116,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHwStroke(
     width: Float,
 ) {
     if (stroke.points.isEmpty()) return
+    if (stroke.points.size==1) drawCircle(color,width/2,Offset(stroke.points[0].x,stroke.points[0].y))
     val path = Path()
     path.moveTo(stroke.points.first().x, stroke.points.first().y)
     for (i in 1 until stroke.points.size) {

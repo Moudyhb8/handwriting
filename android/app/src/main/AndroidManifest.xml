@@ -10,11 +10,12 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.touchscreen"
-        android:required="true" />
+        android:required="false" />
 
     <application
         android:name=".HandScriptApp"
         android:allowBackup="false"
+        android:localeConfig="@xml/locales"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
@@ -24,8 +25,9 @@
         android:theme="@style/Theme.HandScript"
         android:usesCleartextTraffic="false">
 
+        <service android:name=".document.sample.PdfWorker" android:exported="false" android:isolatedProcess="true" android:process=":pdf" />
         <activity
-            android:name=".MainActivity"
+            android:name=".MainActivity" android:launchMode="singleTop"
             android:exported="true"
             android:windowSoftInputMode="adjustResize"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
@@ -38,12 +40,7 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="application/pdf" />
-                <data android:mimeType="image/*" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.SEND_MULTIPLE" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <data android:mimeType="image/*" />
+                <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
 

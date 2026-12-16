@@ -35,7 +35,8 @@ class GlyphNormalizer(
         val height = max(bounds.height, 1f)
         // Punctuation and small marks keep relative optical size instead of forcing full EM height.
         val opticalScale = opticalHeightFactor(character)
-        val scale = (targetHeight * opticalScale) / height
+        val widthLimit = targetHeight * if (character in "-_=") .85f else 1.65f
+        val scale = minOf((targetHeight * opticalScale) / height,widthLimit / max(1f,bounds.width))
 
         val normalizedStrokes = smoothed.map { stroke ->
             stroke.transformed(
@@ -75,7 +76,7 @@ class GlyphNormalizer(
     }
 
     private fun opticalHeightFactor(character: Char): Float = when {
-        character in ".,'`" -> 0.28f
+        character in ".,'„“”’\"" -> 0.28f
         character in ":;" -> 0.55f
         character in "-–—_=+" -> 0.35f
         character in "°′″" -> 0.4f
@@ -113,6 +114,7 @@ class GlyphNormalizer(
             .let { if (it % 2 == 0) it - 1 else it }
         val half = effective / 2
         return points.mapIndexed { i, point ->
+            if (i==0 || i==points.lastIndex) return@mapIndexed point
             val from = (i - half).coerceAtLeast(0)
             val to = (i + half).coerceAtMost(points.lastIndex)
             var sx = 0f
@@ -155,8 +157,10 @@ class GlyphNormalizer(
             return bounds.maxY
         }
         if (character in "-–—_=+") {
-            return bounds.minY + bounds.height * 0.55f
+            return targetHeight * .34f + bounds.height * .5f
         }
+        if (character in "'’“”\"") return targetHeight * .95f
+        if (character.isLetterOrDigit()) return bounds.maxY
         // Use lower quartile of end-of-stroke Y as a proxy for writing baseline.
         val endYs = strokes.mapNotNull { it.points.lastOrNull()?.y }.sorted()
         if (endYs.isEmpty()) return bounds.maxY * 0.92f

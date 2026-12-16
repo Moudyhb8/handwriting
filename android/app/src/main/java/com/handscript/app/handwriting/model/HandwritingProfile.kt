@@ -15,6 +15,9 @@ data class HandwritingProfile(
     val lineSpacing: Float = 28f,
     val strokeThickness: Float = 2.2f,
     val stylePreferences: WritingStylePreferences = WritingStylePreferences(),
+    val revision: Long = 0,
+    val language: String = "de-en",
+    val direction: String = "ltr",
     val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
     val createdAtEpochMs: Long = System.currentTimeMillis(),
     val modifiedAtEpochMs: Long = System.currentTimeMillis(),
@@ -39,6 +42,14 @@ data class HandwritingProfile(
         )
     }
 
+    fun addSamples(samples: List<Glyph>): HandwritingProfile = samples.fold(this) { current, g ->
+        val variants=current.variantsFor(g.char)
+        val duplicate=variants.any {
+            if (g.maskPng!=null) it.maskPng==g.maskPng else it.strokes==g.strokes
+        }
+        if (variants.size>=5 || duplicate) current else current.withGlyph(g)
+    }
+
     fun removeVariant(characterId: String, variantId: String): HandwritingProfile {
         val remaining = glyphs[characterId].orEmpty().filterNot { it.variantId == variantId }
         val updated = if (remaining.isEmpty()) glyphs - characterId else glyphs + (characterId to remaining)
@@ -48,7 +59,7 @@ data class HandwritingProfile(
     fun coveredCharacterCount(): Int = glyphs.keys.size
 
     companion object {
-        const val CURRENT_SCHEMA_VERSION = 1
+        const val CURRENT_SCHEMA_VERSION = 2
 
         fun create(name: String, id: String = java.util.UUID.randomUUID().toString()): HandwritingProfile =
             HandwritingProfile(id = id, name = name)

@@ -21,6 +21,10 @@ data class Glyph(
     val pressureProfile: List<Float> = emptyList(),
     val strokeThickness: Float = 1f,
     val variantId: String,
+    val maskPng: String? = null,
+    val form: String = "strokes",
+    val source: String = "pad",
+    val quality: String = "OK",
     val isFallback: Boolean = false,
     val createdAtEpochMs: Long = System.currentTimeMillis(),
 ) {

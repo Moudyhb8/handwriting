@@ -1,104 +1,116 @@
 package com.handscript.app.handwriting.storage
 
 import android.content.Context
+import androidx.room.withTransaction
+import com.handscript.app.data.local.*
+import com.handscript.app.data.model.DocumentContent
 import com.handscript.app.data.prefs.AppPreferences
 import com.handscript.app.handwriting.model.HandwritingProfile
-import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.*
+import kotlinx.coroutines.sync.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
-import javax.inject.Inject
-import javax.inject.Singleton
 
-@Singleton
-class HandwritingProfileStore @Inject constructor(
-    @ApplicationContext context: Context,
-    private val preferences: AppPreferences,
-) {
-    private val rootDir = File(context.filesDir, "handwriting/profiles").also { it.mkdirs() }
-    private val json = Json {
-        prettyPrint = true
-        ignoreUnknownKeys = true
-        encodeDefaults = true
+class HandwritingProfileStore(context: Context, private val preferences: AppPreferences, private val db: HandScriptDatabase) {
+    private val root = File(context.filesDir,"handwriting/profiles").apply { mkdirs() }
+    private val revisions = File(root,"versions").apply { mkdirs() }
+    private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    private val lock = Mutex()
+    private val heads = db.profiles()
+    private val current = MutableStateFlow<List<HandwritingProfile>>(emptyList())
+    val profiles = current.asStateFlow()
+    private val active = MutableStateFlow<String?>(null)
+    val activeProfileId = active.asStateFlow()
+    private val valid = Regex("[a-zA-Z0-9_-]{1,128}")
+    private var loaded = false
+
+    private fun file(id: String, revision: Long): File {
+        require(valid.matches(id))
+        return File(revisions,"$id.$revision.json")
     }
 
-    private val _profiles = MutableStateFlow<List<HandwritingProfile>>(emptyList())
-    val profiles: StateFlow<List<HandwritingProfile>> = _profiles.asStateFlow()
-
-    private val _activeProfileId = MutableStateFlow<String?>(null)
-    val activeProfileId: StateFlow<String?> = _activeProfileId.asStateFlow()
+    private fun decode(f: File) = runCatching {
+        json.decodeFromString<HandwritingProfile>(f.readText()).also { require(it.schemaVersion in 1..2) }
+    }.getOrNull()
 
     suspend fun loadAll() = withContext(Dispatchers.IO) {
-        val loaded = rootDir.listFiles { f -> f.extension == "json" }
-            ?.mapNotNull { file ->
-                runCatching { json.decodeFromString<HandwritingProfile>(file.readText()) }.getOrNull()
+        lock.withLock {
+            if (loaded) return@withLock
+            val known = heads.all().map { it.id }.toMutableSet()
+            for (legacy in root.listFiles().orEmpty().filter { it.extension=="json" }) {
+                val p = decode(legacy) ?: continue
+                if (legacy.nameWithoutExtension != p.id || !valid.matches(p.id)) continue
+                if (known.add(p.id)) publish(p,1)
+                legacy.delete()
             }
-            ?.sortedByDescending { it.modifiedAtEpochMs }
-            .orEmpty()
-        _profiles.value = loaded
-        val persisted = preferences.activeProfileId.first()
-        _activeProfileId.value = when {
-            persisted != null && loaded.any { it.id == persisted } -> persisted
-            else -> loaded.firstOrNull()?.id
+            val all = heads.all()
+            current.value = all.mapNotNull { decode(file(it.id,it.revision)) }
+            val persisted = preferences.activeProfileId.first()
+            active.value = current.value.find { it.id == persisted }?.id ?: current.value.firstOrNull()?.id
+            // Collect only after a restart. An open editor may still hold the previous revision.
+            val keep = all.mapTo(mutableSetOf()) { file(it.id,it.revision) }
+            db.documentDao().contents().forEach { raw ->
+                val d = DocumentContent.fromJson(raw)
+                d.selectedProfileId?.takeIf { it in known }?.let { keep += file(it,d.profileRevision) }
+            }
+            revisions.listFiles()?.filter { it !in keep }?.forEach { it.delete() }
+            loaded = true
         }
+    }
+
+    private suspend fun publish(p: HandwritingProfile, rev: Long): HandwritingProfile {
+        val updated = p.copy(revision=rev,schemaVersion=2,modifiedAtEpochMs=System.currentTimeMillis())
+        val target = file(p.id,rev)
+        val tmp = File.createTempFile("new",".part",revisions)
+        try {
+            tmp.outputStream().use { out ->
+                out.write(json.encodeToString(updated).toByteArray())
+                out.fd.sync()
+            }
+            currentCoroutineContext().ensureActive()
+            check(tmp.renameTo(target))
+            db.withTransaction { heads.publish(ProfileHead(p.id,rev,p.name,updated.modifiedAtEpochMs)) }
+            return updated
+        } finally { tmp.delete() }
     }
 
     suspend fun save(profile: HandwritingProfile): HandwritingProfile = withContext(Dispatchers.IO) {
-        val updated = profile.copy(modifiedAtEpochMs = System.currentTimeMillis())
-        val file = File(rootDir, "${updated.id}.json")
-        file.writeText(json.encodeToString(updated))
-        val others = _profiles.value.filterNot { it.id == updated.id }
-        _profiles.value = (listOf(updated) + others).sortedByDescending { it.modifiedAtEpochMs }
-        if (_activeProfileId.value == null) {
-            setActive(updated.id)
+        lock.withLock {
+            val head = heads.all().find { it.id==profile.id }
+            require((head?.revision ?: 0L)==profile.revision)
+            val updated = publish(profile,profile.revision+1)
+            current.value = listOf(updated)+current.value.filterNot { it.id==updated.id }
+            if (active.value==null) setActiveAsync(updated.id)
+            updated
         }
-        updated
     }
 
     suspend fun delete(profileId: String) = withContext(Dispatchers.IO) {
-        File(rootDir, "$profileId.json").delete()
-        _profiles.value = _profiles.value.filterNot { it.id == profileId }
-        if (_activeProfileId.value == profileId) {
-            val next = _profiles.value.firstOrNull()?.id
-            setActive(next ?: "")
-            if (next == null) {
-                _activeProfileId.value = null
-                preferences.setActiveProfileId(null)
+        require(valid.matches(profileId))
+        lock.withLock {
+            heads.remove(profileId)
+            current.value = current.value.filterNot { it.id==profileId }
+            revisions.listFiles()?.filter { it.name.startsWith("$profileId.") }?.forEach { it.delete() }
+            File(root,"$profileId.json").delete()
+            if (active.value==profileId) {
+                active.value = current.value.firstOrNull()?.id
+                preferences.setActiveProfileId(active.value)
             }
         }
     }
 
-    suspend fun get(profileId: String): HandwritingProfile? = withContext(Dispatchers.IO) {
-        _profiles.value.find { it.id == profileId } ?: run {
-            val file = File(rootDir, "$profileId.json")
-            if (!file.exists()) return@run null
-            runCatching { json.decodeFromString<HandwritingProfile>(file.readText()) }.getOrNull()
-        }
+    suspend fun get(profileId: String, revision: Long = 0): HandwritingProfile? = withContext(Dispatchers.IO) {
+        val head = current.value.find { it.id==profileId } ?: return@withContext null
+        if (revision==0L || revision==head.revision) head else decode(file(profileId,revision))
     }
 
-    fun setActive(profileId: String) {
-        if (profileId.isBlank()) return
-        _activeProfileId.value = profileId
-        // Fire-and-forget persistence via blocking-safe coroutine callers; use runBlocking-free path.
-        // Callers on main thread should prefer setActiveAsync.
-    }
-
+    fun setActive(profileId: String) { active.value=profileId }
     suspend fun setActiveAsync(profileId: String) {
-        _activeProfileId.value = profileId
         preferences.setActiveProfileId(profileId)
+        setActive(profileId)
     }
-
-    fun activeProfile(): HandwritingProfile? =
-        _profiles.value.find { it.id == _activeProfileId.value } ?: _profiles.value.firstOrNull()
-
-    suspend fun exportJson(profileId: String): String? {
-        val profile = get(profileId) ?: return null
-        return json.encodeToString(profile)
-    }
+    fun activeProfile() = current.value.find { it.id==active.value } ?: current.value.firstOrNull()
+    suspend fun exportJson(profileId: String) = get(profileId)?.let { json.encodeToString(it) }
 }

@@ -21,6 +21,9 @@ interface DocumentDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(document: DocumentEntity)
 
+    @Query("SELECT contentJson FROM documents")
+    suspend fun contents(): List<String>
+
     @Update
     suspend fun update(document: DocumentEntity)
 

@@ -8,11 +8,13 @@ import com.handscript.app.data.local.entity.DocumentEntity
 import com.handscript.app.data.local.entity.DocumentPageEntity
 
 @Database(
-    entities = [DocumentEntity::class, DocumentPageEntity::class],
-    version = 1,
+    entities = [DocumentEntity::class, DocumentPageEntity::class, ProfileHead::class],
+    version = 2,
+    autoMigrations = [androidx.room.AutoMigration(from = 1, to = 2)],
     exportSchema = true,
 )
 @TypeConverters(Converters::class)
 abstract class HandScriptDatabase : RoomDatabase() {
+    abstract fun profiles(): ProfileDao
     abstract fun documentDao(): DocumentDao
 }

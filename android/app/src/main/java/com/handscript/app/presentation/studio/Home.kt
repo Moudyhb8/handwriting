@@ -1,0 +1,168 @@
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
+package com.handscript.app.presentation.studio
+
+import android.content.Intent
+import android.net.Uri
+import androidx.activity.compose.*
+import androidx.activity.result.contract.ActivityResultContracts.*
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.*
+import androidx.compose.material.icons.outlined.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.*
+import androidx.compose.ui.draw.*
+import androidx.compose.ui.graphics.*
+import androidx.compose.ui.platform.*
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.*
+import androidx.navigation.compose.*
+import com.handscript.app.document.pdf.*
+import com.handscript.app.document.sample.*
+import com.handscript.app.handwriting.model.*
+import com.handscript.app.handwriting.render.*
+import kotlinx.coroutines.flow.MutableStateFlow
+
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import com.handscript.app.data.model.DocumentContent
+
+@Composable
+fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,profiles: ()->Unit,
+         editor: ()->Unit,typed: ()->Unit,template: ()->Unit) {
+    val recent by vm.recent.collectAsState()
+    var remove by remember { mutableStateOf<String?>(null) }
+    val dark=isSystemInDarkTheme()
+    if (remove!=null) Confirm(tr("Dokument löschen?","Delete document?"),{remove=null}) {
+        vm.remove(requireNotNull(remove)); remove=null
+    }
+    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(22.dp,14.dp,22.dp,40.dp),
+        verticalArrangement=Arrangement.spacedBy(16.dp)) {
+        item {
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                Logo()
+                Box(Modifier.size(48.dp).clip(CircleShape).background(scheme.primaryContainer)
+                    .clickable(onClickLabel=tr("Mein Profil","My profile"),onClick=account),contentAlignment=Alignment.Center) {
+                    if(name.isBlank()) Icon(Icons.Outlined.PersonOutline,tr("Mein Profil","My profile"),tint=accent)
+                    else Text(name.first().uppercase(),color=accent,fontWeight=FontWeight.Bold,fontSize=19.sp)
+                }
+            }
+        }
+        item { Heading(if(name.isBlank()) tr("Übersicht","Overview") else tr("Hallo, $name","Hi, $name"),34) }
+        item {
+            val bg=if(dark) listOf(Color(0xff272e52),Color(0xff363553)) else listOf(Color(0xffdce7ff),Color(0xffe6e3ff))
+            Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(bg)).clickable(onClick=profiles)
+                .padding(start=19.dp,top=18.dp,bottom=18.dp,end=12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+                if(p==null) {
+                    Row(verticalAlignment=Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                            SectionTitle(tr("Deine Schrift","Your writing"))
+                            Text(tr("Eine Seite genügt für den Einstieg.","Start with a single page."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
+                        }
+                        Stationery(Modifier.fillMaxWidth(.42f).height(104.dp))
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().padding(end=6.dp),verticalAlignment=Alignment.CenterVertically) {
+                        Text(p.name,Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                        Text("${p.coveredCharacterCount()} "+tr("Zeichen","characters"),fontSize=13.sp,color=muted)
+                    }
+                    val sample=remember(p) {
+                        val phrase=listOf(tr("Meine Notizen","My notes"),"so sieht es aus","miagä?").firstOrNull {
+                            p.missingCharacters(it.toList()).isEmpty()
+                        } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
+                        preparePaper(DocumentContent(body=phrase,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
+                    }
+                    Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
+                }
+                Row(Modifier.background(scheme.surface,CircleShape).padding(15.dp,10.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(if (p==null) tr("Schrift einrichten","Set up handwriting") else tr("Schrift bearbeiten","Edit handwriting"),
+                        color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
+                    Spacer(Modifier.width(6.dp))
+                    Icon(Icons.AutoMirrored.Outlined.ArrowForward,null,Modifier.size(16.dp),tint=accent)
+                }
+            }
+        }
+        item {
+            Action(tr("Neues Dokument","New document"),true,icon=Icons.Outlined.Add) { vm.new();editor() }
+        }
+        item {
+            Group {
+                Option(Icons.Outlined.PictureAsPdf,tr("PDF öffnen","Open PDF"),tr("Positionen behalten oder neu umbrechen","Keep positions or reflow text"),tint=if(dark) Color(0xffff9f93) else Color(0xffc95144),onClick=typed)
+                Rule()
+                Option(Icons.Outlined.GridView,tr("Schreibvorlagen","Writing sheets"),tint=if(dark) Color(0xff63dec5) else Color(0xff008571),onClick=template)
+            }
+        }
+        item { Spacer(Modifier.height(5.dp)); SectionTitle(tr("Zuletzt bearbeitet","Recently edited")) }
+        if (recent.isEmpty()) item {
+            Detail(tr("Dein erstes Dokument erscheint hier.","Your first document will appear here."))
+        }
+        items(recent,key={it.id}) { row ->
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(19.dp)).background(scheme.surface)
+                .clickable { vm.open(row.id,editor) }.padding(start=16.dp,end=4.dp,top=12.dp,bottom=12.dp),
+                horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                Badge(Icons.Outlined.Description)
+                Column(Modifier.weight(1f)) {
+                    Text(row.title,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                    Text(java.text.DateFormat.getDateTimeInstance(3,3).format(java.util.Date(row.updatedAtEpochMs)),fontSize=13.sp,color=muted)
+                }
+                IconButton({remove=row.id}) { Icon(Icons.Outlined.DeleteOutline,tr("Löschen","Delete"),Modifier.size(19.dp),muted) }
+            }
+        }
+    }
+}
+
+@Composable
+fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
+    var selected by rememberSaveable { mutableStateOf(Workbook.QUICK) }
+    val preview=remember(selected) {
+        android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
+            CompactSheet.draw(android.graphics.Canvas(it),selected.pages.first())
+        }.asImageBitmap()
+    }
+    PageColumn {
+        Heading(tr("Schreibvorlagen","Writing sheets"),30)
+        Detail(tr("Wähle ein Blatt und öffne es in Goodnotes. Schreibe nur die Zeichen, die du brauchst.",
+            "Pick a sheet and open it in Goodnotes. Fill in only the characters you need."))
+        Row(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(20.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
+            Image(preview,tr("A4-Vorlage","A4 sheet"),Modifier.width(104.dp).aspectRatio(595f/842)
+                .rotate(-5f).shadow(7.dp,RoundedCornerShape(5.dp)))
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                Text(if(selected==Workbook.FULL) tr("2 Seiten · A4","2 pages · A4") else tr("1 Seite · A4","1 page · A4"),
+                    fontWeight=FontWeight.Bold,color=accent)
+                Text(when(selected) {
+                    Workbook.QUICK -> tr("a–z, Umlaute, Zahlen, Mathe und drei Varianten für s.","a–z, umlauts, numbers, math and three samples of s.")
+                    Workbook.FULL -> tr("Startblatt mit zweiter Seite für A–Z und Extras.","Starter sheet plus a second page for A–Z and extras.")
+                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, Potenzen und mehr.","Numbers, brackets, roots, powers and more.")
+                },fontSize=15.sp,lineHeight=21.sp)
+            }
+        }
+        Group {
+            Workbook.entries.forEachIndexed { index,book ->
+                if(index>0) HorizontalDivider(Modifier.padding(start=50.dp),color=scheme.outlineVariant)
+                Row(Modifier.fillMaxWidth().clickable { selected=book }.padding(17.dp,14.dp),
+                    horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Icon(listOf(Icons.Outlined.Edit,Icons.Outlined.Layers,Icons.Outlined.Functions)[index],null,tint=accent)
+                    Text(listOf(tr("Schnellstart","Quick start"),tr("Komplett","Complete"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
+                    Icon(if (selected==book) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
+                        if (selected==book) tr("Ausgewählt","Selected") else null,tint=if(selected==book) accent else scheme.outlineVariant)
+                }
+            }
+        }
+        Action(tr("Vorlage laden","Save sheet"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
+        Action(tr("Ausgefüllte PDF importieren","Import filled PDF"),icon=Icons.Outlined.UploadFile,onClick=collect)
+        Detail(tr("Dunkle Tinte verwenden und die vier Eckmarken frei lassen. Bei fehlender Schrift als flache PDF exportieren.",
+            "Use dark ink and leave the four corner marks clear. If ink is missing, try a flattened PDF."))
+    }
+}
