@@ -36,6 +36,8 @@ data class DocumentContent(
     val renderVersion: Int = 1,
     val originalScale: Float = 1f,
     val notes: String = "",
+    val newPaper: Boolean = false,
+    val inkArgb: Int = 0xff1b2426.toInt(),
 ) {
     fun toJson(json: Json = defaultJson): String = json.encodeToString(this)
 

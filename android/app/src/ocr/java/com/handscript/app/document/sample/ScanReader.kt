@@ -12,6 +12,22 @@ import kotlin.coroutines.resumeWithException
 import kotlin.math.*
 
 object ScanReader {
+    // The sample reader supplies its own rendered page. Only return candidate labels.
+    suspend fun suggest(bitmap:Bitmap):List<String> {
+        val recognizer=TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        return try {
+            val result=kotlin.coroutines.suspendCoroutine<com.google.mlkit.vision.text.Text> { continuation ->
+                recognizer.process(InputImage.fromBitmap(bitmap,0))
+                    .addOnSuccessListener { continuation.resume(it) }
+                    .addOnFailureListener { continuation.resumeWithException(it) }
+                    .addOnCanceledListener { continuation.resumeWithException(CancellationException()) }
+            }
+            result.textBlocks.flatMap { it.lines }.sortedBy { it.boundingBox?.top }.map { it.text.trim() }
+        } catch(e:CancellationException) { throw e }
+        catch(_:Exception) { emptyList() }
+        finally { recognizer.close() }
+    }
+
     const val available = true
 
     suspend fun read(input: PdfInput, uri: Uri, progress: (Int, Int) -> Unit): List<ScanPage> =

@@ -24,7 +24,7 @@ import javax.inject.Inject
 fun tr(de: String,en: String) = if (java.util.Locale.getDefault().language=="de") de else en
 val standard = HandwritingProfile.create("Standard","standard")
 
-enum class PdfMode { SAMPLE, FLOW, POSITIONED, SCAN, NOTES }
+enum class PdfMode { SAMPLE, POSITIONED, NOTES }
 data class Work(val label: String,val done: Int=0,val total: Int=0)
 data class Draft(val id: String,val doc: DocumentContent,val profile: HandwritingProfile)
 
@@ -40,7 +40,9 @@ class StudioModel @Inject constructor(
     val notice = MutableStateFlow("")
     val draft = MutableStateFlow<Draft?>(null)
     val notes = MutableStateFlow<List<NoteLine>>(emptyList())
-    val scans = MutableStateFlow<List<ScanPage>>(emptyList())
+    fun readyProfile()=store.activeProfile()?.takeIf { it.usable() }
+        ?: store.profiles.value.firstOrNull { it.usable() }
+    val rejected=MutableStateFlow<String?>(null)
     val review = MutableStateFlow<List<Sample>>(emptyList())
     val incoming = MutableStateFlow<Uri?>(null)
     val undo = ArrayDeque<Draft>()
@@ -89,8 +91,8 @@ class StudioModel @Inject constructor(
             try { run() }
             catch (e: CancellationException) { notice.value=tr("Abgebrochen","Cancelled"); throw e }
             catch (e: ImagePage) {
-                notice.value=tr("Seite ${e.number} hat keinen lesbaren Text. Text eingeben oder eine markierbare PDF wählen.",
-                    "Page ${e.number} has no readable text. Type or choose a PDF with selectable text.")
+                notice.value=tr("Eine getippte PDF mit auswählbarem Text wählen.",
+                    "Choose a typed PDF with selectable text.")
             } catch (_: InsufficientSpace) {
                 notice.value=tr("Mindestens 48 MB Speicher freigeben.","Free at least 48 MB of storage.")
             } catch (_: WrongSheet) {
@@ -118,18 +120,6 @@ class StudioModel @Inject constructor(
                     "No lines found. Use dark ink on light paper.")
                 return@task
             }
-        } else if (mode==PdfMode.SCAN) {
-            try {
-                scans.value=ScanReader.read(input,uri,::progress)
-            } catch (e: CancellationException) { throw e }
-            catch (_: ScanLimit) {
-                notice.value=tr("Für OCR höchstens sechs Seiten wählen.","Choose up to six pages for OCR.")
-                return@task
-            } catch (_: Exception) {
-                notice.value=tr("Scan nicht lesbar. PDF, Dateirechte und Speicher prüfen.",
-                    "Scan unreadable. Check PDF, permissions and storage.")
-                return@task
-            }
         } else if (mode==PdfMode.SAMPLE) {
             review.value=input.samples(uri,::progress)
         } else if (mode==PdfMode.POSITIONED) {
@@ -137,11 +127,21 @@ class StudioModel @Inject constructor(
             var kept=false
             try {
                 val (layout,kinds)=input.layered(uri,id,::progress)
+                if(kinds.none { it=="text" || it=="mixed" }) {
+                    rejected.value=if(kinds.all { it=="image" }) tr(
+                        "Diese PDF enthält keinen nutzbaren Computertext. Wähle eine getippte PDF mit markierbarem Text. Eigene Notizen gehören zur Schrifteinrichtung.",
+                        "No usable computer text. Choose a typed PDF with selectable text. Import handwritten notes in handwriting setup.")
+                    else tr("Alle Seiten haben unsichere Text- oder Maskenebenen. Exportiere die Quelle als einfache Text-PDF.",
+                        "All pages contain unsupported layers. Export the source as a simple text PDF.")
+                    return@task
+                }
                 val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
                 val first=layout.pages.firstOrNull { it.anchors.isNotEmpty() }
                 val start=first?.anchors?.maxByOrNull { it.pt }?.offset ?: 0
                 val title=first?.text?.substring(start)?.substringBefore('\n')?.take(65)?.trim() ?: tr("Bildseiten","Image pages")
-                val profile=store.activeProfile() ?: standard
+                val base=readyProfile() ?: return@task
+                val profile=completeProfile(base)
+                store.setActiveAsync(profile.id)
                 val doc=DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
                     renderVersion=2,pageKinds=kinds,pageCount=kinds.size,selectedProfileId=profile.id,profileRevision=profile.revision,
                     seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
@@ -153,46 +153,31 @@ class StudioModel @Inject constructor(
                 }
                 replace(imported)
             } catch (e: java.io.IOException) {
-                notice.value=tr("PDF nicht sicher trennbar. Bitte erneut öffnen und Text neu umbrechen wählen.",
-                    "PDF layers could not be separated. Reopen and choose Reflow text.")
+                notice.value=tr("PDF nicht sicher trennbar. Bitte als einfache Text-PDF exportieren.",
+                    "PDF layers could not be separated. Export a simple text PDF.")
                 return@task
             } finally { if (!kept) layerFile(app,id).delete() }
-        } else {
-            val value=input.text(uri,::progress)
-            new(value)
-            notice.value=tr("Text und Reihenfolge vor dem Export prüfen.","Check text and reading order before export.")
         }
         done()
     }
 
     fun imported(): HandwritingProfile {
-        return HandwritingProfile.create("Goodnotes").addSamples(review.value.mapNotNull { it.glyph })
+        val fields=review.value
+        val uncertain=fields.filter { it.quality==Quality.EDGE || it.quality==Quality.UNCLEAR }
+        return HandwritingProfile.create("Goodnotes").addSamples(fields.mapNotNull { it.glyph })
+            .flagUncertain(uncertain.joinToString("") { it.char.toString() })
     }
 
-    fun saveProfile(profile: HandwritingProfile, done: ()->Unit) = task(tr("Speichern","Saving")) {
-        val updated=store.save(profile)
+    private suspend fun completeProfile(p:HandwritingProfile,save:Boolean=false):HandwritingProfile {
+        val enriched=withContext(Dispatchers.Default) { LetterDrafts.complete(app,p) }
+        return if(save || enriched!=p) store.save(enriched) else p
+    }
+
+    fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(tr("Speichern","Saving")) {
+        val updated=completeProfile(profile,true)
         store.setActiveAsync(updated.id)
         review.value=emptyList()
         done()
-    }
-
-    fun updateWriting(profile: HandwritingProfile, editor:Boolean, done:()->Unit) =
-        task(tr("Schrift speichern","Saving writing")) {
-            val updated=store.save(profile)
-            store.setActiveAsync(updated.id)
-            if(editor) draft.value?.let { change(it.doc.copy(renderVersion=2),updated) }
-            done()
-        }
-
-    fun approximate(d:Draft,missing:Set<String>) = task(tr("Ersatzformen","Letter estimates")) {
-        val p=d.profile
-        val drafts=withContext(Dispatchers.Default) { LetterDrafts.create(app,p,missing) }
-        if(drafts.isEmpty()) {
-            notice.value=tr("Keine passenden Ersatzformen.","No matching estimates.")
-            return@task
-        }
-        val updated=store.save(p.copy(approximations=p.approximations+drafts))
-        if(draft.value==d) change(d.doc,updated)
     }
 
     fun removeProfile(id: String) = task(tr("Löschen","Deleting")) {
@@ -217,25 +202,6 @@ class StudioModel @Inject constructor(
         if(runCatching { UUID.fromString(id).toString()==id }.getOrDefault(false)) layerFile(app,id).delete()
     } }
 
-    fun new(body: String="",layout: String?=null,pages: Int=1,title: String="") {
-        flush()
-        val p=store.activeProfile() ?: standard
-        val id=UUID.randomUUID().toString()
-        val doc=DocumentContent(title=title,body=body,renderVersion=2,naturalness=.8f,originalLayout=layout,
-            pageCount=pages,seed=UUID.randomUUID().leastSignificantBits,
-            selectedProfileId=p.id,profileRevision=p.revision)
-        replace(Draft(id,doc,p))
-        if (body.isNotEmpty()) changed()
-    }
-
-    fun editableCopy(source: Draft) {
-        flush()
-        val doc=source.doc.copy(title=source.doc.title.take(90)+tr(" · Kopie"," · Copy"),
-            originalLayout=null,layerId=null,pageKinds=emptyList(),pageCount=1)
-        replace(source.copy(id=UUID.randomUUID().toString(),doc=doc))
-        changed()
-    }
-
     fun open(id: String,done: ()->Unit) = task(tr("Öffnen","Opening")) {
         val row=requireNotNull(dao.getById(id))
         val doc=DocumentContent.fromJson(row.contentJson)
@@ -258,7 +224,7 @@ class StudioModel @Inject constructor(
 
     fun change(doc: DocumentContent,profile: HandwritingProfile?=null) {
         val before=draft.value ?: return
-        if(doc.originalLayout!=null && doc.body!=before.doc.body) return
+        if(doc.body!=before.doc.body || doc.originalLayout!=before.doc.originalLayout || doc.mathLatex!=before.doc.mathLatex) return
         if (doc.body.length>50000) {
             notice.value=tr("Maximal 50.000 Zeichen","Maximum 50,000 characters")
             return
@@ -268,7 +234,7 @@ class StudioModel @Inject constructor(
         redo.clear()
         val p=profile ?: before.profile
         draft.value=before.copy(doc=doc.copy(selectedProfileId=p.id,profileRevision=p.revision,
-            fallbackAllowed=doc.fallbackAllowed && p==before.profile && doc.body==before.doc.body && doc.mathLatex==before.doc.mathLatex),profile=p)
+            fallbackAllowed=doc.fallbackAllowed && p==before.profile && doc.newPaper==before.doc.newPaper && doc.body==before.doc.body && doc.mathLatex==before.doc.mathLatex),profile=p)
         changed()
     }
     fun shuffle() {

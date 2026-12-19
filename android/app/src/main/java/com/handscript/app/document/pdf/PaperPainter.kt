@@ -25,7 +25,7 @@ fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
 
 class PaperPainter(private val paper: Paper, private val context: Context?=null) {
     private val cache = mutableMapOf<String,Bitmap>()
-    private val ink = 0xff1b2426.toInt()
+    private val ink = paper.inkArgb
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
         color=ink
         strokeCap=Paint.Cap.ROUND
@@ -36,7 +36,9 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             val bytes = Base64.decode(glyph.maskPng,Base64.DEFAULT)
             requireNotNull(BitmapFactory.decodeByteArray(bytes,0,bytes.size))
         }
+        if(ink!=0xff1b2426.toInt()) paint.colorFilter=PorterDuffColorFilter(ink,PorterDuff.Mode.SRC_IN)
         c.drawBitmap(bm,null,box,paint)
+        paint.colorFilter=null
     }
 
     private fun stroke(c: Canvas,s: Stroke,width: Float) {

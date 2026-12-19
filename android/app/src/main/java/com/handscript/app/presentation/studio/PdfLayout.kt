@@ -19,43 +19,12 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.*
 import com.handscript.app.document.pdf.TextPage
+import com.handscript.app.document.pdf.readingText
 import com.handscript.app.handwriting.render.Paper
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.text.selection.SelectionContainer
 import java.text.DecimalFormat
-
-@Composable
-fun ImportOptions(close: ()->Unit, fixed: ()->Unit, flow: ()->Unit, sample: ()->Unit, scan: ()->Unit, notes: ()->Unit) {
-    ModalBottomSheet(onDismissRequest=close,containerColor=scheme.background,
-        sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp,0.dp,20.dp,28.dp),
-            verticalArrangement=Arrangement.spacedBy(14.dp)) {
-            Heading(tr("PDF öffnen","Open PDF"),28)
-            Detail(tr("Wie möchtest du den Text übernehmen?","How would you like to import the text?"))
-            Group {
-                Option(Icons.Outlined.Dashboard,tr("Originalpositionen","Original positions"),
-                    tr("Schriftgrößen, Spalten und Seitenformat beibehalten","Keep type sizes, columns and page dimensions"),onClick=fixed)
-                Rule()
-                Option(Icons.AutoMirrored.Outlined.Notes,tr("Text neu umbrechen","Reflow text"),
-                    tr("Text bearbeiten und Papier frei wählen","Edit text and choose your own paper"),onClick=flow)
-            }
-            if (com.handscript.app.document.sample.ScanReader.available) Group {
-                Option(Icons.Outlined.DocumentScanner,tr("Scan lesen · Beta","Read scan · Beta"),
-                    tr("Offline-OCR für Deutsch und Englisch · bis 6 Seiten","Offline OCR for German and English · up to 6 pages"),onClick=scan)
-            }
-            Detail(tr("Originalpositionen behält Grafiken und speichert eine lokale Seitenkopie. Neu umbrechen übernimmt nur Text.",
-                "Original positions keeps graphics and a private page copy. Reflow imports text only."))
-            Group {
-                Option(Icons.Outlined.HistoryEdu,tr("Aus Mitschrift lernen","Learn from notes"),
-                    tr("Eigene Zeilen und Wörter prüfen","Review personal lines and words"),onClick=notes)
-                Rule()
-                Option(Icons.Outlined.Draw,tr("Goodnotes-Vorlage","Goodnotes sheet"),
-                    tr("Ausgefüllte Schriftprobe importieren","Import handwriting samples"),onClick=sample)
-            }
-        }
-    }
-}
 
 private fun Float.pt()=DecimalFormat("0.##").format(this)
 fun dimensionsLabel(sheet: TextPage)="${sheet.width.pt()} × ${sheet.height.pt()} pt"
@@ -117,13 +86,8 @@ fun LayoutInfo(vm: StudioModel,d: Draft,paper: Paper?,page: Int,select: (Int)->U
             if(details) {
                 Column(Modifier.padding(18.dp,0.dp,18.dp,18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     Text(sizes.joinToString("   ·   ",limit=18) { it.pt()+" pt" },fontSize=14.sp,color=accent)
-                    SelectionContainer { Text(current.text,fontSize=15.sp,lineHeight=22.sp) }
+                    SelectionContainer { Text(current.readingText(),fontSize=15.sp,lineHeight=22.sp) }
                 }
-            }
-            Rule()
-            if(doc.body.isNotBlank()) Option(Icons.Outlined.ContentCopy,tr("Bearbeitbare Kopie","Editable copy"),
-                tr("Text in einem neuen Dokument umbrechen","Reflow text in a new document")) {
-                vm.editableCopy(d)
             }
         }
     } else LinearProgressIndicator(Modifier.fillMaxWidth())

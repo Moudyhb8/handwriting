@@ -24,6 +24,7 @@ data class HandwritingProfile(
     val words: Map<String,List<Glyph>> = emptyMap(),
     val joins: Map<String,List<Glyph>> = emptyMap(),
     val approximations: Map<String,Glyph> = emptyMap(),
+    val uncertainCharacters: String = "",
 ) {
     fun variantsFor(char: Char): List<Glyph> =
         glyphs[Glyph.idFor(char)].orEmpty()
@@ -42,9 +43,14 @@ data class HandwritingProfile(
         return copy(
             glyphs = glyphs + (key to existing),
             approximations = approximations - glyph.char.toString(),
+            uncertainCharacters = uncertainCharacters.filterNot { it==glyph.char },
             modifiedAtEpochMs = System.currentTimeMillis(),
         )
     }
+
+    fun flagUncertain(chars:String) = copy(
+        uncertainCharacters=(uncertainCharacters+chars).toSet().filterNot { hasCharacter(it) }.joinToString("")
+    )
 
     fun addSamples(samples: List<Glyph>): HandwritingProfile = samples.fold(this) { current, g ->
         val variants=current.variantsFor(g.char)

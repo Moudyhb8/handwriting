@@ -135,22 +135,22 @@ fun Tabs(labels: List<String>,active: Int,select: (Int)->Unit) {
 }
 
 @Composable
-fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->Unit,setup: ()->Unit,correct: ()->Unit) {
+fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val current by vm.draft.collectAsState()
     val d=current ?: return
     val preview by vm.preview.collectAsState()
     val paper=preview?.takeIf { it.first==vm.layoutKey(d) }?.second
     val doc=d.doc
-    val fixed=doc.originalLayout!=null
-    val firstTab=if(fixed) "Layout" else "Text"
+    val fixed=doc.originalLayout!=null && !doc.newPaper
+    val firstTab=if(fixed) "Layout" else tr("Inhalt","Content")
     var tab by rememberSaveable(d.id) { mutableIntStateOf(0) }
-    var page by rememberSaveable(d.id) { mutableIntStateOf(0) }
+    var page by rememberSaveable(d.id,doc.newPaper) { mutableIntStateOf(0) }
     val context=LocalContext.current
     val keyboard=LocalSoftwareKeyboardController.current
     val save=rememberLauncherForActivityResult(CreateDocument("application/pdf"),vm::finishSave)
     val fallback=paper?.missing.orEmpty()
     val unchanged=doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") }
-    var accepted by rememberSaveable(d.id) { mutableStateOf(false) }
+    var accepted by rememberSaveable(d.id,doc.newPaper) { mutableStateOf(false) }
     var jump by remember(d.id,tab) { mutableStateOf(false) }
     val issues=paper?.pages.orEmpty().flatMapIndexed { i,p -> p.fitNotes.filter { it.overflow }.map { i+1 to it } }
     val enabled=issues.isEmpty() && (unchanged.isEmpty() || accepted) && paper!=null && (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
@@ -169,13 +169,18 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                     if (tab==0 || tab==2) {
                         if(fixed) LayoutInfo(vm,d,paper,page,{page=it},{tab=if(wide) 1 else 2},wide)
                         else {
-                            EditorText(vm,d)
-                            Group {
-                                Option(Icons.Outlined.Tune,d.profile.name+"   ·   ${doc.sizePt.toInt()} pt",tr("Schrift und Papier","Writing and paper")) {tab=1}
+                            Heading(if(doc.newPaper) tr("Neues Papier","New paper") else tr("Gespeichertes Dokument","Saved document"),25)
+                            Detail(if(doc.newPaper) tr("Text aus der PDF. Bilder und ursprüngliche Positionen entfallen.","PDF text without images or original placement.")
+                                else tr("Bestehendes Dokument · Inhalt schreibgeschützt","Existing document · read-only content"))
+                            Text(doc.title,fontWeight=FontWeight.Bold)
+                            Action(tr("Schrift und Papier","Writing and paper"),true) {tab=1}
+                            if(!wide) Action(tr("Vorschau öffnen","Open preview")) {tab=2}
+                            val body=remember(doc.originalLayout,doc.body) {
+                                doc.originalLayout?.let { TextLayout.fromSaved(it).readingText(doc.pageKinds) } ?: doc.body
                             }
+                            androidx.compose.foundation.text.selection.SelectionContainer { Text(body) }
                         }
                     } else {
-                        Action(tr("Wort korrigieren","Correct a word"),icon=Icons.Outlined.Gesture,onClick=correct)
                         StyleControls(vm,d,profiles,setup)
                     }
                 }
@@ -196,7 +201,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                             val target=issues.firstOrNull()?.takeIf { jump && it.first==index+1 }
                             key(index) { PageView(paper,index,reveal=target?.second, revealed={jump=false}) }
                         }
-                        if (doc.layerId!=null) {
+                        if (fixed && doc.layerId!=null) {
                             Detail(pageStatus(doc.pageKinds[index]))
                             val fitted=paper.pages.flatMap { it.fitNotes }.filterNot { it.overflow }
                             if(fitted.isNotEmpty()) Detail(tr("Abstände angepasst · verkleinerte Bereiche","Spacing adjusted · scaled runs")+
@@ -209,37 +214,33 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
                                     jump=true
                                 }
                                 Action(tr("Größe unter Stil anpassen","Adjust size under Style")) {tab=1}
-                                Action(tr("Bearbeitbare Kopie","Editable copy")) {vm.editableCopy(d)}
-                            }
-                            if(unchanged.isNotEmpty()) {
-                                Text(unchanged.joinToString("\n") { "${it+1} · "+pageStatus(doc.pageKinds[it]) },color=muted)
-                                Row(Modifier.fillMaxWidth().clickable { accepted=!accepted },verticalAlignment=Alignment.CenterVertically) {
-                                    Checkbox(accepted,{accepted=it})
-                                    Text(tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"))
-                                }
-                                if(doc.body.isNotBlank()) TextButton({vm.editableCopy(d)}) {
-                                    Text(tr("Nur Text neu umbrechen","Reflow text only"))
-                                }
+                                Action(tr("Neues Papier","New paper")) {vm.change(doc.copy(newPaper=true))}
                             }
                         } else if (fixed) Detail(tr("Älteres Dokument ohne PDF-Hintergrund. Für Grafiken bitte neu importieren.",
                             "Legacy document without a background. Reimport to include graphics."))
-                        val estimates=remember(paper) {
-                            paper.pages.flatMap { it.letters }.filter { it.glyph?.source=="caveat-estimate" }.map { it.value }.distinct()
-                        }
-                        if(estimates.isNotEmpty()) Detail(tr("Angepasste Ersatzformen · ","Adjusted estimates · ")+estimates.joinToString(" "))
-                        if (fallback.isNotEmpty()) {
-                            val possible=LetterDrafts.eligible(fallback)
-                            if(possible.isNotEmpty() && doc.renderVersion>=2 && d.profile in profiles &&
-                                (d.profile.glyphs.isNotEmpty() || d.profile.words.isNotEmpty() || d.profile.joins.isNotEmpty())) {
-                                Detail(tr("Caveat an deine Proportionen anpassen und als Ersatz im Profil speichern. Eigene Proben haben Vorrang.",
-                                    "Fit Caveat to your proportions and save estimates in your profile. Your samples take priority."))
-                                Action(tr("Buchstaben annähern","Estimate letters")+" · "+possible.joinToString("",limit=12)) {
-                                    vm.approximate(d,fallback)
-                                }
+                        if(unchanged.isNotEmpty()) {
+                            Text(unchanged.joinToString("\n") { i ->
+                                "${i+1} · "+if(doc.newPaper) tr("Nicht im neuen Text enthalten","Omitted from reflow") else pageStatus(doc.pageKinds[i])
+                            },color=muted)
+                            Row(Modifier.fillMaxWidth().clickable { accepted=!accepted },verticalAlignment=Alignment.CenterVertically) {
+                                Checkbox(accepted,{accepted=it})
+                                Text(if(doc.newPaper) tr("Diese Seiten auslassen","Omit these pages") else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"))
                             }
-                            Detail(tr("Fehlende Zeichen","Missing characters")+" · "+fallback.joinToString(" ",limit=80))
-                            val next=fallback.firstOrNull { it.length==1 }
-                            if (next!=null) Action(tr("Jetzt schreiben","Write now")+" · $next") { capture(next.first()) }
+                        }
+                        val estimates=remember(paper) {
+                            paper.pages.flatMap { it.letters }.filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value }.distinct()
+                        }
+                        if(estimates.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+estimates.joinToString(" "))
+                        if (fallback.isNotEmpty()) {
+                            val gaps=remember(paper) { paper.pages.mapIndexedNotNull { i,part ->
+                                val values=(part.letters.filter { it.glyph==null }.map { it.value }+
+                                    part.formula?.glyphs.orEmpty().filter { it.isFallback }.map { it.character }).distinct()
+                                if(values.isEmpty()) null else "${i+1} · "+values.joinToString(" ",limit=40)
+                            } }
+                            Detail(tr("Fehlende Zeichen je Seite","Missing characters per page")+"\n"+gaps.joinToString("\n"))
+                            Detail(tr("Ersatzschrift für diese Zeichen zulassen oder das Profil mit einer externen Probe ergänzen.",
+                                "Allow a fallback font for these characters or import additional handwriting samples."))
+                            TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
                             Action(if(doc.fallbackAllowed) tr("Standardschrift deaktivieren","Disable fallback")
                                 else tr("Als Standardschrift darstellen","Use standard font"),!doc.fallbackAllowed) {
                                 vm.change(doc.copy(fallbackAllowed=!doc.fallbackAllowed))
@@ -258,67 +259,32 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,capture: (Char)->U
 }
 
 @Composable
-fun EditorText(vm: StudioModel,d: Draft) {
-    val doc=d.doc
-    var value by rememberSaveable(d.id,stateSaver=TextFieldValue.Saver) { mutableStateOf(TextFieldValue(doc.body,TextRange(doc.body.length))) }
-    val field=if (value.text==doc.body) value else TextFieldValue(doc.body,TextRange(doc.body.length))
-    val bodyHint=tr("Text schreiben oder einfügen","Type or paste text")
-    val titleHint=tr("Dokumentname","Document name")
-    var showSymbols by rememberSaveable(d.id) { mutableStateOf(false) }
-    val keyboard=LocalSoftwareKeyboardController.current
-    val ink=scheme.onSurface
-    Group {
-        Column(Modifier.padding(20.dp,20.dp,20.dp,4.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-            BasicTextField(doc.title,{vm.change(doc.copy(title=it.take(100)))},Modifier.fillMaxWidth().semantics {contentDescription=titleHint},
-                singleLine=true,textStyle=TextStyle(fontSize=23.sp,fontWeight=FontWeight.Bold,color=ink,letterSpacing=(-.6).sp),
-                cursorBrush=SolidColor(accent),decorationBox={ input ->
-                    Box { if(doc.title.isEmpty()) Text(titleHint,fontSize=23.sp,fontWeight=FontWeight.Bold,color=muted.copy(.68f));input() }
-                })
-            HorizontalDivider(color=scheme.outlineVariant)
-            BasicTextField(field,{ value=it; if(it.text!=doc.body) vm.change(doc.copy(body=it.text)) },
-                Modifier.fillMaxWidth().heightIn(min=232.dp).semantics {contentDescription=bodyHint},
-                keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Sentences),
-                textStyle=TextStyle(fontSize=17.sp,lineHeight=26.sp,color=ink),cursorBrush=SolidColor(accent),
-                minLines=8,maxLines=15,decorationBox={ input ->
-                    Box { if(field.text.isEmpty()) Text(bodyHint,fontSize=17.sp,color=muted);input() }
-                })
-        }
-        HorizontalDivider(color=scheme.outlineVariant)
-        Row(Modifier.fillMaxWidth().padding(8.dp,3.dp),verticalAlignment=Alignment.CenterVertically) {
-            IconButton({vm.history(true)},enabled=vm.undo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Undo,tr("Rückgängig","Undo")) }
-            IconButton({vm.history(false)},enabled=vm.redo.isNotEmpty()) { Icon(Icons.AutoMirrored.Outlined.Redo,tr("Wiederholen","Redo")) }
-            Spacer(Modifier.weight(1f))
-            TextButton({
-                if (!showSymbols) keyboard?.hide()
-                showSymbols=!showSymbols
-            }) { Text("√  "+tr("Mathe","Math"),fontSize=15.sp) }
-        }
-    }
-    if(showSymbols) {
-        Group {
-            FlowRow(Modifier.padding(8.dp),horizontalArrangement=Arrangement.Center) {
-                (CompactSheet.OPERATORS+CompactSheet.MORE).forEach { ch ->
-                    Box(Modifier.size(48.dp).clip(CircleShape).clickable {
-                        val pos=field.selection.min
-                        val s=doc.body.replaceRange(pos,field.selection.max,ch.toString())
-                        value=TextFieldValue(s,TextRange(pos+1))
-                        vm.change(doc.copy(body=s))
-                    },contentAlignment=Alignment.Center) { Text("$ch",fontSize=19.sp,color=accent) }
-                }
-            }
-        }
-    }
-}
-
-@Composable
 fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val doc=d.doc
     val p=d.profile
-    val preview=remember(p,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
+    if(doc.originalLayout!=null) {
+        SectionTitle(tr("Layout","Layout"))
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+            FilterChip(!doc.newPaper,{vm.change(doc.copy(newPaper=false))},{Text(tr("Originalformat","Original format"))})
+            FilterChip(doc.newPaper,{vm.change(doc.copy(newPaper=true))},{Text(tr("Neues Papier","New paper"))})
+        }
+        Detail(if(doc.newPaper) tr("Nur lesbarer Text. Grafiken entfallen. Prüfe Spalten, Tabellen und Formeln. Für Hoch- und Tiefstellungen das Originalformat wählen.",
+            "Readable text only. Check columns, tables and formulas. Use the original format for superscripts and subscripts.")
+            else tr("Seitenformat, Textpositionen und Originalhintergrund bleiben erhalten.","Page dimensions, text positions and background are preserved."))
+    }
+    SectionTitle(tr("Tintenfarbe","Ink color"))
+    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+        listOf(0xff1b2426.toInt() to tr("Schwarz","Black"),0xff204198.toInt() to tr("Blau","Blue"),
+            0xff116558.toInt() to tr("Grün","Green"),0xff8e2243.toInt() to tr("Rot","Red")).forEach { (ink,label) ->
+            FilterChip(doc.inkArgb==ink,{vm.change(doc.copy(inkArgb=ink))},{Text(label)},
+                leadingIcon={ Box(Modifier.size(14.dp).background(Color(ink),CircleShape)) })
+        }
+    }
+    val preview=remember(p,doc.inkArgb,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
         val sample=listOf("so sieht es aus  sss","miagä?","√(9) + 2² = 7").firstOrNull {
             p.missingCharacters(it.toList()).isEmpty()
         } ?: if(p==standard) tr("Meine Notizen","My notes") else p.example()
-        preparePaper(DocumentContent(body=sample,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
+        preparePaper(DocumentContent(body=sample,inkArgb=doc.inkArgb,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
             pageNumbers=false,pageBackground=doc.pageBackground,naturalness=doc.naturalness),p)
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
@@ -327,7 +293,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             TextButton(setup) { Text(tr("Einrichten","Set up")) }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            (profiles+standard).forEach { item ->
+            profiles.forEach { item ->
                 FilterChip(item==p,{vm.change(doc,item)},{Text(item.name)},shape=CircleShape)
             }
         }
@@ -343,21 +309,14 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
                 Spacer(Modifier.width(6.dp))
                 Text(tr("Varianten neu mischen","Shuffle variants"))
             }
-            Detail(if(doc.originalLayout!=null) tr("Die Proben wechseln. Prüfe Abstände und Größe in der Vorschau.",
+            Detail(if(doc.originalLayout!=null && !doc.newPaper) tr("Die Proben wechseln. Prüfe Abstände und Größe in der Vorschau.",
                 "Samples alternate. Review spacing and size in the preview.") else tr("Deine Proben wechseln sich ab. Größe, Neigung und Abstand variieren leicht.",
                 "Your samples alternate with gentle changes in size, angle and spacing."))
         }
     }
-    if (doc.originalLayout!=null) {
+    if (doc.originalLayout!=null && !doc.newPaper) {
         if (doc.layerId!=null) Level(tr("Schrift im Original","Writing scale"),"${(doc.originalScale*100+.5f).toInt()} %",
             doc.originalScale,.45f..1f,10) { vm.change(doc.copy(originalScale=it)) }
-        if(doc.body.isBlank()) return
-        Group {
-            Option(Icons.Outlined.GridView,tr("Originalpositionen","Original positions"),
-                tr("Für andere Ränder oder Schriftgrößen eine bearbeitbare Kopie anlegen.","Make an editable copy to change margins or type size.")) {
-                vm.editableCopy(d)
-            }
-        }
         return
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
@@ -390,13 +349,6 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             }
             FilterChip(doc.pageNumbers,{vm.change(doc.copy(pageNumbers=!doc.pageNumbers))},{Text(tr("Seitenzahlen","Numbers"))},shape=CircleShape)
         }
-        if (com.handscript.app.BuildConfig.DEBUG) {
-            FilterChip(doc.studyCards,{vm.change(doc.copy(studyCards=!doc.studyCards))},
-                { Text(tr("Vier Lernkarten · Beta","Four study cards · Beta")) })
-            if (doc.studyCards) Detail(tr("Eine Leerzeile startet eine neue Karte.","Leave an empty line to start a new card."))
-        }
-        OutlinedTextField(doc.mathLatex,{vm.change(doc.copy(mathLatex=it.take(500)))},Modifier.fillMaxWidth(),
-            label={Text(tr("Formelseite · LaTeX Beta","Formula page · LaTeX beta"))})
     }
 }
 

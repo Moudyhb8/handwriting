@@ -94,11 +94,11 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
             }
         }
         item {
-            Action(tr("Neues Dokument","New document"),true,icon=Icons.Outlined.Add) { vm.new();editor() }
+            Action(tr("PDF erstellen","Create PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
         }
         item {
             Group {
-                Option(Icons.Outlined.PictureAsPdf,tr("PDF öffnen","Open PDF"),tr("Positionen behalten oder neu umbrechen","Keep positions or reflow text"),tint=if(dark) Color(0xffff9f93) else Color(0xffc95144),onClick=typed)
+                Option(Icons.Outlined.HistoryEdu,tr("Schrift erkennen","Recognize handwriting"),tr("Vorlage oder eigene handgeschriebene Seiten","Template or personal handwritten pages"),onClick=profiles)
                 Rule()
                 Option(Icons.Outlined.GridView,tr("Schreibvorlagen","Writing sheets"),tint=if(dark) Color(0xff63dec5) else Color(0xff008571),onClick=template)
             }
@@ -124,7 +124,7 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
 
 @Composable
 fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
-    var selected by rememberSaveable { mutableStateOf(Workbook.QUICK) }
+    var selected by rememberSaveable { mutableStateOf(Workbook.FULL) }
     val preview=remember(selected) {
         android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
             CompactSheet.draw(android.graphics.Canvas(it),selected.pages.first())
@@ -143,25 +143,25 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
                     fontWeight=FontWeight.Bold,color=accent)
                 Text(when(selected) {
                     Workbook.QUICK -> tr("a–z, Umlaute, Zahlen, Mathe und drei Varianten für s.","a–z, umlauts, numbers, math and three samples of s.")
-                    Workbook.FULL -> tr("Startblatt mit zweiter Seite für A–Z und Extras.","Starter sheet plus a second page for A–Z and extras.")
-                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, Potenzen und mehr.","Numbers, brackets, roots, powers and more.")
+                    Workbook.FULL -> tr("Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.","Starter sheet plus a second page for A–Z and extras.")
+                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, griechische Buchstaben und Operatoren.","Numbers, brackets, roots, powers and more.")
                 },fontSize=15.sp,lineHeight=21.sp)
             }
         }
         Group {
-            Workbook.entries.forEachIndexed { index,book ->
+            listOf(Workbook.FULL,Workbook.MATH).forEachIndexed { index,book ->
                 if(index>0) HorizontalDivider(Modifier.padding(start=50.dp),color=scheme.outlineVariant)
                 Row(Modifier.fillMaxWidth().clickable { selected=book }.padding(17.dp,14.dp),
                     horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(listOf(Icons.Outlined.Edit,Icons.Outlined.Layers,Icons.Outlined.Functions)[index],null,tint=accent)
-                    Text(listOf(tr("Schnellstart","Quick start"),tr("Komplett","Complete"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
+                    Icon(listOf(Icons.Outlined.Layers,Icons.Outlined.Functions)[index],null,tint=accent)
+                    Text(listOf(tr("Allgemeine Handschrift","General handwriting"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
                     Icon(if (selected==book) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                         if (selected==book) tr("Ausgewählt","Selected") else null,tint=if(selected==book) accent else scheme.outlineVariant)
                 }
             }
         }
-        Action(tr("Vorlage laden","Save sheet"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
-        Action(tr("Ausgefüllte PDF importieren","Import filled PDF"),icon=Icons.Outlined.UploadFile,onClick=collect)
+        Action(tr("Vorlage speichern","Save sheet"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
+        Action(tr("Ausgefüllte Vorlage importieren","Import filled PDF"),icon=Icons.Outlined.UploadFile,onClick=collect)
         Detail(tr("Dunkle Tinte verwenden und die vier Eckmarken frei lassen. Bei fehlender Schrift als flache PDF exportieren.",
             "Use dark ink and leave the four corner marks clear. If ink is missing, try a flattened PDF."))
     }

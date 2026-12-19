@@ -11,7 +11,7 @@ import java.text.Normalizer
 data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null)
 data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList())
 data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
-                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null) {
+                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt()) {
     fun dimensions(index: Int): PageConfig = pages[index].source?.let {
         config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
     } ?: config
@@ -57,13 +57,20 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
         if(forms==null) placed else fitRuns(placed,doc.originalScale)
     }
     val first=layout.pages.first()
-    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId)
+    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId,inkArgb=doc.inkArgb)
 }
 
 /** Points throughout. Glyph coordinates use the engine's 100-unit em. */
 fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                              measure: (String, Float)->Float = { _,size -> size*.65f }): Paper {
-    doc.originalLayout?.let { return positioned(doc,profile,TextLayout.fromSaved(it)) }
+    doc.originalLayout?.let {
+        val source=TextLayout.fromSaved(it)
+        if(!doc.newPaper) return positioned(doc,profile,source)
+        require(doc.body==source.body)
+        val text=source.readingText(doc.pageKinds)
+        require(text.isNotBlank())
+        return layout(doc.copy(body=text,originalLayout=null,layerId=null,pageKinds=emptyList()),profile,measure)
+    }
     val size = doc.sizePt.coerceIn(10f,32f)
     val margin = doc.marginMm.coerceIn(8f,35f)*72f/25.4f
     val config = (if (doc.pageSize=="LETTER") PageConfig.letter(margin) else PageConfig.a4(margin))
@@ -78,10 +85,16 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     val missing = linkedSetOf<String>()
     val pages = mutableListOf<PaperPage>()
     var line = mutableListOf<Letter>()
+    val mathGlyphs=mutableListOf<PlacedGlyph>()
+    val bars=mutableListOf<Stroke>()
     var x = margin
     var y = margin+size
     fun page() {
-        pages.add(PaperPage(line))
+        val math=if(mathGlyphs.isEmpty()) null else RenderedPage(
+            pages.size,config.pageWidthPt,config.pageHeightPt,mathGlyphs.toList(),bars.toList())
+        pages.add(PaperPage(line,math))
+        mathGlyphs.clear()
+        bars.clear()
         require(pages.size <= 150)
         line = mutableListOf()
         y = margin+size
@@ -118,6 +131,25 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         }
         if (index>0 && (!cards || x>left())) nextLine()
         style.startParagraph()
+        if(doc.newPaper && paragraph.trimStart().startsWith("\\[")) {
+            val formula=displayFormula(paragraph,profile,size,doc.seed xor index.toLong())
+            if(formula!=null) {
+                val boxes=formula.glyphs.map { it.bounds }+formula.structuralStrokes.map { it.bounds() }
+                val box=boxes.reduce { a,b -> a.union(b) }
+                if(box.width<=right()-left()-4f && box.height<bottom()-top()-size) {
+                    if(y-size+box.height>bottom()) nextArea()
+                    val dx=left()+2f-box.minX
+                    val dy=y-size-box.minY
+                    mathGlyphs+=formula.glyphs.map { g ->
+                        g.copy(x=g.x+dx,y=g.y+dy,bounds=g.bounds.translated(dx,dy),
+                            strokes=g.strokes.map { it.transformed(1f,1f,dx,dy) })
+                    }
+                    bars+=formula.structuralStrokes.map { it.transformed(1f,1f,dx,dy) }
+                    y+=maxOf(0f,box.height-size)
+                    return@forEachIndexed
+                }
+            }
+        }
         val occurrence=occurrences[paragraph] ?: 0
         occurrences[paragraph]=occurrence+1
         val key = doc.seed xor (paragraph.hashCode().toLong() shl 16) xor
@@ -160,7 +192,7 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             }
         }
     }
-    if (line.isNotEmpty() || pages.isEmpty() && doc.mathLatex.isBlank()) page()
+    if (line.isNotEmpty() || mathGlyphs.isNotEmpty() || pages.isEmpty() && doc.mathLatex.isBlank()) page()
     if (doc.mathLatex.isNotBlank()) {
         require(doc.mathLatex.length <= 500)
         val expr = LatexMathParser().parse(doc.mathLatex)
@@ -170,5 +202,5 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             pages += PaperPage(emptyList(),math)
         }
     }
-    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards)
+    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards,inkArgb=doc.inkArgb)
 }

@@ -1,3 +1,32 @@
+# HANDWRITING · Schriftproben und getippte PDF · 19.12.2026
+
+Ausgangspunkt war der saubere Branch `android_moudy` bei `80f8cee`. Lokal umgesetzt, auf dem Samsung Galaxy A51 installiert und ohne Veröffentlichung geprüft. [Anleitung](README.md) · [Sieben neue Aufnahmen](Bilder_APP/index.html#pdf-start) · [Originalformat](verification/Originalformat-Blau.pdf) · [Neues Papier](verification/Neues-Papier.pdf)
+
+## Änderungen
+
+- Unter `android/app/src/main` wurden `AndroidManifest.xml`, `presentation/navigation/AppNavigation.kt` und in `presentation/studio` die Dateien `Studio.kt`, `StudioModel.kt`, `Welcome.kt`, `Home.kt`, `Profiles.kt`, `NoteReview.kt` und `WordLibrary.kt` geändert. Einstieg über PDF mit Profilprüfung, zwei externe Probenwege, keine leere Dokumentanlage, keine manuelle Schreibfläche und kein geteilter Klartext als Inhalt. Onboarding, Konto, bestehende Dokumente und Profilrevisionen bleiben erhalten. Geteilte PDFs warten im ViewModel während der Einrichtung.
+- `document/sample/Notebook.kt`, beide Varianten von `ScanReader.kt` unter `src/ocr` und `src/noOcr`, `LetterDrafts.kt`, `handwriting/model/Coverage.kt` und `HandwritingProfile.kt` verarbeiten Zuordnungsvorschläge, plausible Einzelzeichen, Unsicherheiten und Herkunft. Acht verschiedene echte Buchstaben oder acht Ziffern und Mathezeichen zusammen mit mindestens zwei Mathezeichen erlauben die Verwendung. Persönliche Umlautpunkte und Grundformen haben Vorrang. Weitere Schätzungen nutzen bei guter Abdeckung angepasste Caveat-Formen. Mathezeichen werden nicht erraten.
+- `data/model/DocumentContent.kt`, `document/pdf/ReadingOrder.kt`, `PaperPainter.kt`, `handwriting/render/Paper.kt`, `PdfFormula.kt`, `presentation/studio/Editor.kt` und `PdfLayout.kt` verwenden dieselben Layoutdaten für Vorschau und Export. Originalpositionen sind Standard. Neues Papier bietet A4 und Letter, vier Papierarten, Ränder und Umbruch. Beide Modi unterstützen Profil, Tinte und Variation.
+- `SmokeNavigationTest.kt`, `ProfilePdfTest.kt`, `PdfOnlyTest.kt`, `verification/check.py`, zwei PDF-Ausgaben, `Bilder_APP/44…50`, `Bilder_APP/index.html` und `README.md` dokumentieren und prüfen den Ablauf.
+
+## Prüfung und Installation
+
+- Debug-Build und alle 164 JVM-Tests jeweils mit und ohne `-PHW_OCR=true` bestanden. Mit OCR zusätzlich `assembleDebugAndroidTest`, `lintDebug` mit 0 Fehlern und 13 Warnungen sowie `bundleRelease` erfolgreich. Kein Upload. Die Warnungen betreffen Ressourcen, API-Stände, Speicherprüfung und mitgelieferte Bibliotheken.
+- Auf dem API-37-Emulator bestanden alle 27 Instrumentierungstests. Abgedeckt sind unter anderem die Profilsperre, geteilte PDF nach Drehung, die beiden Vorlagen inklusive Mathe-Ergänzung, getrennte und verbundene Zeichen, geschätztes ä und q im Export, Vorrang für das nachimportierte ä, Vorschau und beide Ausgabearten. Die JVM-Tests prüfen zusätzlich Spalten, kurze Tabellenzeilen, die Formelerkennung und alte Dokumentdaten.
+- Manuell im Emulator mit synthetischen Daten ohne Konto eine geteilte `Ebenen-Eingabe.pdf` über die Einrichtung mit `Demo.pdf` fortgesetzt. Beide Ausgaben im Dateidialog gespeichert. `verification/check.py --device-log` prüft die fünf Seiten einschließlich Bild, Tabellenlinien, Drehung und drei unveränderter Seiten sowie 69 Zeichen in blauer Tinte auf einer karierten A4-Seite. Galerie mit 50 unterschiedlichen PNGs und 14 PDF-Links geprüft. Bild-PDF als Inhalt abgewiesen. In der alten APK angelegtes Dokument „Archivtest2026“ nach Update unter „Zuletzt bearbeitet“ schreibgeschützt geöffnet.
+- Auf dem Galaxy A51 (SM-A515F, Android 12) die OCR-Debug-APK mit `adb install -r` aktualisiert. Der Zeitpunkt der Erstinstallation blieb gleich. Der SHA-256-Wert der installierten APK stimmt mit dem lokalen Build überein (`3f9a6f219c07f6e5027e099dfa99c55fa5d51b09f1703aa72677fb087f06cd57`). Startseite, vorhandenes Profil mit einem echten Zeichen und Weiterleitung zu beiden Probenwegen auf dem Gerät geprüft.
+- Auch auf dem A51 bestanden **27 von 27** Instrumentierungstests in 184 Sekunden. Getrennte App-ID `com.handscript.app.a51test` mit identischem Quellstand und OCR zum Schutz der vorhandenen App-Daten. Beide temporären Testpakete wurden anschließend entfernt. Danach Start, Prüfsumme und vorhandenes Profil erneut verifiziert.
+
+## Offene Grenzen und nächster Schritt
+
+Es lagen keine realen Goodnotes-Seiten vor. Die dreiseitige synthetische Mitschrift ergab 15 Zeilen. Die lokale OCR las „Ioh sehreibe“. „Ich schreibe“ ließ sich korrigieren und bestätigen. Die sieben verschiedenen Buchstaben reichten erwartungsgemäß noch nicht. Die optionale OCR liefert nur Beschriftungsvorschläge. Die Schrift selbst wird ohne generative KI zusammengesetzt. Verbundene Formen bleiben bei unklarer Trennung ganze Wörter. Geschätzte Formen sind Annäherungen.
+
+Bei Prozessende kann erneutes Teilen erforderlich sein. Neues Papier übernimmt ausschließlich umwandelbaren Text und lässt nach Bestätigung problematische Seiten weg. Komplexe Spalten, Tabellen und Formeln im Originalformat prüfen. Für einfache, eindeutig markierte und vollständig belegte Formeln steht beim Neusatz der Mathematik-Renderer zur Verfügung.
+
+Als Nächstes eine echte ausgefüllte allgemeine Vorlage sowie freie Notizen derselben Person jeweils als Goodnotes-PDF mit und ohne Textebene testen. Für dieselben Zeilen die Anzahl korrekt zugeordneter Einzelzeichen, die ausgeschlossenen Verbindungen und die Abweichungen geschätzter Umlaute vor und nach dem Nachimport vergleichen.
+
+---
+
 # HANDWRITING · Mitschriften ohne KI · 16.12.2026
 
 **Stand 17:26** · android_moudy, Ausgangspunkt 9fe1676. Zu Beginn sauber. Lokal umgesetzt und mit synthetischen Daten geprüft. Keine Veröffentlichung. Frühere Abnahmen folgen als Archiv.

@@ -1,5 +1,7 @@
 """Check synthetic examples and Android reports. Run python verification/check.py."""
+from argparse import ArgumentParser
 from hashlib import sha256
+import re
 from pathlib import Path
 from html.parser import HTMLParser
 from struct import unpack
@@ -8,6 +10,9 @@ from zipfile import ZipFile
 
 import pymupdf
 
+parser = ArgumentParser()
+parser.add_argument("--device-log", type=Path, help="Read am instrument -w output instead of Gradle connected reports")
+options = parser.parse_args()
 root = Path(__file__).resolve().parent
 build = root.parent / "android/app/build"
 for name, pages in (("template-v1", 6), ("synthetic", 6), ("typed", 2),
@@ -165,6 +170,33 @@ with pymupdf.open(assets / "pages24.pdf") as src, pymupdf.open(comparison / "pag
 print("24 illustrated pages OK, table bounds and adjacent mask separation checked")
 
 
+def blue_ink(page):
+    return page.get_pixmap(matrix=pymupdf.Matrix(2, 2)).samples.count(bytes.fromhex("204198")) > 0
+
+
+with pymupdf.open(root / "Ebenen-Eingabe.pdf") as src, pymupdf.open(root / "Originalformat-Blau.pdf") as dst:
+    assert len(src) == len(dst) == 5
+    for i, (a, b) in enumerate(zip(src, dst)):
+        assert (a.mediabox, a.cropbox, a.rotation) == (b.mediabox, b.cropbox, b.rotation)
+        assert vectors(a) == vectors(b)
+        images = b.get_image_info(hashes=True)
+        for original in a.get_image_info(hashes=True):
+            assert any(img["digest"] == original["digest"] and img["bbox"] == original["bbox"] for img in images)
+        if i in (0, 2):
+            assert not b.get_texttrace() and len(images) == (66 if i == 0 else 4)
+        else:
+            assert a.get_pixmap().samples == b.get_pixmap().samples
+    assert blue_ink(dst[0])
+
+with pymupdf.open(root / "Neues-Papier.pdf") as dst:
+    assert len(dst) == 1
+    page = dst[0]
+    assert (page.rect.width, page.rect.height) == (595, 842)
+    assert len(page.get_image_info()) == 69 and len(vectors(page)) == 95
+    assert page.get_text().strip() == "1 / 1" and blue_ink(page)
+print("Blue ink, five original pages and 69 masks on squared A4 OK")
+
+
 class Gallery(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -191,10 +223,18 @@ class Gallery(HTMLParser):
 
 gallery = Gallery()
 gallery.feed((root.parent / "Bilder_APP/index.html").read_text(encoding="utf-8"))
-assert len(gallery.images) == 43 and len(gallery.pages) == 12
+assert len(gallery.images) == 50 and len(gallery.pages) == 14
 print("Gallery OK", len(gallery.images), "unique PNGs,", len(gallery.pages), "PDF links")
 
 for reports in ("test-results/testDebugUnitTest", "outputs/androidTest-results/connected/debug"):
+    if options.device_log and reports.startswith("outputs/"):
+        raw = options.device_log.read_bytes()
+        log = raw.decode("utf-16" if raw.startswith((b"\xff\xfe", b"\xfe\xff")) else "utf-8-sig")
+        result = re.search(r"OK \((\d+) tests\)\s*$", log)
+        assert result and "FAILURES" not in log and "INSTRUMENTATION_FAILED" not in log
+        assert "ProfilePdfTest:..." in log and "SmokeNavigationTest:..." in log
+        print(options.device_log.name, result.group(1), "passed")
+        continue
     cases = []
     for path in (build / reports).rglob("TEST-*.xml"):
         cases.extend(ElementTree.parse(path).findall(".//testcase"))

@@ -77,7 +77,7 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
 
 @Suppress("DEPRECATION")
 @Composable
-fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Unit,account: ()->Unit,legacy: ()->Unit) {
+fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Unit,account: ()->Unit) {
     val context=LocalContext.current
     val keyguard=context.getSystemService(KeyguardManager::class.java)
     var name by rememberSaveable { mutableStateOf(startName) }
@@ -117,7 +117,6 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
             TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
             Detail(tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
                 "Documents and samples belong to this device. The profile does not restrict access."))
-            if(com.handscript.app.BuildConfig.DEBUG) TextButton(legacy) { Text(tr("Entwicklerwerkzeuge","Developer tools")) }
         }
     }
 }

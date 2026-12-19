@@ -31,8 +31,8 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
     var text by rememberSaveable(index) { mutableStateOf(line.hint) }
     var left by rememberSaveable(index) { mutableFloatStateOf(0f) }
     var right by rememberSaveable(index) { mutableFloatStateOf(1f) }
-    var learnLetters by rememberSaveable(index) { mutableStateOf(false) }
-    var learnConnections by rememberSaveable(index) { mutableStateOf(false) }
+    var learnLetters by rememberSaveable(index,text,left,right) { mutableStateOf(false) }
+    var learnConnections by rememberSaveable(index,text,left,right) { mutableStateOf(false) }
     var part by rememberSaveable(index) { mutableStateOf(false) }
     val known=remember(p) { NoteMatch(p) }
     val words=text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
@@ -47,23 +47,31 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
     }
     val cuts=remember(line,range,words.size) { line.regions(range,words.size.takeIf { it>0 }) }
     val samples=remember(line,cuts) { cuts.mapNotNull { line.crop(it) } }
-    val ready=valid && samples.size==words.size
+    val ready=valid && samples.size==words.size && words.zip(samples).all { (word,tile) ->
+        word.length!=1 || tile.plausibleLetter()
+    }
     val pieces=remember(samples,words) {
-        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label) } else emptyList()
+        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label) }.filter { it.second.plausibleLetter() } else emptyList()
     }
     val links=remember(samples,words) {
         if(ready) words.zip(samples).flatMap { (label,tile) -> tile.connections(label) } else emptyList()
     }
     val connection=part && words.size==1 && words.first().length>1
     val canNext=index<lines.lastIndex
-    PageColumn {
+    key(index) { PageColumn {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+tr("Zeile ","Line ")+(index+1)+" / "+lines.size)
             TextButton(done) { Text(tr("Fertig","Done")) }
         }
         LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
-        Detail(tr("Nur eigene Schrift übernehmen. Prüfe jede Trennung und lasse Unterschriften aus.",
-            "Use only your own handwriting. Check every split and skip signatures."))
+        Detail(if(line.hint.isNotBlank()) tr("${line.hintSource}-Vorschlag · unsichere Zuordnung. Prüfe Schrift und Trennung.",
+            "${line.hintSource} suggestion · uncertain. Check each label and split.")
+            else tr("Unsichere Probe. Beschrifte den Ausschnitt oder überspringe die Zeile. Keine Unterschriften.",
+                "Uncertain sample. Label the crop or skip this line. No signatures."))
+        val evidence=remember(p) { p.coverage() }
+        Detail(tr("Profil · ${evidence.letters} verschiedene Buchstaben. ","Profile · ${evidence.letters} distinct letters. ")+
+            if(evidence.ready) tr("Einsatzbereit.","Ready.") else tr("Mindestens 8 nötig. Ergänze weitere klare Einzelzeichen.",
+                "At least 8 needed. Add more clear letter samples."))
         Group {
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Image(image,tr("Zeile der Mitschrift","Handwriting line"),
@@ -110,8 +118,19 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
                 Toggle(tr("Auch innerhalb anderer Wörter verwenden","Use within other words"),part) { part=it }
             if(links.isNotEmpty()) Toggle(tr("Verbindungen übernehmen · ","Also learn connections · ")+
                 links.joinToString(" ") { it.first },learnConnections) { learnConnections=it }
-            if(pieces.isNotEmpty()) Toggle(tr("Getrennte Zeichen zusätzlich lernen · ","Also learn separated letters · ")+
-                pieces.joinToString(" ") { it.first },learnLetters) { learnLetters=it }
+            if(pieces.isNotEmpty()) {
+                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                    pieces.forEach { (letter,tile) ->
+                        Column(horizontalAlignment=Alignment.CenterHorizontally) {
+                            Image(remember(tile) { tile.preview().asImageBitmap() },letter,
+                                Modifier.size(42.dp,50.dp).background(Color.White))
+                            Text(letter)
+                        }
+                    }
+                }
+                Toggle(tr("Geprüfte Einzelzeichen ins Profil aufnehmen","Include reviewed letters"),learnLetters) { learnLetters=it }
+            } else if(words.any { it.length>1 }) Detail(tr("Einzelzeichen unsicher. Nur ganze Formen werden übernommen.",
+                "Uncertain letter boundaries. Only complete forms will be saved."))
         }
         Action(tr("Auswahl ins Profil übernehmen","Add selection to profile"),true,ready) {
             var next=p
@@ -121,7 +140,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
             if(learnLetters) for((label,tile) in pieces) next=next.learn(label,tile.sample(label))
             if(next==p) vm.notice.value=tr("Schon vorhanden oder kein Platz für weitere Varianten.",
                 "Already saved or no room for more variants.")
-            else vm.updateWriting(next,false) {
+            else vm.saveProfile(next) {
                 val count=next.words.values.sumOf { it.size }+next.joins.values.sumOf { it.size }+next.glyphs.values.sumOf { it.size }-before
                 vm.notice.value=tr("$count neue Proben · ","$count new samples · ")+next.name
                 if(range.first==0 && range.last==line.width-1 && canNext) index++
@@ -129,7 +148,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             TextButton({index--},enabled=index>0) { Text(tr("Vorherige","Previous")) }
-            TextButton({if(canNext) index++ else done()}) { Text(if(canNext) tr("Weiter","Next") else tr("Abschließen","Finish")) }
+            TextButton({if(canNext) index++ else done()}) { Text(if(canNext) tr("Zeile ausschließen","Skip line") else tr("Abschließen","Finish")) }
         }
-    }
+    } }
 }

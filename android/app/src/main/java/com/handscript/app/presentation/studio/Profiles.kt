@@ -38,32 +38,34 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import com.handscript.app.data.model.DocumentContent
 
-import com.handscript.app.handwriting.capture.StrokeRecorder
-import com.handscript.app.handwriting.normalize.GlyphNormalizer
-import com.handscript.app.presentation.components.StrokeCaptureCanvas
-
 @Composable
-fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,template: ()->Unit,
-             collect: ()->Unit,capture: (Char)->Unit,create: ()->Unit,notes: ()->Unit,forms: ()->Unit) {
+fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,
+             pending:Boolean,template:()->Unit,notes:()->Unit,create:()->Unit) {
     var name by remember(p?.id,p?.revision) { mutableStateOf(p?.name.orEmpty()) }
     var remove by remember { mutableStateOf(false) }
     var manage by remember { mutableStateOf(false) }
-    var custom by rememberSaveable { mutableStateOf("") }
-    var group by rememberSaveable { mutableIntStateOf(0) }
     if (remove && p!=null) Confirm(tr("Schrift mit allen Varianten löschen? Die Texte bleiben erhalten.",
         "Delete all variants? Your documents keep their text."),{remove=false}) {
         vm.removeProfile(p.id)
         remove=false
     }
     PageColumn {
-        if(p==null) {
-            Heading(tr("Deine Schrift","Your handwriting"))
-            Detail(tr("Nutze die Vorlage in Goodnotes oder schreibe direkt mit dem Stift oder Finger.",
-                "Use the Goodnotes sheet or write here with your finger or stylus."))
-            Box(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(10.dp)) {
-                Stationery(Modifier.fillMaxWidth().height(170.dp),true)
-            }
-        } else {
+        val ready=profiles.any { it.usable() }
+        if(!ready) Heading(tr("Richte zuerst deine Handschrift ein","Set up your handwriting first"),27)
+        Detail(if(pending && ready) tr("Deine Handschrift ist bereit. Fahre mit der geteilten PDF fort.",
+            "Your handwriting is ready. Continue with the shared PDF.")
+            else if(pending) tr("Deine getippte PDF wartet. Wähle jetzt eine andere Datei als Schriftprobe.",
+            "Your typed PDF is waiting. Choose a different file for the handwriting sample.")
+            else tr("Die Schriftprobe bestimmt den Stil. Die getippte PDF liefert später Inhalt und Layout.",
+                "The handwriting sample provides the style. Your typed PDF supplies the content and layout."))
+        Group {
+            Option(Icons.Outlined.GridView,tr("HANDWRITING-Vorlage verwenden","Use a HANDWRITING sheet"),
+                tr("Extern ausfüllen und als PDF importieren","Complete outside the app and import as PDF"),onClick=template)
+            Rule()
+            Option(Icons.Outlined.HistoryEdu,tr("Eigene handgeschriebene Seiten","Your handwritten pages"),
+                tr("Gut lesbare Notizen als PDF · bis zu 6 Seiten","Legible notes in PDF format · up to 6 pages"),onClick=notes)
+        }
+        if(p!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { Heading(p.name,29) }
                 RoundButton(Icons.Outlined.MoreHoriz,tr("Profil verwalten","Manage profile")) {manage=!manage}
@@ -80,76 +82,45 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                     TextButton({remove=true}) { Text(tr("Löschen","Delete"),color=scheme.error) }
                 }
             }
-            Detail("${p.coveredCharacterCount()} "+tr("Zeichen","characters")+"   ·   ${p.glyphs.values.sumOf { it.size }} "+tr("Proben","samples"))
-            Detail("${p.words.size} "+tr("Wörter","words")+" · ${p.joins.size} "+tr("Verbindungen","connections"))
-            if(p.approximations.isNotEmpty()) {
-                Detail(tr("Ersatzformen · ","Estimates · ")+p.approximations.keys.joinToString(" "))
-                TextButton({ vm.saveProfile(p.copy(approximations=emptyMap())) {} }) {
-                    Text(tr("Ersatzformen entfernen","Remove estimates"))
-                }
-            }
+            CoverageInfo(p)
             TestLine(p)
-            Action(tr("Neues Dokument","New document"),true,icon=Icons.Outlined.Add,onClick=create)
-        }
-        SectionTitle(if (p==null) tr("So geht’s","Get started") else tr("Weitere Proben","More samples"))
-        Group {
-            Option(Icons.Outlined.HistoryEdu,tr("Aus Mitschrift lernen","Learn from notes"),
-                tr("Eigene PDF · bis zu 6 Seiten","Your PDF · up to 6 pages"),onClick=notes)
-            Rule()
-            Option(Icons.Outlined.Gesture,tr("Wörter und Verbindungen","Words and connections"),
-                tr("Schreibschrift, etwa sch, ch, ei und st","Joined handwriting, e.g. sch, ch, ei and st"),onClick=forms)
-            Rule()
-            Option(Icons.Outlined.GridView,tr("Schreibvorlagen","Writing sheets"),tr("Startblatt, Alphabet und Mathe","Starter, alphabet and math"),onClick=template)
-            Rule()
-            Option(Icons.Outlined.UploadFile,tr("PDF importieren","Import PDF"),tr("Aus Goodnotes oder Dateien","From Goodnotes or files"),onClick=collect)
-            Rule()
-            Option(Icons.Outlined.Edit,if(p==null) tr("Direkt schreiben","Write here") else tr("Neue Schrift","New profile"),
-                tr("Mit Stift oder Finger","With a pen or finger")) {
-                vm.saveProfile(HandwritingProfile.create(tr("Meine Schrift","My writing")+" ${profiles.size+1}")) { capture('a') }
-            }
-        }
-        if(p!=null) {
-            SectionTitle(tr("Zeichen ergänzen","Add characters"))
-            Detail(tr("Tippe auf ein Zeichen und ergänze bis zu fünf Varianten.","Tap a character to add up to five variants."))
-            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                listOf("a–z","A–Z",tr("Mathe","Math"),"!?").forEachIndexed { i,title ->
-                    FilterChip(group==i,{group=i},{Text(title)})
-                }
-            }
-            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                val letters=listOf(CompactSheet.LOWER,CompactSheet.UPPER,CompactSheet.sets[2],CompactSheet.PUNCT+CompactSheet.OTHER)
-                letters[group].forEach { ch ->
-                    val n=p.variantsFor(ch).size
-                    Box(Modifier.size(50.dp).clip(RoundedCornerShape(14.dp)).background(if(n>0) scheme.primaryContainer else scheme.surface)
-                        .clickable {capture(ch)},contentAlignment=Alignment.Center) {
-                        Text(ch.toString(),fontSize=20.sp)
-                        if(n>1) Text("$n",Modifier.align(Alignment.TopEnd).padding(4.dp),fontSize=10.sp,color=accent)
-                    }
-                }
-            }
-            OutlinedTextField(custom,{custom=it.take(1).filterNot { c -> c.isSurrogate() || c.isWhitespace() }},
-                singleLine=true,label={Text(tr("Anderes Zeichen","Other character"))},trailingIcon={
-                    TextButton({capture(custom.first())},enabled=custom.isNotEmpty()) { Text(tr("Schreiben","Write")) }
-                },modifier=Modifier.fillMaxWidth())
+            if(ready) Action(if(pending) tr("Mit geteilter PDF fortfahren","Continue with shared PDF")
+                else tr("PDF erstellen","Create PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=create)
+            if(!p.usable() && ready) Detail(tr("Für die Ausgabe wird das erste einsatzbereite Profil verwendet.",
+                "The first usable profile will be used."))
         }
     }
 }
 
 @Composable
-fun TestLine(p: HandwritingProfile) {
-    val initial=remember(p) {
-        listOf("so sieht es aus","miagä?","√(9) + 2² = 7").firstOrNull { p.missingCharacters(it.toList()).isEmpty() }
-            ?: p.example()
+fun CoverageInfo(p:HandwritingProfile) {
+    val c=remember(p) { p.coverage() }
+    Text(tr("Echte Zeichen","Real characters")+" · ${c.real.size}",fontWeight=FontWeight.SemiBold)
+    Detail("a–z  ${c.lower.length}/30    A–Z  ${c.upper.length}/29    0–9  ${c.numbers.length}/10    "+
+        tr("Mathe","Math")+"  ${c.operators.length}")
+    if(!c.ready) Detail(tr("Weitere Proben nötig. Mindestens 8 verschiedene Buchstaben oder 8 Zahlen und Mathezeichen zusammen, davon 2 Symbole.",
+        "Add more samples. Provide 8 different letters or 8 digits and math symbols including 2 symbols."))
+    val gaps="enisratdhulcgmo".filter { it !in c.real }
+    if(gaps.isNotEmpty() && !c.math) Detail(tr("Hilfreich auf weiteren Seiten · ","Useful on additional pages · ")+gaps.toList().joinToString(" "))
+    if(p.uncertainCharacters.isNotEmpty()) Detail(tr("Unsichere Proben · nicht übernommen · ","Uncertain samples · excluded · ")+p.uncertainCharacters.toList().joinToString(" "))
+    if(p.approximations.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+p.approximations.keys.joinToString(" "))
+    if(c.ready && !c.strong && !c.math) Detail(tr("Noch wenig Stilmerkmale. Für mehr automatische Schätzungen weitere Buchstaben ergänzen.",
+        "Limited style evidence. Add more letters for automatic estimates."))
+    if(p.words.isNotEmpty() || p.joins.isNotEmpty()) Detail("${p.words.size} "+tr("Wörter","words")+" · ${p.joins.size} "+tr("Verbindungen","connections"))
+}
+
+@Composable
+fun TestLine(p:HandwritingProfile) {
+    val sample=remember(p) {
+        val lines=mutableListOf<String>()
+        val c=p.coverage()
+        if(c.letters>0 || !c.math) lines+=tr("Heute ist ein schöner Tag.","Today is a beautiful day.")
+        if(c.operators.isNotEmpty()) lines+="√(9) + 2² = 7"
+        val body=lines.joinToString("\n")
+        preparePaper(DocumentContent(body=body,renderVersion=2,sizePt=23f,marginMm=9f,pageNumbers=false,naturalness=.8f),p)
     }
-    var text by remember(p.id,p.revision) { mutableStateOf(initial) }
-    val paper = remember(text,p) { preparePaper(DocumentContent(body=text,renderVersion=2,sizePt=30f,marginMm=9f,pageNumbers=false,naturalness=.8f),p) }
-    Group {
-        TextField(text,{text=it.take(100)},modifier=Modifier.fillMaxWidth(),label={Text(tr("Probesatz","Try a sentence"))},
-            singleLine=true,colors=TextFieldDefaults.colors(unfocusedContainerColor=scheme.surface,focusedContainerColor=scheme.surface,
-                unfocusedIndicatorColor=scheme.outlineVariant))
-        PageView(paper,0,true)
-    }
-    if (paper.missing.isNotEmpty()) Detail(tr("Fehlt · ","Missing · ")+paper.missing.joinToString(" "))
+    Group { PageView(sample,0,true) }
+    if(sample.missing.isNotEmpty()) Detail(tr("Ersatzschrift im Beispiel · ","Fallback in example · ")+sample.missing.joinToString(" "))
 }
 
 @Composable
@@ -173,23 +144,24 @@ fun Review(vm: StudioModel,done: ()->Unit) {
             val start=items.count { it.glyph!=null }
             Heading("$start / ${items.size} "+tr("erkannt","detected"),28)
             
-            Detail(tr("Tippe zum Zuschneiden auf eine Probe. Fehlende Zeichen kannst du später ergänzen.","Tap a sample to crop it. Add missing characters later."))
-            Spacer(Modifier.height(16.dp))
+            val uncertain=items.filter { it.quality==Quality.EDGE || it.quality==Quality.UNCLEAR }
+            Detail(tr("Leer · ","Empty · ")+items.count { it.quality==Quality.EMPTY }+"   ·   "+
+                tr("Unsicher · ","Uncertain · ")+uncertain.size)
+            if(uncertain.isNotEmpty()) Detail(uncertain.map { it.char }.joinToString(" ")+
+                tr(" · Nicht übernommen. Ausschnitt prüfen."," · Excluded. Check crop."))
             TestLine(p)
-            Spacer(Modifier.height(12.dp))
-            OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},singleLine=true,modifier=Modifier.fillMaxWidth())
-            Spacer(Modifier.height(8.dp))
-            Action(tr("Profil speichern","Save profile"),true,name.isNotBlank() && p.glyphs.isNotEmpty()) {
-                vm.saveProfile(p.copy(name=name.trim()),done)
-            }
             if (previous!=null) {
-                val merged=previous.addSamples(p.glyphs.values.flatten())
-                Text(tr("Optional bis zu fünf verschiedene Varianten pro Zeichen in der aktuellen Schrift sammeln.",
-                    "Optionally keep up to five distinct variants per character in your current profile."))
-                Action(tr("Ergänzen · ","Add to · ")+previous.name,enabled=merged!=previous) {
+                val merged=previous.addSamples(p.glyphs.values.flatten()).flagUncertain(p.uncertainCharacters)
+                Action(tr("Ergänzen · ","Add to · ")+previous.name,true,merged!=previous) {
                     vm.saveProfile(merged,done)
                 }
+                Detail(tr("Erweitert das Profil um neue Zeichen und Varianten. Die bisherigen Proben bleiben erhalten.",
+                    "Adds new characters and variants while keeping existing samples."))
             }
+            OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},singleLine=true,modifier=Modifier.fillMaxWidth())
+            Spacer(Modifier.height(8.dp))
+            Action(if(previous==null) tr("Profil speichern","Save profile") else tr("Als neues Profil speichern","Save new profile"),
+                previous==null,name.isNotBlank() && p.glyphs.isNotEmpty()) { vm.saveProfile(p.copy(name=name.trim()),done) }
         }
         itemsIndexed(items) { index,sample ->
             ListItem(modifier=Modifier.clip(RoundedCornerShape(18.dp)).clickable(enabled=sample.crop!=null,onClickLabel=tr("Zuschneiden","Crop")) { editing=index },headlineContent={Text(sample.char.toString(),style=MaterialTheme.typography.titleLarge)},
@@ -202,39 +174,6 @@ fun Review(vm: StudioModel,done: ()->Unit) {
                 trailingContent={
                     sample.crop?.let { Image(it.asImageBitmap(),sample.char.toString(),Modifier.size(80.dp)) }
                 })
-        }
-    }
-}
-
-@Composable
-fun Capture(vm: StudioModel,ch: Char,profile: HandwritingProfile?,done: (HandwritingProfile)->Unit) {
-    val recorder=remember(ch) { StrokeRecorder() }
-    val strokes by recorder.strokes.collectAsState()
-    val count=profile?.variantsFor(ch)?.size ?: 0
-    var form by rememberSaveable(ch) { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-        Text("„$ch“",style=MaterialTheme.typography.displayLarge)
-        Text(tr("Mit Finger oder Stift schreiben. Varianten","Use a finger or stylus. Variants")+" $count / 5")
-        StrokeCaptureCanvas(recorder,Modifier.fillMaxWidth().height(260.dp).semantics {contentDescription=tr("Schreibfläche","Writing pad")})
-        FlowRow {
-            TextButton({recorder.undoLastStroke()}) { Text(tr("Rückgängig","Undo")) }
-            TextButton({recorder.clear()}) { Text(tr("Leeren","Clear")) }
-        }
-        if(ch.isLetter()) FlowRow(horizontalArrangement=Arrangement.spacedBy(6.dp)) {
-            listOf("" to "Standard","sentence" to tr("Satzanfang","Sentence start"),"start" to tr("Wortanfang","Word start"),
-                "middle" to tr("Wortmitte","Middle"),"end" to tr("Wortende","End")).forEach { (key,title) ->
-                FilterChip(form==key,{form=key},{Text(title)})
-            }
-        }
-        Action(if (count>=5) tr("Älteste Variante ersetzen","Replace oldest variant") else tr("Zeichen speichern","Save character"),
-            true,strokes.isNotEmpty() && profile!=null) {
-            val p=profile ?: return@Action
-            val data=recorder.snapshot()
-            if (data.isEmpty()) return@Action
-            val glyph=GlyphNormalizer().normalize(ch,data).copy(wordForm=form)
-            val old=p.variantsFor(ch).minByOrNull { it.createdAtEpochMs }
-            val base=if (count>=5 && old!=null) p.removeVariant(old.characterId,old.variantId) else p
-            vm.saveProfile(base.withGlyph(glyph)) { vm.store.activeProfile()?.let(done) }
         }
     }
 }

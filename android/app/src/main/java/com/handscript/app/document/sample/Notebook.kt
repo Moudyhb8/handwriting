@@ -11,7 +11,7 @@ import kotlin.math.*
 class NoteLimit:IOException()
 
 /** One tightly cropped, transparent line. All column ranges are inclusive. */
-class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val hint:String="") {
+class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val hint:String="",val hintSource:String="") {
     private val columns=IntArray(width).also { counts ->
         for(i in alpha.indices) if(alpha[i].toInt()!=0) counts[i%width]++
     }
@@ -89,6 +89,12 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
                 }
             }
         }
+    }
+
+    fun plausibleLetter():Boolean {
+        val ink=alpha.count { (it.toInt() and 255)>70 }
+        return height>=8 && width>=2 && width<=height*1.6f && ink>=12 &&
+            ink<width*height*.95f && regions().size==1
     }
 
     fun sample(label:String):Glyph {
@@ -176,9 +182,13 @@ object Notebook {
                         }
                         val found=lines(image,i+1)
                         val labels=text.getString("$i").orEmpty().lines().map { it.trim() }.filter { it.isNotBlank() }
+                        val embedded=labels.size==found.size
+                        val hints=if(embedded) labels else if(found.isNotEmpty() && ScanReader.available)
+                            ScanReader.suggest(image) else emptyList()
                         for((j,row) in found.withIndex()) {
-                            val hint=if(labels.size==found.size) labels[j] else ""
-                            rows+=NoteLine(row.page,row.width,row.height,row.alpha,hint.take(250))
+                            val hint=if(hints.size==found.size) hints[j] else ""
+                            rows+=NoteLine(row.page,row.width,row.height,row.alpha,hint.take(250),
+                                if(hint.isBlank()) "" else if(embedded) "PDF" else "OCR")
                         }
                     } finally { image.recycle() }
                 }
