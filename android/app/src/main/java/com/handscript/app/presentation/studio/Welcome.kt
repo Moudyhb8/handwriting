@@ -61,8 +61,8 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
                 Text(tr("Deine Schrift.","Your handwriting."),fontSize=37.sp,lineHeight=43.sp,fontWeight=FontWeight.Bold,
                     letterSpacing=(-1.5).sp,textAlign=TextAlign.Center,color=accent)
                 Spacer(Modifier.height(14.dp))
-                Text(tr("Aus einer Schriftprobe werden persönliche Notizen und PDFs. Direkt auf deinem Gerät.",
-                    "Turn a writing sample into personal notes and PDFs, right on your device."),
+                Text(tr("Richte deine Handschrift ein und verwandle getippte PDFs direkt auf deinem Gerät.",
+                    "Set up your handwriting and convert typed PDFs right on your device."),
                     color=muted,textAlign=TextAlign.Center,fontSize=16.sp,lineHeight=23.sp)
             }
             Column(Modifier.padding(top=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {

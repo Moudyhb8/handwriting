@@ -1,10 +1,6 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.handscript.app.presentation.studio
 
-import android.content.Intent
-import android.net.Uri
-import androidx.activity.compose.*
-import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
@@ -23,27 +19,21 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import androidx.navigation.compose.*
 import com.handscript.app.document.pdf.*
 import com.handscript.app.document.sample.*
 import com.handscript.app.handwriting.model.*
 import com.handscript.app.handwriting.render.*
-import kotlinx.coroutines.flow.MutableStateFlow
 
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import com.handscript.app.data.model.DocumentContent
 
 @Composable
 fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,profiles: ()->Unit,
-         editor: ()->Unit,typed: ()->Unit,template: ()->Unit) {
+         editor: ()->Unit,typed: ()->Unit) {
     val recent by vm.recent.collectAsState()
     var remove by remember { mutableStateOf<String?>(null) }
     val dark=isSystemInDarkTheme()
+    val coverage=remember(p) { p?.coverage() }
     if (remove!=null) Confirm(tr("Dokument löschen?","Delete document?"),{remove=null}) {
         vm.remove(requireNotNull(remove)); remove=null
     }
@@ -68,25 +58,29 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
                             SectionTitle(tr("Deine Schrift","Your writing"))
-                            Text(tr("Eine Seite genügt für den Einstieg.","Start with a single page."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
+                            Text(tr("Wähle zuerst eine Schriftprobe, dann deine getippte PDF.","Choose a handwriting sample, then your typed PDF."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
                         }
                         Stationery(Modifier.fillMaxWidth(.42f).height(104.dp))
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().padding(end=6.dp),verticalAlignment=Alignment.CenterVertically) {
                         Text(p.name,Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                        Text("${p.coveredCharacterCount()} "+tr("Zeichen","characters"),fontSize=13.sp,color=muted)
+                        if(coverage?.ready==true) Text(if(coverage.text) tr("Bereit","Ready") else tr("Mathematik","Mathematics"),fontSize=13.sp,color=muted)
                     }
-                    val sample=remember(p) {
-                        val phrase=listOf(tr("Meine Notizen","My notes"),"so sieht es aus","miagä?").firstOrNull {
-                            p.missingCharacters(it.toList()).isEmpty()
-                        } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
-                        preparePaper(DocumentContent(body=phrase,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
+                    if(coverage!=null && !coverage.ready) Detail(progressLabel(coverage))
+                    else {
+                        val sample=remember(p) {
+                            val phrase=listOf(tr("Meine Notizen","My notes"),"so sieht es aus").firstOrNull {
+                                p.missingCharacters(it.toList()).isEmpty()
+                            } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
+                            preparePaper(DocumentContent(body=phrase,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
+                        }
+                        Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
                     }
-                    Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
                 }
                 Row(Modifier.background(scheme.surface,CircleShape).padding(15.dp,10.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(if (p==null) tr("Schrift einrichten","Set up handwriting") else tr("Schrift bearbeiten","Edit handwriting"),
+                    Text(if (p==null) tr("Schrift einrichten","Set up handwriting") else if(coverage?.ready!=true) tr("Schriftprobe ergänzen","Add handwriting sample")
+                        else tr("Meine Handschrift","My handwriting"),
                         color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                     Spacer(Modifier.width(6.dp))
                     Icon(Icons.AutoMirrored.Outlined.ArrowForward,null,Modifier.size(16.dp),tint=accent)
@@ -95,13 +89,6 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
         }
         item {
             Action(tr("PDF erstellen","Create PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
-        }
-        item {
-            Group {
-                Option(Icons.Outlined.HistoryEdu,tr("Schrift erkennen","Recognize handwriting"),tr("Vorlage oder eigene handgeschriebene Seiten","Template or personal handwritten pages"),onClick=profiles)
-                Rule()
-                Option(Icons.Outlined.GridView,tr("Schreibvorlagen","Writing sheets"),tint=if(dark) Color(0xff63dec5) else Color(0xff008571),onClick=template)
-            }
         }
         item { Spacer(Modifier.height(5.dp)); SectionTitle(tr("Zuletzt bearbeitet","Recently edited")) }
         if (recent.isEmpty()) item {
@@ -132,8 +119,8 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
     }
     PageColumn {
         Heading(tr("Schreibvorlagen","Writing sheets"),30)
-        Detail(tr("Wähle ein Blatt und öffne es in Goodnotes. Schreibe nur die Zeichen, die du brauchst.",
-            "Pick a sheet and open it in Goodnotes. Fill in only the characters you need."))
+        Detail(tr("Speichere die Vorlage, fülle sie außerhalb der App aus und importiere die PDF.",
+            "Fill in the sheet in another app like Goodnotes, then import it as a PDF."))
         Row(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(20.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
             Image(preview,tr("A4-Vorlage","A4 sheet"),Modifier.width(104.dp).aspectRatio(595f/842)
@@ -154,7 +141,7 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
                 Row(Modifier.fillMaxWidth().clickable { selected=book }.padding(17.dp,14.dp),
                     horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
                     Icon(listOf(Icons.Outlined.Layers,Icons.Outlined.Functions)[index],null,tint=accent)
-                    Text(listOf(tr("Allgemeine Handschrift","General handwriting"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
+                    Text(listOf(tr("Allgemein","General"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
                     Icon(if (selected==book) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
                         if (selected==book) tr("Ausgewählt","Selected") else null,tint=if(selected==book) accent else scheme.outlineVariant)
                 }
@@ -162,7 +149,7 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
         }
         Action(tr("Vorlage speichern","Save sheet"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
         Action(tr("Ausgefüllte Vorlage importieren","Import filled PDF"),icon=Icons.Outlined.UploadFile,onClick=collect)
-        Detail(tr("Dunkle Tinte verwenden und die vier Eckmarken frei lassen. Bei fehlender Schrift als flache PDF exportieren.",
-            "Use dark ink and leave the four corner marks clear. If ink is missing, try a flattened PDF."))
+        Detail(tr("Verwende dunkle Tinte und lass die vier Eckmarken frei.",
+            "Use dark ink and leave the four corner marks clear."))
     }
 }

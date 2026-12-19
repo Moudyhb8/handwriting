@@ -40,11 +40,22 @@ class StudioModel @Inject constructor(
     val notice = MutableStateFlow("")
     val draft = MutableStateFlow<Draft?>(null)
     val notes = MutableStateFlow<List<NoteLine>>(emptyList())
-    fun readyProfile()=store.activeProfile()?.takeIf { it.usable() }
-        ?: store.profiles.value.firstOrNull { it.usable() }
+    val incoming=saved.getStateFlow<Uri?>("inputPdf",null)
+    val needsText=saved.getStateFlow("needsText",false)
+    fun readyProfile(text:Boolean=needsText.value)=store.activeProfile()?.takeIf { it.coverage().fits(text) }
+        ?: store.profiles.value.firstOrNull { it.coverage().fits(text) }
+
+    // Keep an already decoded PDF while a math profile is being extended for prose.
+    // Only the URI and the small requirement flag belong in Android saved state.
+    private var waitingDocument:DocumentContent?=null
+    fun queuePdf(uri:Uri?) {
+        waitingDocument?.layerId?.let { layerFile(app,it).delete() }
+        waitingDocument=null
+        saved["inputPdf"]=uri
+        saved["needsText"]=false
+    }
     val rejected=MutableStateFlow<String?>(null)
     val review = MutableStateFlow<List<Sample>>(emptyList())
-    val incoming = MutableStateFlow<Uri?>(null)
     val undo = ArrayDeque<Draft>()
     val redo = ArrayDeque<Draft>()
     private val directory = File(app.cacheDir,"exports").apply { mkdirs() }
@@ -63,7 +74,7 @@ class StudioModel @Inject constructor(
                 withContext(Dispatchers.Default) { d to preparePaper(d.doc,d.profile) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
-                notice.value=tr("Layout prüfen. Text oder Formel kürzen.","Check layout. Shorten text or formula.")
+                notice.value=tr("Vorschau nicht möglich. Prüfe das Seitenformat oder teile die PDF in kleinere Dateien.","Check page size or split the PDF into smaller files.")
                 null
             }
         }
@@ -116,35 +127,29 @@ class StudioModel @Inject constructor(
                 return@task
             }
             if(notes.value.isEmpty()) {
-                notice.value=tr("Keine Zeilen gefunden. Dunkle Schrift auf hellem Papier verwenden.",
+                notice.value=tr("Keine Zeilen gefunden. Importiere eine weitere Seite mit gut lesbaren Notizen.",
                     "No lines found. Use dark ink on light paper.")
                 return@task
             }
         } else if (mode==PdfMode.SAMPLE) {
             review.value=input.samples(uri,::progress)
         } else if (mode==PdfMode.POSITIONED) {
-            val id=UUID.randomUUID().toString()
+            val prepared=waitingDocument
+            waitingDocument=null
+            val id=prepared?.layerId ?: UUID.randomUUID().toString()
             var kept=false
             try {
-                val (layout,kinds)=input.layered(uri,id,::progress)
-                if(kinds.none { it=="text" || it=="mixed" }) {
-                    rejected.value=if(kinds.all { it=="image" }) tr(
-                        "Diese PDF enthält keinen nutzbaren Computertext. Wähle eine getippte PDF mit markierbarem Text. Eigene Notizen gehören zur Schrifteinrichtung.",
-                        "No usable computer text. Choose a typed PDF with selectable text. Import handwritten notes in handwriting setup.")
-                    else tr("Alle Seiten haben unsichere Text- oder Maskenebenen. Exportiere die Quelle als einfache Text-PDF.",
-                        "All pages contain unsupported layers. Export the source as a simple text PDF.")
+                val inputDoc=prepared ?: prepareInput(uri,id) ?: return@task
+                val base=readyProfile(needsText.value)
+                if(base==null) {
+                    waitingDocument=inputDoc
+                    kept=true
+                    done()
                     return@task
                 }
-                val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
-                val first=layout.pages.firstOrNull { it.anchors.isNotEmpty() }
-                val start=first?.anchors?.maxByOrNull { it.pt }?.offset ?: 0
-                val title=first?.text?.substring(start)?.substringBefore('\n')?.take(65)?.trim() ?: tr("Bildseiten","Image pages")
-                val base=readyProfile() ?: return@task
                 val profile=completeProfile(base)
                 store.setActiveAsync(profile.id)
-                val doc=DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
-                    renderVersion=2,pageKinds=kinds,pageCount=kinds.size,selectedProfileId=profile.id,profileRevision=profile.revision,
-                    seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
+                val doc=inputDoc.copy(selectedProfileId=profile.id,profileRevision=profile.revision)
                 val imported=Draft(id,doc,profile)
                 flush()
                 withContext(NonCancellable) {
@@ -152,13 +157,58 @@ class StudioModel @Inject constructor(
                     kept=true
                 }
                 replace(imported)
+                queuePdf(null)
+            } catch (e: PdfAccessLost) {
+                accessLost()
+                return@task
+            } catch (e: SecurityException) {
+                queuePdf(null)
+                notice.value=tr("Entferne den Passwortschutz und importiere die PDF erneut.",
+                    "Remove password protection and import the PDF again.")
+                return@task
+            } catch (e: IllegalArgumentException) {
+                queuePdf(null)
+                notice.value=tr("Wähle eine gültige PDF mit bis zu 50 Seiten und 32 MB.",
+                    "Choose a valid PDF of up to 50 pages and 32 MB.")
+                return@task
+            } catch (e: InsufficientSpace) {
+                throw e
             } catch (e: java.io.IOException) {
+                queuePdf(null)
                 notice.value=tr("PDF nicht sicher trennbar. Bitte als einfache Text-PDF exportieren.",
                     "PDF layers could not be separated. Export a simple text PDF.")
                 return@task
             } finally { if (!kept) layerFile(app,id).delete() }
         }
         done()
+    }
+
+    private suspend fun prepareInput(uri:Uri,id:String):DocumentContent? {
+        val (layout,kinds)=input.layered(uri,id,::progress)
+        val convertible=layout.pages.filterIndexed { i,_ -> kinds[i] in listOf("mixed","text") }
+        if(convertible.isEmpty()) {
+            queuePdf(null)
+            rejected.value=if(kinds.all { it=="image" }) tr(
+                "Wähle eine getippte PDF mit markierbarem Text. Eigene Notizen gehören zur Schrifteinrichtung.",
+                "Choose a typed PDF with selectable text. Import handwritten notes in handwriting setup.")
+            else tr("Exportiere die Quelle als einfache Text-PDF und versuche es erneut.",
+                "Export the source as a simple text PDF and try again.")
+            return null
+        }
+        saved["needsText"]=convertible.any { requiresLetters(it.text) }
+        val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
+        val first=convertible.first()
+        val start=first.anchors.maxByOrNull { it.pt }?.offset ?: 0
+        val title=first.text.substring(start).substringBefore('\n').take(65).trim()
+        return DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
+            renderVersion=2,pageKinds=kinds,pageCount=kinds.size,
+            seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
+    }
+
+    private fun accessLost() {
+        queuePdf(null)
+        rejected.value=tr("Kein Zugriff mehr auf diese PDF. Bitte die Datei erneut auswählen.",
+            "Access to this PDF was lost. Select the file again.")
     }
 
     fun imported(): HandwritingProfile {

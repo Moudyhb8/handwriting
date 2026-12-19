@@ -17,10 +17,22 @@ data class Coverage(val real:Set<Char>) {
     val operators="()[]+-=×÷/√²³π±·{}<>≤≥≠≈∞∑∫∆^∂θ°αβγ%".filter { it in real }
     val letters=lower.length+upper.length
     val math=operators.length>=2 && numbers.length+operators.length>=8
-    val ready=letters>=8 || math
+    val text=letters>=8
+    val ready=text || math
+    fun fits(requiresLetters:Boolean)=text || (math && !requiresLetters)
     val strong=letters>=14 && lower.length>=8 && lower.count { it in "aeiouäöü" }>=2
 }
 fun HandwritingProfile.coverage()=Coverage(glyphs.values.mapNotNull { group ->
     group.firstOrNull { it.usableSample }?.char
 }.toSet())
 fun HandwritingProfile.usable()=coverage().ready
+
+// A math-only profile can handle standalone expressions with variables.
+// A word or a line without mathematical evidence requires a text profile.
+private val word = Regex("""\p{L}{2,}""")
+private val formulaCommands = Regex("""\\(?:frac|sqrt)\b""")
+fun requiresLetters(body:String):Boolean = body.lineSequence().any { raw ->
+    val line=raw.replace(formulaCommands,"√")
+    word.containsMatchIn(line) || (line.any { it.isLetter() } &&
+        line.none { it.isDigit() || it in "+-=×÷/√²³±·<>≤≥≠≈∞∑∫^%" })
+}

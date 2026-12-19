@@ -71,6 +71,16 @@ class PdfOnlyTest {
         assertEquals(text,engine.layout(d,p).pages.single().letters.joinToString("") { it.value })
     }
 
+    @Test fun proseNeedsLettersEvenWithAReadyMathProfile() {
+        val math=Coverage("012345+√".toSet())
+        assertTrue(math.fits(requiresLetters("√(9) + 2² = 7")))
+        assertTrue(math.fits(requiresLetters("x + y = 8")))
+        assertFalse(math.fits(requiresLetters("Ich schreibe.")))
+        assertFalse(math.fits(requiresLetters("7+1=8\nDas Ergebnis")))
+        assertFalse(Coverage("a".toSet()).fits(true))
+        assertTrue(Coverage("abcdefgh".toSet()).fits(true))
+    }
+
     @Test fun priorDocumentAndReadiness() {
         val legacy=DocumentContent.fromJson("""{"body":"Archiv","seed":44}""")
         assertFalse(legacy.newPaper)

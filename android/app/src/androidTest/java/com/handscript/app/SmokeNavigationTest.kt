@@ -22,6 +22,8 @@ class SmokeNavigationTest {
         ui.waitUntil(15000) { listOf(skip,label).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
         if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
         ready(label)
+        ui.onNodeWithText(tr("Schreibvorlagen","Writing sheets")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Schrift erkennen","Recognize handwriting")).assertDoesNotExist()
         ui.onNodeWithText(tr("Neues Dokument","New document")).assertDoesNotExist()
     }
     private fun send(type:String,uri:Uri?=null) {
@@ -39,11 +41,13 @@ class SmokeNavigationTest {
     @Test fun noProfileAndTwoSheets() {
         home()
         ui.onNodeWithText(tr("PDF erstellen","Create PDF")).performScrollTo().performClick()
-        ready(tr("Richte zuerst deine Handschrift ein","Set up your handwriting first"))
+        ready(tr("Meine Handschrift einrichten","Set up my handwriting"))
+        ui.onNodeWithText(tr("Allgemein","General")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Mathematik","Mathematics")).assertDoesNotExist()
         ui.onNodeWithText(tr("Direkt schreiben","Write here")).assertDoesNotExist()
-        ui.onNodeWithText(tr("Eigene handgeschriebene Seiten","Your handwritten pages")).assertExists()
-        ui.onNodeWithText(tr("HANDWRITING-Vorlage verwenden","Use a HANDWRITING sheet")).performClick()
-        ready(tr("Allgemeine Handschrift","General handwriting"))
+        ui.onNodeWithText(tr("Eigene Notizen importieren","Import my notes")).assertExists()
+        ui.onNodeWithText(tr("Vorlage verwenden","Use a template")).performClick()
+        ready(tr("Allgemein","General"))
         ui.onNodeWithText(tr("Mathematik","Mathematics")).performScrollTo().performClick()
         ui.onNodeWithText(tr("Schnellstart","Quick start")).assertDoesNotExist()
     }
@@ -52,7 +56,7 @@ class SmokeNavigationTest {
         home()
         val uri=Uri.parse("content://example.invalid/typed.pdf")
         send("application/pdf",uri)
-        ready(tr("Richte zuerst deine Handschrift ein","Set up your handwriting first"))
+        ready(tr("Meine Handschrift einrichten","Set up my handwriting"))
         ui.runOnUiThread { ui.activity.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
         ui.runOnIdle {
             assertEquals(uri,ViewModelProvider(ui.activity)[StudioModel::class.java].incoming.value)

@@ -1,3 +1,32 @@
+# HANDWRITING · Vereinfachter PDF-Ablauf · 19.12.2026
+
+Ausgangspunkt war der saubere Stand `25e2c2e` auf `android_moudy`. [Rundgang mit sechs neuen Aufnahmen](Bilder_APP/index.html#pdf-start) · [Ein begonnenes Profil](Bilder_APP/54-Profil.png) · [Vorschau](Bilder_APP/55-Vorschau.png) · [Stil ändern](Bilder_APP/56-Stil.png)
+
+## Was sich geändert hat
+
+- In `presentation/studio/Home.kt`, `Welcome.kt`, `Studio.kt`, `Profiles.kt` und `NoteReview.kt` führt „PDF erstellen“ direkt zur Dateiauswahl oder zu „Meine Handschrift einrichten“. Die Profilkarte zeigt die Zahl der brauchbaren Einzelzeichen. „Schriftprobe ergänzen“ behält die bisherige Probe. Vorlagentypen folgen erst nach „Vorlage verwenden“. Erkennungsdetails und die Möglichkeit, das Blatt als getrenntes Profil zu speichern, sind aufklappbar. Keine Konto- oder Schreibpflicht.
+- `handwriting/model/Coverage.kt` trennt die Eignung für Text und Mathematik. `StudioModel.kt` und `Studio.kt` merken sich die ausgewählte URI und den Buchstabenbedarf im Android-Zustand. Beim Übergang von einem Matheprofil zu einem Textprofil bleiben bereits gelesene Layoutdaten und Hintergrunddatei im laufenden Vorgang verfügbar. Erst nach abgeschlossener Profilspeicherung startet die Fortsetzung. `document/sample/Import.kt` unterscheidet fehlenden Dateizugriff beim Öffnen von anderen PDF-Fehlern.
+- `Editor.kt` und `PdfLayout.kt` zeigen die umgewandelte Seite direkt im Originalformat. „PDF speichern“ bleibt sichtbar. „Stil ändern“ öffnet die Einstellungen für Schrift, Tinte, Papier und Variation. Hinweise zu Überläufen, Ersatzschrift und problematischen Seiten nennen die Seiten und den nächsten Schritt. Die früheren Reiter und die zweite Speichern-Aktion entfallen.
+- Angepasst wurden außerdem `SmokeNavigationTest.kt`, `PdfOnlyTest.kt`, `README.md`, `Bilder_APP/index.html`, die Aufnahmen 51–56 und `verification/check.py`.
+
+## Tatsächlich geprüfte Abläufe
+
+Auf `Medium_Phone` mit API 37 im Flugmodus, deutscher App-Sprache und ohne Konto wurden synthetische Dateien über den Android-Dateidialog und „Teilen“ verarbeitet.
+
+1. Ohne Profil „PDF erstellen“ gewählt, über „Vorlage verwenden“ die ausgefüllte allgemeine `verification/Demo.pdf` importiert und das Profil gespeichert. Die automatische Dateiauswahl öffnete die getippte Testdatei `Notiz.pdf`. Direkt aus der Vorschau im Originalformat gespeichert.
+2. Aus der allgemeinen Vorlage mit einem einzigen eingetragenen „a“ ein Profil erzeugt. Eine getippte PDF per ACTION_SEND mit Leserecht geöffnet. „1 von 8 Buchstaben erkannt“ und „Schriftprobe ergänzen“ geprüft. Das ausgefüllte Blatt ergänzte dasselbe Profil. Revision 2 enthielt 124 unterschiedliche Zeichen und die ursprüngliche Varianten-ID des „a“. Die Vorschau der geteilten Datei öffnete sich ohne erneute Auswahl. „Stil ändern“ geöffnet, geschlossen und die PDF gespeichert.
+3. Mit fertigem Profil erneut „PDF erstellen“ gewählt. Die Dateiauswahl führte direkt zur Vorschau und zum Speichern. Die drei über den Dateidialog gespeicherten Testausgaben wurden mit PyMuPDF geprüft. Jeweils eine Seite mit 595 × 842 pt, 38 Handschriftmasken für 38 Zeichen ohne Leerzeichen und keine verbliebenen Textoperationen.
+4. Eine reine Mathematikvorlage mit Ziffern und zwei Klammern wurde als Matheprofil akzeptiert. Bei normalem Text verlangte die App Buchstaben. Nach Ergänzung über die allgemeine Vorlage öffnete sich die Vorschau. Vor und nach der Ergänzung blieb die ID der privaten PDF-Hintergrunddatei identisch. Die gemischte Ebenen-PDF erforderte eine Bestätigung für die Seiten 2, 4 und 5.
+
+## Build und Gerät
+
+- Unter `android` die Gradle-Aufgaben `testDebugUnitTest assembleDebug assembleDebugAndroidTest lintDebug` sowie `bundleRelease` mit `-PHW_OCR=true --offline --max-workers=3` ausgeführt. 165/165 JVM-Tests und 27/27 Android-Tests über `am instrument -w` im Emulator bestanden. Lint meldete 0 Fehler und 13 Warnungen. `python verification/check.py --device-log` mit dem aktuellen Emulatorprotokoll bestätigte die PDF-Referenzen, 56 Aufnahmen, 14 PDF-Links, APK, Bundle und Release-Berechtigungen. `git diff --check` blieb ohne Befund.
+- Auf dem Galaxy A51 (SM-A515F, Android 12) die bestehende Debug-App per `adb install -r` aktualisiert und gestartet. Erstinstallation unverändert. SHA-256 der installierten APK und des Builds identisch (`a9cb8affaaf9a6515aff9a2619df2cc31651a6947ecf27dff92d548f6da5a6aa`). Dort zeigte das vorhandene Profil „1 of 8 letters recognized“. „Create PDF“ öffnete die Einrichtung mit „Add handwriting sample“. Die englische Sprache entspricht der Geräteeinstellung. Keine Testdaten auf das Handy übertragen. Keine Veröffentlichung.
+
+**Grenzen.** Die Unterscheidung zwischen Text und Rechnung ist eine Heuristik. Ausgeschriebene Funktionen und gemischte Formeln können Buchstaben erfordern. Bei verlorenem Android-Leserecht muss die Datei erneut gewählt werden. Ein erzwungenes Prozessende mit entzogenem Leserecht wurde nicht simuliert. Die Qualität echter Goodnotes-Handschrift bleibt mit eigenen freigegebenen Beispielen zu prüfen.
+
+---
+
 # HANDWRITING · Schriftproben und getippte PDF · 19.12.2026
 
 Ausgangspunkt war der saubere Branch `android_moudy` bei `80f8cee`. Lokal umgesetzt, auf dem Samsung Galaxy A51 installiert und ohne Veröffentlichung geprüft. [Anleitung](README.md) · [Sieben neue Aufnahmen](Bilder_APP/index.html#pdf-start) · [Originalformat](verification/Originalformat-Blau.pdf) · [Neues Papier](verification/Neues-Papier.pdf)

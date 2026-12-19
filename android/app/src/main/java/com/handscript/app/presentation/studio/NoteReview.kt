@@ -15,7 +15,7 @@ import com.handscript.app.handwriting.model.*
 import kotlin.math.*
 
 @Composable
-private fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
+internal fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
     Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth().clickable { set(!checked) }) {
         Checkbox(checked,set)
         Text(label)
@@ -23,7 +23,7 @@ private fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
 }
 
 @Composable
-fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,done:()->Unit) {
+fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,onReady:()->Unit,done:()->Unit) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val p=profile ?: remember { HandwritingProfile.create(tr("Meine Mitschrift","My notes")) }
     val line=lines[index]
@@ -58,6 +58,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
     }
     val connection=part && words.size==1 && words.first().length>1
     val canNext=index<lines.lastIndex
+    val needsText by vm.needsText.collectAsState()
     key(index) { PageColumn {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+tr("Zeile ","Line ")+(index+1)+" / "+lines.size)
@@ -69,9 +70,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
             else tr("Unsichere Probe. Beschrifte den Ausschnitt oder überspringe die Zeile. Keine Unterschriften.",
                 "Uncertain sample. Label the crop or skip this line. No signatures."))
         val evidence=remember(p) { p.coverage() }
-        Detail(tr("Profil · ${evidence.letters} verschiedene Buchstaben. ","Profile · ${evidence.letters} distinct letters. ")+
-            if(evidence.ready) tr("Einsatzbereit.","Ready.") else tr("Mindestens 8 nötig. Ergänze weitere klare Einzelzeichen.",
-                "At least 8 needed. Add more clear letter samples."))
+        Detail(progressLabel(evidence,needsText))
         Group {
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 Image(image,tr("Zeile der Mitschrift","Handwriting line"),
@@ -143,12 +142,13 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,d
             else vm.saveProfile(next) {
                 val count=next.words.values.sumOf { it.size }+next.joins.values.sumOf { it.size }+next.glyphs.values.sumOf { it.size }-before
                 vm.notice.value=tr("$count neue Proben · ","$count new samples · ")+next.name
-                if(range.first==0 && range.last==line.width-1 && canNext) index++
+                if(next.coverage().fits(needsText)) onReady()
+                else if(range.first==0 && range.last==line.width-1 && canNext) index++
             }
         }
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             TextButton({index--},enabled=index>0) { Text(tr("Vorherige","Previous")) }
-            TextButton({if(canNext) index++ else done()}) { Text(if(canNext) tr("Zeile ausschließen","Skip line") else tr("Abschließen","Finish")) }
+            if(canNext) TextButton({index++}) { Text(tr("Zeile ausschließen","Skip line")) }
         }
     } }
 }

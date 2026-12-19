@@ -6,10 +6,10 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 
 ## Erste Schritte
 
-1. **Ohne Anmeldung fortfahren** und **PDF erstellen** wählen. Die Schriftprobe liefert den Stil. Eine separat ausgewählte, getippte PDF liefert Inhalt und Layout. Mit einem einsatzbereiten Profil öffnet sich die Dateiauswahl direkt.
-2. **Handschrift einrichten** bietet zwei Wege. Für die **HANDWRITING-Vorlage** das Blatt speichern, extern in Goodnotes mit dunkler Tinte ausfüllen und als PDF zurückholen. Eckmarken und Seitencode frei lassen. [Allgemeine Handschrift](verification/Handwriting-Komplett.pdf) hat zwei Seiten. [Mathematik](verification/Handwriting-Mathe.pdf) ergänzt ein vorhandenes Profil über **Ergänzen**. [V1](verification/template-v1.pdf) und [Schnellstart](verification/Handwriting-Start.pdf) bleiben importierbar. Leere und unsichere Felder in der Vorschau prüfen. Alternativ **Eigene handgeschriebene Seiten** auswählen.
-3. Das Profil speichern. Der Beispielsatz und bei Mathezeichen eine Rechnung zeigen die Abdeckung. Eine über Android geteilte PDF kann nach der Einrichtung im selben laufenden Vorgang geöffnet werden. Nach einem Prozessende die PDF erneut teilen.
-4. Eine **getippte PDF** wählen. Unter **Stil** Profil, Variation und Tinte ändern. In der Vorschau fehlende Zeichen, Überläufe und Seitenhinweise kontrollieren. Danach als PDF speichern oder teilen. Unter **Zuletzt bearbeitet** sind bisherige Dokumente weiterhin mit schreibgeschütztem Inhalt verfügbar.
+1. **Ohne Anmeldung fortfahren** und **PDF erstellen** wählen. Bei einer passenden Handschrift öffnet sich die Dateiauswahl. Sonst führt die App zu **Meine Handschrift einrichten**.
+2. **Vorlage verwenden** öffnet [Allgemein](verification/Handwriting-Komplett.pdf) oder [Mathematik](verification/Handwriting-Mathe.pdf). Das Blatt speichern, außerhalb der App mit dunkler Tinte ausfüllen und als PDF importieren. Eckmarken und Seitencode frei lassen. Auch [V1](verification/template-v1.pdf) und [Schnellstart](verification/Handwriting-Start.pdf) bleiben importierbar. Alternativ **Eigene Notizen importieren** wählen.
+3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Bei einer bereits geteilten oder ausgewählten PDF startet die Umwandlung nach erfolgreicher Einrichtung automatisch, solange Android den Dateizugriff erlaubt.
+4. Eine **getippte PDF** wählen, falls noch keine vorliegt. Die Vorschau zeigt sofort das Originalformat. **PDF speichern** öffnet den Speicherort. Unter **Stil ändern** lassen sich Schrift, Variation, Tinte und Papier anpassen. Seitenhinweise vor der Ausgabe beachten. Ältere Dokumente bleiben unter **Zuletzt bearbeitet** verfügbar.
 
 Zum Testen ohne eigene Daten die synthetische [ausgefüllte Vorlage](verification/Demo.pdf) importieren, danach die [getippte Beispiel-PDF](verification/Ebenen-Eingabe.pdf) öffnen. Bei dieser Datei enthalten Seiten 1 und 3 umwandelbaren Text.
 
@@ -21,7 +21,7 @@ Pro Wort sind bis zu 24 lateinische Buchstaben möglich. Satzzeichen aus dem Aus
 
 ## Schriftvarianten
 
-Für die Freigabe zählen acht verschiedene brauchbare Buchstaben oder insgesamt acht Ziffern und mathematische Zeichen mit mindestens zwei mathematischen Zeichen. Das ist eine praktische Mindestgrenze. Mehrere „s“ liefern Varianten, zählen aber als ein Zeichen. Wiederholte Exporte verwenden denselben Dokument-Seed, bis die Varianten neu gemischt werden.
+Für Fließtext zählen acht verschiedene brauchbare Buchstaben. Für reine Rechnungen reichen insgesamt acht Ziffern und mathematische Zeichen mit mindestens zwei mathematischen Zeichen. Die App prüft den lesbaren Text jeder umwandelbaren Seite. Wörter und Zeilen mit Buchstaben ohne erkennbare Rechnung erfordern ein Textprofil. Mehrere „s“ liefern Varianten, zählen aber als ein Zeichen. Wiederholte Exporte verwenden denselben Dokument-Seed, bis die Varianten neu gemischt werden.
 
 Ein persönliches „a“ und abtrennbare Punkte aus „ö“ oder „ü“ können ein „ä“ ergeben. Weitere Buchstaben werden ab 14 echten Buchstaben mit mindestens acht Kleinbuchstaben und zwei verschiedenen Kleinbuchstaben-Vokalen aus angepassten Caveat-Grundformen ergänzt. Großbuchstaben brauchen zusätzlich drei echte Großbuchstaben. Die App kennzeichnet Schätzungen und verwirft sie für später importierte echte Zeichen. Fehlende mathematische Symbole bleiben Lücken, für die die Vorschau eine Ersatzschrift zur Bestätigung anbietet.
 

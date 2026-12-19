@@ -8,9 +8,7 @@ import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -47,26 +45,50 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val active by vm.store.activeProfileId.collectAsState()
     val profile=all.find { it.id==active } ?: all.firstOrNull()
     val snackbar=remember { SnackbarHostState() }
+    var creating by rememberSaveable { mutableStateOf(false) }
+    var fromPreview by rememberSaveable { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
+    val needsText by vm.needsText.collectAsState()
     fun go(page: String) { nav.navigate(page) { launchSingleTop=true } }
     fun back() {
         if (route=="studio-editor") vm.flush()
         if (route=="notes") vm.notes.value=emptyList()
-        if (route==Routes.Handwriting) vm.incoming.value=null
+        if (route==Routes.Handwriting) {
+            creating=false
+            fromPreview=false
+            vm.queuePdf(null)
+        }
         if (route=="review") vm.review.value=emptyList()
         nav.popBackStack()
     }
-    fun read(uri: Uri, mode: PdfMode) {
-        if(mode==PdfMode.POSITIONED && vm.readyProfile()==null) {
-            vm.incoming.value=uri
-            go(Routes.Handwriting)
-            return
+    fun setup(openOptions:Boolean=false) {
+        expanded=openOptions
+        nav.navigate(Routes.Handwriting) {
+            popUpTo(if(fromPreview) "studio-editor" else Routes.Home)
+            launchSingleTop=true
         }
-        if(mode==PdfMode.POSITIONED) vm.incoming.value=null
+    }
+    fun read(uri: Uri, mode: PdfMode) {
+        if(mode==PdfMode.POSITIONED) {
+            fromPreview=false
+            if(vm.incoming.value!=uri) vm.queuePdf(uri)
+            if(vm.readyProfile()==null) {
+                creating=true
+                setup()
+                return
+            }
+        }
         vm.read(uri,mode) {
             when(mode) {
                 PdfMode.NOTES -> go("notes")
                 PdfMode.SAMPLE -> go("review")
-                PdfMode.POSITIONED -> nav.navigate("studio-editor") { popUpTo(Routes.Home); launchSingleTop=true }
+                PdfMode.POSITIONED -> if(vm.incoming.value!=null) {
+                    creating=true
+                    setup()
+                } else {
+                    creating=false
+                    nav.navigate("studio-editor") { popUpTo(Routes.Home); launchSingleTop=true }
+                }
             }
         }
     }
@@ -77,17 +99,39 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val notebook=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.NOTES) } }
     val typed=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.POSITIONED) } }
     fun create() {
-        val waiting=vm.incoming.value
         when {
-            vm.readyProfile()==null -> go(Routes.Handwriting)
-            waiting!=null -> read(waiting,PdfMode.POSITIONED)
+            vm.readyProfile()==null -> {
+                creating=true
+                setup()
+            }
+            vm.incoming.value!=null -> read(requireNotNull(vm.incoming.value),PdfMode.POSITIONED)
             else -> typed.launch(arrayOf("application/pdf"))
+        }
+    }
+    fun completed() {
+        vm.notes.value=emptyList()
+        val updated=vm.store.activeProfile()
+        if(fromPreview && updated!=null && updated.coverage().fits(requiresLetters(vm.draft.value?.doc?.body.orEmpty()))) {
+            vm.draft.value?.let { vm.change(it.doc,updated) }
+            nav.popBackStack("studio-editor",false)
+            fromPreview=false
+        } else setup()
+    }
+    // Wait until the profile write has finished before starting another import.
+    LaunchedEffect(route,work,creating,active,all,needsText,pdf) {
+        if(route==Routes.Handwriting && creating && work==null && vm.readyProfile()!=null) {
+            creating=false
+            if(pdf!=null) read(pdf!!,PdfMode.POSITIONED)
+            else {
+                nav.popBackStack(Routes.Home,false)
+                typed.launch(arrayOf("application/pdf"))
+            }
         }
     }
     val rejection by vm.rejected.collectAsState()
     rejection?.let { reason ->
         AlertDialog(onDismissRequest={vm.rejected.value=null},title={Text(tr("Getippte PDF benötigt","Typed PDF required"))},
-            text={Text(reason)},confirmButton={TextButton({vm.rejected.value=null;create()}) {
+            text={Text(reason)},confirmButton={TextButton({vm.rejected.value=null;nav.popBackStack(Routes.Home,false);create()}) {
                 Text(tr("Andere PDF wählen","Choose another PDF"))
             }},dismissButton={TextButton({vm.rejected.value=null}) { Text(tr("Schließen","Close")) }})
     }
@@ -167,49 +211,42 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                     Routes.Handwriting -> tr("Handschrift","Handwriting")
                     "notes" -> tr("Mitschrift prüfen","Review notes")
                     "review" -> tr("Schrift prüfen","Review samples")
-                    "studio-editor" -> tr("Dokument","Document")
+                    "studio-editor" -> tr("Vorschau","Preview")
                     "sheets" -> tr("Vorlagen","Templates")
                     else -> "Handwriting"
                 },fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                if (route=="studio-editor") RoundButton(Icons.Outlined.Check,tr("Speichern","Save")) { vm.save {} }
-                else Spacer(Modifier.size(48.dp))
+                Spacer(Modifier.size(48.dp))
             }
         }
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,name,{screen="personal"},{go(Routes.Handwriting)},{go("studio-editor")},
-                    ::create,{go("sheets")})
+                Home(vm,profile,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create)
             }
             composable("sheets") {
                 Sheets({book -> vm.publish(null,choose={template.launch(book.filename+".pdf")},book=book)},::collectSheet)
             }
             composable(Routes.Handwriting) {
                 BackHandler { back() }
-                Profiles(vm,profile,all,pdf!=null,{go("sheets")},
-                    { notebook.launch(arrayOf("application/pdf")) },::create)
+                Profiles(vm,profile,all,pdf!=null,expanded,{go("sheets")},
+                    { notebook.launch(arrayOf("application/pdf")) })
             }
             composable("notes") {
                 BackHandler { back() }
                 val lines by vm.notes.collectAsState()
                 if(lines.isEmpty()) Detail(tr("PDF erneut öffnen.","Reopen the PDF."))
-                else NoteReview(vm,lines,profile) {
-                    vm.notes.value=emptyList()
-                    nav.navigate(Routes.Handwriting) { popUpTo(Routes.Home); launchSingleTop=true }
-                }
+                else NoteReview(vm,lines,profile,{ if(creating || fromPreview) completed() },::completed)
             }
             composable("review") {
                 BackHandler { back() }
-                Review(vm) {
-                    nav.navigate(Routes.Handwriting) {
-                        popUpTo(Routes.Home)
-                        launchSingleTop=true
-                    }
-                }
+                Review(vm,::completed)
             }
             composable("studio-editor") {
                 BackHandler { back() }
-                Editor(vm,all.filter { it.usable() }) { go(Routes.Handwriting) }
+                Editor(vm,all) {
+                    fromPreview=true
+                    setup(true)
+                }
             }
         }
     }

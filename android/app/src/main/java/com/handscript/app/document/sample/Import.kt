@@ -17,6 +17,7 @@ import kotlin.math.*
 class ImagePage(val number: Int) : IOException()
 class WrongSheet : IOException()
 class InsufficientSpace : IOException()
+class PdfAccessLost(cause:Exception): IOException(cause)
 
 object TypedText {
     fun clean(value: String): String = Normalizer.normalize(value,Normalizer.Form.NFC)
@@ -30,11 +31,15 @@ class PdfInput(private val context: Context, private val available: (File)->Long
     suspend fun <T> open(uri: Uri, action: suspend (File,PdfRenderer) -> T): T = withContext(Dispatchers.IO) {
         require(uri.scheme == "content")
         val resolver = context.contentResolver
-        require(resolver.getType(uri)?.lowercase() in listOf(null,"application/pdf","application/octet-stream"))
+        val type=try { resolver.getType(uri) } catch(e:SecurityException) { throw PdfAccessLost(e) }
+        require(type?.lowercase() in listOf(null,"application/pdf","application/octet-stream"))
         val file = File.createTempFile("hw_in_",".pdf",context.cacheDir)
         try {
             if (available(file) < 48L*1024*1024) throw InsufficientSpace()
-            requireNotNull(resolver.openInputStream(uri)).use { input ->
+            val stream=try { resolver.openInputStream(uri) }
+                catch(e:SecurityException) { throw PdfAccessLost(e) }
+                catch(e:FileNotFoundException) { throw PdfAccessLost(e) }
+            requireNotNull(stream).use { input ->
                 file.outputStream().use { out ->
                     val bytes = ByteArray(32768)
                     var size = 0

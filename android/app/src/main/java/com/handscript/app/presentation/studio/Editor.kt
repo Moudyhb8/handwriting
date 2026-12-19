@@ -1,13 +1,11 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.handscript.app.presentation.studio
 
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import kotlinx.coroutines.*
 import kotlin.math.*
-import android.net.Uri
 import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -26,32 +23,20 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.*
-import androidx.navigation.compose.*
 import com.handscript.app.document.pdf.*
 import com.handscript.app.document.sample.*
 import com.handscript.app.handwriting.model.*
 import com.handscript.app.handwriting.render.*
-import kotlinx.coroutines.flow.MutableStateFlow
 
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import com.handscript.app.data.model.DocumentContent
 
-import androidx.compose.ui.text.input.TextFieldValue
-import androidx.compose.ui.text.TextRange
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.TextStyle
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -81,7 +66,7 @@ fun PageView(paper: Paper,page: Int,strip: Boolean=false, reveal: FitNote?=null,
         }
     }
     if(layer!=null && background==null) {
-        if(failed) Detail(tr("PDF-Hintergrund fehlt. Quelle erneut importieren.","Background missing. Reimport the source."))
+        if(failed) Detail(tr("Seite ${page+1} · Hintergrund fehlt. Wähle neues Papier oder importiere die PDF erneut.","Page ${page+1} · Background missing. Choose new paper or import the PDF again."))
         else LinearProgressIndicator(Modifier.fillMaxWidth())
         return
     }
@@ -120,139 +105,117 @@ fun PageView(paper: Paper,page: Int,strip: Boolean=false, reveal: FitNote?=null,
 }
 
 @Composable
-fun Tabs(labels: List<String>,active: Int,select: (Int)->Unit) {
-    Row(Modifier.fillMaxWidth().background(scheme.onSurface.copy(.065f),CircleShape).padding(4.dp)) {
-        labels.forEachIndexed { index,label ->
-            val selected=index==active
-            Box(Modifier.weight(1f).clip(CircleShape)
-                .background(if (selected) scheme.surface else Color.Transparent)
-                .clickable(role=Role.Tab) { select(index) }.semantics { this.selected=selected }
-                .heightIn(min=42.dp).padding(horizontal=5.dp),contentAlignment=Alignment.Center) {
-                Text(label,fontSize=15.sp,color=if(selected) scheme.onSurface else muted,fontWeight=if(selected) FontWeight.SemiBold else FontWeight.Medium)
-            }
-        }
-    }
-}
-
-@Composable
 fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val current by vm.draft.collectAsState()
     val d=current ?: return
     val preview by vm.preview.collectAsState()
     val paper=preview?.takeIf { it.first==vm.layoutKey(d) }?.second
     val doc=d.doc
-    val fixed=doc.originalLayout!=null && !doc.newPaper
-    val firstTab=if(fixed) "Layout" else tr("Inhalt","Content")
-    var tab by rememberSaveable(d.id) { mutableIntStateOf(0) }
-    var page by rememberSaveable(d.id,doc.newPaper) { mutableIntStateOf(0) }
     val context=LocalContext.current
-    val keyboard=LocalSoftwareKeyboardController.current
     val save=rememberLauncherForActivityResult(CreateDocument("application/pdf"),vm::finishSave)
-    val fallback=paper?.missing.orEmpty()
-    val unchanged=doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") }
+    var style by rememberSaveable(d.id) { mutableStateOf(false) }
+    var page by rememberSaveable(d.id,doc.newPaper) { mutableIntStateOf(0) }
     var accepted by rememberSaveable(d.id,doc.newPaper) { mutableStateOf(false) }
-    var jump by remember(d.id,tab) { mutableStateOf(false) }
-    val issues=paper?.pages.orEmpty().flatMapIndexed { i,p -> p.fitNotes.filter { it.overflow }.map { i+1 to it } }
-    val enabled=issues.isEmpty() && (unchanged.isEmpty() || accepted) && paper!=null && (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
-        (fallback.isEmpty() || doc.fallbackAllowed)
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide=maxWidth>=840.dp
-        Row(Modifier.fillMaxSize()) {
-            if (wide || tab!=2) Column(Modifier.weight(1f).padding(horizontal=20.dp),
-                verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                Tabs(listOf(firstTab,tr("Stil","Style"))+if(wide) emptyList() else listOf(tr("Vorschau","Preview")),tab) {
-                    keyboard?.hide()
-                    tab=it
+    var jump by remember(d.id) { mutableStateOf(false) }
+    var details by rememberSaveable(d.id) { mutableStateOf(false) }
+    val unchanged=remember(doc.pageKinds) { doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") } }
+    val issues=remember(paper) { paper?.pages.orEmpty().mapIndexedNotNull { i,p ->
+        p.fitNotes.firstOrNull { it.overflow }?.let { i to it }
+    } }
+    val gaps=remember(paper) { paper?.pages.orEmpty().mapIndexedNotNull { i,part ->
+        val values=(part.letters.filter { it.glyph==null }.map { it.value }+
+            part.formula?.glyphs.orEmpty().filter { it.isFallback }.map { it.character }).distinct()
+        if(values.isEmpty()) null else i to values
+    } }
+    val estimates=remember(paper) { paper?.pages.orEmpty().flatMap { it.letters }
+        .filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value }.distinct() }
+    val pageLabel={ numbers:List<Int> ->
+        val label=if(numbers.size==1) tr("Seite ","Page ") else tr("Seiten ","Pages ")
+        label+numbers.joinToString(", ") { (it+1).toString() }
+    }
+    val enabled=paper!=null && issues.isEmpty() && (unchanged.isEmpty() || accepted) &&
+        (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
+        (paper.missing.isEmpty() || doc.fallbackAllowed)
+    if(style) {
+        ModalBottomSheet(onDismissRequest={style=false},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+            Column(Modifier.fillMaxWidth().padding(horizontal=20.dp)) {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
+                    SectionTitle(tr("Stil ändern","Change style"))
+                    TextButton({style=false}) { Text(tr("Fertig","Done")) }
                 }
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom=24.dp),
-                    verticalArrangement=Arrangement.spacedBy(14.dp)) {
-                    if (tab==0 || tab==2) {
-                        if(fixed) LayoutInfo(vm,d,paper,page,{page=it},{tab=if(wide) 1 else 2},wide)
-                        else {
-                            Heading(if(doc.newPaper) tr("Neues Papier","New paper") else tr("Gespeichertes Dokument","Saved document"),25)
-                            Detail(if(doc.newPaper) tr("Text aus der PDF. Bilder und ursprüngliche Positionen entfallen.","PDF text without images or original placement.")
-                                else tr("Bestehendes Dokument · Inhalt schreibgeschützt","Existing document · read-only content"))
-                            Text(doc.title,fontWeight=FontWeight.Bold)
-                            Action(tr("Schrift und Papier","Writing and paper"),true) {tab=1}
-                            if(!wide) Action(tr("Vorschau öffnen","Open preview")) {tab=2}
-                            val body=remember(doc.originalLayout,doc.body) {
-                                doc.originalLayout?.let { TextLayout.fromSaved(it).readingText(doc.pageKinds) } ?: doc.body
-                            }
-                            androidx.compose.foundation.text.selection.SelectionContainer { Text(body) }
-                        }
-                    } else {
-                        StyleControls(vm,d,profiles,setup)
+                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                    val suitable=remember(profiles,doc.body) {
+                        val needsText=requiresLetters(doc.body)
+                        profiles.filter { it.coverage().fits(needsText) }
                     }
+                    StyleControls(vm,d,suitable) { style=false; setup() }
                 }
             }
-            if (tab==2 || wide) Column(Modifier.weight(1f).padding(horizontal=20.dp),
-                verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                if(!wide) Tabs(listOf(firstTab,tr("Stil","Style"),tr("Vorschau","Preview")),tab) {tab=it}
-                Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom=28.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    if (paper!=null && paper.pages.isNotEmpty()) {
-                        val index=page.coerceIn(paper.pages.indices)
-                        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-                            IconButton({page=index-1},enabled=index>0) { Icon(Icons.Outlined.ChevronLeft,tr("Vorherige Seite","Previous page")) }
-                            val format=paper.pages[index].source?.let { dimensionsLabel(it) } ?: doc.pageSize
-                            Text("$format   ·   ${index+1} / ${paper.pages.size}",color=muted,fontSize=14.sp,modifier=Modifier.weight(1f),textAlign=TextAlign.Center)
-                            IconButton({page=index+1},enabled=index<paper.pages.lastIndex) { Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page")) }
-                        }
-                        Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) {
-                            val target=issues.firstOrNull()?.takeIf { jump && it.first==index+1 }
-                            key(index) { PageView(paper,index,reveal=target?.second, revealed={jump=false}) }
-                        }
-                        if (fixed && doc.layerId!=null) {
-                            Detail(pageStatus(doc.pageKinds[index]))
-                            val fitted=paper.pages.flatMap { it.fitNotes }.filterNot { it.overflow }
-                            if(fitted.isNotEmpty()) Detail(tr("Abstände angepasst · verkleinerte Bereiche","Spacing adjusted · scaled runs")+
-                                " "+fitted.count { it.factor<.999f }+" · "+(doc.originalScale*100+.5f).toInt()+" %")
-                            if(issues.isNotEmpty()) {
-                                Text(tr("Überlauf · Seite und Position in pt","Overflow · page and position in pt"),color=scheme.error)
-                                Text(issues.joinToString("   ",limit=24) { (p,n)-> "$p (${n.x.toInt()}, ${n.y.toInt()})" })
-                                Action(tr("Zum ersten Überlauf","Go to first overflow")) {
-                                    page=issues.first().first-1
-                                    jump=true
-                                }
-                                Action(tr("Größe unter Stil anpassen","Adjust size under Style")) {tab=1}
-                                Action(tr("Neues Papier","New paper")) {vm.change(doc.copy(newPaper=true))}
-                            }
-                        } else if (fixed) Detail(tr("Älteres Dokument ohne PDF-Hintergrund. Für Grafiken bitte neu importieren.",
-                            "Legacy document without a background. Reimport to include graphics."))
-                        if(unchanged.isNotEmpty()) {
-                            Text(unchanged.joinToString("\n") { i ->
-                                "${i+1} · "+if(doc.newPaper) tr("Nicht im neuen Text enthalten","Omitted from reflow") else pageStatus(doc.pageKinds[i])
-                            },color=muted)
-                            Row(Modifier.fillMaxWidth().clickable { accepted=!accepted },verticalAlignment=Alignment.CenterVertically) {
-                                Checkbox(accepted,{accepted=it})
-                                Text(if(doc.newPaper) tr("Diese Seiten auslassen","Omit these pages") else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"))
-                            }
-                        }
-                        val estimates=remember(paper) {
-                            paper.pages.flatMap { it.letters }.filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value }.distinct()
-                        }
-                        if(estimates.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+estimates.joinToString(" "))
-                        if (fallback.isNotEmpty()) {
-                            val gaps=remember(paper) { paper.pages.mapIndexedNotNull { i,part ->
-                                val values=(part.letters.filter { it.glyph==null }.map { it.value }+
-                                    part.formula?.glyphs.orEmpty().filter { it.isFallback }.map { it.character }).distinct()
-                                if(values.isEmpty()) null else "${i+1} · "+values.joinToString(" ",limit=40)
-                            } }
-                            Detail(tr("Fehlende Zeichen je Seite","Missing characters per page")+"\n"+gaps.joinToString("\n"))
-                            Detail(tr("Ersatzschrift für diese Zeichen zulassen oder das Profil mit einer externen Probe ergänzen.",
-                                "Allow a fallback font for these characters or import additional handwriting samples."))
-                            TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
-                            Action(if(doc.fallbackAllowed) tr("Standardschrift deaktivieren","Disable fallback")
-                                else tr("Als Standardschrift darstellen","Use standard font"),!doc.fallbackAllowed) {
-                                vm.change(doc.copy(fallbackAllowed=!doc.fallbackAllowed))
-                            }
-                            if(!wide) TextButton({tab=0}) {Text(if(fixed) tr("Zum Layout","Back to layout") else tr("Zurück zum Text","Back to text"))}
-                        }
-                        Spacer(Modifier.height(2.dp))
-                        Action(tr("PDF speichern","Save PDF"),true,enabled,Icons.Outlined.FileDownload) { vm.publish(paper,choose={save.launch("HANDWRITING.pdf")}) }
-                        Action(tr("Teilen","Share"),false,enabled,Icons.Outlined.IosShare) { vm.publish(paper,share={ context.startActivity(it) }) }
-                    } else Detail(tr("Vorschau wird vorbereitet. Bei Fehlern Text oder Formel prüfen.",
-                        "Preparing preview. Check text or formula if an error appears."))
+        }
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+        Column(Modifier.weight(1f).widthIn(max=680.dp).fillMaxWidth().verticalScroll(rememberScrollState())
+            .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            if(paper!=null && paper.pages.isNotEmpty()) {
+                val index=page.coerceIn(paper.pages.indices)
+                if(issues.isNotEmpty()) {
+                    val pages=pageLabel(issues.map { it.first })
+                    Text(tr("$pages · Text passt nicht. Verkleinere die Schrift unter „Stil ändern“ oder wähle neues Papier.",
+                        "$pages · Text does not fit. Reduce writing scale under Change style or use new paper."),color=scheme.error)
+                    TextButton({page=issues.first().first; jump=true}) { Text(tr("Stelle anzeigen","Show problem")) }
                 }
+                if(unchanged.isNotEmpty()) {
+                    val numbers=pageLabel(unchanged)
+                    Text(tr("$numbers · Bitte bestätige, wie diese Seiten übernommen werden.","$numbers · Confirm how to handle these pages."))
+                    Toggle(if(doc.newPaper) tr("Diese Seiten auslassen","Omit these pages")
+                        else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"),accepted) { accepted=it }
+                }
+                if(gaps.isNotEmpty()) {
+                    val where=pageLabel(gaps.map { it.first })
+                    Detail(tr("$where · Fehlende Zeichen. Ergänze deine Schriftprobe oder erlaube die Ersatzschrift.",
+                        "$where · Missing characters. Add a sample or allow a fallback font."))
+                    Toggle(tr("Ersatzschrift erlauben","Allow fallback font"),doc.fallbackAllowed) {
+                        vm.change(doc.copy(fallbackAllowed=it))
+                    }
+                    TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
+                }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    if(paper.pages.size>1) IconButton({page=index-1},enabled=index>0) {
+                        Icon(Icons.Outlined.ChevronLeft,tr("Vorherige Seite","Previous page"))
+                    }
+                    val format=if(doc.originalLayout!=null && !doc.newPaper) tr("Originalformat","Original format") else doc.pageSize
+                    Text("$format   ·   ${index+1} / ${paper.pages.size}",color=muted,fontSize=14.sp,
+                        modifier=Modifier.weight(1f),textAlign=TextAlign.Center)
+                    if(paper.pages.size>1) IconButton({page=index+1},enabled=index<paper.pages.lastIndex) {
+                        Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page"))
+                    }
+                }
+                Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) {
+                    val target=issues.firstOrNull()?.takeIf { jump && it.first==index }
+                    key(index) { PageView(paper,index,reveal=target?.second,revealed={jump=false}) }
+                }
+                if(estimates.isNotEmpty()) Detail(tr("Einige Buchstaben wurden angenähert.","Some letters are estimated."))
+                TextButton({details=!details}) {
+                    Text(if(details) tr("Details ausblenden","Hide details") else tr("Details anzeigen","Show details"))
+                }
+                if(details) {
+                    if(estimates.isNotEmpty()) Detail(tr("Angenähert · ","Estimated · ")+estimates.joinToString(" "))
+                    gaps.forEach { (i,values) -> Detail(tr("Seite ","Page ")+(i+1)+" · "+values.joinToString(" ",limit=40)) }
+                    if(!doc.newPaper) unchanged.forEach { i -> Detail("${i+1} · "+pageStatus(doc.pageKinds[i])) }
+                    DocumentDetails(vm,d,paper,index)
+                }
+            } else LinearProgressIndicator(Modifier.fillMaxWidth())
+        }
+        Row(Modifier.widthIn(max=620.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+            TextButton({style=true}) { Text(tr("Stil ändern","Change style")) }
+            Spacer(Modifier.weight(1f))
+            IconButton({
+                if(paper!=null) vm.publish(paper,share={ context.startActivity(it) })
+            },enabled=enabled) { Icon(Icons.Outlined.IosShare,tr("Teilen","Share")) }
+        }
+        Box(Modifier.widthIn(max=620.dp).padding(bottom=12.dp)) {
+            Action(tr("PDF speichern","Save PDF"),true,enabled,Icons.Outlined.FileDownload) {
+                if(paper!=null) vm.publish(paper,choose={save.launch("HANDWRITING.pdf")})
             }
         }
     }
@@ -281,7 +244,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
         }
     }
     val preview=remember(p,doc.inkArgb,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
-        val sample=listOf("so sieht es aus  sss","miagä?","√(9) + 2² = 7").firstOrNull {
+        val sample=listOf(tr("Meine Notizen","My notes"),"√(9) + 2² = 7").firstOrNull {
             p.missingCharacters(it.toList()).isEmpty()
         } ?: if(p==standard) tr("Meine Notizen","My notes") else p.example()
         preparePaper(DocumentContent(body=sample,inkArgb=doc.inkArgb,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
