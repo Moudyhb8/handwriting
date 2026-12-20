@@ -156,6 +156,10 @@ class OfflineFlowTest {
         }.exceptionOrNull() is InsufficientSpace)
         val bad=File(dir,"bad.pdf").apply { writeText("broken") }
         assertTrue(runCatching { input.text(uri(bad)) { _,_-> } }.isFailure)
+        bad.writeBytes(byteArrayOf())
+        assertTrue(runCatching { input.open(uri(bad)) { _,_-> } }.isFailure)
+        java.io.RandomAccessFile(bad,"rw").use { it.setLength(32L*1024*1024+1) }
+        assertTrue(runCatching { input.open(uri(bad)) { _,_-> } }.isFailure)
         bad.writeText("%PDF-broken")
         assertTrue(runCatching { input.text(uri(bad)) { _,_-> } }.isFailure)
         assertTrue(runCatching { input.text(fixture("locked.pdf")) { _,_-> } }.isFailure)
@@ -209,6 +213,11 @@ class OfflineFlowTest {
         assertEquals("Later",after.get("old")?.name)
         assertFalse(old.exists())
         after.delete("old")
+        assertNull(after.get("old",1))
+        assertTrue(folder.resolve("versions").listFiles().orEmpty().none { it.name.startsWith("old.") })
+        assertNotNull(db2.documentDao().getById("doc"))
+        db2.documentDao().delete("doc")
+        assertNull(db2.documentDao().getById("doc"))
         db2.close()
         context.deleteDatabase(dbName)
         Unit

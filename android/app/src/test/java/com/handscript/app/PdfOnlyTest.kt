@@ -29,6 +29,15 @@ class PdfOnlyTest {
     private fun source(page:TextPage) = DocumentContent(body=page.text,renderVersion=2,
         originalLayout=Base64.getEncoder().encodeToString(TextLayout(listOf(page)).pack()))
 
+    @Test fun preservedTextDoesNotBlockMathOnlyProfile() {
+        val pages=TextLayout(listOf("sin(0) = 0","Wörter im Original").map { TextPage(595f,842f,it,emptyList()) })
+        val profile=com.handscript.app.handwriting.model.HandwritingProfile.create("Math")
+        val doc=DocumentContent(body=pages.body,originalLayout=Base64.getEncoder().encodeToString(pages.pack()),
+            pageKinds=listOf("text","clip"))
+        assertFalse(com.handscript.app.presentation.studio.Draft("1",doc,profile).needsLetters)
+        assertTrue(com.handscript.app.presentation.studio.Draft("2",doc.copy(pageKinds=listOf("text","mixed")),profile).needsLetters)
+    }
+
     @Test fun columnsAndTables() {
         val rows=(1..4).map { "LinkeSeite$it" to "RechteSeite$it" }
         val page=columns(rows)
@@ -79,6 +88,32 @@ class PdfOnlyTest {
         assertFalse(math.fits(requiresLetters("7+1=8\nDas Ergebnis")))
         assertFalse(Coverage("a".toSet()).fits(true))
         assertTrue(Coverage("abcdefgh".toSet()).fits(true))
+    }
+
+    @Test fun namedFunctionsAndWorksheets() {
+        for(line in listOf("sin(x) + cos(y) = 2","log_2(8)","ln x", "max(a,b)", "sqrt(9)","tan(π)")) {
+            assertFalse(line,requiresLetters(line))
+        }
+        for(line in listOf("Aufgabe 1", "sin(x)\nBerechne y", "log in", "Sinn + 2", "Text")) {
+            assertTrue(line,requiresLetters(line))
+        }
+    }
+
+    @Test fun failedExportTargetPreservesSourceAndPermitsRetry() {
+        val source=java.io.File.createTempFile("out",".pdf")
+        try {
+            source.writeText("%PDF-example")
+            assertThrows(java.io.IOException::class.java) {
+                com.handscript.app.presentation.studio.writeExport(source) {
+                    object:java.io.OutputStream() {
+                        override fun write(b:Int) { throw java.io.IOException() }
+                    }
+                }
+            }
+            val retry=java.io.ByteArrayOutputStream()
+            com.handscript.app.presentation.studio.writeExport(source) { retry }
+            assertEquals("%PDF-example",retry.toString())
+        } finally { source.delete() }
     }
 
     @Test fun priorDocumentAndReadiness() {

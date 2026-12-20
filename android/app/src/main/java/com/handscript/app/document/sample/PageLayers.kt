@@ -42,6 +42,7 @@ internal object PageLayers {
                     images=true
                 }
                 "BI" -> return "inline"
+                "S","s","f","F","f*","B","B*","b","b*","sh" -> images=true
                 "Tr" -> if ((operands.firstOrNull() as? COSNumber)?.intValue() !in 0..2) return "clip"
                 "q" -> { require(clips.size<4096); clips.addLast(clip) }
                 "Q" -> clip=clips.removeLastOrNull() ?: return "unknown"

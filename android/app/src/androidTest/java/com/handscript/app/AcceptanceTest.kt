@@ -100,6 +100,41 @@ class AcceptanceTest {
         Unit
     }
 
+    @Test fun freshSheetsAndReflow() = runBlocking {
+        val profile=demo()
+        for(name in listOf("rc-layout","layers")) {
+            val id=UUID.randomUUID().toString()
+            try {
+                val (layout,status)=input.layered(uri(fixture("$name.pdf")),id) { _,_-> }
+                val d=fixed(layout,status,id).copy(originalScale=.72f)
+                if(name=="rc-layout") {
+                    val text=layout.pages[0].readingText()
+                    assertTrue(text,text.indexOf("LinkeSeite3") in 0 until text.indexOf("RechteSeite0"))
+                    assertEquals("mixed",status[1])
+                    assertTrue(layout.pages[1].anchors.any { it.pt==12f && it.y==109f })
+                }
+                val paper=preparePaper(d,profile)
+                assertFalse(paper.pages.any { page -> page.fitNotes.any { it.overflow } })
+                val fixedFile=PaperPainter(paper,context).export(dir) { _,_ -> }
+                fixedFile.copyTo(File(dir,"rc-$name-original.pdf"),true)
+                fixedFile.delete()
+                for((n,bg) in listOf("BLANK","LINED","SQUARED","DOTTED").withIndex()) {
+                    val flow=d.copy(newPaper=true,pageSize=if(n%2==0) "A4" else "LETTER",
+                        pageBackground=bg,marginMm=if(n<2) 8f else 35f,sizePt=23f)
+                    val output=preparePaper(flow,profile)
+                    assertEquals(bg,output.config.background.name)
+                    assertEquals(if(n%2==0) 595.27f else 612f,output.config.pageWidthPt,.1f)
+                    assertTrue(output.pages.all { page -> page.letters.all { it.x>=flow.marginMm*72f/25.4f-.1f } })
+                    val file=PaperPainter(output,context).export(dir) { _,_ -> }
+                    input.open(uri(file)) { _,pdf -> assertEquals(output.pages.size,pdf.pageCount) }
+                    file.copyTo(File(dir,"rc-$name-$bg.pdf"),true)
+                    file.delete()
+                }
+            } finally { layerFile(context,id).delete() }
+        }
+        Unit
+    }
+
     @Test fun clipping() = runBlocking {
         val source = fixture("clip-ink.pdf")
         val id = UUID.randomUUID().toString()

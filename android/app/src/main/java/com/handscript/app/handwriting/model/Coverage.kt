@@ -31,8 +31,10 @@ fun HandwritingProfile.usable()=coverage().ready
 // A word or a line without mathematical evidence requires a text profile.
 private val word = Regex("""\p{L}{2,}""")
 private val formulaCommands = Regex("""\\(?:frac|sqrt)\b""")
+// A function name is mathematical only in argument position. "log" in a sentence stays a word.
+private val functions = Regex("""(?<!\p{L})\\?(?:arcsin|arccos|arctan|sin|cos|tan|cot|sinh|cosh|tanh|log|ln|exp|lim|max|min|sqrt|abs)(?!\p{L})(?=\s*(?:[(\[{_^]|\d|\p{L}(?!\p{L})))""")
 fun requiresLetters(body:String):Boolean = body.lineSequence().any { raw ->
-    val line=raw.replace(formulaCommands,"√")
+    val line=raw.replace(formulaCommands,"√").replace(functions,"√")
     word.containsMatchIn(line) || (line.any { it.isLetter() } &&
         line.none { it.isDigit() || it in "+-=×÷/√²³±·<>≤≥≠≈∞∑∫^%" })
 }

@@ -26,30 +26,35 @@ require(publicKey.isEmpty() || publicKey.matches(Regex("sb_publishable_[a-zA-Z0-
 
 android {
     namespace = "com.handscript.app"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "com.handscript.app"
         minSdk = 26
-        targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        targetSdk = 36
+        versionCode = 2
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
         buildConfigField("String", "SUPABASE_URL", "\"$authUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$publicKey\"")
-        buildConfigField("String", "REVENUECAT_API_KEY", "\"${project.findProperty("REVENUECAT_API_KEY") ?: ""}\"")
-        buildConfigField("boolean", "USE_MOCK_AI", "true")
+        buildConfigField("String", "REVENUECAT_API_KEY", "\"\"")
+        buildConfigField("boolean", "USE_MOCK_AI", "false")
 
         ksp {
             arg("room.schemaLocation", "$projectDir/schemas")
         }
     }
 
+    sourceSets["debug"].java.srcDir("src/mock/java")
+    sourceSets.maybeCreate("testRelease").java.srcDir("src/mock/java")
     sourceSets["main"].java.srcDir(if (ocrEnabled) "src/ocr/java" else "src/noOcr/java")
     if (ocrEnabled) sourceSets["androidTest"].java.srcDir("src/ocrTest/java")
-    if (authEnabled) sourceSets["release"].manifest.srcFile("src/network/AndroidManifest.xml")
+    if (authEnabled) {
+        sourceSets["release"].manifest.srcFile("src/network/AndroidManifest.xml")
+        sourceSets["debug"].manifest.srcFile("src/network/AndroidManifest.xml")
+    }
 
     buildTypes {
         debug {
@@ -65,7 +70,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            buildConfigField("boolean", "USE_MOCK_AI", "true")
+            buildConfigField("boolean", "USE_MOCK_AI", "false")
         }
     }
 
@@ -131,16 +136,9 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.0")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.1")
 
-    implementation("com.squareup.retrofit2:retrofit:2.11.0")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
-    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
-    implementation("com.jakewharton.retrofit:retrofit2-kotlinx-serialization-converter:1.0.0")
 
-    implementation("androidx.camera:camera-camera2:1.4.1")
-    implementation("androidx.camera:camera-lifecycle:1.4.1")
-    implementation("androidx.camera:camera-view:1.4.1")
-
-    implementation("com.android.billingclient:billing-ktx:7.1.1")
+    debugImplementation("com.android.billingclient:billing-ktx:7.1.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("io.mockk:mockk:1.13.16")

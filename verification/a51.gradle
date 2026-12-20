@@ -1,0 +1,13 @@
+// Instrumentation only. Preserve the user's installed debug package and main build outputs.
+// Pass with -I ../verification/a51.gradle from android/, never to the Play build.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.layout.buildDirectory.set(project.file(System.getenv('HW_DEVICE_BUILD') ?:
+            new File(System.getProperty('java.io.tmpdir'), 'hw-a51-test').absolutePath))
+        project.plugins.withId('com.android.application') {
+            project.androidComponents.finalizeDsl { dsl ->
+                dsl.buildTypes.debug.applicationIdSuffix = '.a51test'
+            }
+        }
+    }
+}

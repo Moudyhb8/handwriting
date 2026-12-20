@@ -1,14 +1,16 @@
 # HANDWRITING
 
+[Android RC 1 · Prüfungen und Signierung](release/rc1/RELEASE.md) · [Play-Unterlagen](release/rc1/play/Console.md) · [Test mit eigener Handschrift](PILOT.md)
+
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
 
-[Aktueller Rundgang](Bilder_APP/index.html#pdf-start) · [Originalformat](verification/Originalformat-Blau.pdf) · [Neues Papier](verification/Neues-Papier.pdf) · [Schriftvergleich](verification/Schriftvergleich.pdf) · [Technik und Recherche](TECHNOLOGIE.md)
+[Aktueller Rundgang](Bilder_APP/index.html#rc1) · [Originalformat](verification/Originalformat-Blau.pdf) · [Neues Papier](verification/Neues-Papier.pdf) · [Schriftvergleich](verification/Schriftvergleich.pdf) · [Technik und Recherche](TECHNOLOGIE.md)
 
 ## Erste Schritte
 
 1. **Ohne Anmeldung fortfahren** und **PDF erstellen** wählen. Bei einer passenden Handschrift öffnet sich die Dateiauswahl. Sonst führt die App zu **Meine Handschrift einrichten**.
 2. **Vorlage verwenden** öffnet [Allgemein](verification/Handwriting-Komplett.pdf) oder [Mathematik](verification/Handwriting-Mathe.pdf). Das Blatt speichern, außerhalb der App mit dunkler Tinte ausfüllen und als PDF importieren. Eckmarken und Seitencode frei lassen. Auch [V1](verification/template-v1.pdf) und [Schnellstart](verification/Handwriting-Start.pdf) bleiben importierbar. Alternativ **Eigene Notizen importieren** wählen.
-3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Bei einer bereits geteilten oder ausgewählten PDF startet die Umwandlung nach erfolgreicher Einrichtung automatisch, solange Android den Dateizugriff erlaubt.
+3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Bei einer bereits geteilten oder ausgewählten PDF startet die Umwandlung nach erfolgreicher Einrichtung automatisch. Eine bereits eingelesene PDF bleibt auch nach einem Neustart verfügbar. Bei fehlendem Zugriff vor dem Einlesen die Datei erneut wählen.
 4. Eine **getippte PDF** wählen, falls noch keine vorliegt. Die Vorschau zeigt sofort das Originalformat. **PDF speichern** öffnet den Speicherort. Unter **Stil ändern** lassen sich Schrift, Variation, Tinte und Papier anpassen. Seitenhinweise vor der Ausgabe beachten. Ältere Dokumente bleiben unter **Zuletzt bearbeitet** verfügbar.
 
 Zum Testen ohne eigene Daten die synthetische [ausgefüllte Vorlage](verification/Demo.pdf) importieren, danach die [getippte Beispiel-PDF](verification/Ebenen-Eingabe.pdf) öffnen. Bei dieser Datei enthalten Seiten 1 und 3 umwandelbaren Text.
@@ -35,11 +37,11 @@ Reine Bild-PDFs eignen sich nur als Schriftprobe. Für die Ausgabe ist eine PDF 
 
 ## Konto · optional
 
-Über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die lokale Abnahme mit Mailpit, Android und PostgREST ist erfolgt. Für den Löschhandler lief Deno separat. Die Edge Runtime der CLI bleibt offen.
+Nur im konfigurierten Netzwerk-Build über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die lokale Abnahme mit Mailpit, Android und PostgREST ist erfolgt. Für den Löschhandler lief Deno separat. Die Edge Runtime der CLI bleibt offen.
 
 ## Lokal bauen
 
-Unter Windows mit Temurin 21, installiertem SDK 35 und lokalem SDK-Pfad in android/local.properties. Der erste Gradle-Lauf kann Abhängigkeiten herunterladen. Die Nutzung des Schriftkerns braucht kein Konto. Die Mindestversion ist API 26. Bisherige Android-Tests liefen auf einem Emulator mit API 37.
+Unter Windows mit Temurin 21, installiertem SDK 36 und lokalem SDK-Pfad in android/local.properties. Der erste Gradle-Lauf kann Abhängigkeiten herunterladen. Die Nutzung des Schriftkerns braucht kein Konto. Die Mindestversion ist API 26. Der RC wurde auf dem API-37-Emulator und in einer getrennten Testinstallation auf dem Galaxy A51 geprüft.
 
 ```powershell
 Set-Location C:\handwriting\android
@@ -48,11 +50,11 @@ Set-Location C:\handwriting\android
 .\gradlew.bat lintDebug bundleRelease
 ```
 
-Für die lokale Erkennung von Proben bei allen Gradle-Aufrufen `-PHW_OCR=true` ergänzen. Die Instrumentierung ausschließlich auf einem entbehrlichen Test-AVD ohne weitere verbundene Geräte ausführen. Gradle installiert und entfernt die Debug-App dafür. Die frühere Werkzeugnavigation führt ebenfalls in den neuen Ablauf. Der neue Ablauf steckt in MainActivity und presentation/studio. Der Paketname bleibt com.handscript.app, mit .debug für Debug. Das Standard-Release entfernt Internet-, Netzwerkstatus-, Kamera- und Billing-Rechte im Manifest. Keine Schlüssel im Repository.
+Für den RC mit lokaler Erkennung bei allen Gradle-Aufrufen `-PHW_OCR=true` ergänzen. Die Instrumentierung ausschließlich auf einem entbehrlichen Test-AVD ohne weitere verbundene Geräte ausführen. Gradle installiert und entfernt die Debug-App dafür. Die frühere Werkzeugnavigation führt ebenfalls in den neuen Ablauf. Der neue Ablauf steckt in MainActivity und presentation/studio. Der Paketname bleibt com.handscript.app, mit .debug für Debug. Das Standard-Release entfernt Internet-, Netzwerkstatus-, Kamera- und Billing-Rechte im Manifest. Keine Schlüssel im Repository.
 
 ## Daten und Grenzen
 
-* Der Android-Dateidialog oder ACTION_SEND liefert eine content-URI. PdfInput prüft MIME soweit angegeben, die Signatur und Seitenzahl. Obergrenzen sind 32 MiB, 50 Textseiten, 50.000 UTF-16-Codeeinheiten, 150 Ausgabeseiten und maximal sechs Vorlagenseiten pro Import. Innerhalb einer Datei müssen Version und Seitencodes zusammenpassen. Jede Seite darf nur einmal vorkommen. Bei Abbruch oder Prozessende beginnt der Import erneut. Ungespeicherte Prüfausschnitte sind flüchtig.
+* Der Android-Dateidialog oder ACTION_SEND liefert eine content-URI. PdfInput prüft MIME soweit angegeben, die Signatur und Seitenzahl. Obergrenzen sind 32 MiB, 50 Textseiten, 50.000 UTF-16-Codeeinheiten, 150 Ausgabeseiten und maximal sechs Vorlagenseiten pro Import. Innerhalb einer Datei müssen Version und Seitencodes zusammenpassen. Jede Seite darf nur einmal vorkommen. Bei Abbruch oder Prozessende während des Einlesens beginnt der Import erneut. Eine bereits verarbeitete PDF wartet während der Schrifteinrichtung im privaten Speicher. Nach 24 Stunden wird eine wartende Kopie beim nächsten Start verworfen. Ungespeicherte Prüfausschnitte sind flüchtig.
 * CompactSheet (V2) und Sheet (V1) erzeugen A4, Feldpositionen und Referenzlinien in Punkten. Register prüft vier Ecken, Seitencode, Verhältnis und vier Vierteldrehungen. Kleine Beschnitte und Skalierungen mit sichtbaren Marken sind vorgesehen. Perspektivische Fotos, farbiges Papier und beliebige Formulare sind offen. Die Rasteranalyse verwendet Kacheln mit 216 dpi, Helligkeitsvergleich und achtfach verbundene Komponenten. Die Prüfung ist heuristisch.
 * PdfWorker liest optional InkList in PDF-Koordinaten. Pfade innerhalb eines Felds werden bei plausiblen Grenzen übernommen. Fehlende Zeitwerte haben den Platzhalter 0, das Druckprofil bleibt leer. Die aus Bilddaten gewonnenen Formen sind transparente PNG-Masken. Handschriftliche Buchstaben werden über feste IDs zugeordnet. Die optionale OCR liefert nur Zuordnungsvorschläge für eigene Seiten.
 * Für den freien Textimport liefert Android ab API 35 [PDF-Textinhalte](https://developer.android.com/develop/ui/views/layout/pdf/pdf-viewer). Auf früheren Versionen nutzt die App PDFTextStripper mit Positionssortierung. [PdfBox-Android 2.0.27.0](https://github.com/TomRoush/PdfBox-Android/releases/tag/v2.0.27.0) ist ein älterer [Apache-2.0-Port](https://github.com/TomRoush/PdfBox-Android/blob/master/LICENSE.txt). Der Parser läuft im separaten isolierten Dienst mit lesendem Dateideskriptor, limitiertem Rückgabepaket und 20 s Wartezeit. Der optionale JP2-Decoder wird nicht benötigt. Android rendert die Seiten im App-Prozess. Vor Veröffentlichung [Upstream-Sicherheit](https://pdfbox.apache.org/security.html), Port-Wartung, Android-Patchstand, Drittanbieterhinweise und Alternativen erneut prüfen. Ein Time-out begrenzt die Wartezeit des Clients. Für nicht vertrauenswürdige PDFs bleibt eine vollständige Prozessisolation des Renderers offen.

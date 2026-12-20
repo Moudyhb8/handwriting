@@ -26,7 +26,16 @@ val standard = HandwritingProfile.create("Standard","standard")
 
 enum class PdfMode { SAMPLE, POSITIONED, NOTES }
 data class Work(val label: String,val done: Int=0,val total: Int=0)
-data class Draft(val id: String,val doc: DocumentContent,val profile: HandwritingProfile)
+// Only converted pages require handwriting. Keep this decision across style changes.
+internal fun TextLayout.needsLetters(kinds:List<String>) = pages.withIndex().any { (index,page) ->
+    (kinds.isEmpty() || kinds.getOrNull(index) in listOf("mixed","text")) && requiresLetters(page.text)
+}
+
+data class Draft(val id:String,val doc:DocumentContent,val profile:HandwritingProfile,
+    val needsLetters:Boolean = if(doc.pageKinds.any { it !in listOf("mixed","text") } && doc.originalLayout!=null)
+        runCatching { TextLayout.fromSaved(requireNotNull(doc.originalLayout)).needsLetters(doc.pageKinds) }
+            .getOrElse { requiresLetters(doc.body) }
+    else requiresLetters(doc.body))
 
 @HiltViewModel
 class StudioModel @Inject constructor(
@@ -45,15 +54,31 @@ class StudioModel @Inject constructor(
     fun readyProfile(text:Boolean=needsText.value)=store.activeProfile()?.takeIf { it.coverage().fits(text) }
         ?: store.profiles.value.firstOrNull { it.coverage().fits(text) }
 
-    // Keep an already decoded PDF while a math profile is being extended for prose.
-    // Only the URI and the small requirement flag belong in Android saved state.
+    private val staged=android.util.AtomicFile(File(app.filesDir,"waiting.json"))
     private var waitingDocument:DocumentContent?=null
+    var resumeSetup=false
+
     fun queuePdf(uri:Uri?) {
         waitingDocument?.layerId?.let { layerFile(app,it).delete() }
         waitingDocument=null
+        staged.delete()
         saved["inputPdf"]=uri
         saved["needsText"]=false
     }
+
+    private suspend fun stage(doc:DocumentContent) = withContext(Dispatchers.IO) {
+        val bytes=doc.toJson().toByteArray()
+        require(bytes.size<=2*1024*1024)
+        val out=staged.startWrite()
+        try {
+            out.write(bytes)
+            staged.finishWrite(out)
+        } catch(e:Exception) {
+            staged.failWrite(out)
+            throw e
+        }
+    }
+
     val rejected=MutableStateFlow<String?>(null)
     val review = MutableStateFlow<List<Sample>>(emptyList())
     val undo = ArrayDeque<Draft>()
@@ -80,16 +105,42 @@ class StudioModel @Inject constructor(
         }
     }.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),null)
 
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            val layers=File(app.filesDir,"layers").listFiles().orEmpty()
-            for(file in layers) {
-                if (file.extension=="part" || (file.extension=="pdf" && dao.getById(file.nameWithoutExtension)==null)) file.delete()
-            }
-            app.cacheDir.listFiles()?.filter { it.name.startsWith("hw_in_") }?.forEach { it.delete() }
-            directory.listFiles()?.filter { System.currentTimeMillis()-it.lastModified()>86400000 }?.forEach { it.delete() }
+    // Finish cleanup before opening files. New imports must never race the orphan sweep.
+    private val startup=viewModelScope.async(Dispatchers.IO) {
+        val waiting=runCatching {
+            val file=staged.baseFile
+            require(System.currentTimeMillis()-file.lastModified() in 0..86400000L)
+            require(file.length() in 1..2097152)
+            val doc=DocumentContent.fromJson(staged.readFully().decodeToString())
+            require(layerFile(app,requireNotNull(doc.layerId)).isFile)
+            val layout=TextLayout.fromSaved(requireNotNull(doc.originalLayout))
+            doc to layout.needsLetters(doc.pageKinds)
+        }.getOrNull()?.takeIf { dao.getById(requireNotNull(it.first.layerId))==null }
+        if(waiting==null) staged.delete()
+        for(file in File(app.filesDir,"layers").listFiles().orEmpty()) {
+            if(file.extension=="part" || (file.extension=="pdf" && file.nameWithoutExtension!=waiting?.first?.layerId &&
+                dao.getById(file.nameWithoutExtension)==null)) file.delete()
         }
+        app.cacheDir.listFiles()?.filter { it.name.startsWith("hw_in_") }?.forEach { it.delete() }
+        directory.listFiles()?.filter { it.extension=="part" || System.currentTimeMillis()-it.lastModified()>86400000 }
+            ?.forEach { it.delete() }
+        waiting
     }
+    private var initialized=false
+    suspend fun initialize() {
+        store.loadAll()
+        if(initialized) return
+        val waiting=startup.await()
+        if(initialized) return
+        initialized=true
+        waitingDocument=waiting?.first
+        if(waiting!=null) {
+            saved["inputPdf"]=Uri.parse("pending:${waiting.first.layerId}")
+            saved["needsText"]=waiting.second
+            resumeSetup=true
+        } else if(incoming.value?.scheme=="pending") accessLost()
+    }
+
     fun restore() {
         if (draft.value==null) saved.get<String>("draft")?.let { id -> open(id) {} }
     }
@@ -142,6 +193,7 @@ class StudioModel @Inject constructor(
                 val inputDoc=prepared ?: prepareInput(uri,id) ?: return@task
                 val base=readyProfile(needsText.value)
                 if(base==null) {
+                    stage(inputDoc)
                     waitingDocument=inputDoc
                     kept=true
                     done()
@@ -150,7 +202,7 @@ class StudioModel @Inject constructor(
                 val profile=completeProfile(base)
                 store.setActiveAsync(profile.id)
                 val doc=inputDoc.copy(selectedProfileId=profile.id,profileRevision=profile.revision)
-                val imported=Draft(id,doc,profile)
+                val imported=Draft(id,doc,profile,needsText.value)
                 flush()
                 withContext(NonCancellable) {
                     persist(imported)
@@ -178,7 +230,12 @@ class StudioModel @Inject constructor(
                 notice.value=tr("PDF nicht sicher trennbar. Bitte als einfache Text-PDF exportieren.",
                     "PDF layers could not be separated. Export a simple text PDF.")
                 return@task
-            } finally { if (!kept) layerFile(app,id).delete() }
+            } finally {
+                if(!kept) {
+                    layerFile(app,id).delete()
+                    queuePdf(null)
+                }
+            }
         }
         done()
     }
@@ -195,7 +252,7 @@ class StudioModel @Inject constructor(
                 "Export the source as a simple text PDF and try again.")
             return null
         }
-        saved["needsText"]=convertible.any { requiresLetters(it.text) }
+        saved["needsText"]=layout.needsLetters(kinds)
         val packed=withContext(Dispatchers.Default) { java.util.Base64.getEncoder().encodeToString(layout.pack()) }
         val first=convertible.first()
         val start=first.anchors.maxByOrNull { it.pt }?.offset ?: 0
@@ -364,12 +421,22 @@ class StudioModel @Inject constructor(
         task(tr("Datei schreiben","Writing file")) {
             try {
                 withContext(Dispatchers.IO+NonCancellable) {
-                    file.inputStream().use { input ->
-                        requireNotNull(app.contentResolver.openOutputStream(uri,"wt")).use { out -> input.copyTo(out) }
-                    }
+                    writeExport(file) { app.contentResolver.openOutputStream(uri,"wt") }
                 }
                 notice.value=tr("PDF gespeichert","PDF saved")
+            } catch(_:Exception) {
+                notice.value=tr("Speichern fehlgeschlagen. Wähle einen anderen Speicherort und versuche es erneut.",
+                    "Could not save. Choose a different location and try again.")
             } finally { file.delete() }
+        }
+    }
+}
+
+internal fun writeExport(file:File,open:()->java.io.OutputStream?) {
+    file.inputStream().use { source ->
+        requireNotNull(open()).use { dest ->
+            check(source.copyTo(dest)==file.length())
+            dest.flush()
         }
     }
 }

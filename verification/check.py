@@ -223,7 +223,7 @@ class Gallery(HTMLParser):
 
 gallery = Gallery()
 gallery.feed((root.parent / "Bilder_APP/index.html").read_text(encoding="utf-8"))
-assert len(gallery.images) == 56 and len(gallery.pages) == 14
+assert len(gallery.images) == 66 and len(gallery.pages) == 17
 print("Gallery OK", len(gallery.images), "unique PNGs,", len(gallery.pages), "PDF links")
 
 for reports in ("test-results/testDebugUnitTest", "outputs/androidTest-results/connected/debug"):

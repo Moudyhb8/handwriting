@@ -119,6 +119,9 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     var jump by remember(d.id) { mutableStateOf(false) }
     var details by rememberSaveable(d.id) { mutableStateOf(false) }
     val unchanged=remember(doc.pageKinds) { doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") } }
+    val graphics=remember(doc.pageKinds,doc.newPaper) {
+        doc.pageKinds.indices.filter { doc.newPaper && doc.pageKinds[it]=="mixed" }
+    }
     val issues=remember(paper) { paper?.pages.orEmpty().mapIndexedNotNull { i,p ->
         p.fitNotes.firstOrNull { it.overflow }?.let { i to it }
     } }
@@ -133,7 +136,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
         val label=if(numbers.size==1) tr("Seite ","Page ") else tr("Seiten ","Pages ")
         label+numbers.joinToString(", ") { (it+1).toString() }
     }
-    val enabled=paper!=null && issues.isEmpty() && (unchanged.isEmpty() || accepted) &&
+    val invalidProfile=remember(d.profile,d.needsLetters) {
+        d.profile.coverage().let { it.math && !it.text && d.needsLetters }
+    }
+    val enabled=!invalidProfile && paper!=null && issues.isEmpty() && ((unchanged.isEmpty() && graphics.isEmpty()) || accepted) &&
         (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
         (paper.missing.isEmpty() || doc.fallbackAllowed)
     if(style) {
@@ -144,8 +150,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     TextButton({style=false}) { Text(tr("Fertig","Done")) }
                 }
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                    val suitable=remember(profiles,doc.body) {
-                        val needsText=requiresLetters(doc.body)
+                    val suitable=remember(profiles,d.needsLetters) {
+                        val needsText=d.needsLetters
                         profiles.filter { it.coverage().fits(needsText) }
                     }
                     StyleControls(vm,d,suitable) { style=false; setup() }
@@ -158,16 +164,24 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
+                if(invalidProfile) {
+                    Detail(tr("Dieses Dokument enthält Wörter. Wähle unter „Stil ändern“ eine Handschrift mit Buchstaben.",
+                        "This document contains words. Choose a handwriting profile with letters under Change style."))
+                }
                 if(issues.isNotEmpty()) {
                     val pages=pageLabel(issues.map { it.first })
                     Text(tr("$pages · Text passt nicht. Verkleinere die Schrift unter „Stil ändern“ oder wähle neues Papier.",
                         "$pages · Text does not fit. Reduce writing scale under Change style or use new paper."),color=scheme.error)
                     TextButton({page=issues.first().first; jump=true}) { Text(tr("Stelle anzeigen","Show problem")) }
                 }
-                if(unchanged.isNotEmpty()) {
-                    val numbers=pageLabel(unchanged)
-                    Text(tr("$numbers · Bitte bestätige, wie diese Seiten übernommen werden.","$numbers · Confirm how to handle these pages."))
-                    Toggle(if(doc.newPaper) tr("Diese Seiten auslassen","Omit these pages")
+                if(unchanged.isNotEmpty() || graphics.isNotEmpty()) {
+                    if(unchanged.isNotEmpty()) Detail(pageLabel(unchanged)+if(doc.newPaper)
+                        tr(" · Diese Seiten entfallen vollständig."," · These pages will be omitted.")
+                        else tr(" · Diese Seiten bleiben unverändert."," · These pages stay unchanged."))
+                    if(graphics.isNotEmpty()) Detail(pageLabel(graphics)+tr(
+                        " · Nur Text. Bilder, Linien und Tabellenrahmen entfallen.",
+                        " · Text only. Pictures, lines and table borders will be omitted."))
+                    Toggle(if(doc.newPaper) tr("Nur den angegebenen Text übernehmen","Use only the indicated text")
                         else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"),accepted) { accepted=it }
                 }
                 if(gaps.isNotEmpty()) {

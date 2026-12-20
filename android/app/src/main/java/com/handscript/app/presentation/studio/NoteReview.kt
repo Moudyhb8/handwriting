@@ -3,6 +3,8 @@ package com.handscript.app.presentation.studio
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -16,8 +18,9 @@ import kotlin.math.*
 
 @Composable
 internal fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
-    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth().clickable { set(!checked) }) {
-        Checkbox(checked,set)
+    Row(verticalAlignment=Alignment.CenterVertically,modifier=Modifier.fillMaxWidth()
+        .heightIn(min=48.dp).toggleable(value=checked,role=Role.Checkbox,onValueChange=set)) {
+        Checkbox(checked,onCheckedChange=null,modifier=Modifier.size(48.dp))
         Text(label)
     }
 }

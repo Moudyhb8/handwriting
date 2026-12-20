@@ -1,7 +1,6 @@
 package com.handscript.app
 
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.net.Uri
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -10,6 +9,17 @@ import com.handscript.app.presentation.studio.*
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.*
+
+class ToggleAccessibilityTest {
+    @get:Rule val ui = androidx.compose.ui.test.junit4.createComposeRule()
+
+    @Test fun oneLabeledCheckboxWithState() {
+        val checked=androidx.compose.runtime.mutableStateOf(false)
+        ui.setContent { Toggle("Keep pages",checked.value) { checked.value=it } }
+        ui.onAllNodes(isToggleable(),useUnmergedTree=true).assertCountEquals(1)
+        ui.onNodeWithText("Keep pages").assertIsOff().performClick().assertIsOn()
+    }
+}
 
 class SmokeNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
@@ -52,15 +62,13 @@ class SmokeNavigationTest {
         ui.onNodeWithText(tr("Schnellstart","Quick start")).assertDoesNotExist()
     }
 
-    @Test fun shareAndRotate() {
+    @Test fun lostGrantReturnsToPicker() {
         home()
-        val uri=Uri.parse("content://example.invalid/typed.pdf")
-        send("application/pdf",uri)
-        ready(tr("Meine Handschrift einrichten","Set up my handwriting"))
-        ui.runOnUiThread { ui.activity.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE }
+        send("application/pdf",Uri.parse("content://example.invalid/typed.pdf"))
+        ready(tr("Andere PDF wählen","Choose another PDF"))
+        ui.onNodeWithText(tr("Schließen","Close")).performClick()
         ui.runOnIdle {
-            assertEquals(uri,ViewModelProvider(ui.activity)[StudioModel::class.java].incoming.value)
-            ui.activity.requestedOrientation=ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            assertNull(ViewModelProvider(ui.activity)[StudioModel::class.java].incoming.value)
         }
     }
     @Test fun sharedTextCannotStartAnEditor() {

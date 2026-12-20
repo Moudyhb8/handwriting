@@ -40,7 +40,7 @@ class MainActivity : ComponentActivity() {
                 var ready by remember { mutableStateOf(false) }
                 var failed by remember { mutableStateOf(false) }
                 LaunchedEffect(Unit) {
-                    try { vm.store.loadAll(); ready=true } catch (_: Exception) { failed=true }
+                    try { vm.initialize(); ready=true } catch (_: Exception) { failed=true }
                 }
                 Surface(color=MaterialTheme.colorScheme.background) {
                     when {

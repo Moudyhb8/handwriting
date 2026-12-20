@@ -1,5 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
+    <application>
+        <activity android:name=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="${applicationId}.auth" android:host="callback" android:path="/confirm" />
+                <data android:path="/reset" />
+            </intent-filter>
+        </activity>
+    </application>
 </manifest>

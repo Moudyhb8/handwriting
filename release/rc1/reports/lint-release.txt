@@ -1,0 +1,272 @@
+.\android\app\src\main\AndroidManifest.xml:14: Warning: Attribute localeConfig is only used in API level 33 and higher (current min is 26) [UnusedAttribute]
+        android:localeConfig="@xml/locales"
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedAttribute":
+   This check finds attributes set in XML files that were introduced in a
+   version newer than the oldest version targeted by your application (with
+   the minSdkVersion attribute).
+
+   This is not an error; the application will simply ignore the attribute.
+   However, if the attribute is important to the appearance or functionality
+   of your application, you should consider finding an alternative way to
+   achieve the same result with only available attributes, and then you can
+   optionally create a copy of the layout in a layout-vNN folder which will be
+   used on API NN or higher where you can take advantage of the newer
+   attribute.
+
+   Note: This check does not only apply to attributes. For example, some tags
+   can be unused too, such as the new <tag> element in layouts introduced in
+   API 21.
+
+.\android\app\build.gradle.kts:111: Warning: A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.20.0 [GradleDependency]
+    implementation("androidx.core:core-ktx:1.15.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:112: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:113: Warning: A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:114: Warning: A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1 [GradleDependency]
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:115: Warning: A newer version of androidx.activity:activity-compose than 1.10.0 is available: 1.13.1 [GradleDependency]
+    implementation("androidx.activity:activity-compose:1.10.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:116: Warning: A newer version of androidx.navigation:navigation-compose than 2.8.7 is available: 2.10.2 [GradleDependency]
+    implementation("androidx.navigation:navigation-compose:2.8.7")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:128: Warning: A newer version of androidx.hilt:hilt-navigation-compose than 1.2.0 is available: 1.4.0 [GradleDependency]
+    implementation("androidx.hilt:hilt-navigation-compose:1.2.0")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:130: Warning: A newer version of androidx.room:room-runtime than 2.6.1 is available: 2.8.5 [GradleDependency]
+    implementation("androidx.room:room-runtime:2.6.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:131: Warning: A newer version of androidx.room:room-ktx than 2.6.1 is available: 2.8.5 [GradleDependency]
+    implementation("androidx.room:room-ktx:2.6.1")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:132: Warning: A newer version of androidx.room:room-compiler than 2.6.1 is available: 2.8.5 [GradleDependency]
+    ksp("androidx.room:room-compiler:2.6.1")
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:134: Warning: A newer version of androidx.datastore:datastore-preferences than 1.1.2 is available: 1.3.0 [GradleDependency]
+    implementation("androidx.datastore:datastore-preferences:1.1.2")
+                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:141: Warning: A newer version of com.android.billingclient:billing-ktx than 7.1.1 is available: 9.2.1 [GradleDependency]
+    debugImplementation("com.android.billingclient:billing-ktx:7.1.1")
+                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\build.gradle.kts:149: Warning: A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0 [GradleDependency]
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "GradleDependency":
+   This detector looks for usages of libraries where the version you are using
+   is not the current stable release. Using older versions is fine, and there
+   are cases where you deliberately want to stick with an older version.
+   However, you may simply not be aware that a more recent version is
+   available, and that is what this lint check helps find.
+
+%USERPROFILE%\.gradle\caches\modules-2\files-2.1\org.bouncycastle\bcpkix-jdk15to18\1.72\32faf4d74dbc333fb3a7a6c80c30417cf888fc7a\bcpkix-jdk15to18-1.72.jar: Warning: checkClientTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+%USERPROFILE%\.gradle\caches\modules-2\files-2.1\org.bouncycastle\bcpkix-jdk15to18\1.72\32faf4d74dbc333fb3a7a6c80c30417cf888fc7a\bcpkix-jdk15to18-1.72.jar: Warning: checkClientTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+%USERPROFILE%\.gradle\caches\modules-2\files-2.1\org.bouncycastle\bcpkix-jdk15to18\1.72\32faf4d74dbc333fb3a7a6c80c30417cf888fc7a\bcpkix-jdk15to18-1.72.jar: Warning: checkServerTrusted is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers [TrustAllX509TrustManager]
+
+   Explanation for issues of type "TrustAllX509TrustManager":
+   This check looks for X509TrustManager implementations whose
+   checkServerTrusted or checkClientTrusted methods do nothing (thus trusting
+   any certificate chain) which could result in insecure network traffic
+   caused by trusting arbitrary TLS/SSL certificates presented by peers.
+
+   https://goo.gle/TrustAllX509TrustManager
+
+.\android\app\src\main\res\mipmap-anydpi-v26: Warning: This folder configuration (v26) is unnecessary; minSdkVersion is 26. Merge all the resources in this folder into mipmap-anydpi. [ObsoleteSdkInt]
+
+   Explanation for issues of type "ObsoleteSdkInt":
+   This check flags version checks that are not necessary, because the
+   minSdkVersion (or surrounding known API level) is already at least as high
+   as the version checked for.
+
+   Similarly, it also looks for resources in -vNN folders, such as values-v14
+   where the version qualifier is less than or equal to the minSdkVersion,
+   where the contents should be merged into the best folder.
+
+.\android\app\src\main\res\values\strings.xml:4: Warning: The resource R.string.tagline appears to be unused [UnusedResources]
+    <string name="tagline">Your handwriting. Your solutions.</string>
+            ~~~~~~~~~~~~~~
+.\android\app\src\main\res\values\strings.xml:5: Warning: The resource R.string.transparency_notice appears to be unused [UnusedResources]
+    <string name="transparency_notice">Generated handwriting is digitally synthesized. AI solutions may contain errors. Follow academic integrity rules.</string>
+            ~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\res\values\strings.xml:6: Warning: The resource R.string.nav_home appears to be unused [UnusedResources]
+    <string name="nav_home">Home</string>
+            ~~~~~~~~~~~~~~~
+.\android\app\src\main\res\values\strings.xml:7: Warning: The resource R.string.nav_documents appears to be unused [UnusedResources]
+    <string name="nav_documents">Documents</string>
+            ~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\res\values\strings.xml:8: Warning: The resource R.string.nav_handwriting appears to be unused [UnusedResources]
+    <string name="nav_handwriting">Handwriting</string>
+            ~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\res\values\strings.xml:9: Warning: The resource R.string.nav_settings appears to be unused [UnusedResources]
+    <string name="nav_settings">Settings</string>
+            ~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UnusedResources":
+   Unused resources make applications larger and slow down builds.
+
+
+   The unused resource check can ignore tests. If you want to include
+   resources that are only referenced from tests, consider packaging them in a
+   test source set instead.
+
+   You can include test sources in the unused resource check by setting the
+   system property lint.unused-resources.include-tests =true, and to exclude
+   them (usually for performance reasons), use
+   lint.unused-resources.exclude-tests =true.
+   ,
+
+.\android\app\src\main\java\com\handscript\app\document\sample\Import.kt:30: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+class PdfInput(private val context: Context, private val available: (File)->Long = { it.usableSpace }) {
+                                                                                        ~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\Import.kt:30: Warning: Consider also using StorageManager#getAllocatableBytes and allocateBytes which will consider clearable cached data [UsableSpace]
+class PdfInput(private val context: Context, private val available: (File)->Long = { it.usableSpace }) {
+                                                                                        ~~~~~~~~~~~
+
+   Explanation for issues of type "UsableSpace":
+   When you need to allocate disk space for large files, consider using the
+   new allocateBytes(FileDescriptor, long) API, which will automatically clear
+   cached files belonging to other apps (as needed) to meet your request.
+
+   When deciding if the device has enough disk space to hold your new data,
+   call getAllocatableBytes(UUID) instead of using getUsableSpace(), since the
+   former will consider any cached data that the system is willing to clear on
+   your behalf.
+
+   Note that these methods require API level 26. If your app is running on
+   older devices, you will probably need to use both APIs, conditionally
+   switching on Build.VERSION.SDK_INT. Lint only looks in the same compilation
+   unit to see if you are already using both APIs, so if it warns even though
+   you are already using the new API, consider moving the calls to the same
+   file or suppressing the warning.
+
+.\android\app\src\main\java\com\handscript\app\document\sample\CompactSheet.kt:69: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+            c.save()
+            ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\CompactSheet.kt:75: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+        c.save()
+        ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\importer\DocumentImporter.kt:66: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                        val bitmap = Bitmap.createBitmap(
+                                     ^
+.\android\app\src\main\java\com\handscript\app\document\importer\DocumentImporter.kt:100: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+        return Bitmap.createScaledBitmap(
+               ^
+.\android\app\src\main\java\com\handscript\app\presentation\studio\Editor.kt:58: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                        val bmp=Bitmap.createBitmap(max(1,(p.width*scale).roundToInt()),max(1,(p.height*scale).roundToInt()),Bitmap.Config.ARGB_8888)
+                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\presentation\studio\Editor.kt:95: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+            c.save()
+            ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\presentation\studio\Home.kt:116: Warning: Use the KTX function createBitmap instead? [UseKtx]
+        android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
+        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\Import.kt:185: Warning: Use the KTX function createBitmap instead? [UseKtx]
+private fun bitmap(w: Int,h: Int) = Bitmap.createBitmap(w,h,Bitmap.Config.ARGB_8888).apply { eraseColor(Color.WHITE) }
+                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\LetterDrafts.kt:22: Warning: Use the KTX extension function Bitmap.get instead? [UseKtx]
+                    if(Color.alpha(b.getPixel(x,y))>100) points+=x.toFloat()/b.height to y.toFloat()/b.height
+                                   ~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\LetterDrafts.kt:88: Warning: Use the KTX function createBitmap instead? [UseKtx]
+            val image=Bitmap.createBitmap(rect.width()+12,rect.height()+12,Bitmap.Config.ARGB_8888)
+                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\LetterDrafts.kt:91: Warning: Use the KTX extension function Bitmap.get instead? [UseKtx]
+                val bytes=ByteArray(image.width*image.height) { Color.alpha(image.getPixel(it%image.width,it/image.width)).toByte() }
+                                                                            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\LetterDrafts.kt:109: Warning: Use the KTX extension function Bitmap.get instead? [UseKtx]
+            NoteLine(0,b.width,b.height,ByteArray(b.width*b.height) { Color.alpha(b.getPixel(it%b.width,it/b.width)).toByte() })
+                                                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\Notebook.kt:169: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                    val image=Bitmap.createBitmap((page.width*scale).roundToInt(),(page.height*scale).roundToInt(),Bitmap.Config.ARGB_8888)
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\pdf\PaperPainter.kt:112: Warning: Use the KTX extension function Canvas.withSave instead? [UseKtx]
+                c.save()
+                ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\pdf\PaperPainter.kt:139: Warning: Use the KTX extension function Canvas.withSave instead? [UseKtx]
+            c.save()
+            ~~~~~~~~
+.\android\app\src\ocr\java\com\handscript\app\document\sample\ScanReader.kt:47: Warning: Use the KTX function createBitmap instead? [UseKtx]
+                        val bitmap = Bitmap.createBitmap((w*scale).roundToInt(), (h*scale).roundToInt(), Bitmap.Config.ARGB_8888)
+                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+.\android\app\src\ocr\java\com\handscript\app\document\sample\ScanReader.kt:65: Warning: Use the KTX extension function Bitmap.scale instead? [UseKtx]
+                        val thumb = Bitmap.createScaledBitmap(bitmap, (bitmap.width*small).roundToInt(),
+                                    ^
+.\android\app\src\main\java\com\handscript\app\auth\SessionVault.kt:47: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+            check(prefs.edit().remove("record").commit())
+                  ~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\auth\SessionVault.kt:54: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        check(prefs.edit().putString("record", Base64.encodeToString(bytes, Base64.NO_WRAP)).commit())
+              ~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\Sheet.kt:71: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+            c.save()
+            ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\document\sample\Sheet.kt:79: Warning: Use the KTX extension function Canvas.withTranslation instead? [UseKtx]
+            c.save()
+            ~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\presentation\studio\Studio.kt:191: Warning: Use the KTX extension function SharedPreferences.edit instead? [UseKtx]
+        prefs.edit().putString("name",value).putBoolean("entered",true).apply()
+        ~~~~~~~~~~~~
+.\android\app\src\main\java\com\handscript\app\presentation\studio\StudioModel.kt:138: Warning: Use the KTX extension function String.toUri instead? [UseKtx]
+            saved["inputPdf"]=Uri.parse("pending:${waiting.first.layerId}")
+                              ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+   Explanation for issues of type "UseKtx":
+   The Android KTX libraries decorates the Android platform SDK as well as
+   various libraries with more convenient extension functions available from
+   Kotlin, allowing you to use default parameters, named parameters, and
+   more.
+
+   Available options:
+
+   **remove-defaults** (default is true):
+   Whether to skip arguments that match the defaults provided by the extension.
+
+   Extensions often provide default values for some of the parameters. For example:
+   ```kotlin
+   fun Path.readLines(charset: Charset = Charsets.UTF_8): List<String> { return Files.readAllLines(this, charset) }
+   ```
+   This lint check will by default automatically omit parameters that match the default, so if your code was calling ```kotlin
+   Files.readAllLines(file, Charset.UTF_8)
+   ```
+   lint would replace this with
+   ```kotlin
+   file.readLines()
+   ```
+   rather than
+   ```kotlin
+   file.readLines(Charset.UTF_8
+   ```
+   You can turn this behavior off using this option.
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="remove-defaults" value="true" />
+       </issue>
+   </lint>
+   ```
+
+   **require-present** (default is true):
+   Whether to only offer extensions already available.
+
+   This option lets you only have lint suggest extension replacements if those extensions are already available on the class path (in other words, you're already depending on the library containing the extension method.)
+
+   To configure this option, use a `lint.xml` file with an <option> like this:
+
+   ```xml
+   <lint>
+       <issue id="UseKtx">
+           <option name="require-present" value="true" />
+       </issue>
+   </lint>
+   ```
+
+0 errors, 49 warnings

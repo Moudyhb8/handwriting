@@ -2,11 +2,7 @@ package com.handscript.app.di
 
 import android.content.Context
 import androidx.room.Room
-import com.handscript.app.BuildConfig
-import com.handscript.app.ai.AiSolver
-import com.handscript.app.ai.mock.MockAiSolver
 import com.handscript.app.ai.remote.RemoteAiSolver
-import com.handscript.app.auth.AuthRepository
 import com.handscript.app.data.local.HandScriptDatabase
 import com.handscript.app.data.local.dao.DocumentDao
 import com.handscript.app.data.prefs.AppPreferences
@@ -53,22 +49,6 @@ object AppModule {
     @Provides
     @Singleton
     fun provideMathVerifier(): MathVerifier = MathVerifier()
-
-    @Provides
-    @Singleton
-    fun provideAiSolver(
-        mockAiSolver: MockAiSolver,
-        authRepository: AuthRepository,
-        httpClient: OkHttpClient,
-    ): AiSolver {
-        val supabaseReady = BuildConfig.SUPABASE_URL.isNotBlank() &&
-            BuildConfig.SUPABASE_ANON_KEY.isNotBlank()
-        return if (BuildConfig.USE_MOCK_AI || !supabaseReady) {
-            mockAiSolver
-        } else {
-            RemoteAiSolver(authRepository, httpClient)
-        }
-    }
 
     @Provides
     @Singleton

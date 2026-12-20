@@ -36,7 +36,7 @@ class PositionTest {
         val id=java.util.UUID.randomUUID().toString()
         try {
             val (layout,status)=input.layered(uri(temp),id) { _,_-> }
-            assertEquals(listOf("mixed","image","text","clip","form"),status)
+            assertEquals(listOf("mixed","image","mixed","clip","form"),status)
             val doc=DocumentContent(body=layout.body,originalLayout=Base64.getEncoder().encodeToString(layout.pack()),
                 layerId=id,pageKinds=status,pageCount=5)
             val paper=preparePaper(DocumentContent.fromJson(doc.toJson()),HandwritingProfile.create("Test"))
@@ -67,7 +67,7 @@ class PositionTest {
         val id=java.util.UUID.randomUUID().toString()
         try {
             val (layout,status)=input.layered(FileProvider.getUriForFile(context,context.packageName+".fileprovider",temp),id) { _,_-> }
-            assertEquals(listOf("text","unicode","image","text","text"),status)
+            assertEquals(listOf("text","unicode","image","mixed","text"),status)
             val ligature=layout.pages.first()
             assertEquals("fi",ligature.text)
             val (f,i)=ligature.anchors

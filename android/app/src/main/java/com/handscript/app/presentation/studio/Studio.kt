@@ -72,11 +72,6 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         if(mode==PdfMode.POSITIONED) {
             fromPreview=false
             if(vm.incoming.value!=uri) vm.queuePdf(uri)
-            if(vm.readyProfile()==null) {
-                creating=true
-                setup()
-                return
-            }
         }
         vm.read(uri,mode) {
             when(mode) {
@@ -111,7 +106,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     fun completed() {
         vm.notes.value=emptyList()
         val updated=vm.store.activeProfile()
-        if(fromPreview && updated!=null && updated.coverage().fits(requiresLetters(vm.draft.value?.doc?.body.orEmpty()))) {
+        if(fromPreview && updated!=null && updated.coverage().fits(vm.draft.value?.needsLetters==true)) {
             vm.draft.value?.let { vm.change(it.doc,updated) }
             nav.popBackStack("studio-editor",false)
             fromPreview=false
@@ -131,11 +126,18 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val rejection by vm.rejected.collectAsState()
     rejection?.let { reason ->
         AlertDialog(onDismissRequest={vm.rejected.value=null},title={Text(tr("Getippte PDF benötigt","Typed PDF required"))},
-            text={Text(reason)},confirmButton={TextButton({vm.rejected.value=null;nav.popBackStack(Routes.Home,false);create()}) {
+            text={Text(reason)},confirmButton={TextButton({vm.rejected.value=null;creating=false;nav.popBackStack(Routes.Home,false);typed.launch(arrayOf("application/pdf"))}) {
                 Text(tr("Andere PDF wählen","Choose another PDF"))
             }},dismissButton={TextButton({vm.rejected.value=null}) { Text(tr("Schließen","Close")) }})
     }
-    LaunchedEffect(Unit) { vm.restore() }
+    LaunchedEffect(Unit) {
+        val resume=vm.resumeSetup
+        vm.resumeSetup=false
+        if(resume && intent?.action!=Intent.ACTION_SEND) {
+            creating=true
+            setup()
+        } else vm.restore()
+    }
     LaunchedEffect(msg) {
         if (msg.isNotBlank()) {
             snackbar.showSnackbar(msg)
@@ -145,7 +147,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val prefs=remember { context.getSharedPreferences("entry",0) }
     var name by remember { mutableStateOf(prefs.getString("name","").orEmpty()) }
     var screen by rememberSaveable { mutableStateOf(
-        if (prefs.getBoolean("entered",false) || profile!=null || intent?.action==Intent.ACTION_SEND) "app" else "welcome"
+        if (vm.resumeSetup || prefs.getBoolean("entered",false) || profile!=null || intent?.action==Intent.ACTION_SEND) "app" else "welcome"
     ) }
     var showAccount by rememberSaveable { mutableStateOf(false) }
     if (showAccount) Account(account) { showAccount=false }
@@ -198,7 +200,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         "first","personal" -> {
             fun leave() {screen=if(screen=="first") "welcome" else "app"}
             BackHandler { leave() }
-            Personal(name,screen=="first",::leave,::enter,{showAccount=true})
+            Personal(name,screen=="first",::leave,::enter,if(account.auth.isConfigured()) ({showAccount=true}) else null)
             return
         }
     }
