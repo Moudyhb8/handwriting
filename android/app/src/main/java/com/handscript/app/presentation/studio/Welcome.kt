@@ -54,21 +54,21 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
             .padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.SpaceBetween) {
             Logo()
-            Stationery(Modifier.fillMaxWidth().height((h*.35f).coerceIn(165.dp,306.dp)))
+            Stationery(Modifier.fillMaxWidth().height((h*.30f).coerceIn(105.dp,280.dp)))
             Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                Text(tr("Deine Worte.","Your words."),fontSize=38.sp,lineHeight=43.sp,fontWeight=FontWeight.Bold,
+                Text(tr("Deine PDF.","Your PDF."),fontSize=36.sp,lineHeight=41.sp,fontWeight=FontWeight.Bold,
                     letterSpacing=(-1.5).sp,textAlign=TextAlign.Center)
-                Text(tr("Deine Schrift.","Your handwriting."),fontSize=37.sp,lineHeight=43.sp,fontWeight=FontWeight.Bold,
+                Text(tr("Deine Schrift.","Your handwriting."),fontSize=32.sp,lineHeight=38.sp,fontWeight=FontWeight.Bold,
                     letterSpacing=(-1.5).sp,textAlign=TextAlign.Center,color=accent)
                 Spacer(Modifier.height(14.dp))
-                Text(tr("Richte deine Handschrift ein und verwandle getippte PDFs direkt auf deinem Gerät.",
-                    "Set up your handwriting and convert typed PDFs right on your device."),
+                Text(tr("Aus einer getippten PDF wird eine neue PDF in deiner Handschrift. Dafür brauchst du eine Schriftprobe.",
+                    "Use a handwriting sample to turn a typed PDF into a new PDF in your handwriting."),
                     color=muted,textAlign=TextAlign.Center,fontSize=16.sp,lineHeight=23.sp)
             }
             Column(Modifier.padding(top=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Action(tr("Loslegen","Get started"),true,icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=onPersonal)
-                TextButton(onClick=onGuest,modifier=Modifier.heightIn(min=52.dp)) {
-                    Text(tr("Ohne Anmeldung fortfahren","Continue without signing in"),fontSize=15.sp)
+                Action(tr("Ohne Anmeldung starten","Start without signing in"),true,icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=onGuest)
+                TextButton(onClick=onPersonal,modifier=Modifier.heightIn(min=52.dp)) {
+                    Text(tr("Anzeigenamen festlegen","Set a display name"),fontSize=15.sp)
                 }
             }
         }
@@ -115,7 +115,7 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
         if(account==null) PrivacyNotice()
         if(account!=null) Action(tr("Online-Konto","Online account"),false,true,onClick=account)
         if(!first) {
-            TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
+            if(startName.isNotBlank()) TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
             Detail(tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
                 "Documents and samples belong to this device. The profile does not restrict access."))
         }

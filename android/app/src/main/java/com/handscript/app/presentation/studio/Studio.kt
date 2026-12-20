@@ -97,7 +97,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         when {
             vm.readyProfile()==null -> {
                 creating=true
-                setup()
+                setup(profile!=null)
             }
             vm.incoming.value!=null -> read(requireNotNull(vm.incoming.value),PdfMode.POSITIONED)
             else -> typed.launch(arrayOf("application/pdf"))
@@ -175,16 +175,17 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             }
         }
     }
-    val copying=work?.label==tr("Datei schreiben","Writing file")
-    if (work!=null) AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(work!!.label)},text={
-        val w=work!!
-        Column {
-            if (w.total>0) {
-                LinearProgressIndicator(progress={ w.done.toFloat()/w.total })
-                Text("${w.done} / ${w.total}")
-            } else LinearProgressIndicator()
-        }
-    },confirmButton={if(!copying) TextButton(vm::cancel) { Text(tr("Abbrechen","Cancel")) }})
+    work?.let { w ->
+        val copying=w.label==tr("Datei schreiben","Writing file")
+        AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label)},text={
+            Column {
+                if (w.total>0) {
+                    LinearProgressIndicator(progress={ w.done.toFloat()/w.total })
+                    Text("${w.done} / ${w.total}")
+                } else LinearProgressIndicator()
+            }
+        },confirmButton={if(!copying) TextButton(vm::cancel) { Text(tr("Abbrechen","Cancel")) }})
+    }
 
     fun enter(value: String) {
         name=value
@@ -203,6 +204,17 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             Personal(name,screen=="first",::leave,::enter,if(account.auth.isConfigured()) ({showAccount=true}) else null)
             return
         }
+    }
+    val nextStep=when {
+        fromPreview -> tr("Mit einer passenden Schrift kommst du zurück zur Vorschau.",
+            "Once your handwriting is ready, you’ll return to the preview.")
+        pdf!=null -> tr("Deine PDF wartet. Sobald die Schrift passt, öffnet sich die Vorschau automatisch.",
+            "Your PDF is waiting. The preview opens automatically when your handwriting is ready.")
+        creating && route=="review" -> tr("Nach dem Speichern wählst du die getippte PDF mit deinem Text.",
+            "After saving, choose the typed PDF with your text.")
+        creating -> tr("Sobald deine Schrift bereit ist, wählst du die getippte PDF mit deinem Text.",
+            "Once your handwriting is ready, choose the typed PDF with your text.")
+        else -> null
     }
     Scaffold(snackbarHost={ SnackbarHost(snackbar) },topBar={
         if (route!=Routes.Home && route!=null) {
@@ -223,25 +235,25 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create)
+                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create)
             }
             composable("sheets") {
                 Sheets({book -> vm.publish(null,choose={template.launch(book.filename+".pdf")},book=book)},::collectSheet)
             }
             composable(Routes.Handwriting) {
                 BackHandler { back() }
-                Profiles(vm,profile,all,pdf!=null,expanded,{go("sheets")},
-                    { notebook.launch(arrayOf("application/pdf")) })
+                Profiles(vm,profile,all,nextStep,expanded,{go("sheets")},
+                    { notebook.launch(arrayOf("application/pdf")) },::create)
             }
             composable("notes") {
                 BackHandler { back() }
                 val lines by vm.notes.collectAsState()
                 if(lines.isEmpty()) Detail(tr("PDF erneut öffnen.","Reopen the PDF."))
-                else NoteReview(vm,lines,profile,{ if(creating || fromPreview) completed() },::completed)
+                else NoteReview(vm,lines,profile,nextStep,{ if(creating || fromPreview) completed() },::completed)
             }
             composable("review") {
                 BackHandler { back() }
-                Review(vm,::completed)
+                Review(vm,nextStep,::completed)
             }
             composable("studio-editor") {
                 BackHandler { back() }

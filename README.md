@@ -1,6 +1,6 @@
 # HANDWRITING
 
-[Android RC 1 · Prüfungen und Signierung](release/rc1/RELEASE.md) · [Play-Unterlagen](release/rc1/play/Console.md) · [Test mit eigener Handschrift](PILOT.md)
+[Android RC 2 · Abnahme und Signierung](release/rc2/RELEASE.md) · [Play-Unterlagen RC 2](release/rc2/play/README.md) · [Archiv RC 1](release/rc1/RELEASE.md) · [Play-Unterlagen RC 1](release/rc1/play/Console.md) · [Marketing-Entwurf](release/play/README.md) · [Marketingbericht](MARKETING_BERICHT.md) · [Test mit eigener Handschrift](PILOT.md)
 
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
 
@@ -8,7 +8,7 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 
 ## Erste Schritte
 
-1. **Ohne Anmeldung fortfahren** und **PDF erstellen** wählen. Bei einer passenden Handschrift öffnet sich die Dateiauswahl. Sonst führt die App zu **Meine Handschrift einrichten**.
+1. **Ohne Anmeldung starten** und **Handschrift einrichten** wählen. Ist die Schrift schon bereit, öffnet **Getippte PDF wählen** die Dateiauswahl. Bei einem begonnenen Profil führt **Schriftprobe ergänzen** direkt zu den beiden Importwegen.
 2. **Vorlage verwenden** öffnet [Allgemein](verification/Handwriting-Komplett.pdf) oder [Mathematik](verification/Handwriting-Mathe.pdf). Das Blatt speichern, außerhalb der App mit dunkler Tinte ausfüllen und als PDF importieren. Eckmarken und Seitencode frei lassen. Auch [V1](verification/template-v1.pdf) und [Schnellstart](verification/Handwriting-Start.pdf) bleiben importierbar. Alternativ **Eigene Notizen importieren** wählen.
 3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Bei einer bereits geteilten oder ausgewählten PDF startet die Umwandlung nach erfolgreicher Einrichtung automatisch. Eine bereits eingelesene PDF bleibt auch nach einem Neustart verfügbar. Bei fehlendem Zugriff vor dem Einlesen die Datei erneut wählen.
 4. Eine **getippte PDF** wählen, falls noch keine vorliegt. Die Vorschau zeigt sofort das Originalformat. **PDF speichern** öffnet den Speicherort. Unter **Stil ändern** lassen sich Schrift, Variation, Tinte und Papier anpassen. Seitenhinweise vor der Ausgabe beachten. Ältere Dokumente bleiben unter **Zuletzt bearbeitet** verfügbar.

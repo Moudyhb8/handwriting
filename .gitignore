@@ -4,6 +4,7 @@
 **/local.properties
 **/*.apk
 **/*.aab
+/release/rc2/HANDWRITING-RC2-Pilot.zip
 **/*.ap_
 **/*.dex
 **/*.class

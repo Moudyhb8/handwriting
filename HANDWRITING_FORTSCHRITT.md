@@ -1,3 +1,15 @@
+# HANDWRITING · Android RC2 · 20.12.2026
+
+**Lokal abgenommen, Upload ausstehend.** [Release und Signierung](release/rc2/RELEASE.md) · [Prüfprotokoll](release/rc2/TESTS.md) · [Google Play](release/rc2/play/README.md) · [Pilotplan](PILOT.md) · [Testpaket](release/rc2/HANDWRITING-RC2-Pilot.zip)
+
+- Basis `android_moudy` auf `ac03d3fdddbbce9e57441bc3856df2ba2b5c47ec` mit dem lokalen Marketingstand. RC1 unverändert archiviert. Versionscode auf 3 erhöht, Version 1.0.0, Offline-OCR aktiv, Online-Konto aus. Bei gleichzeitig fehlenden und angenäherten Zeichen bleiben Titel und erste Zeilen der PDF auf 320 dp bei 130 % sichtbar. „Namen entfernen“ erscheint nur noch mit gespeichertem Namen.
+- Maßgeblich ist [HANDWRITING-1.0.0-3-unsigned.aab](release/rc2/HANDWRITING-1.0.0-3-unsigned.aab) mit 30.390.760 Bytes und SHA-256 `02bfddb8c98711d1c20770023a41946707248ab0d8b4adfa6535e93a8cf8d392`. bundletool validiert, abgeleitete Test-APK lokal v2/v3 signiert. Nur diese APK war mit Testschlüssel signiert. Das AAB bleibt unsigniert.
+- Je 168 JVM-Tests in Debug und Release, 29 Android-Tests je auf API-37-AVD und Galaxy A51 in getrennter Debug-Installation bestanden. Der erste A51-Lauf mit ruhendem Bildschirm hatte vier UI-Fehler. Temporäre A51-Pakete nach erfolgreichem Abschluss entfernt. Je 0 Lint-Fehler und 49 unveränderte Warnungen. PDF-Prüfungen erfolgreich.
+- Mit der Release-APK im Flugmodus auf dem Emulator Update von RC1 und Neuinstallation geprüft. Vorlage, Notizen mit OCR-Korrektur, Profil mit sieben Buchstaben, gültige Freigabe über Android Files, fehlendes Leserecht mit erneuter Auswahl, wartende PDF nach Prozessende, Original und neues Papier sowie beide Ausgaben im zweiten Viewer geprüft. DE/EN-Store-Unterlagen abgeglichen. Der Nutzertest mit eigener Handschrift steht aus.
+- **Nächster Schritt** Der Kontoinhaber gleicht Paket, höchsten Versionscode und vorgesehenes Upload-Zertifikat in Play ab. Anschließend den zugeordneten Upload-Schlüssel außerhalb des Repository bereitstellen und nach Release-Anleitung signieren. Die vorliegenden Unterlagen benötigen außerdem Anbieter, Support und die bestätigte öffentliche Datenschutz-URL. Parallel den lokalen Pilot mit Einwilligung durchführen. Kein Push, Deployment oder Upload.
+
+---
+
 # HANDWRITING · Android RC 1 · 20.12.2026
 
 ## Verifizierter Abschluss · 20.12.2026

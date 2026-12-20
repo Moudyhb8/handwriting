@@ -1,0 +1,30 @@
+﻿template-v1 6 A4 OK
+synthetic 6 A4 OK
+typed 2 A4 OK
+result 1 A4 OK
+manual-export 1 A4 OK
+typed-export 1 A4 OK
+Handwriting-Start 1 A4 OK
+Handwriting-Komplett 2 A4 OK
+Handwriting-Mathe 1 A4 OK
+Demo 2 A4 OK
+Varianten 1 A4 OK
+Mathe-Beispiel 1 A4 OK
+Mitschrift-Demo 3 A4 OK
+Mitschrift-Ausgabe 1 A4 OK
+Layout 415 origins and sizes, max error in pt 0.000104
+Layout 238 origins and sizes, max error in pt 8.4e-05
+OCR fixture OK: image only
+Checking saved SAF export Ebenen-Abnahme.pdf c4467ea30ca19fa5bffb7b11cdd689430af3d0f65c57edeb6bba37808909aa08
+Page 1: 65 masks, max left edge vs origin 4.494 pt, baseline 0.119 pt
+Page 3: 4 masks, max left edge vs origin 2.798 pt, baseline 0.046 pt
+Layered export OK: 5 pages, image digests, vectors, table, rotated crop, text removal and original pages
+Six distinct mode/setting exports OK, fixed and multiple s masks
+24 illustrated pages OK, table bounds and adjacent mask separation checked
+Blue ink, five original pages and 69 masks on squared A4 OK
+Gallery OK 66 unique PNGs, 17 PDF links
+test-results/testDebugUnitTest 168 passed
+android-avd.txt 29 passed
+apk/debug/app-debug.apk 73135451 e60c8181cb6bdf9f281d5db96659ccaa861e99b254fc70ca3d6b217ee1c1dd64
+bundle/release/app-release.aab 30390760 02bfddb8c98711d1c20770023a41946707248ab0d8b4adfa6535e93a8cf8d392
+release permissions ['com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION']

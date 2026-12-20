@@ -59,9 +59,13 @@ object CompactSheet {
             p.typeface=if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             c.drawText(s,x.toFloat(),y.toFloat(),p)
         }
-        text(listOf("Meine Schrift","Großbuchstaben & Extras","Mathematik")[index],37,62,21f,ink,true)
+        val german=java.util.Locale.getDefault().language=="de"
+        val titles=if(german) listOf("Meine Schrift","Großbuchstaben & Extras","Mathematik")
+            else listOf("My handwriting","Capital letters & extras","Mathematics")
+        text(titles[index],37,62,21f,ink,true)
         text("HANDWRITING    /    V2",449,60,10f,blue,true)
-        text("Schreibe mit dunkler Tinte. Lass frei, was du nicht brauchst.   /   Use dark ink. Skip any field.",37,86,10f,grey)
+        text(if(german) "Schreibe mit dunkler Tinte. Lass frei, was du nicht brauchst."
+            else "Use dark ink. Leave any fields you don't need blank.",37,86,10f,grey)
         cells(index).forEachIndexed { i,cell ->
             val (ch,x,y,w,h)=cell
             text("$ch",x+2,y-5,15f,blue,true)
@@ -71,12 +75,13 @@ object CompactSheet {
             Sheet.guides(c,w,h)
             c.restore()
         }
-        text(if(index==2) "Probe    √(9) + 2² = 7" else "Probe    so sieht es aus",37,730,12f,blue,true)
+        val example=if(index==2) "√(9) + 2² = 7" else if(german) "so sieht es aus" else "this is my writing"
+        text((if(german) "Probe    " else "Sample    ")+example,37,730,12f,blue,true)
         c.save()
         c.translate(37f,741f)
         Sheet.guides(c,521,47)
         c.restore()
-        text("Eckmarken frei lassen    /    Keep marks clear",37,813,9f,grey)
+        text(if(german) "Eckmarken frei lassen" else "Keep corner marks clear",37,813,9f,grey)
         text("A4     /     0${index+1}",485,813,10f,blue,true)
     }
 }

@@ -26,7 +26,7 @@ internal fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
 }
 
 @Composable
-fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,onReady:()->Unit,done:()->Unit) {
+fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,nextStep:String?,onReady:()->Unit,done:()->Unit) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val p=profile ?: remember { HandwritingProfile.create(tr("Meine Mitschrift","My notes")) }
     val line=lines[index]
@@ -134,6 +134,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,o
             } else if(words.any { it.length>1 }) Detail(tr("Einzelzeichen unsicher. Nur ganze Formen werden übernommen.",
                 "Uncertain letter boundaries. Only complete forms will be saved."))
         }
+        if(nextStep!=null) Detail(nextStep)
         Action(tr("Auswahl ins Profil übernehmen","Add selection to profile"),true,ready) {
             var next=p
             val before=p.words.values.sumOf { it.size }+p.joins.values.sumOf { it.size }+p.glyphs.values.sumOf { it.size }

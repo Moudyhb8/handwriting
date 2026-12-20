@@ -159,9 +159,9 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             }
         }
     }
-    Column(Modifier.fillMaxSize().padding(horizontal=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+    Column(Modifier.fillMaxSize().padding(horizontal=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).widthIn(max=680.dp).fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
                 if(invalidProfile) {
@@ -170,8 +170,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                 }
                 if(issues.isNotEmpty()) {
                     val pages=pageLabel(issues.map { it.first })
-                    Text(tr("$pages · Text passt nicht. Verkleinere die Schrift unter „Stil ändern“ oder wähle neues Papier.",
-                        "$pages · Text does not fit. Reduce writing scale under Change style or use new paper."),color=scheme.error)
+                    Text(tr("$pages · Text passt nicht. Unter „Stil ändern“ Schrift verkleinern oder neues Papier wählen.",
+                        "$pages · Text doesn’t fit. In Change style, reduce the writing size or choose new paper."),color=scheme.error)
                     TextButton({page=issues.first().first; jump=true}) { Text(tr("Stelle anzeigen","Show problem")) }
                 }
                 if(unchanged.isNotEmpty() || graphics.isNotEmpty()) {
@@ -184,10 +184,16 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     Toggle(if(doc.newPaper) tr("Nur den angegebenen Text übernehmen","Use only the indicated text")
                         else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"),accepted) { accepted=it }
                 }
+                val combined=gaps.isNotEmpty() && estimates.isNotEmpty()
                 if(gaps.isNotEmpty()) {
                     val where=pageLabel(gaps.map { it.first })
-                    Detail(tr("$where · Fehlende Zeichen. Ergänze deine Schriftprobe oder erlaube die Ersatzschrift.",
-                        "$where · Missing characters. Add a sample or allow a fallback font."))
+                    val missing=gaps.flatMap { it.second }.distinct().joinToString(" ",limit=if(combined) 4 else 8,truncated="…")
+                    if(combined) {
+                        val estimated=estimates.joinToString(" ",limit=4,truncated="…")
+                        Detail(tr("$where · Es fehlen $missing\nAngenähert · $estimated",
+                            "$where · Missing $missing\nEstimated · $estimated"))
+                    } else Detail(tr("$where · Fehlende Zeichen ($missing)\nErgänze die Probe oder erlaube die Ersatzschrift.",
+                        "$where · Missing characters ($missing)\nAdd a sample or allow a fallback font."))
                     Toggle(tr("Ersatzschrift erlauben","Allow fallback font"),doc.fallbackAllowed) {
                         vm.change(doc.copy(fallbackAllowed=it))
                     }
@@ -204,11 +210,12 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                         Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page"))
                     }
                 }
-                Box(Modifier.padding(6.dp,0.dp).shadow(5.dp,RoundedCornerShape(8.dp))) {
+                if(!combined && estimates.isNotEmpty()) Detail(tr("Angenäherte Buchstaben","Estimated letters")+" · "+
+                    estimates.joinToString(" ",limit=8,truncated="…"))
+                Box(Modifier.shadow(5.dp,RoundedCornerShape(8.dp))) {
                     val target=issues.firstOrNull()?.takeIf { jump && it.first==index }
                     key(index) { PageView(paper,index,reveal=target?.second,revealed={jump=false}) }
                 }
-                if(estimates.isNotEmpty()) Detail(tr("Einige Buchstaben wurden angenähert.","Some letters are estimated."))
                 TextButton({details=!details}) {
                     Text(if(details) tr("Details ausblenden","Hide details") else tr("Details anzeigen","Show details"))
                 }
@@ -246,7 +253,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             FilterChip(doc.newPaper,{vm.change(doc.copy(newPaper=true))},{Text(tr("Neues Papier","New paper"))})
         }
         Detail(if(doc.newPaper) tr("Nur lesbarer Text. Grafiken entfallen. Prüfe Spalten, Tabellen und Formeln. Für Hoch- und Tiefstellungen das Originalformat wählen.",
-            "Readable text only. Check columns, tables and formulas. Use the original format for superscripts and subscripts.")
+            "Text only. Graphics are omitted. Check columns, tables and formulas. Use the original format for superscripts and subscripts.")
             else tr("Seitenformat, Textpositionen und Originalhintergrund bleiben erhalten.","Page dimensions, text positions and background are preserved."))
     }
     SectionTitle(tr("Tintenfarbe","Ink color"))

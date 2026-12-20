@@ -1,4 +1,5 @@
 """Verify the stored synthetic RC evidence. Run without -O using PyMuPDF."""
+import argparse
 import hashlib
 from pathlib import Path
 import struct
@@ -7,17 +8,21 @@ from zipfile import ZipFile
 import pymupdf as pdf
 
 ROOT = Path(__file__).resolve().parents[1]
-RC = ROOT / "release/rc1"
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--rc2", action="store_true", help="Check the separate RC2 evidence instead of RC1")
+rc2=parser.parse_args().rc2
+code="3" if rc2 else "2"
+RC = ROOT / "release" / ("rc2" if rc2 else "rc1")
 PDF = RC / "pdf"
 REPORT = RC / "reports"
 FIXTURES = ROOT / "android/app/src/androidTest/assets"
-bundle = RC / "HANDWRITING-1.0.0-2-unsigned.aab"
+bundle = RC / f"HANDWRITING-1.0.0-{code}-unsigned.aab"
 assert __debug__
 assert hashlib.sha256(bundle.read_bytes()).hexdigest() in (RC / "RELEASE.md").read_text(encoding="utf-8")
 print(bundle.name, bundle.stat().st_size, hashlib.sha256(bundle.read_bytes()).hexdigest())
 A = "{http://schemas.android.com/apk/res/android}"
 manifest = ET.parse(REPORT / "manifest.xml").getroot()
-assert manifest.get("package") == "com.handscript.app" and manifest.get(A+"versionCode") == "2"
+assert manifest.get("package") == "com.handscript.app" and manifest.get(A+"versionCode") == code
 assert manifest.get(A+"versionName") == "1.0.0"
 assert manifest.find("uses-sdk").get(A+"targetSdkVersion") == "36"
 assert manifest.find("uses-sdk").get(A+"minSdkVersion") == "26"
@@ -103,7 +108,10 @@ for mode in ("Layout","Flow"):
 print("OK synthetic PDF evidence")
 with pdf.open(PDF/"pages24-a51.pdf") as big:
     assert len(big)==24 and all(p.get_image_info() and not p.get_texttrace() for p in big)
-for name,width,height,count in [("Rechnung-Ausgabe",400,250,7),("Weiter",595,842,38),("Mond-Blau",470,558,181),("Moon-Blue",470,558,155),("Moon-A4",595,842,155)]:
+manual=[("Mond-Blau",470,558,181),("Moon-Blue",470,558,155),("Moon-A4",595,842,155)]
+if not rc2:
+    manual.extend([("Rechnung-Ausgabe",400,250,7),("Weiter",595,842,38)])
+for name,width,height,count in manual:
     with pdf.open(PDF/(name+".pdf")) as result:
         p=result[0]
         assert len(result)==1 and (p.rect.width,p.rect.height)==(width,height)
@@ -116,23 +124,41 @@ for name,width,height,count in [("Rechnung-Ausgabe",400,250,7),("Weiter",595,842
                 for a,b in zip(src[0].get_drawings(),p.get_drawings()):
                     assert all(abs(x-y)<.01 for x,y in zip(a["rect"],b["rect"]))
         print("SAF",name,count)
-with pdf.open(ROOT/"verification/Ebenen-Eingabe.pdf") as src, pdf.open(PDF/"Angepasst.pdf") as dst:
-    assert len(src)==len(dst)==5
-    for i,(a,b) in enumerate(zip(src,dst)):
-        assert a.rotation==b.rotation and a.cropbox==b.cropbox and a.mediabox==b.mediabox
-        if i in (1,3,4):
-            assert a.get_pixmap().samples==b.get_pixmap().samples
-        else:
-            assert not b.get_texttrace() and len(b.get_image_info())==(66 if i==0 else 4)
-print("SAF adjusted layout with preserved pages OK")
+def check_adjusted():
+    with pdf.open(ROOT/"verification/Ebenen-Eingabe.pdf") as src, pdf.open(PDF/"Angepasst.pdf") as dst:
+        assert len(src)==len(dst)==5
+        for i,(a,b) in enumerate(zip(src,dst)):
+            assert a.rotation==b.rotation and a.cropbox==b.cropbox and a.mediabox==b.mediabox
+            if i in (1,3,4):
+                assert a.get_pixmap().samples==b.get_pixmap().samples
+            else:
+                assert not b.get_texttrace() and len(b.get_image_info())==(66 if i==0 else 4)
+    print("SAF adjusted layout with preserved pages OK")
+
+if rc2:
+    for filename in ("Wiederaufnahme.pdf","Direkt.pdf"):
+        with pdf.open(PDF/filename) as result:
+            assert len(result)==1 and len(result[0].get_image_info())==181
+            assert not result[0].get_text().strip() and len(result[0].get_drawings())==7
+    print("SAF resumed and direct PDF OK")
+    apk=RC/"pilot/HANDWRITING-RC2-test.apk"
+    assert hashlib.sha256(apk.read_bytes()).hexdigest() in (RC/"RELEASE.md").read_text(encoding="utf-8")
+    with ZipFile(RC/"HANDWRITING-RC2-Pilot.zip") as pilot:
+        assert pilot.testzip() is None
+        assert pilot.read(apk.name)==apk.read_bytes()
+        assert pilot.read("Material/Lernblatt.pdf")==(PDF/"Lernblatt.pdf").read_bytes()
+        assert len(pilot.read("Moderation/Beobachtung.csv").splitlines())==1
+    print("Pilot ZIP, test APK and blank CSV OK")
+else:
+    check_adjusted()
 for variant in ["Debug","Release"]:
     with ZipFile(REPORT/f"test{variant}UnitTest.zip") as z:
         totals=[ET.fromstring(z.read(name)) for name in z.namelist()]
         assert sum(int(t.get("tests")) for t in totals)==168
         assert all(t.get(k,"0")=="0" for t in totals for k in ("skipped","errors","failures"))
-    assert "0 errors, 49 warnings" in (REPORT/f"lint-{variant.lower()}.txt").read_text()
+    assert "0 errors, 49 warnings" in (REPORT/f"lint-{variant.lower()}.txt").read_text(encoding="utf-8-sig")
 for machine in ("avd","a51"):
-    assert "OK (29 tests)" in (REPORT/f"android-{machine}.txt").read_text()
+    assert "OK (29 tests)" in (REPORT/f"android-{machine}.txt").read_text(encoding="utf-8-sig")
 with ZipFile(bundle) as z, ZipFile(REPORT/"mapping.zip") as m:
     assert z.read("BUNDLE-METADATA/com.android.tools.build.obfuscation/proguard.map")==m.read("mapping.txt")
 print("JVM 2 x 168, Android 2 x 29, lint, R8 OK")

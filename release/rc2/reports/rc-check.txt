@@ -1,0 +1,32 @@
+﻿HANDWRITING-1.0.0-3-unsigned.aab 30390760 02bfddb8c98711d1c20770023a41946707248ab0d8b4adfa6535e93a8cf8d392
+base/lib/arm64-v8a/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/arm64-v8a/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 4096
+base/lib/x86/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/x86/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/x86/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 4096
+base/lib/x86_64/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/x86_64/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/x86_64/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 16384
+layers 1 65 masks, max letter baseline delta (pt) 0.105
+layers 2 pixel identical
+layers 3 4 masks, max letter baseline delta (pt) 0.068
+layers 4 pixel identical
+layers 5 pixel identical
+rc-layers A4/Letter 4 papers OK
+rc-layout 1 92 masks, max letter baseline delta (pt) 0.085
+rc-layout 2 29 masks, max letter baseline delta (pt) 0.123
+rc-layout A4/Letter 4 papers OK
+OK synthetic PDF evidence
+SAF Mond-Blau 181
+SAF Moon-Blue 155
+SAF Moon-A4 155
+SAF resumed and direct PDF OK
+Pilot ZIP, test APK and blank CSV OK
+JVM 2 x 168, Android 2 x 29, lint, R8 OK
+de 5 screenshots, title / short / full / notes lengths [27, 77, 1807, 196]
+en 5 screenshots, title / short / full / notes lengths [27, 71, 1595, 186]
+OK RC evidence, unsigned AAB

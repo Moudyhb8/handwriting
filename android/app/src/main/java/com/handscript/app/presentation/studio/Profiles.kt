@@ -35,7 +35,7 @@ fun progressLabel(c:Coverage,requiresText:Boolean=false):String = when {
 
 @Composable
 fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,
-             pending:Boolean,expanded:Boolean,template:()->Unit,notes:()->Unit) {
+             nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit) {
     val needsText by vm.needsText.collectAsState()
     val c=remember(p) { p?.coverage() }
     var choose by rememberSaveable(p?.id,p?.revision,expanded) { mutableStateOf(expanded || p==null) }
@@ -51,9 +51,9 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
     PageColumn {
         Heading(if(c?.fits(needsText)==true) tr("Meine Handschrift","My handwriting")
             else tr("Meine Handschrift einrichten","Set up my handwriting"),28)
-        if(pending) Detail(if(needsText) tr("Für den Text deiner PDF fehlen Buchstaben. Danach öffnet sich die Vorschau automatisch.",
-            "Your PDF needs letters. Its preview opens automatically after setup.")
-            else tr("Deine PDF öffnet sich nach der Einrichtung automatisch.","Your PDF opens automatically after setup."))
+        if(p==null) Detail(tr("Aus deiner Schriftprobe übernimmt die App die Formen deiner Zeichen.",
+            "The app uses your sample to see how you write each character."))
+        if(nextStep!=null) Detail(nextStep)
         if(p!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
                 Box(Modifier.weight(1f)) { Heading(p.name,29) }
@@ -73,22 +73,31 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
             }
             if(c!=null) {
                 SectionTitle(progressLabel(c,needsText))
-                if(!c.fits(needsText) && !choose) {
-                    Detail(tr("Importiere eine weitere Seite mit gut lesbaren Notizen oder ergänze die Vorlage.",
-                        "Import another page of legible notes or complete more of the sheet."))
-                } else if(c.fits(needsText)) TestLine(p)
+                if(!c.fits(needsText)) {
+                    Detail(if(needsText || c.letters>0 || (c.numbers.isEmpty() && c.operators.isEmpty()))
+                        tr("Ergänze weitere Buchstaben, bis du acht verschiedene hast.",
+                            "Add more letters until you have eight different ones.")
+                    else tr("Für Rechnungen brauchst du acht verschiedene Zeichen, darunter zwei Mathe-Symbole.",
+                        "For math, add eight different characters including two math symbols."))
+                } else {
+                    TestLine(p)
+                    if(nextStep==null) Action(tr("Getippte PDF wählen","Choose typed PDF"),true,
+                        icon=Icons.Outlined.PictureAsPdf,onClick=typed)
+                }
             }
         }
         if(choose || p==null) {
             Group {
                 Option(Icons.Outlined.GridView,tr("Vorlage verwenden","Use a template"),
-                    tr("Empfohlen · Mit vorgegebenen Zeichen",
-                        "Recommended · Guided character samples"),onClick=template)
+                    tr("Felder ausfüllen und die PDF importieren.",
+                        "Fill in the boxes and import the completed PDF."),onClick=template)
                 Rule()
                 Option(Icons.Outlined.HistoryEdu,tr("Eigene Notizen importieren","Import my notes"),
-                    tr("Bis zu sechs handgeschriebene PDF-Seiten","Up to six handwritten PDF pages"),onClick=notes)
+                    tr("Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.",
+                        "Review up to six PDF pages of handwritten notes line by line."),onClick=notes)
             }
-        } else Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add) { choose=true }
+        } else Action(tr("Schriftprobe ergänzen","Add handwriting sample"),
+            primary=nextStep!=null || c?.fits(needsText)!=true,icon=Icons.Outlined.Add) { choose=true }
         if(p!=null) {
             TextButton({details=!details}) {
                 Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details"))
@@ -128,7 +137,7 @@ fun TestLine(p:HandwritingProfile) {
 }
 
 @Composable
-fun Review(vm: StudioModel,done: ()->Unit) {
+fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
     val items by vm.review.collectAsState()
     val p=remember(items) { vm.imported() }
     var editing by remember { mutableIntStateOf(-1) }
@@ -159,9 +168,12 @@ fun Review(vm: StudioModel,done: ()->Unit) {
                 "Adds to “${previous.name}” and keeps your earlier samples."))
             if(!usable) Detail(tr("Keine neuen klaren Zeichen. Prüfe die Ausschnitte oder fülle weitere Felder mit dunkler Tinte aus.",
                 "No new clear characters. Check the crops or fill in more fields with dark ink."))
-            else if(!c.fits(needsText)) Detail(tr("Speichere die erkannten Zeichen und ergänze weitere Buchstaben auf einer zweiten Seite.",
-                "Save these characters and add more letters from another page."))
-            if(c.ready) TestLine(target)
+            else if(!c.fits(needsText)) Detail(tr("Speichere diese Zeichen. Ergänze danach eine weitere Schriftprobe.",
+                "Save these characters, then add another handwriting sample."))
+            if(c.fits(needsText)) {
+                TestLine(target)
+                if(usable && nextStep!=null) Detail(nextStep)
+            }
             if(previous==null || separate) OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},
                 singleLine=true,modifier=Modifier.fillMaxWidth())
             Spacer(Modifier.height(12.dp))

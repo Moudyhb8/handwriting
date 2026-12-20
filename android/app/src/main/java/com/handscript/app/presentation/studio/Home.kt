@@ -28,7 +28,7 @@ import androidx.compose.foundation.shape.CircleShape
 import com.handscript.app.data.model.DocumentContent
 
 @Composable
-fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,profiles: ()->Unit,
+fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: String,account: ()->Unit,profiles: ()->Unit,
          editor: ()->Unit,typed: ()->Unit) {
     val recent by vm.recent.collectAsState()
     var remove by remember { mutableStateOf<String?>(null) }
@@ -52,13 +52,14 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
         item { Heading(if(name.isBlank()) tr("Übersicht","Overview") else tr("Hallo, $name","Hi, $name"),34) }
         item {
             val bg=if(dark) listOf(Color(0xff272e52),Color(0xff363553)) else listOf(Color(0xffdce7ff),Color(0xffe6e3ff))
-            Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(bg)).clickable(onClick=profiles)
+            Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(bg)).clickable(onClick=if(canChoosePdf) profiles else typed)
                 .padding(start=19.dp,top=18.dp,bottom=18.dp,end=12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
                 if(p==null) {
                     Row(verticalAlignment=Alignment.CenterVertically) {
                         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                            SectionTitle(tr("Deine Schrift","Your writing"))
-                            Text(tr("Wähle zuerst eine Schriftprobe, dann deine getippte PDF.","Choose a handwriting sample, then your typed PDF."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
+                            SectionTitle(tr("PDF in deiner Schrift","PDF in your handwriting"))
+                            Text(tr("Richte zuerst deine Handschrift ein. Danach wählst du die getippte PDF.",
+                                "Set up your handwriting first, then choose your typed PDF."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
                         }
                         Stationery(Modifier.fillMaxWidth(.42f).height(104.dp))
                     }
@@ -70,7 +71,7 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
                     if(coverage!=null && !coverage.ready) Detail(progressLabel(coverage))
                     else {
                         val sample=remember(p) {
-                            val phrase=listOf(tr("Meine Notizen","My notes"),"so sieht es aus").firstOrNull {
+                            val phrase=listOf(tr("Meine Notizen","My notes"),tr("so sieht es aus","a sample")).firstOrNull {
                                 p.missingCharacters(it.toList()).isEmpty()
                             } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
                             preparePaper(DocumentContent(body=phrase,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
@@ -78,8 +79,8 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
                         Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
                     }
                 }
-                Row(Modifier.background(scheme.surface,CircleShape).padding(15.dp,10.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Text(if (p==null) tr("Schrift einrichten","Set up handwriting") else if(coverage?.ready!=true) tr("Schriftprobe ergänzen","Add handwriting sample")
+                if(canChoosePdf) Row(Modifier.background(scheme.surface,CircleShape).padding(15.dp,10.dp),verticalAlignment=Alignment.CenterVertically) {
+                    Text(if(coverage?.ready!=true) tr("Schriftprobe ergänzen","Add handwriting sample")
                         else tr("Meine Handschrift","My handwriting"),
                         color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
                     Spacer(Modifier.width(6.dp))
@@ -88,7 +89,16 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,name: String,account: ()->Unit,p
             }
         }
         item {
-            Action(tr("PDF erstellen","Create PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
+            when {
+                canChoosePdf -> {
+                    Detail(tr("Wähle eine getippte PDF mit markierbarem Text für die Vorschau in deiner Handschrift.",
+                        "Choose a typed PDF with selectable text to preview it in your handwriting."))
+                    Spacer(Modifier.height(10.dp))
+                    Action(tr("Getippte PDF wählen","Choose typed PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
+                }
+                p==null -> Action(tr("Handschrift einrichten","Set up handwriting"),true,icon=Icons.Outlined.Gesture,onClick=typed)
+                else -> Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add,onClick=typed)
+            }
         }
         item { Spacer(Modifier.height(5.dp)); SectionTitle(tr("Zuletzt bearbeitet","Recently edited")) }
         if (recent.isEmpty()) item {
@@ -119,8 +129,8 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
     }
     PageColumn {
         Heading(tr("Schreibvorlagen","Writing sheets"),30)
-        Detail(tr("Speichere die Vorlage, fülle sie außerhalb der App aus und importiere die PDF.",
-            "Fill in the sheet in another app like Goodnotes, then import it as a PDF."))
+        Detail(tr("Speichere die Vorlage. Fülle sie in einer Schreib-App aus und importiere sie hier als PDF.",
+            "Save the template. Fill it in using a handwriting app, then import the completed PDF here."))
         Row(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(20.dp),
             verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
             Image(preview,tr("A4-Vorlage","A4 sheet"),Modifier.width(104.dp).aspectRatio(595f/842)
@@ -130,8 +140,8 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
                     fontWeight=FontWeight.Bold,color=accent)
                 Text(when(selected) {
                     Workbook.QUICK -> tr("a–z, Umlaute, Zahlen, Mathe und drei Varianten für s.","a–z, umlauts, numbers, math and three samples of s.")
-                    Workbook.FULL -> tr("Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.","Starter sheet plus a second page for A–Z and extras.")
-                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, griechische Buchstaben und Operatoren.","Numbers, brackets, roots, powers and more.")
+                    Workbook.FULL -> tr("Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.","Lowercase and uppercase letters, umlauts, numbers and punctuation.")
+                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, griechische Buchstaben und Operatoren.","Numbers, brackets, roots, Greek letters and operators.")
                 },fontSize=15.sp,lineHeight=21.sp)
             }
         }
@@ -147,8 +157,8 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
                 }
             }
         }
-        Action(tr("Vorlage speichern","Save sheet"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
-        Action(tr("Ausgefüllte Vorlage importieren","Import filled PDF"),icon=Icons.Outlined.UploadFile,onClick=collect)
+        Action(tr("Vorlage speichern","Save template"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
+        Action(tr("Ausgefüllte Vorlage importieren","Import completed template"),icon=Icons.Outlined.UploadFile,onClick=collect)
         Detail(tr("Verwende dunkle Tinte und lass die vier Eckmarken frei.",
             "Use dark ink and leave the four corner marks clear."))
     }

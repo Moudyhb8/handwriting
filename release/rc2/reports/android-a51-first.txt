@@ -1,0 +1,115 @@
+﻿
+com.handscript.app.AcceptanceTest:....
+com.handscript.app.AuthTest:..
+com.handscript.app.CompactTest:..
+com.handscript.app.NotesTest:.
+com.handscript.app.OfflineFlowTest:........
+com.handscript.app.PositionTest:....
+com.handscript.app.ProfilePdfTest:...
+com.handscript.app.ScanTest:.
+com.handscript.app.SmokeNavigationTest:
+Error in noProfileAndTwoSheets(com.handscript.app.SmokeNavigationTest):
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.noProfileAndTwoSheets(SmokeNavigationTest.kt:52)
+
+Error in lostGrantReturnsToPicker(com.handscript.app.SmokeNavigationTest):
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.lostGrantReturnsToPicker(SmokeNavigationTest.kt:68)
+
+Error in sharedTextCannotStartAnEditor(com.handscript.app.SmokeNavigationTest):
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.sharedTextCannotStartAnEditor(SmokeNavigationTest.kt:77)
+
+com.handscript.app.ToggleAccessibilityTest:
+Error in oneLabeledCheckboxWithState(com.handscript.app.ToggleAccessibilityTest):
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.AssertionsKt.assertCountEquals(Assertions.kt:281)
+	at com.handscript.app.ToggleAccessibilityTest.oneLabeledCheckboxWithState(SmokeNavigationTest.kt:19)
+
+
+Time: 225,481
+There were 4 failures:
+1) noProfileAndTwoSheets(com.handscript.app.SmokeNavigationTest)
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.noProfileAndTwoSheets(SmokeNavigationTest.kt:52)
+2) lostGrantReturnsToPicker(com.handscript.app.SmokeNavigationTest)
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.lostGrantReturnsToPicker(SmokeNavigationTest.kt:68)
+3) sharedTextCannotStartAnEditor(com.handscript.app.SmokeNavigationTest)
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes$default(SemanticsNodeInteraction.kt:249)
+	at com.handscript.app.SmokeNavigationTest.home$lambda$2(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.$r8$lambda$0eTToZUDWbGABlAsSrXjwcpL-J4(Unknown Source:0)
+	at com.handscript.app.SmokeNavigationTest$$ExternalSyntheticLambda0.invoke(D8$$SyntheticClass:0)
+	at androidx.compose.ui.test.AndroidComposeUiTestEnvironment$AndroidComposeUiTestImpl.waitUntil(ComposeUiTest.android.kt:434)
+	at androidx.compose.ui.test.junit4.AndroidComposeTestRule.waitUntil(AndroidComposeTestRule.android.kt:306)
+	at com.handscript.app.SmokeNavigationTest.home(SmokeNavigationTest.kt:32)
+	at com.handscript.app.SmokeNavigationTest.sharedTextCannotStartAnEditor(SmokeNavigationTest.kt:77)
+4) oneLabeledCheckboxWithState(com.handscript.app.ToggleAccessibilityTest)
+java.lang.IllegalStateException: No compose hierarchies found in the app. Possible reasons include: (1) the Activity that calls setContent did not launch; (2) setContent was not called; (3) setContent was called before the ComposeTestRule ran. If setContent is called by the Activity, make sure the Activity is launched after the ComposeTestRule runs
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release(TestOwner.kt:87)
+	at androidx.compose.ui.test.TestContext.getAllSemanticsNodes$ui_test_release$default(TestOwner.kt:81)
+	at androidx.compose.ui.test.SemanticsNodeInteractionCollection.fetchSemanticsNodes(SemanticsNodeInteraction.kt:256)
+	at androidx.compose.ui.test.AssertionsKt.assertCountEquals(Assertions.kt:281)
+	at com.handscript.app.ToggleAccessibilityTest.oneLabeledCheckboxWithState(SmokeNavigationTest.kt:19)
+
+FAILURES!!!
+Tests run: 29,  Failures: 4
+
+

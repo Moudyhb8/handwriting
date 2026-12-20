@@ -1,0 +1,3 @@
+﻿      launchedFromUid=10113 launchedFromPackage=com.google.android.documentsui launchedFromFeature=null userId=0
+      Intent { act=android.intent.action.SEND cat=[android.intent.category.DEFAULT] dat=content://com.android.externalstorage.documents/document/primary%3ADownload%2FWorksheet.pdf typ=application/pdf flg=0x1b080001 xflg=0x4 cmp=com.handscript.app/.MainActivity clip={application/pdf {U(content)}} (has extras) }
+      readUriPermissions={UriPermission{613724e content://com.android.externalstorage.documents/document/primary%3ADownload%2FWorksheet.pdf [user 0]}}

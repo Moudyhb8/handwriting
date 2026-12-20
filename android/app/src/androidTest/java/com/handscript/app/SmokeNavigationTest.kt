@@ -27,8 +27,8 @@ class SmokeNavigationTest {
         ui.waitUntil(15000) { ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
     }
     private fun home() {
-        val label=tr("PDF erstellen","Create PDF")
-        val skip=tr("Ohne Anmeldung fortfahren","Continue without signing in")
+        val label=tr("Handschrift einrichten","Set up handwriting")
+        val skip=tr("Ohne Anmeldung starten","Start without signing in")
         ui.waitUntil(15000) { listOf(skip,label).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
         if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
         ready(label)
@@ -50,8 +50,10 @@ class SmokeNavigationTest {
 
     @Test fun noProfileAndTwoSheets() {
         home()
-        ui.onNodeWithText(tr("PDF erstellen","Create PDF")).performScrollTo().performClick()
+        ui.onNodeWithText(tr("Getippte PDF wählen","Choose typed PDF")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Handschrift einrichten","Set up handwriting")).performScrollTo().performClick()
         ready(tr("Meine Handschrift einrichten","Set up my handwriting"))
+        ui.onNodeWithText(tr("getippte PDF","typed PDF"),substring=true).assertExists()
         ui.onNodeWithText(tr("Allgemein","General")).assertDoesNotExist()
         ui.onNodeWithText(tr("Mathematik","Mathematics")).assertDoesNotExist()
         ui.onNodeWithText(tr("Direkt schreiben","Write here")).assertDoesNotExist()

@@ -1,0 +1,4 @@
+﻿
+Kein Manifest.
+
+JAR-Datei ist nicht signiert.

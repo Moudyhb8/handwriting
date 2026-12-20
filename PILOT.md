@@ -1,28 +1,31 @@
-# HANDWRITING · Erster Test mit eigener Handschrift
+# HANDWRITING · Nutzertest RC2
 
-Stand 20.12.2026 · [Leeres Messblatt](release/rc1/pilot.csv) · [Release-Protokoll](release/rc1/RELEASE.md)
+**Stand 20.12.2026 · Noch keine Tests mit echten Menschen.** Die technische [Abnahme von RC2](release/rc2/RELEASE.md) arbeitet mit synthetischen Schriftproben. Sie belegt keine Wiedererkennbarkeit bei echter Handschrift.
 
-**Bisher gibt es keine Ergebnisse von Menschen oder aus Goodnotes.** Alle bisherigen Messungen, PDFs und Bildschirmaufnahmen dokumentieren synthetische Eingaben. Die Beobachtung beginnt erst mit Einwilligung. Ohne private Inhalte, Namen, Unterschriften und Schul- oder Kundendaten arbeiten. Die Dateien bleiben auf dem Testgerät. Eine Weitergabe erfordert eine gesonderte Zustimmung. Abbrechen ist jederzeit möglich.
+[Lokales Testpaket als ZIP](release/rc2/HANDWRITING-RC2-Pilot.zip) · [Anleitung für die Moderation](release/rc2/pilot/START.md) · [Leeres Messblatt](release/rc2/pilot/Moderation/Beobachtung.csv)
 
-## Für die Testperson
+## Vor dem ersten Versuch
 
-Du brauchst die Test-App, Goodnotes und eine selbst erstellte PDF mit markierbarem Text, einer kleinen Tabelle oder einem Bild. Verwende einen neuen Satz, zum Beispiel „Heute gieße ich zwölf Blumen.“, einmal darin. Schreibe ihn auch auf Papier und lege das Papier zur Seite. Lass den Satz aus den Schriftproben heraus.
+Nur mit Zustimmung testen, Abbruch jederzeit ermöglichen. Vorab Löschfrist und Verwendung der Daten besprechen. Keine Namen, privaten Inhalte, Unterschriften, Schul- oder Kundendaten sammeln. Echte Handschrift nur nach ausdrücklicher Einwilligung und nur auf dem Testgerät verwenden. Keine Kopien weitergeben. Bei Ablehnung stehen synthetische Beispiele zur Verfügung.
 
-1. Starte die Uhr beim ersten Öffnen der App. Versuche zunächst ohne Hilfe, eine PDF in deiner Schrift zu speichern. Die beobachtende Person notiert, wo du suchst, zurückgehst oder Hilfe brauchst. Lies erst dann die weiteren Schritte.
-2. Wähle „Ohne Anmeldung fortfahren“, „PDF erstellen“ und „Vorlage verwenden“. Speichere „Allgemein“, öffne die PDF in Goodnotes und schreibe die Zeichen mit dunkler Tinte in die Felder. Lass die vier Eckmarken frei. Schreibe die mehrfach angebotenen Zeichen jeweils neu.
-3. Exportiere dasselbe ausgefüllte Blatt als bearbeitbare und als flache PDF, soweit Goodnotes diese Optionen anbietet. Notiere die genauen Optionsnamen. Importiere die erste Datei über „Ausgefüllte Vorlage importieren“ und speichere das Profil. Wähle deine getippte PDF. Prüfe das Originalformat und speichere. Stoppe die Zeit, sobald du die gespeicherte Datei öffnen kannst.
-4. Vergleiche den neuen Satz in der Ausgabe mit deinem handgeschriebenen Satz. Erkennst du deine Schrift wieder? Nenne die auffälligsten Buchstaben, Wortabstände und Verbindungen. Zähle Korrekturen und notiere, ob weitere Proben nötig waren.
-5. Öffne in der Vorschau „Stil ändern“ und „Neues Papier“. Prüfe auch die Hinweise zu fehlenden Bildern und Tabellen. Bestätige nur, wenn du diese Änderungen erwartest. Speichere mit anderem Namen. Vergleiche Seiten, Textfolge, Schriftgröße, Zeilenumbrüche, Tabelle und Bilder in beiden Dateien mit der Quelle.
-6. Importiere über „Meine Handschrift“ und „Schriftprobe ergänzen“ die zweite Exportart. Unter den Erkennungsdetails „Als neues Profil speichern“ wählen, damit beide Proben unabhängig vergleichbar sind. Wiederhole die Ausgabe mit demselben Satz. Teste anschließend das Ergänzen einer Probe im selben Profil, bei Bedarf auch über „Mathematik“.
-7. Teste „Eigene Notizen importieren“ separat in einem leeren Testprofil auf einer frischen Testinstallation. Verwende ein bis drei selbst geschriebene PDF-Seiten mit getrennten und verbundenen Wörtern. Prüfe jeden Vorschlag, korrigiere eine falsche Zuordnung oder schließe die Zeile aus. Aktiviere die Übernahme geprüfter Einzelzeichen nur für gute Trennungen. Erstelle dieselbe PDF, sobald genug Zeichen erkannt sind.
+Die Moderation bereitet eine frische, getrennte Installation der [Test-APK](release/rc2/pilot/HANDWRITING-RC2-test.apk) im Flugmodus vor. Sie verwendet einen lokalen Testschlüssel. Keine bestehende private App überschreiben. Nur das [Lernblatt](release/rc2/pilot/Material/Lernblatt.pdf) in Downloads ablegen. Schreib-App mit PDF-Export und Stift verfügbar halten. Das Gespräch vorab auf die Einwilligung beschränken.
 
-## Für die Beobachtung
+## Unbegleiteter Einstieg
 
-Pro Versuch eine Zeile in der CSV anlegen, auch bei Abbruch. Nur zufällige Testkennung verwenden. Fehlende Exportoptionen als „nicht verfügbar“ vermerken, keine Resultate schätzen. Wiedererkennbarkeit von 1 (gar nicht) bis 5 (eindeutig). Zeiten in Sekunden inklusive Einrichten, zusätzlich die Zeit fürs Ausfüllen getrennt messen. Erwarteten Verlust von Grafiken bei neuem Papier gesondert markieren. Vor dem Test mit der Person die Löschfrist festlegen. Danach Testprofile, Dokumente, Dateien in Downloads und Goodnotes sowie geteilte Kopien nach Vereinbarung entfernen. Keine persönlichen App-Daten zurücksetzen.
+Zuerst nur den [Store-Ausschnitt](release/rc2/pilot/Material/01-Store.pdf) zeigen, dann wieder weglegen. Das Lernblatt zeigen, die App beim ersten Öffnen übergeben und ohne weiteren Hinweis genau diese Aufgabe stellen.
 
-## Mitschriften ohne KI
+> Wandle dieses Lernblatt in deine Handschrift um.
 
-Die Schriftformen stammen aus den Proben. Im RC liefert die lokale OCR optionale Beschriftungsvorschläge. Für den Vergleich OCR-Fehler, ausgeschlossene Zeilen und die Anzahl erkannter Zeichen getrennt erfassen. Der frühere synthetische Testplan bleibt in der Git-Historie und im Fortschrittsbericht nachvollziehbar.
+Ab jetzt die Zeit messen. Die erste Dateiwahl und jeden Rücksprung notieren. Nur beobachten, auch wenn die Person nicht sofort weiterkommt. Bei Bitte um Hilfe oder drohendem Abbruch zuerst die Stelle und die Frage festhalten. Ab dem ersten Hinweis als unterstützt werten. Speichererfolg durch Öffnen der neuen Datei außerhalb der App überprüfen.
+
+## Auswertung und freiwillige Vertiefung
+
+- Erst jetzt nach der ursprünglichen Erwartung fragen. Kann die Person erklären, welche Datei die Form der Zeichen geliefert hat und welche den Inhalt? Passt die Erklärung zum beobachteten Verhalten?
+- Pro Versuch eine CSV-Zeile mit zufälliger Kennung anlegen. Zeit bis zur ersten Hilfe und zum Export, selbstständiges Speichern, Öffnen und Abbruch getrennt erfassen. Nicht beobachtete Merkmale als „nicht geprüft“ markieren.
+- Bei echter Schrift denselben Satz zusätzlich von Hand schreiben lassen und danebenlegen. „Woran erkennst du deine Handschrift wieder?“ Bewertung von 1 (gar nicht) bis 5 (eindeutig), auffällige Buchstaben und Unterschiede festhalten. Bei synthetischen Proben diese Wertung auslassen.
+- Danach bei Interesse die Schreibvorlage in einer Schreib-App wie Goodnotes ausfüllen und als flache und bearbeitbare PDF vergleichen, soweit verfügbar. Die benötigte Zeit fürs Ausfüllen getrennt messen. Zusätzlich eine Mitschrift prüfen, falsche Vorschläge korrigieren und nur trennbare Einzelzeichen übernehmen. Fehlende Exportoptionen ausdrücklich festhalten.
+- Für einen zweiten Durchgang ein Lernblatt aus einer anderen App teilen und ein begonnenes Profil ergänzen. Beobachten, ob die Person die automatische Rückkehr erwartet. „Neues Papier“ ausprobieren und den Verlust von Grafiken mit der Erwartung abgleichen.
+- Nach dem Versuch Testprofile, Dokumente, Downloads und Kopien in der Schreib-App vereinbarungsgemäß löschen. Die CSV lokal geschützt aufbewahren. Keine ausgefüllten Protokolle oder echten Proben im Repository speichern.
 
 <details>
 <summary>Frühere Ideen für spätere Versionen, außerhalb des Piloten</summary>
