@@ -1,3 +1,93 @@
+# HANDWRITING · Persönliche Schriftformen · 21.12.2026
+
+[Version 3 als PDF](test_files/test_3_ausgabe.pdf) · [Vergleich mit identischen Ausschnitten](test_files/V3/Vergleich.pdf) · [Vorschau](test_files/V3/Vorschau.png) · [Android-PDF-Viewer](test_files/V3/Android-Viewer.png) · [Neuer Absatz](test_files/V3/Absatz.pdf)
+
+**Separater Test mit echten Notizausschnitten.** `HANDWRITING_Testtext.pdf`, `test_1_ausgabe.pdf` und das ursprüngliche Profil mit seiner Revision fehlen. Verwendet wurde dieselbe unveränderte [test_1_suppose.pdf](test_files/test_1_suppose.pdf) wie im zweiten Versuch. Die beiden Seiten [test_1_schrift.pdf](test_files/test_1_schrift.pdf) enthalten mathematische Notizen. Weder die Identität des Schreibers mit der Person aus dem ersten Versuch noch die Ähnlichkeit zu Ausgabe 1 lassen sich belegen. Es gibt keinen durchgehend handgeschriebenen deutschen Vergleichsabsatz. Aus dem Scan sind Konturen und Abstände sichtbar. Druck, Bewegungsfolge, Schreibtempo und Abheben des Stifts wurden nicht gemessen.
+
+### Warum Ausgabe 2 gleichförmig aussah
+
+Die [Prüfung der 480 sichtbaren Masken](test_files/V3/V2-Formen.tsv) gleicht deren Alpha-Prüfsummen mit dem Zeichenprotokoll, dem gespeicherten Sky-Profil und der Herkunft der Testvorlage ab. Im damaligen Test erzeugte `writeDemoSheet` die Schriftprobe mit der eingebetteten Schrift Caveat. Die App importierte die Vorlagenfelder regulär als `SAMPLE`. Diese Kennzeichnung gibt den Importweg an und beweist keine menschliche Herkunft. Von 55 verwendeten Zeichen hatten 54 genau eine sichtbare Form. Nur beim kleinen s waren drei Masken im Einsatz. Das gilt auch für die 29 Titelzeichen und die 15 Stellen der Uhrzeiten, die vollständig aus der Testvorlage stammten. Keine Systemersatzschrift, keine Annäherungen, keine gescannten Notizbuchstaben. Die feste x-Höhe, die starke Angleichung an eine mittlere Strichbreite und die eng begrenzte Variation verstärkten den Eindruck.
+
+### Gemeinsamer App-Pfad
+
+- `StudioModel.prepareInput` verwendet für neue PDF-Importe Render-Version 3. Gespeicherte Dokumente behalten ihre Render-Version. Bestätigte Einzelbuchstaben aus sauber getrennten Notizwörtern können ihre Wortposition und benachbarten Buchstaben speichern. Die neuen Felder sind optional.
+- `WordForms` bevorzugt passende Nachbarn und Wortpositionen. `SequenceMatcher` prüft ganze Wortformen und belegte Verbindungen gegen den verfügbaren Platz. Zu breite Varianten scheiden einzeln aus. Fehlt eine passende Verbindung, bleiben die Einzelzeichen getrennt. Es werden keine Verbindungslinien erfunden.
+- `OpticalInk` berücksichtigt die Maße vergleichbarer Notizausschnitte. Sie beeinflussen das Verhältnis der Kleinbuchstaben zu den Oberlängen. Eine Korrektur der Strichstärke greift in Version 3 nur bei extremen Abweichungen. `LetterDrafts` kann vorhandene Umlautpunkte oder einen klar getrennten persönlichen i-Punkt für einen Umlaut verwenden. Die Ableitung bleibt gekennzeichnet.
+- `NaturalWriting` erzeugt langsame, zusammenhängende Änderungen innerhalb der Zeile und des Worts. `LineFit` berücksichtigt die Konturen auf acht Höhen, Satzzeichen und den verfügbaren Wortbereich. Fehlende Ziffern belegen ihren Platz innerhalb der Zahl. Vorschau und Export verwenden dasselbe Layout über `PaperPainter`. Bei geringer Abdeckung zeigt die Vorschau zusätzlich den Anteil aus Proben. Systemersatz erfordert eine Freigabe.
+- Weder die Schreiblogik noch der PDF-Export kennen konkrete Wörter oder Uhrzeiten dieser Testdatei. Verarbeitung und Messung liefen lokal.
+
+### Testprofil und Herkunft der Ausgabe
+
+Die [86 Zuordnungen](test_files/V3/Proben.tsv) beschreiben manuell geprüfte Ausschnitte der Notizseiten mit Seitenzahl, Rechteck bei vierfacher PDF-Auflösung, Zeichenfolge, Quellwort und Index. Der Instrumentierungstest liest diese Bereiche aus der gerenderten Eingabe und ruft `NoteLine.crop`, `sample`, `learn` und `saveProfile` auf. Die Zuordnung ist eine Testvorbereitung außerhalb der normalen Notiz-Auswahloberfläche. Es wurden keine Ausschnitte in die Ausgabe montiert. Der anschließende Export lief über das Android-Teilen eines PDF-Inhalts-URI, die reguläre Vorschau, die explizite Freigabe der Ersatzschrift, „PDF speichern“ und den Android-Dateidialog. Geprüft auf Medium Phone, API 37, Flugmodus, Profil `b59f6e68-d1c9-497f-a197-6d43458d0c14`, Revision 1, Seed 35, Natürlichkeit 0,8, Originalformat 100 %.
+
+| Bereich | Notizproben | Annäherungen | Systemersatz |
+| --- | ---: | ---: | ---: |
+| Titel | 27 | 2 | 0 |
+| Überschriften | 45 | 4 | 0 |
+| Fließtext | 264 | 15 | 4 |
+| Tabelle ohne Uhrzeiten | 92 | 12 | 0 |
+| Uhrzeiten | 14 | 0 | 1 |
+| **Gesamt** | **442** | **33** | **5** |
+
+Die Zählung umfasst 480 Zeichen ohne Leerraum. 427 Notizmasken bilden 442 Zeichen ab, darunter 15 zweibuchstabige Formen aus den Notizen (10 × in, 2 × on, 2 × ll und 1 × it). Für 14 Zeichen wurden jeweils mehrere echte Varianten sichtbar, darunter fünf e- und vier s-Formen. Für ch, sch, ei und st war kein sicher trennbarer Ausschnitt bestätigt. Vier Umlaute entstanden aus persönlichen Formen, 29 Buchstaben sind angepasste Caveat-Annäherungen. Für die Ziffer 9, beide Anführungszeichen und zwei Fragezeichen wurde die Systemschrift freigegeben. Die Tabelle enthält exakt **19:30, 20:00 und 20:15**. Die 9 in 19:30 fehlt in der Notizprobe. Ein weiterer bestätigter Ausschnitt mit der 9 würde den Wechsel im Zeitfeld vermeiden.
+
+### Abnahme
+
+- [Vergleich](test_files/V3/Vergleich.pdf), Seite 1, stellt die archivierte Ausgabe 2 der neuen Version 3 gegenüber. Auf Seite 2 verwendet der [Kontrolllauf mit Renderer 2](test_files/V3/Kontrolle-V2.pdf) dasselbe Notizprofil wie Version 3. Der deutlichste Unterschied gegenüber Ausgabe 2 stammt von der echten Probe. Im Kontrolllauf sind die Änderungen dezenter, etwa im Verlauf der Grundlinie, in den Kleinbuchstabenproportionen und beim Abstand zwischen 1 und 9. Der Text ist lesbar. Ein genereller Lesbarkeitsgewinn gegenüber der sauberen synthetischen Vorlage ist nicht belegt. Bei Vergrößerung bleiben raue Scankanten und einzelne dünne Striche sichtbar.
+- Seite 3 zeigt [neue Eingabe](test_files/V3/Neuer-Absatz.pdf), [Ausgabe](test_files/V3/Absatz.pdf) und einen echten Notizausschnitt. Keine der deutschen Wortformen wurde als ganzes Wort vorgegeben. 97 von 109 sichtbaren Zeichen stammen aus Notizen, 12 aus Annäherungen, kein Systemersatz.
+- [Zeichenprotokoll](test_files/V3/Export.tsv) und `python verification/personal_export.py` mit PyMuPDF prüfen für die drei Läufe die sichtbaren Masken über den SHA-256-Wert des Alphakanals, Größe, Platzierung und die Codes der Ersatzzeichen. Alle 460 Masken der Hauptausgabe passen zum Vorschauprotokoll. Kein ausgelassenes Zeichen, keine gemeldeten Überläufe oder Kollisionen. Alle acht Tabellenzellen, sieben Vektorelemente und das Seitenformat stimmen mit der Eingabe überein. Sichtprüfung zusätzlich im Google-PDF-Viewer. Ausgabe `test_files/test_3_ausgabe.pdf`, 404.121 Bytes, SHA-256 `b0980bfab568decb6db67421e88dba13ab1395aa7278745c04174761d5f0a030`.
+- Eine Wiederholung auf dem neu gestarteten Emulator mit erneut eingelesenen Notizausschnitten und Seed 35 ergab identische Formen und Koordinaten. Mit dreifacher Skalierung in MuPDF waren die beiden gerenderten Ausgaben pixelgleich.
+- Debug-App, Android-Test-APK, 171 lokale Tests und 32 reguläre Android-Tests bestanden. Zusätzlich `PersonalExportTest.sharePreviewSave` für den geteilten Haupttext, den Kontrolllauf und den neuen Absatz. Lint meldet 0 Fehler und 36 Warnungen. Das angeschlossene Telefon und die RC2-Artefakte blieben unverändert.
+
+---
+
+# HANDWRITING · Schriftbild im Originalformat · 21.12.2026
+
+[Android-Export](test_files/test_2_ausgabe.pdf) · [Vergleich bei gleichem Zoom](test_files/Vergleich/Vergleich.html) · [Kontrolllauf](test_files/Vergleich/Kontrolle.pdf) · [Vorschau](test_files/Vergleich/Vorschau.png) · [Export im Android-Viewer](test_files/Vergleich/Export-Viewer.png)
+
+**Separater Test mit Ersatzprofil.** `HANDWRITING_Testtext.pdf`, `test_1_ausgabe.pdf` und das damals verwendete Profil samt Seed und Revision waren nicht verfügbar. Die vorhandene [test_1_suppose.pdf](test_files/test_1_suppose.pdf) enthält den geforderten Titel, Text und die drei Zeiten. Sie ging unverändert an Android, SHA-256 `949d5578eb64a8750401227200a0d0178f6c4f514dd012a7c5079940cbf5415e`. Eine Identität mit der angeforderten Datei ist nicht belegt. `test_1_schrift.pdf` enthält zwei Seiten mathematische Notizen. Auf dem Galaxy A51 reichte das vorhandene Einzelzeichen für diesen Text nicht aus. Die Installation auf dem Telefon und das archivierte RC2-Paket blieben unverändert.
+
+### Ursachen und Änderungen
+
+- Beim Vorlagenimport konnte die Breitenbegrenzung eine breite Probe auch in der Höhe verkleinern. Bei Notizen ersetzte eine zweite Größenberechnung die Einzelzeichenmaße. Die bisherige Anpassung an die gedruckten Einzelbreiten und eine zusätzliche vertikale Variation verstärkten den Unterschied. `Ink.glyph` und `NoteLine.sample` teilen sich jetzt die Einzelzeichenmaße. Die häufigen Kleinbuchstaben haben eine x-Höhe von 74 % der PDF-Versalhöhe. Unterlängen reichen unter die Grundlinie. Bei getrennten Punkten misst die App auch den Buchstabenkörper.
+- Für das Originalformat ab Render-Version 2 normalisiert `preparePaper` eine Kopie der Masken und Vektorproben. `OpticalInk` entfernt transparente Ränder, schätzt die Strichbreite aus Fläche und Umfang in Ausgabegröße und korrigiert nur Ausreißer an den Kanten. Bei starken Abweichungen bevorzugt die App passende Varianten. Kleine Ausschnitte aus Notizen erhalten ein feineres Kantenraster. Die gespeicherten Proben bleiben erhalten. Angenäherte Zeichen verwenden dieselben Maße. Bei erlaubter Ersatzschrift skaliert `PaperPainter` die sichtbaren Schriftgrenzen für lateinische Buchstaben, Ziffern und gängige Satzzeichen.
+- `PositionReader` berücksichtigt neben Leerzeichen auch Positionslücken ab 0,18 em auf derselben Grundlinie. `SequenceMatcher` und `LineFit` trennen Wörter und Spalten an den Ankern. Die horizontale Anpassung ist auf 80 bis 110 % begrenzt und unabhängig von der persönlichen Variation. Die Höhe bleibt pro Textgröße konstant. Platzmangel wird seitenbezogen angezeigt und blockiert die Ausgabe. Die ursprüngliche PDF-Ebene bewahrt die Linien. Die App erkennt keine beliebigen Tabellen semantisch, hier trennen die ursprünglichen Zellpositionen die Inhalte.
+- Alle 15 Stellen der drei Zeitangaben kommen aus PDF-Textankern. Im ersten Versuch mit der alten Demo-Vorlage gehörten auch die druckschriftartigen Ziffern zum Profil. Der Testgenerator hatte sie mit Androids Standardschrift vorgegeben. Die aktualisierte Testvorlage nutzt auch für Ziffern und Doppelpunkt Caveat. Die App fügt keine Zeiten ein. Bei fehlenden Zeichen nennt die Vorschau Ziffern und Doppelpunkt vorrangig und bietet Ergänzen oder die Freigabe der Ersatzschrift an. Einzelne Ziffern und der Doppelpunkt können jetzt auch aus Notizen übernommen werden.
+
+### Vergleich und Nachweise
+
+Die bisherige App auf Basis von `1586761` und der neue Stand nutzten im Kontrollvergleich dieselbe [Sky-Profil-Datei](test_files/Vergleich/Sky-Testprofil.json) mit SHA-256 `113a531a587c37a8c1612245efb7b052cbed7684dc35c46f479b0d276def1aff`. Das synthetisch ausgefüllte Vorlagen-PDF wurde über `PdfInput.samples` eingelesen. Profil `sky-test`, Revision 1, Seed 35, Natürlichkeit 0,8, Render-Version 2, Originalformat 100 %. Gerät war der Android-Emulator Medium Phone, API 37, im Flugmodus. Die Kontroll-PDF wurde dafür neu exportiert. Beide Dateien wurden bei gleicher Seitenbreite im Google-PDF-Viewer auf Android und mit MuPDF geprüft. Der separate Vorversuch mit dem älteren Demo-Profil hatte im bisherigen Code bei 100 % fünf Platzmeldungen, im neuen Code keine.
+
+| Messung im Ersatzprofil | Kontrolllauf | Neue Ausgabe |
+| --- | ---: | ---: |
+| Buchstabenabstände im Titel | 1,25–5,95 pt | 1,66–2,44 pt |
+| Wortabstände im Titel | 8,43–11,07 pt | 8,04–8,83 pt |
+| Größter Buchstabenabstand bei 12 pt | 3,04 pt | 1,24 pt |
+| Kleinster Wortabstand bei 12 pt | 3,62 pt | 3,34 pt |
+| x-Höhe bei 12 pt | 6,14–6,43 pt | 6,38 pt |
+| Relative Streuung der geschätzten Strichbreite bei 12 pt | 14,34 % | 7,26 % |
+
+Die Messung verwendet die Alphamasken der Buchstaben und das Verhältnis der Standardabweichung zum Mittelwert. Sie misst keinen Stiftdruck. Titel, Überschriften und Absatz behalten ihre 25/15/12-pt-Hierarchie. Die Prüfung gleicht alle 480 sichtbaren Zeichen samt Groß- und Kleinschreibung mit den Importankern und dem Zeichenprotokoll ab. 480 Bildmasken, keine verbliebene Drucktextebene, alle sieben Vektorelemente unverändert. Kein Überschneiden der Zeilen oder der Zellränder. **19:30, 20:00 und 20:15** bestehen vollständig aus Profilproben. Beim gezielten Entfernen von `9` und `:` meldet die App genau diese beiden Lücken an vier Stellen.
+
+Vorschau und Export verwenden dieselben Platzierungen in `PaperPainter.draw`. Der Wiederholungsexport nach dem Neuladen ist gerendert pixelgleich. Zwischen Canvas-Vorschau und Android-PDF-Rasterung gibt es kleine Unterschiede an den Kanten. Bei 1785 × 2523 Pixeln hat jeder dunkle Pixel (Grauwert unter 140) ein Gegenstück innerhalb von drei Pixeln in beiden Achsen. Die Bildschirmbilder sind im [Vergleich](test_files/Vergleich/Vergleich.html) umschaltbar.
+
+### Zusatztest mit den Notizen und Regressionstests
+
+Im [separaten Mischprofil-Test](test_files/Vergleich/Notizprobe.pdf) wurden über `Notebook.read`, die Ausschnittsauswahl und `NoteLine.sample` neun manuell zugeordnete Formen aus `test_1_schrift.pdf` übernommen. Die Zeichen `n u r s m 0 1 2 :` kommen an 126 Stellen aus den Notizen. Für die übrigen Zeichen, darunter 3, 5 und 9, blieb die Testvorlage aktiv. Profil `sky-with-notes`, Revision 2, Seed 35. Die kleinen Scanausschnitte zeigen bei starker Vergrößerung weiterhin Unterschiede in Kontur und Strichstärke. Die Streuung in diesem Mischprofil beträgt 15,02 %. Es ist keine Rekonstruktion einer vollständigen persönlichen Handschrift.
+
+- `NightSkyTest` prüft den Höhenverlust einer 120 × 30 Pixel breiten Probe, Maskenränder, offene Innenräume, Ausreißervarianten, kleine Notizmasken und PDF-Wörter ohne Leerzeichencode. Mit der lokalen Testdatei prüft er zusätzlich alle Zeiten, fehlende Zeichen, Einzelmaße, das Neuladen und die erneute Ausgabe. Der Standardlauf ohne lokale Eingabe wurde ebenfalls geprüft.
+- `assembleDebug assembleDebugAndroidTest testDebugUnitTest lintDebug` mit `-PHW_OCR=true -PHW_AUTH=false --offline` erfolgreich. 168 lokale und 32 instrumentierte Tests bestanden. Lint meldet 0 Fehler und 36 Warnungen. `git diff --check` sauber. Die Vergleichsseite wurde in Edge mit beiden Ansichten und dem Zoomregler geprüft.
+- Zum Wiederholen im Debug-Testpaket die Eingabe in `cache/exports/night-source.pdf` und das gespeicherte Testprofil in `cache/exports/night-profile.json` im App-Cache von `com.handscript.app.debug` bereitstellen. `NightSkyTest.originalFormat` mit Seed 35 und Skalierung 1 liest beide Dateien und schreibt `night-result.pdf` und `night.tsv`. Für den optionalen Zusatzlauf `night-notes.pdf` und [night-cuts.tsv](test_files/Vergleich/night-cuts.tsv) danebenlegen und `-e notes yes` setzen. Der PDF-Export erfolgt im Test über die Android-App-Klassen. Der Systemdialog zum Speichern ist nicht Teil dieses Tests.
+- [Prüfskript](verification/night_sky.py) mit PyMuPDF im Projektstamm ausführen. Die gespeicherten Zeichenprotokolle ordnen den Bildmasken die ursprünglichen Zeichen zu. Die PDF selbst enthält hier keine durchsuchbare Textebene. Die exportierte Datei hat 112.430 Bytes, SHA-256 `87bfd1bf96bb0eed782cca0d6961963401e401add4b1328637bfd5e699f1ad24`. Beim letzten Wiederholungslauf änderte sich nur die PDF-Dateikennung.
+
+```powershell
+python verification/night_sky.py test_files/test_1_suppose.pdf test_files/Vergleich/Kontrolle.pdf test_files/Vergleich/Kontrolle.tsv --control
+python verification/night_sky.py test_files/test_1_suppose.pdf test_files/test_2_ausgabe.pdf test_files/Vergleich/Export.tsv
+python verification/night_sky.py test_files/test_1_suppose.pdf test_files/Vergleich/Notizprobe.pdf test_files/Vergleich/Notizprobe.tsv
+```
+
+---
+
 # HANDWRITING · Android RC2 · 20.12.2026
 
 **Lokal abgenommen, Upload ausstehend.** [Release und Signierung](release/rc2/RELEASE.md) · [Prüfprotokoll](release/rc2/TESTS.md) · [Google Play](release/rc2/play/README.md) · [Pilotplan](PILOT.md) · [Testpaket](release/rc2/HANDWRITING-RC2-Pilot.zip)

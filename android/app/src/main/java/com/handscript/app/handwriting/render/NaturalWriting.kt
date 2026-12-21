@@ -33,6 +33,23 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
         return options[index]
     }
 
+    private val baselineMotion=profile.stylePreferences.enableBaselineJitter
+    private val spacingMotion=profile.stylePreferences.enablePositionJitter
+
+    // Two slow, seeded components. Adjacent letters share their phase and move together.
+    fun rhythm(key:Long,line:Int,word:Int,pos:Int):Pose {
+        if(amount==0f) return Pose()
+        val row=Random(key xor (line.toLong()*0x45d9f3bL)).nextFloat()*6.283185f
+        val beat=Random(key xor (word.toLong()*-7046029254386353131L)).nextFloat()*6.283185f
+        val phase=row+(pos-line)*.17f
+        val hand=beat+(pos-word)*.39f
+        val pace=amount*(.6f*sin(phase)+.4f*sin(hand))
+        val lean=amount*(.65f*cos(phase)+.35f*cos(hand))
+        return Pose(width=1f+pace*widthRange,height=1f+lean*.025f,
+            shift=if(baselineMotion) pace*.034f else 0f,
+            shear=lean*.04f,spacing=if(spacingMotion) pace*.022f else 0f)
+    }
+
     fun pose(ch: Char, key: Long, word: Int, pos: Int): Pose {
         if (amount==0f || !ch.isLetter() || ch in "πθ∆αβγ") return Pose()
         val r=Random(key xor (pos.toLong()*-7046029254386353131L))

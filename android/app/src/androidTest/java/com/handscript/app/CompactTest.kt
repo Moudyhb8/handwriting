@@ -74,18 +74,7 @@ class CompactTest {
 
     @Test fun demo() = runBlocking {
         val file=File(dir,"Demo.pdf")
-        val font=Typeface.createFromAsset(context.assets,"fonts/caveat.ttf")
-        file.outputStream().use { out ->
-            CompactSheet.write(out,Workbook.FULL) { c,i ->
-                val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign=Paint.Align.CENTER }
-                for ((index,cell) in CompactSheet.cells(i).withIndex()) {
-                    pen.typeface=if (cell.char.isLetter() && cell.char !in CompactSheet.MORE) font else Typeface.DEFAULT
-                    pen.textSize=if (pen.typeface==font) 42f else 32f
-                    pen.textSkewX=if (i==0 && index==30) -.12f else if (i==0 && index==31) .1f else 0f
-                    c.drawText(cell.char.toString(),cell.x+cell.w/2f,cell.y+cell.baseline,pen)
-                }
-            }
-        }
+        writeDemoSheet(context,file)
         val fields=input.samples(uri(file)) { _,_-> }
         val p=HandwritingProfile.create("Demo").addSamples(fields.mapNotNull { it.glyph })
         assertEquals(3,p.variantsFor('s').size)
@@ -97,5 +86,20 @@ class CompactTest {
         compareExports(p)
         compareExports(HandwritingProfile.create("Single").withGlyph(p.variantsFor('s').first()))
         Unit
+    }
+}
+
+internal fun writeDemoSheet(context:android.content.Context,file:File) {
+    val font=Typeface.createFromAsset(context.assets,"fonts/caveat.ttf")
+    file.outputStream().use { out ->
+        CompactSheet.write(out,Workbook.FULL) { c,i ->
+            val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply { textAlign=Paint.Align.CENTER }
+            for ((index,cell) in CompactSheet.cells(i).withIndex()) {
+                pen.typeface=if ((cell.char.isLetterOrDigit() || cell.char in ":.,;?!") && cell.char !in CompactSheet.MORE) font else Typeface.DEFAULT
+                pen.textSize=if (pen.typeface==font) 42f else 32f
+                pen.textSkewX=if (i==0 && index==30) -.12f else if (i==0 && index==31) .1f else 0f
+                c.drawText(cell.char.toString(),cell.x+cell.w/2f,cell.y+cell.baseline,pen)
+            }
+        }
     }
 }

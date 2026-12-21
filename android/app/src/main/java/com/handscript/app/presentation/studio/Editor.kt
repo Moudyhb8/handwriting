@@ -132,6 +132,13 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     } }
     val estimates=remember(paper) { paper?.pages.orEmpty().flatMap { it.letters }
         .filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value }.distinct() }
+    val coverage=remember(paper) {
+        val letters=paper?.pages.orEmpty().flatMap { it.letters }
+        val total=letters.sumOf { it.value.length }
+        val own=letters.filter { it.glyph.origin==Origin.SAMPLE }.sumOf { it.value.length }
+        if(total>0 && own*2<total) tr("Nur $own von $total Zeichen aus deinen Proben. Ergänze deine Handschrift.",
+            "Only $own of $total characters come from your samples. Add more handwriting.") else null
+    }
     val pageLabel={ numbers:List<Int> ->
         val label=if(numbers.size==1) tr("Seite ","Page ") else tr("Seiten ","Pages ")
         label+numbers.joinToString(", ") { (it+1).toString() }
@@ -164,6 +171,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
+                coverage?.let { Detail(it) }
                 if(invalidProfile) {
                     Detail(tr("Dieses Dokument enthält Wörter. Wähle unter „Stil ändern“ eine Handschrift mit Buchstaben.",
                         "This document contains words. Choose a handwriting profile with letters under Change style."))
@@ -187,14 +195,18 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                 val combined=gaps.isNotEmpty() && estimates.isNotEmpty()
                 if(gaps.isNotEmpty()) {
                     val where=pageLabel(gaps.map { it.first })
-                    val missing=gaps.flatMap { it.second }.distinct().joinToString(" ",limit=if(combined) 4 else 8,truncated="…")
+                    val missingChars=gaps.flatMap { it.second }.distinct()
+                    val numeric=missingChars.filter { it.length==1 && it[0] in "0123456789:" }
+                    val missing=(numeric+(missingChars-numeric.toSet())).joinToString(" ",
+                        limit=maxOf(numeric.size,if(combined) 4 else 8),truncated="…")
                     if(combined) {
                         val estimated=estimates.joinToString(" ",limit=4,truncated="…")
                         Detail(tr("$where · Es fehlen $missing\nAngenähert · $estimated",
                             "$where · Missing $missing\nEstimated · $estimated"))
                     } else Detail(tr("$where · Fehlende Zeichen ($missing)\nErgänze die Probe oder erlaube die Ersatzschrift.",
                         "$where · Missing characters ($missing)\nAdd a sample or allow a fallback font."))
-                    Toggle(tr("Ersatzschrift erlauben","Allow fallback font"),doc.fallbackAllowed) {
+                    Toggle(if(numeric.isEmpty()) tr("Ersatzschrift erlauben","Allow fallback font")
+                        else tr("Ersatzschrift erlauben · "+missing,"Allow fallback font · "+missing),doc.fallbackAllowed) {
                         vm.change(doc.copy(fallbackAllowed=it))
                     }
                     TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }

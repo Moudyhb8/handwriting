@@ -100,6 +100,7 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
     fun sample(label:String):Glyph {
         require(validLabel(label))
         val g=Ink(alpha,0,0,width,height,Quality.OK).glyph(label.first())
+        if(label.length==1) return g.copy(source="notes",inkGrid=fingerprint())
         val (k,baseline)=sampleDimensions(label,width.toFloat(),height.toFloat())
         val w=width*k
         val h=height*k

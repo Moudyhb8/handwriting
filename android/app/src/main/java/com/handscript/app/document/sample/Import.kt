@@ -195,26 +195,20 @@ fun Ink.glyph(ch: Char,version: Int=1): Glyph {
         Base64.encodeToString(it.toByteArray(),Base64.NO_WRAP)
     }
     bm.recycle()
-    val target = when(ch) {
-        in "acemnorsuvwxz" -> 70f
-        in ".,'’„“”\"" -> 24f
+    val metrics=inkMetrics(ch)
+    val symbol=when(ch) {
         in "-–—" -> 13f
         in "=+" -> 52f
         in "²³°" -> 51f
         '·' -> 14f
-        in ":;" -> 60f
-        else -> 100f
+        else -> null
     }
-    val k = min(target/height,145f/width)
-    val w = width*k
-    val h = height*k
-    val base = when(ch) {
-        in "gjpqy" -> h*.70f
+    val h=if(symbol==null) metrics.height else min(symbol,145f*height/width)
+    val w=opticalWidth(ch,width*h/height).coerceAtMost(145f)
+    val base=when(ch) {
         in "-–—=+·" -> h*.5f+34f
         in "²³°" -> 104f
-        in "'’“”\"" -> 97f
-        ',' -> h*.6f
-        else -> h
+        else -> metrics.baseline
     }
     return Glyph(Glyph.idFor(ch),ch.code,emptyList(),BoundingBox(0f,0f,w,h),base,w,h,w+9f,4f,5f,
         variantId=UUID.randomUUID().toString(),maskPng=encoded,form="mask",source="sheet-v$version")

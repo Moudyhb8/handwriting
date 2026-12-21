@@ -55,6 +55,24 @@ class WordForms(private val text: String, language: String) {
         else -> ""
     }
 
+    fun contextual(all:List<Glyph>,pos:Int):List<Glyph> {
+        if(all.size<2) return all
+        val slot=context(pos)
+        val before=text.getOrNull(pos-1)?.toString()
+        val after=text.getOrNull(pos+1)?.toString()
+        fun score(g:Glyph):Int {
+            val position=when {
+                g.wordForm==slot -> 5
+                slot=="sentence" && g.wordForm=="start" -> 4
+                g.wordForm.isEmpty() -> 1
+                else -> 0
+            }
+            return position+(if(before==g.previousLetter) 2 else 0)+(if(after==g.nextLetter) 2 else 0)
+        }
+        val best=all.maxOf(::score)
+        return all.filter { score(it)==best }
+    }
+
     fun variants(all: List<Glyph>,pos: Int): List<Glyph> {
         if(all.none { it.wordForm.isNotEmpty() }) return all
         val form=context(pos)

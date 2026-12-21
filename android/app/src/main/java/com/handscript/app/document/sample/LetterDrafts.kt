@@ -115,20 +115,32 @@ object LetterDrafts {
         if(i<0) return null
         val base=p.variantsFor("aouAOU"[i]).firstOrNull { it.usableSample && it.maskPng!=null } ?: return null
         val body=mask(base) ?: return null
-        for(other in if(ch.isUpperCase()) "ÄÖÜ" else "äöü") {
+        for(other in if(ch.isUpperCase()) "ÄÖÜi" else "äöüi") {
             val donor=p.variantsFor(other).firstOrNull { it.usableSample } ?: continue
             val source=mask(donor) ?: continue
             val cut=(1 until source.height/3).firstOrNull { y ->
                 (0 until source.width).all { x -> source.alpha[y*source.width+x].toInt()==0 }
             } ?: continue
-            val dots=NoteLine(0,source.width,cut,source.alpha.copyOf(cut*source.width))
-            if(cut<2 || dots.regions().size!=2 || body.width<6) continue
-            val h=(cut.toFloat()*body.width/source.width).roundToInt().coerceIn(2,max(2,body.height/3))
+            if(cut<2 || body.width<6) continue
+            val topBand=NoteLine(0,source.width,cut,source.alpha.copyOf(cut*source.width))
+            val dots=if(other=='i') {
+                // A detached, verified i-dot is usable even without another umlaut.
+                val dot=topBand.crop(0 until source.width) ?: continue
+                if(dot.regions().size!=1 || dot.width !in 2..dot.height*2 ||
+                    dot.height>source.height/3 || dot.alpha.count { it.toInt()!=0 }<5) continue
+                val w=dot.width*4
+                NoteLine(0,w,dot.height,ByteArray(w*dot.height) { k ->
+                    val col=(k%w)%(2*dot.width)-dot.width/2
+                    if(col in 0 until dot.width) dot.alpha[(k/w)*dot.width+col] else 0
+                })
+            } else topBand
+            if(dots.regions().size!=2) continue
+            val h=(dots.height.toFloat()*body.width/dots.width).roundToInt().coerceIn(2,max(2,body.height/3))
             val top=h+max(2,body.height/10)
             val alpha=ByteArray(body.width*(body.height+top))
             body.alpha.copyInto(alpha,top*body.width)
             for(y in 0 until h) for(x in 0 until body.width)
-                alpha[y*body.width+x]=dots.alpha[(y*cut/h)*dots.width+x*dots.width/body.width]
+                alpha[y*body.width+x]=dots.alpha[(y*dots.height/h)*dots.width+x*dots.width/body.width]
             val extra=base.height*top/body.height
             val composite=Ink(alpha,0,0,body.width,body.height+top,Quality.OK).glyph(ch)
             return base.copy(unicode=ch.code,characterId=Glyph.idFor(ch),variantId=composite.variantId,
@@ -141,12 +153,18 @@ object LetterDrafts {
     fun complete(context:Context,p:HandwritingProfile):HandwritingProfile {
         val evidence=p.coverage()
         if(!evidence.ready) return p
+        // An older draft must not hide a newly confirmed source for a personal umlaut.
+        val upgrades=p.approximations.mapNotNull { (label,draft) ->
+            if(draft.source!="caveat-estimate" || p.hasCharacter(draft.char)) null
+            else umlaut(p,draft.char)?.let { label to it }
+        }.toMap()
+        val current=if(upgrades.isEmpty()) p else p.copy(approximations=p.approximations+upgrades)
         val missing=alphabet.filter { !p.hasCharacter(it) && it.toString() !in p.approximations &&
             ((evidence.strong && (it.isLowerCase() || evidence.upper.length>=3)) || it in "äöüÄÖÜ") }
-        if(missing.isEmpty()) return p
+        if(missing.isEmpty()) return current
         val estimates=create(context,p,missing.map { it.toString() }.toSet()).filterValues {
             it.source=="personal-umlaut" || (evidence.strong && (it.char.isLowerCase() || evidence.upper.length>=3))
         }
-        return if(estimates.isEmpty()) p else p.copy(approximations=p.approximations+estimates)
+        return if(estimates.isEmpty()) current else current.copy(approximations=current.approximations+estimates)
     }
 }

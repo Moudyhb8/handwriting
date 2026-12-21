@@ -71,6 +71,15 @@ internal class PositionReader : PDFTextStripper() {
             val y=pos.y*unit
             if (x < -advance-pt || x>page.width+advance+pt || y < -advance-pt || y>page.height+advance+pt) continue
             val cap=(pos.font.fontDescriptor?.capHeight?.div(1000f))?.takeIf { it in .4f..1.1f } ?: .72f
+            // Some producers emit a separate text object for each word and no space code.
+            val prev=page.anchors.lastOrNull()
+            if(prev!=null && page.text.lastOrNull()?.isWhitespace()==false && abs(prev.angle-angle)<.05) {
+                val dx=cos(radians).toFloat()
+                val dy=sin(radians).toFloat()
+                val gap=(x-prev.x)*dx+(y-prev.y)*dy-prev.advance
+                val across=(y-prev.y)*dx-(x-prev.x)*dy
+                if(abs(across)<.25f && gap>=min(pt,prev.pt)*.18f) writeWordSeparator()
+            }
             val step=advance/value.codePointCount(0,value.length)
             var offset=0
             var delta=0f

@@ -21,6 +21,51 @@ class NightWritingTest {
             naturalness=.8f,renderVersion=2)
     }
 
+    @Test fun v3RhythmAndAnchors() {
+        val d=fixed("s".repeat(22),9f).copy(renderVersion=3)
+        fun page(doc:DocumentContent)=engine.layout(doc,multi).pages.single()
+        val p=page(d)
+        assertTrue(p.fitNotes.none { it.overflow })
+        assertEquals(p,page(DocumentContent.fromJson(d.toJson())))
+        assertNotEquals(p,page(d.copy(seed=97)))
+        assertTrue(p.letters.map { it.baseline }.distinct().size>10)
+        assertTrue(p.letters.zipWithNext().all { (a,b) -> kotlin.math.abs(a.baseline-b.baseline)<.16f })
+        assertTrue(page(d.copy(naturalness=0f)).letters.all { it.baseline==50f && it.pose==Pose() })
+        assertTrue(page(fixed("sss",3f).copy(renderVersion=3)).fitNotes.any { it.overflow })
+    }
+
+    @Test fun v3PrefersConfirmedNeighboursAndFitsBeforeJoining() {
+        val word="ass"
+        val forms=WordForms(word,"de")
+        val interior=s.inWord(word,1)
+        val options=listOf(s.inWord("ast",1),interior,s.inWord(word,2))
+        assertEquals(listOf(interior),forms.contextual(options,1))
+        assertEquals(listOf(options.last()),forms.contextual(options,2))
+        val d=fixed("ss",8f).copy(renderVersion=3)
+        fun letters(width:Float)=engine.layout(d,single.copy(joins=mapOf("ss" to
+            listOf(s.copy(width=width,variantId="pair"))))).pages.single().letters
+        assertEquals(listOf("ss"),letters(96f).map { it.value })
+        assertEquals(listOf("s","s"),letters(270f).map { it.value })
+        val both=single.copy(joins=mapOf("ss" to listOf(s.copy(width=270f,variantId="large"),
+            s.copy(width=96f,variantId="fits"))))
+        assertEquals("fits",engine.layout(d,both).pages.single().letters.single().glyph!!.variantId)
+    }
+
+    @Test fun v3KeepsMissingDigitsInsideNumber() {
+        val d=fixed("19:30",9f).copy(renderVersion=3)
+        val profile="1:30".fold(HandwritingProfile.create("digits")) { p,ch ->
+            p.withGlyph(s.copy(unicode=ch.code,characterId=Glyph.idFor(ch),variantId=ch.toString()))
+        }
+        val paper=engine.layout(d,profile)
+        assertEquals(setOf("9"),paper.missing)
+        val page=paper.pages.single()
+        assertTrue(page.fitNotes.none { it.overflow })
+        assertEquals(d.body,page.letters.joinToString("") { it.value })
+        val fallback=page.letters[1]
+        assertEquals(Origin.FALLBACK,fallback.glyph.origin)
+        assertTrue(fallback.x+fallback.advance<page.letters[2].x)
+    }
+
     @Test fun reloadAndShuffleBothModes() {
         val text="s".repeat(36)
         for(p in listOf(single,multi)) for(d in listOf(fixed(text,9f),DocumentContent(body="$text\n$text",renderVersion=2,naturalness=.8f))) {
@@ -43,11 +88,11 @@ class NightWritingTest {
         val smaller=page(d.copy(originalScale=.65f))
         assertFalse(smaller.fitNotes.any { it.overflow })
         for ((a,b) in smaller.letters.zipWithNext()) {
-            assertTrue(a.x+s.width*a.fitted!!*a.pose.width<=b.x+.001f)
+            assertTrue(a.x+s.width*a.fitted!!*a.pose.width*a.widthFit<=b.x+.001f)
         }
         val roomy=page(fixed(text,8f))
         assertTrue(roomy.letters.all { kotlin.math.abs(it.fitted!!-.112f)<.0001f })
-        assertTrue(roomy.letters.last().x+52*roomy.letters.last().fitted!!*roomy.letters.last().pose.width<=520.01f)
+        assertTrue(roomy.letters.last().x+52*roomy.letters.last().fitted!!*roomy.letters.last().pose.width*roomy.letters.last().widthFit<=520.01f)
     }
 
     @Test fun sentenceAcrossPdfPages() {

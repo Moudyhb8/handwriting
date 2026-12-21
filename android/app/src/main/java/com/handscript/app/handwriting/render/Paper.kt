@@ -8,10 +8,10 @@ import com.handscript.app.math.parser.LatexMathParser
 import java.text.Normalizer
 
 
-data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null)
+data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null, val widthFit: Float=1f)
 data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList())
 data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
-                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt()) {
+                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt(),val originalScale:Float?=null) {
     fun dimensions(index: Int): PageConfig = pages[index].source?.let {
         config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
     } ?: config
@@ -34,30 +34,44 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
         style.startParagraph()
         val key=doc.seed xor (index.toLong() shl 32)
         var word=0
-        val groups=matcher?.groups(page) ?: page.anchors.map { it to String(Character.toChars(page.text.codePointAt(it.offset))) }
+        var line=0
+        var previous:Anchor?=null
+        val groups=matcher?.groups(page,if(doc.renderVersion>=3) doc.originalScale else null) ?: page.anchors.map { it to String(Character.toChars(page.text.codePointAt(it.offset))) }
         val letters=groups.map { (a,value) ->
+            val last=previous
+            if(last==null || a.angle!=last.angle || (a.angle==0f && kotlin.math.abs(last.y-a.y)>.25f) ||
+                page.text.getOrNull(a.offset-1)=='\n') {
+                line=a.offset
+                word=a.offset
+            }
+            previous=a
             when (forms?.context(pageStart+a.offset)) { "sentence","start" -> word=a.offset }
-            val base=matcher?.options(page.text,a.offset,value) ?: if(value.length==1) profile.variantsFor(value[0]) else emptyList()
-            val options=forms?.variants(base,pageStart+a.offset) ?: base
+            val base=when {
+                matcher==null -> if(value.length==1) profile.variantsFor(value[0]) else emptyList()
+                doc.renderVersion>=3 -> matcher.fitting(page.text,a,value,doc.originalScale)
+                else -> matcher.options(page.text,a.offset,value)
+            }
+            val options=if(doc.renderVersion>=3) forms!!.contextual(base,pageStart+a.offset)
+                else forms?.variants(base,pageStart+a.offset) ?: base
             val glyph=when {
                 options.isEmpty() -> { missing+=value; null }
                 options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
                 else -> style.select(options,key,a.offset)
             }
-            // Keep legacy placement intact. New documents apply a reduced pose before fitting.
-            val pose=if(glyph==null) Pose() else {
+            // Earlier revisions retain their saved placement rules.
+            val pose=if(glyph==null) Pose() else if(doc.renderVersion>=3) style.rhythm(key,line,word,a.offset) else {
                 val sampled=style.pose(glyph.char,key,if(forms==null) index else word,a.offset)
                 if (forms==null) Pose(width=sampled.width,shear=sampled.shear)
-                else sampled.copy(height=1f+(sampled.height-1f)*.35f,shift=sampled.shift*.3f,
-                    degrees=0f,shear=sampled.shear*.6f,spacing=sampled.spacing*.5f)
+                else Pose(width=1f+(sampled.width-1f)*.55f,shear=sampled.shear*.35f)
             }
             Letter(value,a.x,a.y,a.advance,glyph,pose,a)
         }
         val placed=PaperPage(letters,source=page,originalPage=index)
-        if(forms==null) placed else fitRuns(placed,doc.originalScale)
+        if(forms==null) placed else fitRuns(placed,doc.originalScale,doc.renderVersion>=3)
     }
     val first=layout.pages.first()
-    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId,inkArgb=doc.inkArgb)
+    return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId,inkArgb=doc.inkArgb,
+        originalScale=if(forms==null) null else doc.originalScale.coerceIn(.45f,1f))
 }
 
 /** Points throughout. Glyph coordinates use the engine's 100-unit em. */
@@ -170,14 +184,16 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                     matcher.options(token.value,pos,label).all { (it.advanceWidth*1.07f+7f)*size/100f<=right()-left() }
                 } ?: String(Character.toChars(cp))
                 val base = matcher?.options(token.value,pos,value) ?: if (value.length==1) profile.variantsFor(value[0]) else emptyList()
-                val options=forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
+                val options=if(doc.renderVersion>=3) forms!!.contextual(base,paragraphStart+token.range.first+pos)
+                    else forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
                 val glyph = when {
                     options.isEmpty() -> null
                     options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
                     else -> style.select(options,key,token.range.first+pos)
                 }
                 if (glyph==null) missing += value
-                val pose=if (glyph==null) Pose() else style.pose(glyph.char,key,token.range.first,token.range.first+pos)
+                val pose=if (glyph==null) Pose() else if(doc.renderVersion>=3)
+                    style.rhythm(key,0,token.range.first,token.range.first+pos) else style.pose(glyph.char,key,token.range.first,token.range.first+pos)
                 val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
                     else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing)*size
                 word += Letter(value,0f,0f,advance,glyph,pose)

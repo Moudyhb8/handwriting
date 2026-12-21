@@ -17,13 +17,16 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 
 fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     val font = Paint(Paint.ANTI_ALIAS_FLAG)
-    return HandwritingEngine().layout(doc,profile) { text,size ->
+    val printable=if(doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
+        OpticalInk.prepare(profile,doc.renderVersion>=3) else profile
+    return HandwritingEngine().layout(doc,printable) { text,size ->
         font.textSize = size*1.14f
         font.measureText(text)
     }
 }
 
 class PaperPainter(private val paper: Paper, private val context: Context?=null) {
+    private val fallbackBounds=mutableMapOf<String,Rect>()
     private val cache = mutableMapOf<String,Bitmap>()
     private val ink = paper.inkArgb
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
@@ -110,17 +113,33 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             val fixed=letter.anchor
             if (fixed!=null) {
                 c.save()
-                if (letter.fitted!=null && glyph!=null) c.translate(letter.x,letter.baseline)
+                if (letter.fitted!=null) c.translate(letter.x,letter.baseline)
                 else c.translate(fixed.x,fixed.y)
                 c.rotate(fixed.angle)
                 if (glyph==null) {
-                    paint.textSize=fixed.pt
-                    val natural=paint.measureText(letter.value)
-                    if (natural>0f && fixed.advance>0f) c.scale(fixed.advance/natural,1f)
+                    val ch=letter.value.singleOrNull()
+                    if(paper.originalScale!=null && fixed.advance>0f && ch!=null && (ch in 'A'..'Z' || ch in 'a'..'z' ||
+                            ch in "äöüÄÖÜß0123456789.,:;„“”")) {
+                        val m=inkMetrics(ch)
+                        paint.textSize=100f
+                        val bounds=fallbackBounds.getOrPut(letter.value) {
+                            Rect().also { paint.getTextBounds(letter.value,0,1,it) }
+                        }
+                        val em=fixed.pt*fixed.cap*paper.originalScale/100f
+                        val height=em*m.height/bounds.height().coerceAtLeast(1)
+                        val width=min(height, letter.advance*.91f/bounds.width().coerceAtLeast(1))
+                        c.translate((letter.advance-bounds.width()*width)/2,-m.baseline*em)
+                        c.scale(width,height)
+                        c.translate(-bounds.left.toFloat(),-bounds.top.toFloat())
+                    } else {
+                        paint.textSize=fixed.pt
+                        val natural=paint.measureText(letter.value)
+                        if (natural>0f && fixed.advance>0f) c.scale(fixed.advance/natural,1f)
+                    }
                     c.drawText(letter.value,0f,0f,paint)
                 } else {
                     val height=letter.fitted ?: (fixed.pt*fixed.cap/100f)
-                    val width=height*letter.pose.width
+                    val width=height*letter.pose.width*letter.widthFit
                     // Use the source advance as the available width. Leave room for the pen.
                     val fit=if(letter.fitted!=null) width else if(fixed.advance>0f) min(width,fixed.advance/glyph.advanceWidth.coerceAtLeast(1f)) else width
                     c.skew(letter.pose.shear,0f)

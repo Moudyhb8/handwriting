@@ -6,15 +6,18 @@ data class FitNote(val x:Float,val y:Float,val length:Float,val pt:Float,val ang
                    val factor:Float,val overflow:Boolean)
 
 /** A run ends at a gap, direction change or font change. Never borrow space across columns. */
-internal fun fitRuns(page: PaperPage, requested: Float): PaperPage {
+internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false): PaperPage {
     val result=page.letters.toMutableList()
     val notes=mutableListOf<FitNote>()
     val bounds=mutableListOf<InkBox>()
+    // A missing digit still occupies space inside its number. Keep its origin as
+    // fallback and its original Unicode value, including around a decimal or colon.
+    fun eligible(l:Letter)=l.glyph!=null || (personal && l.value.singleOrNull()?.let { it in "0123456789:" }==true)
     var start=0
     while(start<result.size) {
         val first=result[start]
         val a=requireNotNull(first.anchor)
-        if(first.glyph==null) { start++; continue }
+        if(!eligible(first)) { start++; continue }
         val theta=Math.toRadians(a.angle.toDouble())
         val dx=cos(theta).toFloat()
         val dy=sin(theta).toFloat()
@@ -25,62 +28,95 @@ internal fun fitRuns(page: PaperPage, requested: Float): PaperPage {
             val b=requireNotNull(l.anchor)
             val prev=result[end-1]
             val gap=along(l)-along(prev)-prev.advance
-            if (l.glyph==null || abs(a.pt-b.pt)>.02f || abs(a.angle-b.angle)>.05f ||
-                abs((l.baseline-a.y)*dx-(l.x-a.x)*dy)>.25f || gap !in -a.pt*.2f..a.pt*.5f ||
+            if (!eligible(l) || abs(a.pt-b.pt)>.02f || abs(a.angle-b.angle)>.05f ||
+                abs((l.baseline-a.y)*dx-(l.x-a.x)*dy)>.25f || abs(a.cap-b.cap)>.01f || gap !in -a.pt*.2f..a.pt*.18f ||
                 b.offset!=prev.anchor!!.offset+prev.value.length) break
             end++
         }
         val run=result.subList(start,end).toList()
         val width=along(run.last())+run.last().advance
-        val scale=requested.coerceIn(.45f,1f)
-        // Each bounding interval includes tip thickness, skew and both side bearings.
-        val before=FloatArray(run.size)
-        val edgeUnits=FloatArray(run.size)
-        val ink=FloatArray(run.size)
-        val space=FloatArray(run.size)
-        val origins=FloatArray(run.size)
+        // Keep the word's start and available end. The printed font's internal advances
+        // are not side bearings for handwriting. Large gaps and new columns start new runs.
+        val count=run.size
+        val em=a.cap*a.pt/100f*requested.coerceIn(.45f,1f)
+        val ink=FloatArray(count)
+        val edge=FloatArray(count)
         for ((i,l) in run.withIndex()) {
-            val glyph=requireNotNull(l.glyph)
-            val h=l.anchor!!.cap*a.pt/100f*scale
-            val pen=if(glyph.maskPng==null) 3f else 0f
-            val skew=abs(l.pose.shear)*max(abs(glyph.baseline),abs(glyph.height-glyph.baseline))*l.pose.height
-            val edge=pen+skew
-            edgeUnits[i]=edge
-            before[i]=max(0f,glyph.leftBearing-edge)*h
-            ink[i]=(glyph.width*l.pose.width+2f*edge)*h
-            space[i]=max(0f,(glyph.rightBearing-edge)*h+l.pose.spacing*a.pt)
-            origins[i]=along(l)
+            val g=l.glyph
+            if(g==null) {
+                ink[i]=em*when(l.value) { ":" -> 20f; "1" -> 38f; else -> 62f }
+                continue
+            }
+            val extent=max(abs(g.baseline),abs(g.height-g.baseline))
+            val pen=if(g.maskPng==null) 3.3f else 0f
+            edge[i]=(pen+abs(l.pose.shear)*(extent+pen)*l.pose.height)*em
+            ink[i]=g.width*l.pose.width*em
         }
         val solid=ink.sum()
-        val gaps=space.sum()+before.sum()
-        val spacing=if(gaps>0f) ((width-solid)/gaps).coerceIn(.2f,1f) else 1f
-        val need=solid+gaps*spacing
-        val factor=if(need>0f) (width/need).coerceIn(.94f,1f) else 1f
-        val overflow=need*factor>width+.01f
-        var remaining=need*factor
-        var cursor=0f
+        val edges=edge.sum()*2f
+        val gaps=max(0,count-1)
+        val minimum=em*4f
+        // Measure the nearest facing strokes at equal heights above the baseline.
+        // Punctuation stays close to the preceding word, with a nonzero safety margin.
+        val desired=FloatArray(gaps) { i ->
+            val left=run[i]
+            val right=run[i+1]
+            val r=left.glyph?.rightContour.orEmpty()
+            val l=right.glyph?.leftContour.orEmpty()
+            val inset=if(r.isEmpty() || l.isEmpty()) 0f else r.indices.minOf { r[it]+l[it] }
+            val space=when {
+                !personal -> 8.5f
+                right.value.first() in ".,:;!?”“" || left.value.last() in "„:" -> 5.5f
+                else -> 10.5f-inset.coerceAtMost(6f)*.7f+left.pose.spacing*100f
+            }
+            space.coerceIn(4f,13f)*em
+        }
+        val ideal=desired.sum()
+        val maximum=em*13f
+        // For a tight word spend bearings first, then a bounded horizontal correction.
+        // Never let one wide sample change the lowercase height of a whole word.
+        val stretch=if(solid>0f) ((width-edges-minimum*gaps)/solid).coerceIn(.80f,1f) else 1f
+        val required=edges+solid*stretch+minimum*gaps
+        val overflow=required>width+.01f
+        val spare=width-edges
+        val grow=if(count>1 && solid>0f && stretch==1f)
+            ((spare-ideal)/solid).coerceIn(1f,if(personal) 1.055f else 1.10f) else stretch
+        val gap=if(gaps>0) ((spare-solid*grow)/gaps).coerceIn(minimum,maximum) else 0f
+        val spaces=if(!personal) FloatArray(gaps) { gap } else {
+            // Distribute spare space by interpolation, without violating either bound.
+            val target=gap*gaps
+            val limit=if(target<ideal) minimum else maximum
+            val delta=limit*gaps-ideal
+            val mix=if(abs(delta)<.0001f) 0f else ((target-ideal)/delta).coerceIn(0f,1f)
+            FloatArray(gaps) { desired[it]+(limit-desired[it])*mix }
+        }
+        val occupied=solid*grow+edges+spaces.sum()
+        // Small symmetric insets, even for an isolated narrow character in a wide cell.
+        var cursor=((width-occupied)*.5f).coerceIn(0f,em*6f)
         var adjusted=false
         for ((i,l) in run.withIndex()) {
-            val g=l.glyph!!
-            val em=l.anchor!!.cap*a.pt/100f*scale*factor
-            val span=(ink[i]+(before[i]+space[i])*spacing)*factor
-            val slot=origins[i].coerceIn(cursor,max(cursor,width-remaining))
-            val shift=slot-origins[i]
-            if(abs(shift)>.02f) adjusted=true
-            val side=max(edgeUnits[i]*em,g.leftBearing*em-before[i]*factor*(1f-spacing))
-            val x=a.x+dx*(slot+side)-dy*l.pose.shift*a.pt
-            val y=a.y+dy*(slot+side)+dx*l.pose.shift*a.pt
-            result[start+i]=l.copy(x=x,baseline=y,fitted=em)
-            val pen=if(g.maskPng==null) 3f else 0f
+            val g=l.glyph
+            val side=edge[i]
+            val span=ink[i]*grow+2f*edge[i]
+            val origin=cursor+side
+            if(abs(origin-along(l))>.02f) adjusted=true
+            val shift=if(personal) l.pose.shift*em*100f else 0f
+            val x=a.x+dx*origin-dy*shift
+            val y=a.y+dy*origin+dx*shift
+            result[start+i]=l.copy(x=x,baseline=y,fitted=em,
+                widthFit=grow,advance=if(g==null) span else l.advance)
+            val pen=if(g!=null && g.maskPng==null) 3.3f else 0f
             val base=dx*y-dy*x
-            val left=dx*x+dy*y-edgeUnits[i]*em
-            bounds+=InkBox(left,left+ink[i]*factor,base-(g.baseline+pen)*em*l.pose.height,
-                base+(g.height-g.baseline+pen)*em*l.pose.height,a.angle.roundToInt(),start+i)
-            remaining-=span
-            cursor=slot+span
+            val left=dx*x+dy*y-side
+            val vertical=em*l.pose.height
+            val top=g?.baseline ?: if(l.value==":") 68f else 100f
+            val height=g?.height ?: if(l.value==":") 64f else 100f
+            bounds+=InkBox(left,left+span,base-(top+pen)*vertical,
+                base+(height-top+pen)*vertical,a.angle.roundToInt(),start+i)
+            cursor+=span+spaces.getOrElse(i) { 0f }
         }
-        if(adjusted || spacing<.999f || factor<.999f || overflow)
-            notes+=FitNote(a.x,a.y,width,a.pt,a.angle,factor,overflow)
+        if(adjusted || grow!=1f || overflow)
+            notes+=FitNote(a.x,a.y,width,a.pt,a.angle,grow,overflow)
         start=end
     }
     checkOverlaps(bounds,result,notes)

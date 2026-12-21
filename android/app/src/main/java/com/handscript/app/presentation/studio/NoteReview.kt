@@ -54,7 +54,8 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
         word.length!=1 || tile.plausibleLetter()
     }
     val pieces=remember(samples,words) {
-        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label) }.filter { it.second.plausibleLetter() } else emptyList()
+        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label).mapIndexed { i,(letter,cut) ->
+            Triple(letter,cut,label to i) } }.filter { it.second.plausibleLetter() } else emptyList()
     }
     val links=remember(samples,words) {
         if(ready) words.zip(samples).flatMap { (label,tile) -> tile.connections(label) } else emptyList()
@@ -99,8 +100,8 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                 }
                 OutlinedTextField(text,{text=it.take(250)},Modifier.fillMaxWidth(),
                     label={ Text(tr("Was steht im Ausschnitt?","Text in selection")) },
-                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Satzzeichen ausschneiden.",
-                        "Separate words with spaces. Crop out punctuation."))})
+                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Ziffern und Satzzeichen einzeln auswählen.",
+                        "Separate words with spaces. Select digits and punctuation individually."))})
             }
         }
         if(!ready && text.isNotBlank()) Detail(tr("Aufteilung unklar. Wähle ein Wort mit dem Regler aus. Bis zu 24 lateinische Buchstaben je Wort.",
@@ -140,7 +141,8 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
             val before=p.words.values.sumOf { it.size }+p.joins.values.sumOf { it.size }+p.glyphs.values.sumOf { it.size }
             for((label,tile) in words.zip(samples)) next=next.learn(label,tile.sample(label),connection)
             if(learnConnections) for((label,tile) in links) next=next.learn(label,tile.sample(label),true)
-            if(learnLetters) for((label,tile) in pieces) next=next.learn(label,tile.sample(label))
+            if(learnLetters) for((label,tile,context) in pieces)
+                next=next.learn(label,tile.sample(label).inWord(context.first,context.second))
             if(next==p) vm.notice.value=tr("Schon vorhanden oder kein Platz für weitere Varianten.",
                 "Already saved or no room for more variants.")
             else vm.saveProfile(next) {

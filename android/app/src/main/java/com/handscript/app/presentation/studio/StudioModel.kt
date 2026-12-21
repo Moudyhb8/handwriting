@@ -258,7 +258,7 @@ class StudioModel @Inject constructor(
         val start=first.anchors.maxByOrNull { it.pt }?.offset ?: 0
         val title=first.text.substring(start).substringBefore('\n').take(65).trim()
         return DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
-            renderVersion=2,pageKinds=kinds,pageCount=kinds.size,
+            renderVersion=3,pageKinds=kinds,pageCount=kinds.size,
             seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
     }
 

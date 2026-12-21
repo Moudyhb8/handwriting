@@ -29,6 +29,10 @@ data class Glyph(
     val isFallback: Boolean = false,
     val createdAtEpochMs: Long = System.currentTimeMillis(),
     val inkGrid: String = "",
+    val previousLetter: String = "",
+    val nextLetter: String = "",
+    @kotlinx.serialization.Transient val leftContour: List<Float> = emptyList(),
+    @kotlinx.serialization.Transient val rightContour: List<Float> = emptyList(),
 ) {
     val char: Char get() = unicode.toChar()
 

@@ -32,7 +32,16 @@ internal class SequenceMatcher(private val p:HandwritingProfile) {
         return p.joins[value].orEmpty()
     }
 
-    fun groups(page:TextPage):List<Pair<Anchor,String>> = buildList {
+    fun fitting(text:String,anchor:Anchor,value:String,scale:Float):List<Glyph> {
+        val choices=options(text,anchor.offset,value)
+        if(value.length==1) return choices
+        // Discard just the oversized alternatives, even if the longest form also
+        // has a specimen wide enough to cross the next word boundary.
+        val unit=anchor.pt*anchor.cap*scale/100f
+        return choices.filter { (it.width*.83f+8f)*unit<=anchor.advance }
+    }
+
+    fun groups(page:TextPage,scale:Float?=null):List<Pair<Anchor,String>> = buildList {
         val anchors=page.anchors
         var i=0
         while(i<anchors.size) {
@@ -42,13 +51,20 @@ internal class SequenceMatcher(private val p:HandwritingProfile) {
             val dy=sin(t).toFloat()
             fun along(a:Anchor)=(a.x-first.x)*dx+(a.y-first.y)*dy
             val joined=match(page.text,first.offset) { n ->
-                i+n<=anchors.size && (1 until n).all { k ->
+                if(i+n>anchors.size) return@match false
+                if(scale!=null) {
+                    val last=anchors[i+n-1]
+                    val available=along(last)+last.advance
+                    val value=page.text.substring(first.offset,first.offset+n)
+                    if(fitting(page.text,first.copy(advance=available),value,scale).isEmpty()) return@match false
+                }
+                (1 until n).all { k ->
                     val a=anchors[i+k]
                     val prev=anchors[i+k-1]
                     a.offset==first.offset+k && abs(first.angle-a.angle)<.05f &&
                         abs(first.pt-a.pt)<.02f && abs(first.cap-a.cap)<.01f &&
                         abs((a.y-first.y)*dx-(a.x-first.x)*dy)<.25f &&
-                        along(a)-along(prev)-prev.advance in -first.pt*.2f..first.pt*.35f
+                        along(a)-along(prev)-prev.advance in -first.pt*.2f..first.pt*.18f
                 }
             }
             if(joined==null) {

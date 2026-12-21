@@ -5,7 +5,7 @@ import kotlin.math.min
 const val MAX_FORM_LENGTH=24
 const val MAX_FORMS=300
 
-fun validLabel(text:String) = text.length in 1..MAX_FORM_LENGTH &&
+fun validLabel(text:String) = (text.length==1 && text[0] in "0123456789:.,?!„“”") || text.length in 1..MAX_FORM_LENGTH &&
     text.all { it.isLetter() && it in 'A'..'ɏ' }
 
 fun HandwritingProfile.learn(text:String, sample:Glyph, part:Boolean=false, replace:Boolean=false):HandwritingProfile {
@@ -22,11 +22,20 @@ fun HandwritingProfile.learn(text:String, sample:Glyph, part:Boolean=false, repl
     return if(part) copy(joins=updated) else copy(words=updated)
 }
 
+/** Only attach neighbours from a confirmed, manually checked transcription. */
+fun Glyph.inWord(word:String,index:Int):Glyph {
+    require(word[index]==char)
+    if(word.length==1) return this
+    return copy(wordForm=when(index) { 0 -> "start"; word.lastIndex -> "end"; else -> "middle" },
+        previousLetter=word.getOrNull(index-1)?.toString().orEmpty(),
+        nextLetter=word.getOrNull(index+1)?.toString().orEmpty())
+}
+
 fun sampleDimensions(text:String,w:Float,h:Float):Pair<Float,Float> {
     require(w>0f && h>0f)
     val below=text.any { it in "gjpqy" }
     val above=text.any { it.isUpperCase() || it in "bdfhijkltäöüß" }
-    val baseline=if(above) 100f else 70f
+    val baseline=if(above) 100f else 74f
     val scale=min((baseline+if(below) 30f else 0f)/h, (text.length*90f+32f)/w)
     return scale to baseline*scale*h/(baseline+if(below) 30f else 0f)
 }
