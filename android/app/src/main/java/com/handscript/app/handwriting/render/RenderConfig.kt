@@ -59,5 +59,8 @@ data class PageConfig(
 
 @Serializable
 enum class PageBackground {
-    BLANK, LINED, SQUARED, DOTTED
+    BLANK, LINED, SQUARED, DOTTED;
+
+    val stepPt get()=(if(this==LINED) 7f else 5f)*72f/25.4f
+    fun firstRule(height:Float)=height/2 % stepPt
 }

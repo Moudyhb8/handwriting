@@ -21,6 +21,92 @@ class NightWritingTest {
             naturalness=.8f,renderVersion=2)
     }
 
+    @Test fun independentBackgroundKeepsOriginalFormat() {
+        val d=fixed("ssss",10f).copy(renderVersion=4,pageBackground="LINED",followRuling=false)
+        val original=engine.layout(d,multi)
+        assertEquals("BLANK",original.originalBackground.name)
+        for(bg in PageBackground.entries) {
+            val saved=DocumentContent.fromJson(d.copy(originalBackground=bg.name).toJson())
+            val current=engine.layout(saved,multi)
+            assertEquals(bg,current.originalBackground)
+            assertEquals(original.pages,current.pages)
+            assertEquals("LINED",engine.layout(saved.copy(newPaper=true),multi).config.background.name)
+        }
+    }
+
+    @Test fun secondLineUsesNextClearRule() {
+        val anchors=listOf(40f,40f,60f,60f,80f,80f).mapIndexed { i,y ->
+            Anchor(i,40f+10*(i%2),y,12f,10f,0f,.72f)
+        }
+        val text=TextPage(300f,310f,"ssssss",anchors)
+        val d=DocumentContent(body=text.text,renderVersion=4,naturalness=1f,originalBackground="SQUARED",
+            originalLayout=Base64.getEncoder().encodeToString(TextLayout(listOf(text)).pack()))
+        val p=engine.layout(d,multi).pages.single()
+        val grid=PageBackground.SQUARED
+        assertTrue(p.fitNotes.isEmpty())
+        assertEquals(3,p.letters.map { it.baseline }.distinct().size)
+        for(pair in p.letters.chunked(2)) {
+            assertEquals(pair[0].baseline,pair[1].baseline,0f)
+            val line=(pair.first().baseline-grid.firstRule(text.height))/grid.stepPt
+            assertEquals(kotlin.math.round(line),line,.0001f)
+        }
+        val original=engine.layout(d.copy(followRuling=false),multi).pages.single()
+        assertTrue(p.letters.first().fitted!!>original.letters.first().fitted!!*1.35f)
+        assertEquals(p,engine.layout(DocumentContent.fromJson(d.toJson()),multi).pages.single())
+    }
+
+    @Test fun switchesAndRestart() {
+        val d=fixed("s".repeat(12),10f).copy(renderVersion=4)
+        val options=d.writing
+        for(vary in listOf(false,true)) for(tilt in listOf(false,true))
+            for(gap in listOf(0,4)) for(flow in listOf(false,true)) for(move in listOf(false,true)) {
+                val o=options.copy(vary=vary,tracking=gap,inkflow=flow,movement=move).withTilt(tilt)
+                val doc=d.copy(writing=o)
+                val paper=engine.layout(doc,multi)
+                val ls=paper.pages.single().letters
+                assertEquals(paper,engine.layout(DocumentContent.fromJson(doc.toJson()),multi))
+                assertEquals(flow,paper.inkflow)
+                assertEquals(vary && gap==0 && !tilt,ls.map { it.glyph!!.variantId }.distinct().size>1)
+                assertEquals(move && !tilt,ls.any { it.pose.shift!=0f })
+                if(tilt) assertTrue(ls.all { kotlin.math.abs(it.pose.shear)<=.063f })
+                assertEquals(vary,o.withTilt(false).copy(tracking=0).rotating)
+            }
+        val normal=engine.layout(d,multi).pages.single().letters
+        assertTrue(normal.zipWithNext().all { (a,b) -> a.x+a.advance<b.x })
+    }
+
+    @Test fun wrapOnlyInsideCellAndRetainGrid() {
+        val text="ssss ssss\ns"
+        val grid=Grid(listOf(10f,70f,130f),listOf(10f,34f,58f))
+        val anchors=text.indices.filter { !text[it].isWhitespace() }.map {
+            Anchor(it,if(it==10) 80f else 16f+it*5f,if(it==10) 50f else 26f,16f,5f,0f,.7f)
+        }
+        val source=TextPage(160f,150f,text,anchors,listOf(grid))
+        val packed=TextLayout(listOf(source)).pack()
+        assertEquals(source,TextLayout.unpack(packed).pages.single())
+        val d=DocumentContent(body=text,renderVersion=4,originalLayout=Base64.getEncoder().encodeToString(packed))
+        val page=engine.layout(d,single).pages.single()
+        assertTrue(page.fitNotes.toString(),page.fitNotes.none { it.overflow })
+        val layout=page.source!!.grids.single()
+        assertTrue(layout.ys[1]>34)
+        assertTrue(page.letters.take(8).all { it.x+it.advance<70 && it.baseline<layout.ys[1] })
+        assertTrue(page.letters.last().baseline>layout.ys[1])
+        assertEquals(2,page.letters.take(8).map { it.baseline }.distinct().size)
+    }
+
+    @Test fun profileLimits() {
+        val sample="""{"format":"handwriting/1","name":"local","slant":0,"gap":7,"space":40,"pen":9,
+            "forms":[{"label":"s","sample":1,"estimated":false,"word":"sun","index":0,
+            "baseline":61,"strokes":[[0,0,1,44,55,1]]}]}"""
+        fun decode(s:String)=TraceProfile.read(s.byteInputStream())
+        val p=decode(sample)
+        assertNotEquals(p.id,decode(sample).id)
+        assertEquals("u",p.variantsFor('s').single().nextLetter)
+        for(bad in listOf(sample.replace("44,55","44,99999"),sample.replace("sun","six".reversed()),
+            sample.replace("handwriting/1","handwriting/9")," ".repeat(1048577)))
+            assertTrue(runCatching { decode(bad) }.isFailure)
+    }
+
     @Test fun v3RhythmAndAnchors() {
         val d=fixed("s".repeat(22),9f).copy(renderVersion=3)
         fun page(doc:DocumentContent)=engine.layout(doc,multi).pages.single()

@@ -1,3 +1,33 @@
+# HANDWRITING · Größere Handschrift auf den Linien · 23.12.2026
+
+[Android-Export](test_files/test_5_ki_kariert_gross.pdf) · [Ansicht](test_files/KI5/Kariert-gross.png) · [Positionen](test_files/KI5/Kariert-gross.tsv)
+
+Auf kariertem und liniertem Papier nutzt der aktuelle Neusatz im Originalformat standardmäßig „Größer auf den Linien schreiben“. Bei 12 pt wird die Schrift um 42 % vergrößert, bei großen Überschriften weniger. Die Grundlinie folgt dem gleichen Raster wie das Papier. Unterlängen bleiben erhalten. Die Bewegung in der Höhe entfällt. Der Schalter im Stilmenü stellt auf Wunsch die ursprünglichen Größen und Positionen wieder her.
+
+Debug-Build, 176 JVM-Tests und PersonalExportTest im Emulator API 37 erfolgreich. Dieselbe Profilvorlage Notizen.json, Revision 1, Seed 35. Alle 480 sichtbaren Zeichen gegen die Eingabe geprüft. Alle 14 Grundlinien liegen innerhalb von 0,001 pt auf dem 5-mm-Raster. Die zweite Textzeile beginnt auf der Linie bei 208,346 pt. Tabellenrahmen und Uhrzeiten blieben erhalten.
+
+# HANDWRITING · Papier im Originalformat · 23.12.2026
+
+[Karierte Ausgabe 5](test_files/test_5_ki_kariert.pdf) · [Android-Vorschau](test_files/KI5/Kariert-Android.png) · [Papierauswahl](test_files/KI5/Papierauswahl.png)
+
+Unter „Stil ändern“ lässt sich im Originalformat das Papier pro Dokument auswählen. Original, liniert, kariert und gepunktet sind unabhängig vom Neuumbruch gespeichert. Bestehende Dokumente behalten standardmäßig den Originalhintergrund. Das Muster liegt unter den ursprünglichen Grafiken und der Handschrift. Deckende PDF-Flächen können es verdecken.
+
+Debug-Build, 175 JVM-Tests und PersonalExportTest mit den Argumenten personal=yes, trace=yes, squared=yes erfolgreich. Auf Medium Phone API 37 alle vier Optionen durchgeschaltet und die gespeicherte Auswahl nach Neustart geprüft. Ausgabe mit Notizen.json, Revision 1, Seed 35. In MuPDF 42 senkrechte und 59 waagerechte Linien mit 5 mm Abstand gemessen. Alle 789 bisherigen Zeichen- und Grafikpfade unverändert.
+
+# HANDWRITING · Importiertes Schriftprofil und Android-Neusatz · 22.12.2026
+
+[Ausgabe 5](test_files/test_5_ki_ausgabe.pdf) · [Vorher und nachher](test_files/KI5/Vergleich.pdf) · [Scan und Zeichen](test_files/KI5/Formen.png) · [Importprofil](test_files/KI5/Notizen.json) · [Schalter](test_files/KI5/Schalter.pdf) · [Zweiter Export](test_files/KI5/Zweite-Ausgabe.pdf) · [Prüfbericht](test_files/KI5/Bericht.md)
+
+**Quelle und Umfang.** `HANDWRITING_Testtext.pdf` war nicht auffindbar. Wie bei Ausgabe 3 diente die unveränderte `test_files/test_1_suppose.pdf` als Quelle. SHA-256 `949d5578eb64a8750401227200a0d0178f6c4f514dd012a7c5079940cbf5415e`. Das Profil wurde in Codex aus `test_1_schrift.pdf` und den geprüften Stiftmitten aus KI4 erstellt. Keine externe API, kein Hochladen. Die automatische KI-Profilerstellung aus freien Notizen auf dem Gerät bleibt offen. Der Scan belegt weder Stiftfolge noch Druck. Die Zuordnung zum Nutzer und die subjektive Ähnlichkeit sind nicht bestätigt.
+
+**App.** Unter „Handschrift einrichten“ öffnet „Schriftprofil importieren“ den Android-Dateidialog. `TraceProfile` prüft die begrenzten Vektordaten und legt eine neue lokale ID an. Der vorhandene Profilspeicher verwaltet Revision und Auswahl. Sichtbare Unterschiede von Deckkraft und Breite in V3 entstanden durch uneinheitliche Scanmasken und den Wechsel zur ergänzten Form des W. Vektoren nutzen nun durchgehend deckende Tinte mit einer variablen Kontur. Bei Masken ändert Inkflow lokal die Kanten. Die Vorschau unterscheidet Proben, Annäherungen und freizugebenden Systemersatz.
+
+**Layout.** Neue Importe verwenden Render-Version 4. `GridReader` erkennt vollständige, nicht gedrehte Tabellenraster mit auswählbarem Text. `PageLayers` entfernt nur sicher zugeordnete Linien aus der Hintergrundkopie. `TextLayout` speichert die Grenzen und liest weiter Version 1. `Typeset` ordnet Zeichen in Zeilen und Zellen an, reduziert zunächst die Wortabstände und kann Zellinhalt umbrechen sowie Zeilenhöhe ergänzen. Unlösbare Überläufe sperren den Export. `PaperPainter` zeichnet für Vorschau und PDF dieselben Konturen und Rahmen. Bilder und unsichere Bereiche bleiben erhalten, reine Bildseiten werden nicht automatisch neu beschriftet.
+
+**Abnahme.** Medium Phone, API 37, Flugmodus, Profil `b46542ab-9730-438a-83df-c62e47dfa165`, Revision 1, Seed 35. Profil über den Systemdialog eingelesen, vor dem ersten und zweiten Export Prozess beendet und wieder geladen. Die importierte JSON ist nicht Teil der APK. Im Nachttext 442 von 480 Zeichen aus nachgezeichneten Proben, 38 ergänzt, kein Systemersatz. 19:30, 20:00 und 20:15 stimmen in den drei Zellen, die 9 ist geschätzt. Im zweiten Dokument 136 von 147 aus Proben, 11 ergänzt. Alle 20 Zellen beider Dokumente verglichen. Acht beziehungsweise neun neue Vektorlinien und keine sichtbaren alten Rahmen. PDF in MuPDF und im Android-Viewer der Docs-App kontrolliert. Beim erneuten Speichern über die Oberfläche identische Rasterung bei dreifacher Auflösung.
+
+**Tests.** Offline-Build mit `:app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest`. 174 JVM-Tests erfolgreich, darunter 32 Kombinationen der Schriftoptionen, Profilgrenzen, Neuöffnung und Umbruch mit Zeilenwachstum. Die Prüfung deckte eine trotz Pause aktive Zufallsauswahl sowie beim JSON-Rundlauf wechselnde Zeitstempel auf. Beide Ursachen behoben. AndroidJUnitRunner meldete `OK (32 tests)`, darunter der im Standardlauf bedingte PersonalExportTest. Diesen mit privaten Eingaben für beide Exporte gesondert ausgeführt. Im Stilmenü Neigung, Bewegung und automatische Wiederaufnahme geprüft. Das verbundene Galaxy A51 blieb unverändert.
+
 # HANDWRITING · Persönliche Schriftformen · 21.12.2026
 
 [Version 3 als PDF](test_files/test_3_ausgabe.pdf) · [Vergleich mit identischen Ausschnitten](test_files/V3/Vergleich.pdf) · [Vorschau](test_files/V3/Vorschau.png) · [Android-PDF-Viewer](test_files/V3/Android-Viewer.png) · [Neuer Absatz](test_files/V3/Absatz.pdf)

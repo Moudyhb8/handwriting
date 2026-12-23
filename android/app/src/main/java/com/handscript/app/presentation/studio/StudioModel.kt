@@ -258,7 +258,7 @@ class StudioModel @Inject constructor(
         val start=first.anchors.maxByOrNull { it.pt }?.offset ?: 0
         val title=first.text.substring(start).substringBefore('\n').take(65).trim()
         return DocumentContent(body=layout.body,title=title,originalLayout=packed,layerId=id,
-            renderVersion=3,pageKinds=kinds,pageCount=kinds.size,
+            renderVersion=4,pageKinds=kinds,pageCount=kinds.size,
             seed=UUID.randomUUID().leastSignificantBits,naturalness=.8f)
     }
 
@@ -278,6 +278,23 @@ class StudioModel @Inject constructor(
     private suspend fun completeProfile(p:HandwritingProfile,save:Boolean=false):HandwritingProfile {
         val enriched=withContext(Dispatchers.Default) { LetterDrafts.complete(app,p) }
         return if(save || enriched!=p) store.save(enriched) else p
+    }
+
+    fun importProfile(uri:Uri,done:()->Unit) = task(tr("Schriftprofil","Writing profile")) {
+        val p=try {
+            withContext(Dispatchers.IO) {
+                require(uri.scheme=="content")
+                requireNotNull(app.contentResolver.openInputStream(uri)).use(TraceProfile::read)
+            }
+        } catch(e:CancellationException) { throw e }
+        catch(_:Exception) {
+            notice.value=tr("Ungültiges Profil. Wähle eine Handwriting-JSON-Datei bis 1 MB.",
+                "Invalid profile. Choose a Handwriting JSON file up to 1 MB.")
+            return@task
+        }
+        val updated=completeProfile(p,true)
+        store.setActiveAsync(updated.id)
+        done()
     }
 
     fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(tr("Speichern","Saving")) {

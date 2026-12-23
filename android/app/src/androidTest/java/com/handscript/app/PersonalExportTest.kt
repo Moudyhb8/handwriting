@@ -79,7 +79,13 @@ class PersonalExportTest {
         val start=tr("Getippte PDF wählen","Choose typed PDF")
         ui.waitUntil(20000) { listOf(skip,start,tr("Handschrift einrichten","Set up handwriting")).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
         if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
-        if(args.getString("reuse")!="yes") {
+        val trace=args.getString("trace")=="yes"
+        if(trace && args.getString("reuse")!="yes") {
+            val stream=uri(file("profile.json"))
+            ui.runOnUiThread { vm.importProfile(stream) {} }
+            ui.waitUntil(30000) { vm.busy.value==null }
+            assertTrue(vm.notice.value,vm.store.activeProfile()?.glyphs?.values?.flatten()?.any { it.traced }==true)
+        } else if(args.getString("reuse")!="yes") {
             val p=runBlocking { confirmed() }
             ui.runOnUiThread { vm.saveProfile(p) {} }
             ui.waitUntil(30000) { vm.busy.value==null }
@@ -101,10 +107,36 @@ class PersonalExportTest {
             })
         }
         ui.waitUntil(30000) { vm.draft.value!=null && vm.busy.value==null }
-        val version=if(args.getString("control")=="yes") 2 else 3
-        assertEquals(3,vm.draft.value!!.doc.renderVersion)
+        val version=if(args.getString("control")=="yes") 2 else if(trace) 4 else 3
+        assertEquals(4,vm.draft.value!!.doc.renderVersion)
         ui.runOnUiThread { vm.change(vm.draft.value!!.doc.copy(seed=35L,renderVersion=version)) }
         resolver.delete(source,null,null)
+        val squared=args.getString("squared")=="yes"
+        if(squared) {
+            val initial=vm.draft.value!!
+            ui.waitUntil(30000) { vm.preview.value?.first==vm.layoutKey(initial) }
+            val placement=vm.preview.value!!.second.pages
+            ui.onNodeWithText(tr("Stil ändern","Change style")).performClick()
+            for((label,value) in listOf(tr("Liniert","Lined") to "LINED",tr("Punkte","Dots") to "DOTTED",
+                "Original" to "BLANK",tr("Kariert","Grid") to "SQUARED")) {
+                ui.onNodeWithText(label).performScrollTo().performClick()
+                ui.waitUntil(20000) { vm.preview.value?.second?.originalBackground?.name==value }
+                val updated=vm.preview.value!!.second
+                if(value=="BLANK" || value=="DOTTED") assertEquals(placement,updated.pages)
+                else {
+                    val pattern=updated.originalBackground
+                    val part=updated.pages.single()
+                    val first=pattern.firstRule(requireNotNull(part.source).height)
+                    assertTrue(part.letters.all { l ->
+                        val index=(l.baseline-first)/pattern.stepPt
+                        kotlin.math.abs(index-kotlin.math.round(index))<.001f
+                    })
+                    assertTrue(part.letters.first().fitted!!>placement.single().letters.first().fitted!!)
+                }
+                assertFalse(vm.draft.value!!.doc.newPaper)
+            }
+            ui.onNodeWithText(tr("Fertig","Done")).performClick()
+        }
         val draft=vm.draft.value!!
         assertEquals(version,draft.doc.renderVersion)
         assertFalse(draft.doc.newPaper)
@@ -126,6 +158,23 @@ class PersonalExportTest {
         }
         file("$mode.txt").writeText(listOf(draft.profile.id,draft.profile.revision,draft.doc.seed,
             paper.missing,errors,draft.doc.body).joinToString("\n"))
+        if(trace) {
+            assertTrue(paper.missing.toString(),paper.missing.isEmpty())
+            val grid=requireNotNull(page.source).grids.single()
+            file("$mode-grid.txt").writeText(grid.toString())
+            assertEquals(if(mode=="main") 3 else 4,grid.xs.size)
+            assertEquals(5,grid.ys.size)
+            if(mode=="main") {
+                val times=Regex("""\d\d:\d\d""").findAll(draft.doc.body).toList()
+                assertEquals(listOf("19:30","20:00","20:15"),times.map { it.value })
+                for((row,time) in times.withIndex()) {
+                    val cell=page.letters.filter { it.anchor!!.offset in time.range }
+                    assertEquals(time.value,cell.joinToString("") { it.value })
+                    assertTrue(cell.all { it.glyph?.traced==true && it.x>grid.xs[0] &&
+                        it.x+it.advance<grid.xs[1] && it.baseline in grid.ys[row+1]..grid.ys[row+2] })
+                }
+            }
+        }
         assertTrue(errors.toString(),errors.isEmpty())
         assertEquals(draft.doc.body.filterNot { it.isWhitespace() },page.letters.joinToString("") { it.value })
         val repeat=preparePaper(draft.doc,draft.profile)
@@ -154,6 +203,33 @@ class PersonalExportTest {
             ui.runOnUiThread { vm.finishSave(uri(result)) }
             ui.waitUntil(20000) { vm.busy.value==null }
             assertTrue(result.length()>0)
+            if(trace) {
+                val fd=android.os.ParcelFileDescriptor.open(result,android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+                PdfRenderer(fd).use { r -> r.openPage(0).use { pg ->
+                    val bm=Bitmap.createBitmap(pg.width*2,pg.height*2,Bitmap.Config.ARGB_8888)
+                    bm.eraseColor(Color.WHITE)
+                    pg.render(bm,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                    file("$mode-viewer.png").outputStream().use { bm.compress(Bitmap.CompressFormat.PNG,100,it) }
+                    bm.recycle()
+                } }
+                if(mode=="main" && !squared) {
+                    val w=draft.doc.writing.copy(vary=false,movement=false,inkflow=false)
+                    val styles=mapOf("plain" to w,"vary" to w.copy(vary=true),
+                        "ink" to w.copy(inkflow=true),"tilt" to w.copy(vary=true).withTilt(true),
+                        "space" to w.copy(vary=true,tracking=4))
+                    for((name,opt) in styles) {
+                        val adjusted=preparePaper(draft.doc.copy(writing=opt),draft.profile)
+                        val part=adjusted.pages.single()
+                        assertTrue("$name "+part.fitNotes,part.fitNotes.none { it.overflow })
+                        if(name=="space" || name=="tilt")
+                            assertEquals(1,part.letters.filter { it.value=="s" }.map { it.glyph?.variantId }.distinct().size)
+                        if(name=="tilt") assertTrue(part.letters.all { it.pose.shift==0f })
+                        val output=runBlocking { PaperPainter(adjusted,ctx).export(dir) { _,_-> } }
+                        output.copyTo(file("$name.pdf"),true)
+                        output.delete()
+                    }
+                }
+            }
         }
     }
 }

@@ -35,7 +35,7 @@ fun progressLabel(c:Coverage,requiresText:Boolean=false):String = when {
 
 @Composable
 fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,
-             nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit) {
+             nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit,profileFile:()->Unit) {
     val needsText by vm.needsText.collectAsState()
     val c=remember(p) { p?.coverage() }
     var choose by rememberSaveable(p?.id,p?.revision,expanded) { mutableStateOf(expanded || p==null) }
@@ -95,6 +95,10 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 Option(Icons.Outlined.HistoryEdu,tr("Eigene Notizen importieren","Import my notes"),
                     tr("Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.",
                         "Review up to six PDF pages of handwritten notes line by line."),onClick=notes)
+                Rule()
+                Option(Icons.Outlined.FileOpen,tr("Schriftprofil importieren","Import writing profile"),
+                    tr("Gespeicherte Formen aus einer JSON-Datei als neue Schrift verwenden.",
+                        "Use saved shapes from a JSON file as a new profile."),onClick=profileFile)
             }
         } else Action(tr("Schriftprobe ergänzen","Add handwriting sample"),
             primary=nextStep!=null || c?.fits(needsText)!=true,icon=Icons.Outlined.Add) { choose=true }
@@ -113,6 +117,9 @@ fun CoverageInfo(p:HandwritingProfile) {
     Text(tr("Echte Zeichen","Real characters")+" · ${c.real.size}",fontWeight=FontWeight.SemiBold)
     Detail("a–z  ${c.lower.length}/30    A–Z  ${c.upper.length}/29    0–9  ${c.numbers.length}/10    "+
         tr("Mathe","Math")+"  ${c.operators.length}")
+    if(p.glyphs.values.any { group -> group.any { it.traced } })
+        Detail(tr("Konturen aus dem importierten Profil. Stiftdruck und Strichfolge sind geschätzt.",
+            "Imported outlines. Pressure and stroke order are estimates."))
     val gaps="enisratdhulcgmo".filter { it !in c.real }
     if(gaps.isNotEmpty() && !c.math) Detail(tr("Hilfreich auf weiteren Seiten · ","Useful on additional pages · ")+gaps.toList().joinToString(" "))
     if(p.uncertainCharacters.isNotEmpty()) Detail(tr("Unsichere Proben · nicht übernommen · ","Uncertain samples · excluded · ")+p.uncertainCharacters.toList().joinToString(" "))
@@ -127,10 +134,14 @@ fun TestLine(p:HandwritingProfile) {
     val sample=remember(p) {
         val lines=mutableListOf<String>()
         val c=p.coverage()
-        if(c.letters>0 || !c.math) lines+=tr("Heute ist ein schöner Tag.","Today is a beautiful day.")
+        if(c.letters>0 || !c.math) {
+            val samples=listOf(tr("Am See ist es still.","A star is in sight."),
+                tr("Heute ist ein schöner Tag.","Today is a beautiful day."))
+            lines+=samples.minBy { p.missingCharacters(it.toList()).size }
+        }
         if(c.operators.isNotEmpty()) lines+="√(9) + 2² = 7"
         val body=lines.joinToString("\n")
-        preparePaper(DocumentContent(body=body,renderVersion=2,sizePt=23f,marginMm=9f,pageNumbers=false,naturalness=.8f),p)
+        preparePaper(DocumentContent(body=body,renderVersion=4,sizePt=23f,marginMm=9f,pageNumbers=false,naturalness=.8f),p)
     }
     Group { PageView(sample,0,true) }
     if(sample.missing.isNotEmpty()) Detail(tr("Einige Zeichen im Beispiel nutzen Ersatzschrift.","Some examples use a fallback font."))

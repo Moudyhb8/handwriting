@@ -5,6 +5,16 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+@Serializable
+data class WritingOptions(
+    val vary:Boolean=true, val movement:Boolean=true, val inkflow:Boolean=true,
+    val tilt:Boolean=false, val tracking:Int=0
+) {
+    val rotating get()=vary && tracking==0 && !tilt
+    val moving get()=movement && !tilt
+    fun withTilt(on:Boolean)=copy(tilt=on,movement=movement && !on)
+}
+
 /**
  * Structured editable document kept separate from rendered handwriting strokes.
  */
@@ -30,11 +40,15 @@ data class DocumentContent(
     val fallbackAllowed: Boolean = false,
     val pageBackground: String = "LINED",
     val pageSize: String = "A4",
+    // Independent of the reflow paper. Existing PDFs keep their original background.
+    val originalBackground: String = "BLANK",
+    val followRuling: Boolean = true,
     val originalLayout: String? = null,
     val layerId: String? = null,
     val pageKinds: List<String> = emptyList(),
     val renderVersion: Int = 1,
     val originalScale: Float = 1f,
+    val writing: WritingOptions = WritingOptions(),
     val notes: String = "",
     val newPaper: Boolean = false,
     val inkArgb: Int = 0xff1b2426.toInt(),

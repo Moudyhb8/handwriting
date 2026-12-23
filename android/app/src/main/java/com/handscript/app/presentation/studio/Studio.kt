@@ -112,6 +112,9 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             fromPreview=false
         } else setup()
     }
+    val profileFile=rememberLauncherForActivityResult(OpenDocument()) { uri ->
+        if(uri!=null) vm.importProfile(uri,::completed)
+    }
     // Wait until the profile write has finished before starting another import.
     LaunchedEffect(route,work,creating,active,all,needsText,pdf) {
         if(route==Routes.Handwriting && creating && work==null && vm.readyProfile()!=null) {
@@ -243,7 +246,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             composable(Routes.Handwriting) {
                 BackHandler { back() }
                 Profiles(vm,profile,all,nextStep,expanded,{go("sheets")},
-                    { notebook.launch(arrayOf("application/pdf")) },::create)
+                    { notebook.launch(arrayOf("application/pdf")) },::create) { profileFile.launch(arrayOf("application/json","text/plain","application/octet-stream")) }
             }
             composable("notes") {
                 BackHandler { back() }

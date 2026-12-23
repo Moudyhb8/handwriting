@@ -17,7 +17,7 @@ import java.io.*
 internal object PageLayers {
     private val shows=setOf("Tj","TJ","'","\"")
 
-    private fun rewrite(page: PDPage, sink: OutputStream): String {
+    private fun rewrite(page: PDPage, sink: OutputStream,omit:Set<Int>): String {
         val parser=PDFStreamParser(page)
         val writer=ContentStreamWriter(sink)
         val operands=ArrayList<Any>()
@@ -67,7 +67,8 @@ internal object PageLayers {
                     continue
                 }
             }
-            operands.add(value)
+            // End the path without painting it. Other graphics and their state survive.
+            operands.add(if(count in omit) Operator.getOperator("n") else value)
             writer.writeTokens(operands)
             operands.clear()
         }
@@ -79,7 +80,8 @@ internal object PageLayers {
         }
     }
 
-    fun prepare(src: PDDocument, layout: TextLayout, issues: Map<Int,String>, target: OutputStream): ArrayList<String> {
+    fun prepare(src: PDDocument, layout: TextLayout, issues: Map<Int,String>, target: OutputStream): Pair<ArrayList<String>,TextLayout> {
+        val pages=layout.pages.toMutableList()
         val statuses=arrayListOf<String>()
         PDDocument().use { dest ->
             val clone=PDFCloneUtility(dest)
@@ -94,22 +96,26 @@ internal object PageLayers {
                 page.cosObject.getDictionaryObject(COSName.GROUP)?.let {
                     copy.cosObject.setItem(COSName.GROUP,clone.cloneForNewDocument(it))
                 }
+                val plan=if(i in issues || pages[i].anchors.isEmpty()) GridReader.Plan()
+                    else GridReader.read(page,pages[i])
                 val clean=PDStream(dest)
                 val code=issues[i] ?: if(layout.pages[i].anchors.isEmpty()) "image" else
-                    clean.createOutputStream(COSName.FLATE_DECODE).use { rewrite(page,it) }
+                    clean.createOutputStream(COSName.FLATE_DECODE).use { rewrite(page,it,plan.omit) }
                 val stream=if (code=="mixed" || code=="text") clean else
                     page.contents.use { PDStream(dest,it,COSName.FLATE_DECODE) }
+                if(code=="mixed" && plan.grids.isNotEmpty()) pages[i]=pages[i].copy(grids=plan.grids)
                 copy.setContents(stream)
                 dest.addPage(copy)
                 statuses.add(code)
             }
             dest.save(target)
         }
-        return statuses
+        return statuses to TextLayout(pages)
     }
 
     fun combine(base: PDDocument, ink: PDDocument, target: OutputStream) {
-        require(base.numberOfPages==ink.numberOfPages)
+        val hasPaper=ink.numberOfPages==2*base.numberOfPages
+        require(hasPaper || base.numberOfPages==ink.numberOfPages)
         val layers=LayerUtility(base)
         for ((i,page) in base.pages.withIndex()) {
             val overlay=ink.getPage(i)
@@ -123,6 +129,15 @@ internal object PageLayers {
                 180 -> Matrix(-s,0f,0f,-s,b.upperRightX,b.upperRightY+trim)
                 270 -> Matrix(0f,-s,s,0f,b.lowerLeftX-trim,b.upperRightY)
                 else -> Matrix(s,0f,0f,s,b.lowerLeftX,b.lowerLeftY-trim)
+            }
+            if(hasPaper) {
+                val sheet=layers.importPageAsForm(ink,base.numberOfPages+i)
+                PDPageContentStream(base,page,PDPageContentStream.AppendMode.PREPEND,true).use {
+                    it.saveGraphicsState()
+                    it.transform(transform)
+                    it.drawForm(sheet)
+                    it.restoreGraphicsState()
+                }
             }
             val form=layers.importPageAsForm(ink,i)
             PDPageContentStream(base,page,PDPageContentStream.AppendMode.APPEND,true,true).use {

@@ -17,8 +17,8 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 
 fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     val font = Paint(Paint.ANTI_ALIAS_FLAG)
-    val printable=if(doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
-        OpticalInk.prepare(profile,doc.renderVersion>=3) else profile
+    val printable=if(doc.renderVersion>=4 || doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
+        OpticalInk.prepare(profile,doc.renderVersion>=3,doc.renderVersion>=4 && doc.writing.inkflow) else profile
     return HandwritingEngine().layout(doc,printable) { text,size ->
         font.textSize = size*1.14f
         font.measureText(text)
@@ -52,9 +52,43 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
         paint.style=Paint.Style.FILL
     }
 
+    private val nibs=mutableMapOf<String,List<Path>>()
     private fun drawGlyph(c: Canvas,glyph: Glyph) {
         if (glyph.maskPng != null) drawMask(c,glyph,RectF(0f,0f,glyph.width,glyph.height))
-        else glyph.strokes.forEach { stroke(c,it,5.6f) }
+        else if(glyph.traced || paper.inkflow) {
+            val width=if(glyph.traced) glyph.strokeThickness else 5.6f
+            if(!paper.inkflow) glyph.strokes.forEach { stroke(c,it,width) }
+            else nibs.getOrPut(glyph.variantId) { glyph.strokes.map { inkPath(it,width) } }
+                .forEach { c.drawPath(it,paint) }
+        } else glyph.strokes.forEach { stroke(c,it,5.6f) }
+    }
+
+    // Physical dimensions independent of font size and PDF units. Center the grid on the page.
+    private fun stationery(c:Canvas,index:Int) {
+        val pattern=paper.originalBackground
+        if(pattern==PageBackground.BLANK || paper.pages[index].letters.isEmpty()) return
+        val cfg=paper.dimensions(index)
+        val width=cfg.pageWidthPt
+        val height=cfg.pageHeightPt
+        val step=pattern.stepPt
+        val x0=width/2 % step
+        val y0=pattern.firstRule(height)
+        val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color=if(pattern==PageBackground.DOTTED) 0xff9cb7d4.toInt() else 0xffbcd3ec.toInt()
+            strokeWidth=if(pattern==PageBackground.LINED) .55f else .38f
+        }
+        c.drawColor(0xfffcfdff.toInt())
+        for(row in 0..floor((height-y0)/step).toInt()) {
+            val y=y0+row*step
+            if(pattern==PageBackground.DOTTED) {
+                var x=x0
+                while(x<width) { c.drawCircle(x,y,.76f,pen); x+=step }
+            } else c.drawLine(0f,y,width,y,pen)
+        }
+        if(pattern==PageBackground.SQUARED) {
+            var x=x0
+            while(x<width) { c.drawLine(x,0f,x,height,pen); x+=step }
+        }
     }
 
     fun draw(c: Canvas,index: Int,background: Bitmap?=null) {
@@ -63,8 +97,11 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
         val m = cfg.marginTopPt
         val xEnd = cfg.pageWidthPt-m
         val yEnd = cfg.pageHeightPt-m
-        if (paper.layerId==null) c.drawColor(if (page.source!=null) Color.WHITE else 0xfffffefa.toInt())
-        else if(background!=null) c.drawBitmap(background,null,RectF(0f,0f,cfg.pageWidthPt,cfg.pageHeightPt),paint)
+        if (paper.layerId==null || background!=null) {
+            c.drawColor(if (page.source!=null) Color.WHITE else 0xfffffefa.toInt())
+            stationery(c,index)
+            if(background!=null) c.drawBitmap(background,null,RectF(0f,0f,cfg.pageWidthPt,cfg.pageHeightPt),paint)
+        }
         paint.color = 0xffccdcdf.toInt()
         paint.strokeWidth = .48f
         val step = if (cfg.background==PageBackground.LINED) paper.pitch else paper.pitch/2
@@ -102,6 +139,27 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             }
         }
         paint.color=ink
+        page.source?.grids?.forEachIndexed { gridIndex,grid ->
+            paint.style=Paint.Style.STROKE
+            paint.strokeWidth=.68f
+            fun rule(vertical:Boolean,at:Float,lo:Float,hi:Float) {
+                val path=Path()
+                val phase=(paper.seed%65536)*.001f+index+gridIndex+at
+                val steps=ceil((hi-lo)/6f).toInt().coerceAtLeast(2)
+                for(i in 0..steps) {
+                    val t=i.toFloat()/steps
+                    val p=lo+(hi-lo)*t
+                    val q=at+sin(t*3.141593f)*(.38f*sin(phase+p*.047f)+.13f*sin(phase+p*.17f))
+                    val x=if(vertical) q else p
+                    val y=if(vertical) p else q
+                    if(i==0) path.moveTo(x,y) else path.lineTo(x,y)
+                }
+                c.drawPath(path,paint)
+            }
+            grid.xs.forEach { rule(true,it,grid.ys.first(),grid.ys.last()) }
+            grid.ys.forEach { rule(false,it,grid.xs.first(),grid.xs.last()) }
+            paint.style=Paint.Style.FILL
+        }
         if (paper.numbered) {
             paint.textSize=9f
             val label="${index+1} / ${paper.pages.size}"
@@ -125,7 +183,7 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                         val bounds=fallbackBounds.getOrPut(letter.value) {
                             Rect().also { paint.getTextBounds(letter.value,0,1,it) }
                         }
-                        val em=fixed.pt*fixed.cap*paper.originalScale/100f
+                        val em=letter.fitted ?: (fixed.pt*fixed.cap*paper.originalScale/100f)
                         val height=em*m.height/bounds.height().coerceAtLeast(1)
                         val width=min(height, letter.advance*.91f/bounds.width().coerceAtLeast(1))
                         c.translate((letter.advance-bounds.width()*width)/2,-m.baseline*em)
@@ -203,6 +261,17 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                 progress(index+1,paper.pages.size)
             }
             currentCoroutineContext().ensureActive()
+            // The private transfer PDF holds ink first, then optional underlays in identical page order.
+            if(paper.layerId!=null && paper.originalBackground!=PageBackground.BLANK) {
+                for(index in paper.pages.indices) {
+                    currentCoroutineContext().ensureActive()
+                    val cfg=paper.dimensions(index)
+                    val info=PdfDocument.PageInfo.Builder(ceil(cfg.pageWidthPt).toInt(),
+                        ceil(cfg.pageHeightPt).toInt(),paper.pages.size+index+1).create()
+                    val underlay=pdf.startPage(info)
+                    try { stationery(underlay.canvas,index) } finally { pdf.finishPage(underlay) }
+                }
+            }
             tmp.outputStream().use { pdf.writeTo(it) }
             currentCoroutineContext().ensureActive()
             val output = File(directory,tmp.nameWithoutExtension+".pdf")

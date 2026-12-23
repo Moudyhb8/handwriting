@@ -71,10 +71,10 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
                     if(coverage!=null && !coverage.ready) Detail(progressLabel(coverage))
                     else {
                         val sample=remember(p) {
-                            val phrase=listOf(tr("Meine Notizen","My notes"),tr("so sieht es aus","a sample")).firstOrNull {
+                            val phrase=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),tr("so sieht es aus","a sample")).firstOrNull {
                                 p.missingCharacters(it.toList()).isEmpty()
                             } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
-                            preparePaper(DocumentContent(body=phrase,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
+                            preparePaper(DocumentContent(body=phrase,renderVersion=4,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
                         }
                         Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
                     }

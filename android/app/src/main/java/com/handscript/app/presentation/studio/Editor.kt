@@ -56,7 +56,7 @@ fun PageView(paper: Paper,page: Int,strip: Boolean=false, reveal: FitNote?=null,
                     fd.use { PdfRenderer(it).use { pdf -> pdf.openPage(sourceIndex).use { p ->
                         val scale=min(2.5f,1600f/max(p.width,p.height))
                         val bmp=Bitmap.createBitmap(max(1,(p.width*scale).roundToInt()),max(1,(p.height*scale).roundToInt()),Bitmap.Config.ARGB_8888)
-                        bmp.eraseColor(android.graphics.Color.WHITE)
+                        bmp.eraseColor(android.graphics.Color.TRANSPARENT)
                         p.render(bmp,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         bmp
                     } } }
@@ -137,7 +137,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
         val total=letters.sumOf { it.value.length }
         val own=letters.filter { it.glyph.origin==Origin.SAMPLE }.sumOf { it.value.length }
         if(total>0 && own*2<total) tr("Nur $own von $total Zeichen aus deinen Proben. Ergänze deine Handschrift.",
-            "Only $own of $total characters come from your samples. Add more handwriting.") else null
+            "Only $own of $total characters come from your samples. Add more handwriting.") else if(total>0 && doc.renderVersion>=4) tr("$own von $total Zeichen aus Proben","$own of $total characters from samples") else null
     }
     val pageLabel={ numbers:List<Int> ->
         val label=if(numbers.size==1) tr("Seite ","Page ") else tr("Seiten ","Pages ")
@@ -172,6 +172,9 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
                 coverage?.let { Detail(it) }
+                if(!doc.newPaper && doc.pageKinds.getOrNull(index)=="mixed")
+                    Detail(tr("Bildtext und nicht erkannte Rahmen bleiben im Original. Prüfe die Beschriftungen.",
+                        "Image text and unrecognized borders stay unchanged. Check labels."))
                 if(invalidProfile) {
                     Detail(tr("Dieses Dokument enthält Wörter. Wähle unter „Stil ändern“ eine Handschrift mit Buchstaben.",
                         "This document contains words. Choose a handwriting profile with letters under Change style."))
@@ -222,8 +225,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                         Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page"))
                     }
                 }
-                if(!combined && estimates.isNotEmpty()) Detail(tr("Angenäherte Buchstaben","Estimated letters")+" · "+
-                    estimates.joinToString(" ",limit=8,truncated="…"))
+                if(!combined && estimates.isNotEmpty()) Detail(tr("Angenäherte Zeichen","Estimated characters")+" · "+
+                    estimates.sortedByDescending { it.first() in "0123456789:" }.joinToString(" ",limit=8,truncated="…"))
                 Box(Modifier.shadow(5.dp,RoundedCornerShape(8.dp))) {
                     val target=issues.firstOrNull()?.takeIf { jump && it.first==index }
                     key(index) { PageView(paper,index,reveal=target?.second,revealed={jump=false}) }
@@ -255,6 +258,33 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
 }
 
 @Composable
+private fun PaperChoices(background:String,original:Boolean,select:(String)->Unit) {
+    Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        Text(tr("Papier","Paper"),fontWeight=FontWeight.Bold)
+        val labels=listOf(if(original) tr("Original","Original") else tr("Blanko","Blank"),tr("Liniert","Lined"),tr("Kariert","Grid"),tr("Punkte","Dots"))
+        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+            PageBackground.entries.forEachIndexed { i,bg ->
+                val selected=background==bg.name
+                val color=if(selected) accent else muted
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).semantics { this.selected=selected }.clickable { select(bg.name) }
+                    .padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Canvas(Modifier.size(44.dp,54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xfffcfdff))
+                        .border(if(selected) 2.dp else 1.dp,if(selected) accent else scheme.outlineVariant,RoundedCornerShape(8.dp))) {
+                        for(j in 1..6) {
+                            val y=j*size.height/7
+                            if(i==1 || i==2) drawLine(color.copy(.42f),Offset(0f,y),Offset(size.width,y),1.6f)
+                            if(i==2) drawLine(color.copy(.42f),Offset(y,0f),Offset(y,size.height),1.6f)
+                            if(i==3) for(k in 1..5) drawCircle(color.copy(.6f),2f,Offset(k*size.width/6,y))
+                        }
+                    }
+                    Text(labels[i],color=color,fontSize=12.sp,fontWeight=FontWeight.Medium)
+                }
+            }
+        }
+    }
+}
+
+@Composable
 fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val doc=d.doc
     val p=d.profile
@@ -266,7 +296,19 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
         }
         Detail(if(doc.newPaper) tr("Nur lesbarer Text. Grafiken entfallen. Prüfe Spalten, Tabellen und Formeln. Für Hoch- und Tiefstellungen das Originalformat wählen.",
             "Text only. Graphics are omitted. Check columns, tables and formulas. Use the original format for superscripts and subscripts.")
-            else tr("Seitenformat, Textpositionen und Originalhintergrund bleiben erhalten.","Page dimensions, text positions and background are preserved."))
+            else tr("Das Seitenformat bleibt erhalten. Erkannte Tabellen werden neu gezeichnet.","Page size is preserved. Recognized tables are redrawn."))
+    }
+    val fixed=doc.originalLayout!=null && !doc.newPaper
+    val background=if(fixed) doc.originalBackground else doc.pageBackground
+    if(fixed) {
+        PaperChoices(background,true) { vm.change(doc.copy(originalBackground=it)) }
+        if(background=="SQUARED" || background=="LINED") {
+            Toggle(tr("Größer auf den Linien schreiben","Write larger on the lines"),doc.followRuling && doc.renderVersion>=4) {
+                vm.change(doc.copy(followRuling=it,renderVersion=4))
+            }
+        }
+        if(background!="BLANK") Detail(tr("Das Muster liegt unter dem PDF-Inhalt. Deckende Flächen verdecken es.",
+            "The pattern sits behind the PDF. Opaque areas cover it."))
     }
     SectionTitle(tr("Tintenfarbe","Ink color"))
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -276,12 +318,12 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
                 leadingIcon={ Box(Modifier.size(14.dp).background(Color(ink),CircleShape)) })
         }
     }
-    val preview=remember(p,doc.inkArgb,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,doc.pageBackground) {
-        val sample=listOf(tr("Meine Notizen","My notes"),"√(9) + 2² = 7").firstOrNull {
+    val preview=remember(p,doc.inkArgb,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,background,doc.writing) {
+        val sample=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),"√(9) + 2² = 7").firstOrNull {
             p.missingCharacters(it.toList()).isEmpty()
         } ?: if(p==standard) tr("Meine Notizen","My notes") else p.example()
-        preparePaper(DocumentContent(body=sample,inkArgb=doc.inkArgb,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
-            pageNumbers=false,pageBackground=doc.pageBackground,naturalness=doc.naturalness),p)
+        preparePaper(DocumentContent(body=sample,writing=doc.writing,inkArgb=doc.inkArgb,renderVersion=doc.renderVersion,sizePt=(doc.sizePt*1.6f).coerceIn(18f,32f),marginMm=10f,seed=doc.seed,
+            pageNumbers=false,pageBackground=background,naturalness=doc.naturalness),p)
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
@@ -297,6 +339,22 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             PageView(preview,0,true)
         }
         if (p!=standard) {
+            val w=doc.writing
+            fun update(options:com.handscript.app.data.model.WritingOptions) =
+                vm.change(doc.copy(writing=options,renderVersion=4))
+            Toggle(tr("Jeden Buchstaben variieren","Vary each letter"),w.vary) { update(w.copy(vary=it)) }
+            if(w.vary && !w.rotating) Detail(tr("Variation pausiert. Setze den Zusatzabstand auf 0 und schalte die Neigung aus.",
+                "Variation paused. Set extra spacing to 0 and turn off tilt."))
+            Level(tr("Zusätzlicher Buchstabenabstand","Extra letter spacing"),"${w.tracking} %",w.tracking.toFloat(),0f..8f,7) {
+                update(w.copy(tracking=(it+.5f).toInt()))
+            }
+            Toggle(tr("Natürliche Bewegung","Natural movement"),w.moving) {
+                update(w.copy(movement=it,tilt=w.tilt && !it))
+            }
+            Toggle("Inkflow",w.inkflow) { update(w.copy(inkflow=it)) }
+            Toggle(tr("Jeden Buchstaben neigen","Tilt each letter"),w.tilt) { update(w.withTilt(it)) }
+            Detail(tr("Für Druckschrift. Einzelne Neigungen trennen Verbindungen und schalten die natürliche Bewegung aus.",
+                "Best for print. Separate tilts break joins and turn off natural movement."))
             Level(tr("Natürliche Variation","Natural variation"),"${(doc.naturalness*100+.5f).toInt()} %",doc.naturalness,0f..1f,19) {
                 vm.change(doc.copy(naturalness=it))
             }
@@ -305,9 +363,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
                 Spacer(Modifier.width(6.dp))
                 Text(tr("Varianten neu mischen","Shuffle variants"))
             }
-            Detail(if(doc.originalLayout!=null && !doc.newPaper) tr("Die Proben wechseln. Prüfe Abstände und Größe in der Vorschau.",
-                "Samples alternate. Review spacing and size in the preview.") else tr("Deine Proben wechseln sich ab. Größe, Neigung und Abstand variieren leicht.",
-                "Your samples alternate with gentle changes in size, angle and spacing."))
+
         }
     }
     if (doc.originalLayout!=null && !doc.newPaper) {
@@ -316,27 +372,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
         return
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-        Text(tr("Papier","Paper"),fontWeight=FontWeight.Bold)
-        val labels=listOf(tr("Blanko","Blank"),tr("Liniert","Lined"),tr("Kariert","Grid"),tr("Punkte","Dots"))
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
-            PageBackground.entries.forEachIndexed { i,bg ->
-                val selected=doc.pageBackground==bg.name
-                val color=if(selected) accent else muted
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable {vm.change(doc.copy(pageBackground=bg.name))}
-                    .padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Canvas(Modifier.size(44.dp,54.dp).clip(RoundedCornerShape(8.dp)).background(scheme.background)
-                        .border(if(selected) 2.dp else 1.dp,if(selected) accent else scheme.outlineVariant,RoundedCornerShape(8.dp))) {
-                        for(j in 1..6) {
-                            val y=j*size.height/7
-                            if(i==1 || i==2) drawLine(color.copy(.42f),Offset(0f,y),Offset(size.width,y),1.6f)
-                            if(i==2) drawLine(color.copy(.42f),Offset(y,0f),Offset(y,size.height),1.6f)
-                            if(i==3) for(k in 1..5) drawCircle(color.copy(.6f),2f,Offset(k*size.width/6,y))
-                        }
-                    }
-                    Text(labels[i],color=color,fontSize=12.sp,fontWeight=FontWeight.Medium)
-                }
-            }
-        }
+        PaperChoices(doc.pageBackground,false) { vm.change(doc.copy(pageBackground=it)) }
         Level(tr("Schriftgröße","Font size"),"${doc.sizePt.toInt()} pt",doc.sizePt,10f..32f,21) {vm.change(doc.copy(sizePt=it))}
         Level(tr("Seitenrand","Margins"),"${doc.marginMm.toInt()} mm",doc.marginMm,8f..35f,26) {vm.change(doc.copy(marginMm=it))}
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {

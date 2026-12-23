@@ -32,8 +32,9 @@ class PdfWorker : Service() {
                             if (msg.what==LAYERS) {
                                 val reader=PositionReader()
                                 val layout=reader.extract(doc)
-                                output.putByteArray("layout",layout.pack())
-                                output.putStringArrayList("pages",PageLayers.prepare(doc,layout,reader.issues,target))
+                                val (kinds,prepared)=PageLayers.prepare(doc,layout,reader.issues,target)
+                                output.putByteArray("layout",prepared.pack())
+                                output.putStringArrayList("pages",kinds)
                             } else {
                                 @Suppress("DEPRECATION")
                                 val ink=requireNotNull(msg.data.getParcelable<ParcelFileDescriptor>("ink"))

@@ -58,6 +58,7 @@ class SmokeNavigationTest {
         ui.onNodeWithText(tr("Mathematik","Mathematics")).assertDoesNotExist()
         ui.onNodeWithText(tr("Direkt schreiben","Write here")).assertDoesNotExist()
         ui.onNodeWithText(tr("Eigene Notizen importieren","Import my notes")).assertExists()
+        ui.onNodeWithText(tr("Schriftprofil importieren","Import writing profile")).assertExists()
         ui.onNodeWithText(tr("Vorlage verwenden","Use a template")).performClick()
         ready(tr("Allgemein","General"))
         ui.onNodeWithText(tr("Mathematik","Mathematics")).performScrollTo().performClick()

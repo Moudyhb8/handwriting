@@ -19,7 +19,11 @@ data class HandwritingProfile(
     val language: String = "de-en",
     val direction: String = "ltr",
     val schemaVersion: Int = CURRENT_SCHEMA_VERSION,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault
     val createdAtEpochMs: Long = System.currentTimeMillis(),
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault
     val modifiedAtEpochMs: Long = System.currentTimeMillis(),
     val words: Map<String,List<Glyph>> = emptyMap(),
     val joins: Map<String,List<Glyph>> = emptyMap(),

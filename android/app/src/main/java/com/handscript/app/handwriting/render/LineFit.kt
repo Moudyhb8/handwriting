@@ -1,6 +1,7 @@
 package com.handscript.app.handwriting.render
 
 import kotlin.math.*
+import com.handscript.app.handwriting.model.traced
 
 data class FitNote(val x:Float,val y:Float,val length:Float,val pt:Float,val angle:Float,
                    val factor:Float,val overflow:Boolean)
@@ -48,7 +49,7 @@ internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false):
                 continue
             }
             val extent=max(abs(g.baseline),abs(g.height-g.baseline))
-            val pen=if(g.maskPng==null) 3.3f else 0f
+            val pen=if(g.traced) g.strokeThickness*.58f else if(g.maskPng==null) 3.3f else 0f
             edge[i]=(pen+abs(l.pose.shear)*(extent+pen)*l.pose.height)*em
             ink[i]=g.width*l.pose.width*em
         }
@@ -105,7 +106,7 @@ internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false):
             val y=a.y+dy*origin+dx*shift
             result[start+i]=l.copy(x=x,baseline=y,fitted=em,
                 widthFit=grow,advance=if(g==null) span else l.advance)
-            val pen=if(g!=null && g.maskPng==null) 3.3f else 0f
+            val pen=if(g?.traced==true) g.strokeThickness*.58f else if(g!=null && g.maskPng==null) 3.3f else 0f
             val base=dx*y-dy*x
             val left=dx*x+dy*y-side
             val vertical=em*l.pose.height
@@ -123,12 +124,12 @@ internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false):
     return page.copy(letters=result,fitNotes=notes)
 }
 
-private data class InkBox(val left:Float, val right:Float, val top:Float, val bottom:Float,
+internal data class InkBox(val left:Float, val right:Float, val top:Float, val bottom:Float,
                           val direction:Int, val index:Int)
 
 // Compare parallel lines in local writing coordinates, including rotated text.
 // Only disjoint vertical intervals enter the active set. Each test is O(log n).
-private fun checkOverlaps(bounds:List<InkBox>,letters:List<Letter>,notes:MutableList<FitNote>) {
+internal fun checkOverlaps(bounds:List<InkBox>,letters:List<Letter>,notes:MutableList<FitNote>) {
     for (group in bounds.groupBy { it.direction }.values) {
         val byRight=java.util.PriorityQueue<InkBox>(compareBy { it.right })
         val byTop=java.util.TreeMap<Float,InkBox>()

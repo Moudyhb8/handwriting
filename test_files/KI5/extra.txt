@@ -1,0 +1,12 @@
+b46542ab-9730-438a-83df-c62e47dfa165
+1
+35
+[]
+[]
+Am See
+Ein Wind streicht über das Wasser. Wir sitzen am Steg
+und sehen, wie die ersten Sterne im Wasser glitzern.
+Start Ort Minuten
+10:15 Am Steg 15
+10:30 Im Wald 20
+10:50 Am Ufer 30

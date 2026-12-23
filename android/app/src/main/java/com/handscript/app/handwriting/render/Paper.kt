@@ -11,7 +11,8 @@ import java.text.Normalizer
 data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null, val widthFit: Float=1f)
 data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList())
 data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
-                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt(),val originalScale:Float?=null) {
+                 val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt(),val originalScale:Float?=null,val inkflow:Boolean=false,val seed:Long=0,
+                 val originalBackground:PageBackground=PageBackground.BLANK) {
     fun dimensions(index: Int): PageConfig = pages[index].source?.let {
         config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
     } ?: config
@@ -21,10 +22,15 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
     require(doc.body==layout.body)
     if (doc.layerId!=null) require(doc.pageKinds.size==layout.pages.size)
     val missing=linkedSetOf<String>()
+    val modern=doc.renderVersion>=4
+    val options=doc.writing
+    val rotate=!modern || options.rotating
     val style=NaturalWriting(profile,doc.naturalness)
     val forms=if (doc.renderVersion>=2) WordForms(layout.body,profile.language) else null
-    val matcher=if(forms!=null && (profile.words.isNotEmpty() || profile.joins.isNotEmpty() ||
-        profile.approximations.isNotEmpty())) SequenceMatcher(profile) else null
+    val repertoire=if(modern && (options.tilt || options.tracking!=0))
+        profile.copy(words=emptyMap(),joins=emptyMap()) else profile
+    val matcher=if(forms!=null && (repertoire.words.isNotEmpty() || repertoire.joins.isNotEmpty() ||
+        repertoire.approximations.isNotEmpty())) SequenceMatcher(repertoire) else null
     var offset=0
     val pages=layout.pages.mapIndexed { index,page ->
         val pageStart=offset
@@ -51,15 +57,16 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
                 doc.renderVersion>=3 -> matcher.fitting(page.text,a,value,doc.originalScale)
                 else -> matcher.options(page.text,a.offset,value)
             }
-            val options=if(doc.renderVersion>=3) forms!!.contextual(base,pageStart+a.offset)
+            val choices=if(!rotate) base else if(doc.renderVersion>=3) forms!!.contextual(base,pageStart+a.offset)
                 else forms?.variants(base,pageStart+a.offset) ?: base
             val glyph=when {
-                options.isEmpty() -> { missing+=value; null }
-                options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
-                else -> style.select(options,key,a.offset)
+                choices.isEmpty() -> { missing+=value; null }
+                !rotate || choices.size==1 || !profile.stylePreferences.enableVariantRotation -> choices.first()
+                else -> style.select(choices,key,a.offset)
             }
             // Earlier revisions retain their saved placement rules.
-            val pose=if(glyph==null) Pose() else if(doc.renderVersion>=3) style.rhythm(key,line,word,a.offset) else {
+            val pose=if(glyph==null) Pose() else if(modern) style.controlled(options,key,line,word,a.offset)
+                else if(doc.renderVersion>=3) style.rhythm(key,line,word,a.offset) else {
                 val sampled=style.pose(glyph.char,key,if(forms==null) index else word,a.offset)
                 if (forms==null) Pose(width=sampled.width,shear=sampled.shear)
                 else Pose(width=1f+(sampled.width-1f)*.55f,shear=sampled.shear*.35f)
@@ -67,11 +74,12 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
             Letter(value,a.x,a.y,a.advance,glyph,pose,a)
         }
         val placed=PaperPage(letters,source=page,originalPage=index)
-        if(forms==null) placed else fitRuns(placed,doc.originalScale,doc.renderVersion>=3)
+        if(modern) typeset(placed,doc,profile,key) else if(forms==null) placed else fitRuns(placed,doc.originalScale,doc.renderVersion>=3)
     }
     val first=layout.pages.first()
     return Paper(PageConfig(first.width,first.height,0f,0f,0f,0f),16f,26f,false,pages,missing,profile,layerId=doc.layerId,inkArgb=doc.inkArgb,
-        originalScale=if(forms==null) null else doc.originalScale.coerceIn(.45f,1f))
+        originalBackground=PageBackground.entries.find { it.name==doc.originalBackground } ?: PageBackground.BLANK,
+        inkflow=modern && options.inkflow,seed=doc.seed,originalScale=if(forms==null) null else doc.originalScale.coerceIn(.45f,1f))
 }
 
 /** Points throughout. Glyph coordinates use the engine's 100-unit em. */
@@ -126,14 +134,19 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         y += pitch
         if (y > bottom()) nextArea()
     }
+    val modern=doc.renderVersion>=4
+    val options=doc.writing
+    val rotate=!modern || options.rotating
     val style=NaturalWriting(profile,doc.naturalness)
     val occurrences=mutableMapOf<String,Int>()
     val widths = mutableMapOf<String,Float>()
     val text = Normalizer.normalize(doc.body.replace("\r\n","\n").replace('\r','\n'),Normalizer.Form.NFC)
     require(text.length <= 50000)
     val forms=if(doc.renderVersion>=2) WordForms(text,profile.language) else null
-    val matcher=if(forms!=null && (profile.words.isNotEmpty() || profile.joins.isNotEmpty() ||
-        profile.approximations.isNotEmpty())) SequenceMatcher(profile) else null
+    val repertoire=if(modern && (options.tilt || options.tracking!=0))
+        profile.copy(words=emptyMap(),joins=emptyMap()) else profile
+    val matcher=if(forms!=null && (repertoire.words.isNotEmpty() || repertoire.joins.isNotEmpty() ||
+        repertoire.approximations.isNotEmpty())) SequenceMatcher(repertoire) else null
     var lineStart=0
     val tokens = Regex("\\s+|\\S+")
     text.split('\n').forEachIndexed { index, paragraph ->
@@ -170,7 +183,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             (if (doc.naturalness>0 || forms!=null) occurrence.toLong()*0x482c01bL else 0L)
         for (token in tokens.findAll(paragraph)) {
             if (token.value.first().isWhitespace()) {
-                for (space in token.value) x += if (space=='\t') size*1.6f else size*.43f
+                for (space in token.value) x += if (space=='\t') size*1.6f else size*(if(modern && options.moving)
+                        .43f+style.rhythm(key,0,token.range.first,token.range.first).shift else .43f)
                 continue
             }
             var width = 0f
@@ -184,18 +198,18 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                     matcher.options(token.value,pos,label).all { (it.advanceWidth*1.07f+7f)*size/100f<=right()-left() }
                 } ?: String(Character.toChars(cp))
                 val base = matcher?.options(token.value,pos,value) ?: if (value.length==1) profile.variantsFor(value[0]) else emptyList()
-                val options=if(doc.renderVersion>=3) forms!!.contextual(base,paragraphStart+token.range.first+pos)
+                val choices=if(!rotate) base else if(doc.renderVersion>=3) forms!!.contextual(base,paragraphStart+token.range.first+pos)
                     else forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
                 val glyph = when {
-                    options.isEmpty() -> null
-                    options.size==1 || !profile.stylePreferences.enableVariantRotation -> options.first()
-                    else -> style.select(options,key,token.range.first+pos)
+                    choices.isEmpty() -> null
+                    !rotate || choices.size==1 || !profile.stylePreferences.enableVariantRotation -> choices.first()
+                    else -> style.select(choices,key,token.range.first+pos)
                 }
                 if (glyph==null) missing += value
-                val pose=if (glyph==null) Pose() else if(doc.renderVersion>=3)
+                val pose=if (glyph==null) Pose() else if(modern) style.controlled(options,key,0,token.range.first,token.range.first+pos) else if(doc.renderVersion>=3)
                     style.rhythm(key,0,token.range.first,token.range.first+pos) else style.pose(glyph.char,key,token.range.first,token.range.first+pos)
                 val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
-                    else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing)*size
+                    else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing+if(modern) options.tracking/100f else 0f)*size
                 word += Letter(value,0f,0f,advance,glyph,pose)
                 pos += value.length
                 width += advance
@@ -218,5 +232,5 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             pages += PaperPage(emptyList(),math)
         }
     }
-    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards,inkArgb=doc.inkArgb)
+    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards,inkArgb=doc.inkArgb,inkflow=modern && options.inkflow,seed=doc.seed)
 }

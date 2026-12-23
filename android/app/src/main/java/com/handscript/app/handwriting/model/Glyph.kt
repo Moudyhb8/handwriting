@@ -27,6 +27,8 @@ data class Glyph(
     val wordForm: String = "",
     val quality: String = "OK",
     val isFallback: Boolean = false,
+    @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
+    @kotlinx.serialization.EncodeDefault
     val createdAtEpochMs: Long = System.currentTimeMillis(),
     val inkGrid: String = "",
     val previousLetter: String = "",

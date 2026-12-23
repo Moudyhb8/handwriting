@@ -50,6 +50,14 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
             shear=lean*.04f,spacing=if(spacingMotion) pace*.022f else 0f)
     }
 
+    fun controlled(options:com.handscript.app.data.model.WritingOptions,key:Long,line:Int,word:Int,pos:Int):Pose {
+        val drift=if(options.moving) rhythm(key,line,word,pos) else Pose()
+        val tilt=if(options.tilt) (Random(key xor (pos*7919L)).nextFloat()-.5f)*.125f else 0f
+        val variation=if(options.rotating) amount*(Random(key xor (pos*9619L)).nextFloat()-.5f) else 0f
+        return drift.copy(width=drift.width+variation*.045f,height=drift.height+variation*.035f,
+            shear=drift.shear+tilt)
+    }
+
     fun pose(ch: Char, key: Long, word: Int, pos: Int): Pose {
         if (amount==0f || !ch.isLetter() || ch in "πθ∆αβγ") return Pose()
         val r=Random(key xor (pos.toLong()*-7046029254386353131L))

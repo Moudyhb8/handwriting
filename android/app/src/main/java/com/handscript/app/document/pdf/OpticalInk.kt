@@ -119,7 +119,32 @@ internal object OpticalInk {
         return ink.copy(width=w,height=h,alpha=pixels)
     }
 
-    fun prepare(profile:HandwritingProfile,personal:Boolean=false):HandwritingProfile {
+    // Scans carry no measured pen order. Vary only the fractional edge coverage locally.
+    private fun flow(ink:Ink):Ink {
+        val w=ink.width
+        val h=ink.height
+        if(w<3 || h<5) return ink
+        fun alpha(i:Int)=ink.alpha[i].toInt() and 255
+        return ink.copy(alpha=ByteArray(w*h) { i ->
+            val x=i%w
+            val y=i/w
+            val a=alpha(i)
+            if(x==0 || y==0 || x==w-1 || y==h-1) ink.alpha[i] else {
+                val side=min(alpha(i-1),alpha(i+1))
+                val vertical=min(alpha(i-w),alpha(i+w))
+                val high=max(max(alpha(i-1),alpha(i+1)),max(alpha(i-w),alpha(i+w)))
+                val delta=.19f*sin((x*5f+y*8f)/h)+.08f*cos((y*4f-x*11f)/h)
+                val target=when {
+                    delta>0 && max(side,vertical)<110 -> high
+                    delta<0 && max(side,vertical)>128 -> min(side,vertical)
+                    else -> a
+                }
+                (a+abs(delta)*(target-a)).roundToInt().toByte()
+            }
+        })
+    }
+
+    fun prepare(profile:HandwritingProfile,personal:Boolean=false,inkflow:Boolean=false):HandwritingProfile {
         val tiles=mutableMapOf<String,Tile>()
         val all=profile.glyphs.values.flatten()+profile.approximations.values
         for(g in all) if(g.char.isLetterOrDigit() || g.char in ".,:;„“”") {
@@ -141,6 +166,7 @@ internal object OpticalInk {
         val xHeight=if(body!=null && tall!=null && body/tall in .42f.. .93f)
             (100f*body/tall).coerceIn(61f,79f) else 74f
         fun adjusted(g:Glyph):Glyph {
+            if(g.traced) return g // Already normalized, including dots, punctuation and descenders.
             if(g.maskPng==null && g.strokes.isNotEmpty() && (g.char.isLetterOrDigit() || g.char in ".,:;„“”")
                 && g.char !in CompactSheet.MORE && g.char !in CompactSheet.OPERATORS) {
                 val box=BoundingBox.fromStrokes(g.strokes)
@@ -154,9 +180,10 @@ internal object OpticalInk {
                     boundingBox=BoundingBox(0f,0f,w,m.height-5.6f),advanceWidth=w+g.leftBearing+g.rightBearing)
             }
             val t=tiles[g.variantId] ?: return g
-            val correct=!personal || t.weight<target*.5f || t.weight>target*2.15f
+            val correct=inkflow || !personal || t.weight<target*.5f || t.weight>target*2.15f
             val balanced=if(correct && g.char.isLetterOrDigit()) balance(t,target) else t.ink
-            val ink=if(g.source=="notes") refine(balanced,personal) else balanced
+            val refined=if(g.source=="notes") refine(balanced,personal) else balanced
+            val ink=if(inkflow) flow(refined) else refined
             val encoded=if(ink===t.ink && !t.trimmed) g.maskPng else ink.glyph(g.char).maskPng
             if(personal) {
                 val lower=g.char in "acemnorsuvwxz"
@@ -195,7 +222,13 @@ internal object OpticalInk {
                 advanceWidth=t.width+g.leftBearing+g.rightBearing,
                 boundingBox=BoundingBox(0f,0f,t.width,t.metrics.height))
         }
-        return profile.copy(glyphs=profile.glyphs.mapValues { (_,group) ->
+        fun sequence(g:Glyph):Glyph {
+            if(!inkflow || g.maskPng==null) return g
+            val tile=read(g) ?: return g
+            return g.copy(maskPng=flow(tile.ink).glyph(g.char).maskPng)
+        }
+        return profile.copy(words=profile.words.mapValues { it.value.map(::sequence) },
+            joins=profile.joins.mapValues { it.value.map(::sequence) },glyphs=profile.glyphs.mapValues { (_,group) ->
             // Reject extreme weight variants only when there is a sound alternative.
             val sane=group.filter { g -> tiles[g.variantId]?.let { if(personal) it.weight in target*.35f..target*2.55f else it.weight in target*.48f..target*1.9f } ?: true }
             sane.ifEmpty { group }.map(::adjusted)
