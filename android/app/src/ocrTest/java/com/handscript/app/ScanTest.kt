@@ -9,6 +9,23 @@ import org.junit.Test
 import java.io.File
 
 class ScanTest {
+    @Test fun incompleteValueTableDoesNotSilentlyLoseAColumn() = runBlocking {
+        val instrument = InstrumentationRegistry.getInstrumentation()
+        org.junit.Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("releaseTable")=="yes")
+        val context = instrument.targetContext
+        val file = File(context.cacheDir, "exports/release-table.pdf")
+        val uri = FileProvider.getUriForFile(context,context.packageName+".fileprovider",file)
+        val input = PdfInput(context)
+        val page = input.worksheet(uri) { _,_ -> }.single()
+        val ex = com.handscript.app.ai.local.LocalWorksheetSolver().solve(listOf(page)).exercises
+        assertEquals(page.imageText, listOf("1a","1b","2","3","4"),ex.map { it.exerciseId })
+        assertTrue(ex[1].finalResult.isBlank() && ex[1].uncertainty!=null)
+        val table=ex.last()
+        assertTrue(page.imageText,table.uncertainty!=null)
+        assertEquals(page.imageText, listOf(listOf("x","1","2","4"),listOf("y","6","10","18")),table.table)
+        File(context.cacheDir,"exports/table-result.txt").writeText(page.imageText.orEmpty()+"\n"+table.toString())
+    }
+
     @Test fun germanEnglishImageOnly() = runBlocking {
         val instrument = InstrumentationRegistry.getInstrumentation()
         val context = instrument.targetContext

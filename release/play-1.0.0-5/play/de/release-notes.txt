@@ -1,0 +1,1 @@
+Du kannst jetzt unter „Mein Profil“ zwischen Deutsch, Englisch und der Gerätesprache wechseln. Deine Schriftprofile und gespeicherten PDFs bleiben erhalten. Neue Lösungsblätter übernehmen die erkannte Sprache des Aufgabenblatts. Bei reinen Rechenblättern gilt die App-Sprache. Hinweise und Fehlermeldungen richten sich ebenfalls nach deiner Einstellung.

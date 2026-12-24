@@ -1,6 +1,8 @@
 package com.handscript.app
 
+import android.content.Context
 import android.content.Intent
+import com.handscript.app.i18n.AppLanguage
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,6 +18,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguage.forActivity(newBase))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Android settings can change while the activity is stopped.
+        if (AppLanguage.resolve(this) != AppLanguage.current) recreate()
+    }
+
     private val account: AccountModel by viewModels()
     private val vm: StudioModel by viewModels()
     private val received = MutableStateFlow<Intent?>(null)

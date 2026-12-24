@@ -1,0 +1,31 @@
+HANDWRITING-1.0.0-4-unsigned.aab 30512770 2439d9eef83725b45ec2e8ba9516ea953bff7414880d3275d35e355ad0beaeb9
+HANDWRITING-1.0.0-4-test.apk 51473942 ab6dee114990d200f80f2f3f523585dcb29cb6dfcd6196a4271821c8752c271d
+merged-manifest.xml isolated PDF service and offline permissions
+manifest.xml isolated PDF service and offline permissions
+base/lib/arm64-v8a/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/arm64-v8a/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/arm64-v8a/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/armeabi-v7a/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 4096
+base/lib/x86/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/x86/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/x86/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 4096
+base/lib/x86_64/libandroidx.graphics.path.so min PT_LOAD alignment 16384
+base/lib/x86_64/libdatastore_shared_counter.so min PT_LOAD alignment 16384
+base/lib/x86_64/libmlkit_google_ocr_pipeline.so min PT_LOAD alignment 16384
+Matching R8 map and bundled assets/native libraries in universal APK
+Debug [184, 0, 0, 0]
+Release [184, 0, 0, 0]
+Android runner reports, installed APK and upgrade records checked
+de title 27
+de short-description 76
+de full-description 2092
+de release-notes 263
+de 5 RGB phone screenshots
+en title 27
+en short-description 79
+en full-description 1862
+en release-notes 231
+en 5 RGB phone screenshots
+OK

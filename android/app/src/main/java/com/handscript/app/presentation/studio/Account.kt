@@ -98,7 +98,7 @@ fun Account(model: AccountModel, back: () -> Unit) {
                 session?.let { Text(it.email) }
                 if (session == null || change) {
                     if (!change) OutlinedTextField(email, { email = it.take(254) }, Modifier.fillMaxWidth(),
-                        enabled = enabled, label = { Text("E-Mail") }, singleLine = true,
+                        enabled = enabled, label = { Text(tr("E-Mail","Email")) }, singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
                     val reset = !change && mode == Mode.RESET
                     val minimum = if (change || mode == Mode.CREATE) 8 else 1

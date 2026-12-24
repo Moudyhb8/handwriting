@@ -1,0 +1,9 @@
+Übungsblatt
+1a) 4x -6 = 22
+1b) + 1/6
+2) 6 Karten kosten je 4 Euro.
+Was kosten sie insgesamt?
+3) sqrt(36) + 5^2
+4) y = 4x +2
+x|1|2|4
+ExerciseSolution(exerciseId=4, recognizedQuestion=y = 4x +2 x|1|2|4, assumptions=[], steps=[SolutionStep(stepNumber=1, explanation=Wertetabelle für y = 4x + 2, mathLatex=null)], finalResult=y = 6, 10, 18, finalMathLatex=null, verification=VerificationInfo(verified=true, method=substitution, details=), uncertainty=Scandaten prüfen., warnings=[], sourcePage=1, table=[[x, 1, 2, 4], [y, 6, 10, 18]])

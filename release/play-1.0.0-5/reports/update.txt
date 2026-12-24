@@ -1,0 +1,8 @@
+versionCode=4 minSdk=26 targetSdk=36
+    versionName=1.0.0
+    lastUpdateTime=2026-12-24 03:06:24
+      firstInstallTime=2026-12-24 03:06:24
+versionCode=5 minSdk=26 targetSdk=36
+    versionName=1.0.0
+    lastUpdateTime=2026-12-24 12:42:48
+      firstInstallTime=2026-12-24 03:06:24

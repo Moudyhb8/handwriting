@@ -10,7 +10,7 @@ import com.handscript.app.document.pdf.*
 import com.handscript.app.handwriting.render.Paper
 import java.text.DecimalFormat
 
-private fun Float.pt()=DecimalFormat("0.##").format(this)
+private fun Float.pt()=DecimalFormat("0.##", java.text.DecimalFormatSymbols(com.handscript.app.i18n.AppLanguage.locale)).format(this)
 fun dimensionsLabel(sheet: TextPage)="${sheet.width.pt()} × ${sheet.height.pt()} pt"
 
 @Composable

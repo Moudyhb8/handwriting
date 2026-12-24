@@ -1,0 +1,1 @@
+Switch between English, German and your device language under My profile. Your handwriting profiles and saved documents stay in place. New solutions follow the detected worksheet language. For sheets with numbers and formulas only, the app uses your chosen language. Review messages and errors also follow your language setting.

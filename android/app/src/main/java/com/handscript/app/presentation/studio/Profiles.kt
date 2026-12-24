@@ -126,7 +126,7 @@ fun CoverageInfo(p:HandwritingProfile) {
     if(p.approximations.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+p.approximations.keys.joinToString(" "))
     if(c.ready && !c.strong && !c.math) Detail(tr("Noch wenig Stilmerkmale. Für mehr automatische Schätzungen weitere Buchstaben ergänzen.",
         "Limited style evidence. Add more letters for automatic estimates."))
-    if(p.words.isNotEmpty() || p.joins.isNotEmpty()) Detail("${p.words.size} "+tr("Wörter","words")+" · ${p.joins.size} "+tr("Verbindungen","connections"))
+    if(p.words.isNotEmpty() || p.joins.isNotEmpty()) Detail("${p.words.size} "+(if(p.words.size==1) tr("Wort","word") else tr("Wörter","words"))+" · ${p.joins.size} "+(if(p.joins.size==1) tr("Verbindung","connection") else tr("Verbindungen","connections")))
 }
 
 @Composable
@@ -193,7 +193,9 @@ fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
                 vm.saveProfile(if(previous!=null && !separate) merged else p.copy(name=name.trim()),done)
             }
             val uncertain=items.count { it.quality==Quality.EDGE || it.quality==Quality.UNCLEAR }
-            if(uncertain>0) Detail(tr("$uncertain unsichere Felder ausgelassen. Prüfe sie unter Erkennungsdetails.",
+            if(uncertain==1) Detail(tr("Ein unsicheres Feld ausgelassen. Prüfe es unter Erkennungsdetails.",
+                "One unclear field was skipped. Check it in recognition details."))
+            else if(uncertain>1) Detail(tr("$uncertain unsichere Felder ausgelassen. Prüfe sie unter Erkennungsdetails.",
                 "$uncertain uncertain fields skipped. Check them in recognition details."))
             TextButton({ details=!details }) { Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details")) }
             if(details) {

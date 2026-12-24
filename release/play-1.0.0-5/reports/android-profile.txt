@@ -1,0 +1,6 @@
+
+com.handscript.app.PersonalExportTest:.
+
+Time: 6.521
+
+OK (1 test)

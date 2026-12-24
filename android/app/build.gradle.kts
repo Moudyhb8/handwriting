@@ -32,7 +32,7 @@ android {
         applicationId = "com.handscript.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
+        versionCode = 5
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -54,7 +54,14 @@ android {
     if (authEnabled) {
         sourceSets["release"].manifest.srcFile("src/network/AndroidManifest.xml")
         sourceSets["debug"].manifest.srcFile("src/network/AndroidManifest.xml")
+    } else {
+        // The bundled worksheet recognizer and solver need no network, even in a debug APK.
+        sourceSets["debug"].manifest.srcFile("src/release/AndroidManifest.xml")
     }
+
+    // Keep both sets of Android and Compose strings on the device when switching offline.
+    bundle { language { enableSplit = false } }
+    androidResources { localeFilters += listOf("de", "en") }
 
     buildTypes {
         debug {

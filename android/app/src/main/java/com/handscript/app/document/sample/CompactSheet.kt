@@ -8,7 +8,13 @@ import java.io.OutputStream
 enum class Workbook(val pages: List<Int>, val filename: String) {
     QUICK(listOf(0),"Handwriting-Start"),
     FULL(listOf(0,1),"Handwriting-Komplett"),
-    MATH(listOf(2),"Handwriting-Mathe")
+    MATH(listOf(2),"Handwriting-Mathe");
+
+    fun exportName(german: Boolean): String = if (german) filename else when (this) {
+        QUICK -> "Handwriting-Start"
+        FULL -> "Handwriting-Complete"
+        MATH -> "Handwriting-Math"
+    }
 }
 
 object CompactSheet {
@@ -59,7 +65,7 @@ object CompactSheet {
             p.typeface=if (bold) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             c.drawText(s,x.toFloat(),y.toFloat(),p)
         }
-        val german=java.util.Locale.getDefault().language=="de"
+        val german=com.handscript.app.i18n.AppLanguage.german
         val titles=if(german) listOf("Meine Schrift","Großbuchstaben & Extras","Mathematik")
             else listOf("My handwriting","Capital letters & extras","Mathematics")
         text(titles[index],37,62,21f,ink,true)

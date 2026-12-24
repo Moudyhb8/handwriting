@@ -9,10 +9,11 @@ import java.text.Normalizer
 
 
 data class Letter(val value: String, val x: Float, val baseline: Float, val advance: Float, val glyph: Glyph?, val pose: Pose=Pose(), val anchor: Anchor?=null, val fitted: Float?=null, val widthFit: Float=1f)
-data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList())
+data class PaperPage(val letters: List<Letter>,val formula: RenderedPage? = null, val source: TextPage?=null, val originalPage: Int=0, val fitNotes: List<FitNote> = emptyList(), val tables: List<Grid> = emptyList())
 data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val numbered: Boolean,
                  val pages: List<PaperPage>, val missing: Set<String>, val profile: HandwritingProfile, val cards: Boolean = false, val layerId: String?=null,val inkArgb:Int=0xff1b2426.toInt(),val originalScale:Float?=null,val inkflow:Boolean=false,val seed:Long=0,
-                 val originalBackground:PageBackground=PageBackground.BLANK) {
+                 val originalBackground:PageBackground=PageBackground.BLANK,
+                 val expressionWarnings:List<String> = emptyList(), val solutionSheet:Boolean=false) {
     fun dimensions(index: Int): PageConfig = pages[index].source?.let {
         config.copy(pageWidthPt=it.width,pageHeightPt=it.height)
     } ?: config
@@ -109,12 +110,16 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     var line = mutableListOf<Letter>()
     val mathGlyphs=mutableListOf<PlacedGlyph>()
     val bars=mutableListOf<Stroke>()
+    val tables=mutableListOf<Grid>()
+    val expressionWarnings=mutableListOf<String>()
+    val solution=doc.solution!=null && doc.newPaper
     var x = margin
     var y = margin+size
     fun page() {
         val math=if(mathGlyphs.isEmpty()) null else RenderedPage(
             pages.size,config.pageWidthPt,config.pageHeightPt,mathGlyphs.toList(),bars.toList())
-        pages.add(PaperPage(line,math))
+        pages.add(PaperPage(line,math,tables=tables.toList()))
+        tables.clear()
         mathGlyphs.clear()
         bars.clear()
         require(pages.size <= 150)
@@ -149,33 +154,82 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         repertoire.approximations.isNotEmpty())) SequenceMatcher(repertoire) else null
     var lineStart=0
     val tokens = Regex("\\s+|\\S+")
-    text.split('\n').forEachIndexed { index, paragraph ->
+    val paragraphs=text.split('\n')
+    var skipRow=false
+    paragraphs.forEachIndexed { index, paragraph ->
         val paragraphStart=lineStart
         lineStart+=paragraph.length+1
+        if (skipRow) { skipRow=false; return@forEachIndexed }
         if (cards && paragraph.isBlank()) {
             if (line.isNotEmpty() && line.last().baseline==y && x>left()) nextArea()
             return@forEachIndexed
         }
         if (index>0 && (!cards || x>left())) nextLine()
         style.startParagraph()
+        if (solution && Regex("""^(?:\d+[A-Za-z]?|\?)\.  """).containsMatchIn(paragraph) &&
+            y+2*pitch>bottom() && (line.isNotEmpty() || mathGlyphs.isNotEmpty())) nextArea()
+        if (solution && paragraph.startsWith("x\t") && paragraphs.getOrNull(index+1)?.startsWith("y\t")==true) {
+            val rows=listOf(paragraph,paragraphs[index+1]).map { it.split('\t') }
+            if (rows[0].size==rows[1].size && rows.all { row -> row.all { it.length in 1..8 } }) {
+                // Pack whole columns only. Repeat the row labels when the table wraps.
+                val cells=rows.map { row -> row.map { value -> value.map { c ->
+                    val g=profile.variantsFor(c).firstOrNull()
+                    if(g==null) missing+=c.toString()
+                    Letter(c.toString(),0f,0f,g?.let { it.advanceWidth*size/100f } ?: measure(c.toString(),size),g)
+                } } }
+                val widths=rows.first().indices.map { col ->
+                    maxOf(size*2.7f, cells.maxOf { row -> row[col].sumOf { it.advance.toDouble() }.toFloat() } + size)
+                }
+                var col=1
+                while(col<widths.size) {
+                    if(y+pitch+size*.22f>bottom()) nextArea()
+                    val xs=mutableListOf(left(),left()+widths[0])
+                    val selected=mutableListOf(0)
+                    while(col<widths.size && (selected.size==1 || xs.last()+widths[col]<=right())) {
+                        xs+=minOf(right(),xs.last()+widths[col])
+                        selected+=col++
+                    }
+                    val topEdge=y-size*1.17f
+                    tables+=Grid(xs, List(3) { topEdge+pitch*it })
+                    for((i,cell) in selected.withIndex()) for(row in 0..1) {
+                        val letters=cells[row][cell]
+                        val width=letters.sumOf { it.advance.toDouble() }.toFloat()
+                        val span=xs[i+1]-xs[i]
+                        val scale=minOf(1f,(span-size*.3f)/width)
+                        var start=xs[i]+(span-width*scale)/2
+                        for(l in letters) {
+                            line+=l.copy(x=start,baseline=y+row*pitch,pose=Pose(width=scale))
+                            start+=l.advance*scale
+                        }
+                    }
+                    y+=pitch
+                    if(col<widths.size) nextLine()
+                }
+                skipRow=true
+                return@forEachIndexed
+            }
+        }
         if(doc.newPaper && paragraph.trimStart().startsWith("\\[")) {
             val formula=displayFormula(paragraph,profile,size,doc.seed xor index.toLong())
             if(formula!=null) {
                 val boxes=formula.glyphs.map { it.bounds }+formula.structuralStrokes.map { it.bounds() }
                 val box=boxes.reduce { a,b -> a.union(b) }
-                if(box.width<=right()-left()-4f && box.height<bottom()-top()-size) {
+                val indent=if(solution) size*2.15f else 2f
+                if(box.width<=right()-left()-indent-2f && box.height<bottom()-top()-size) {
                     if(y-size+box.height>bottom()) nextArea()
-                    val dx=left()+2f-box.minX
-                    val dy=y-size-box.minY
+                    val dx=left()+indent-box.minX
+                    val dy=if(solution && box.height<=size) y-box.maxY else y-size-box.minY
                     mathGlyphs+=formula.glyphs.map { g ->
                         g.copy(x=g.x+dx,y=g.y+dy,bounds=g.bounds.translated(dx,dy),
                             strokes=g.strokes.map { it.transformed(1f,1f,dx,dy) })
                     }
                     bars+=formula.structuralStrokes.map { it.transformed(1f,1f,dx,dy) }
-                    y+=maxOf(0f,box.height-size)
+                    val extra=maxOf(0f,box.height-size)
+                    y+=if(solution) kotlin.math.ceil((extra-size*.42f).coerceAtLeast(0f)/pitch)*pitch else extra
                     return@forEachIndexed
                 }
             }
+            if(solution) expressionWarnings+=paragraph
         }
         val occurrence=occurrences[paragraph] ?: 0
         occurrences[paragraph]=occurrence+1
@@ -232,5 +286,5 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             pages += PaperPage(emptyList(),math)
         }
     }
-    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards,inkArgb=doc.inkArgb,inkflow=modern && options.inkflow,seed=doc.seed)
+    return Paper(config,size,pitch,doc.pageNumbers,pages,missing,profile,cards,inkArgb=doc.inkArgb,inkflow=modern && options.inkflow,seed=doc.seed,expressionWarnings=expressionWarnings,solutionSheet=solution)
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">HANDWRITING</string>
+    <string name="tagline">Deine Handschrift. Deine Lösungen.</string>
+    <string name="transparency_notice">Die Handschrift ist digital erzeugt. Automatische Lösungen können Fehler enthalten. Beachte die Regeln deiner Schule.</string>
+    <string name="nav_home">Start</string>
+    <string name="nav_documents">Dokumente</string>
+    <string name="nav_handwriting">Handschrift</string>
+    <string name="nav_settings">Einstellungen</string>
+</resources>

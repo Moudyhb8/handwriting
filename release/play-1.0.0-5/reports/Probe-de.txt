@@ -1,0 +1,10 @@
+Locales for com.handscript.app for user 0 are [de-DE]
+Handschrift bereit
+Papiervorschau, Seite 1
+Nach dem Speichern wählst du die getippte PDF mit deinem Text.
+Meine Schrift
+Profilname
+Profil speichern
+Erkennungsdetails
+Zurück
+Schrift prüfen

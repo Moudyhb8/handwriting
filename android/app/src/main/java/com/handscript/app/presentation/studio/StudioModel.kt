@@ -1,6 +1,8 @@
 package com.handscript.app.presentation.studio
 
 import android.content.*
+import com.handscript.app.ai.local.LocalWorksheetSolver
+import com.handscript.app.ai.local.sheet
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.lifecycle.*
@@ -21,11 +23,17 @@ import java.io.File
 import java.util.UUID
 import javax.inject.Inject
 
-fun tr(de: String,en: String) = if (java.util.Locale.getDefault().language=="de") de else en
+fun tr(de: String,en: String) = if (com.handscript.app.i18n.AppLanguage.german) de else en
+
+// ViewModels survive a language change. Resolve messages only when a screen displays them.
+data class UiMessage(val de: String, val en: String) {
+    val text: String get() = tr(de, en)
+}
+val writingFile = UiMessage("Datei schreiben", "Writing file")
 val standard = HandwritingProfile.create("Standard","standard")
 
-enum class PdfMode { SAMPLE, POSITIONED, NOTES }
-data class Work(val label: String,val done: Int=0,val total: Int=0)
+enum class PdfMode { SAMPLE, POSITIONED, NOTES, HOMEWORK }
+data class Work(val label: UiMessage,val done: Int=0,val total: Int=0)
 // Only converted pages require handwriting. Keep this decision across style changes.
 internal fun TextLayout.needsLetters(kinds:List<String>) = pages.withIndex().any { (index,page) ->
     (kinds.isEmpty() || kinds.getOrNull(index) in listOf("mixed","text")) && requiresLetters(page.text)
@@ -46,7 +54,7 @@ class StudioModel @Inject constructor(
 ): ViewModel() {
     val recent = dao.observeAll().stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),emptyList())
     val busy = MutableStateFlow<Work?>(null)
-    val notice = MutableStateFlow("")
+    val notice = MutableStateFlow<UiMessage?>(null)
     val draft = MutableStateFlow<Draft?>(null)
     val notes = MutableStateFlow<List<NoteLine>>(emptyList())
     val incoming=saved.getStateFlow<Uri?>("inputPdf",null)
@@ -57,6 +65,8 @@ class StudioModel @Inject constructor(
     private val staged=android.util.AtomicFile(File(app.filesDir,"waiting.json"))
     private var waitingDocument:DocumentContent?=null
     var resumeSetup=false
+    val retryHomework=MutableStateFlow<Uri?>(null)
+    val waitingMode get() = if(waitingDocument?.solution!=null) PdfMode.HOMEWORK else PdfMode.POSITIONED
 
     fun queuePdf(uri:Uri?) {
         waitingDocument?.layerId?.let { layerFile(app,it).delete() }
@@ -79,7 +89,7 @@ class StudioModel @Inject constructor(
         }
     }
 
-    val rejected=MutableStateFlow<String?>(null)
+    val rejected=MutableStateFlow<UiMessage?>(null)
     val review = MutableStateFlow<List<Sample>>(emptyList())
     val undo = ArrayDeque<Draft>()
     val redo = ArrayDeque<Draft>()
@@ -99,7 +109,7 @@ class StudioModel @Inject constructor(
                 withContext(Dispatchers.Default) { d to preparePaper(d.doc,d.profile) }
             } catch (e: CancellationException) { throw e }
             catch (_: Exception) {
-                notice.value=tr("Vorschau nicht möglich. Prüfe das Seitenformat oder teile die PDF in kleinere Dateien.","Check page size or split the PDF into smaller files.")
+                notice.value=UiMessage("Vorschau nicht möglich. Prüfe das Seitenformat oder teile die PDF in kleinere Dateien.","Check page size or split the PDF into smaller files.")
                 null
             }
         }
@@ -112,10 +122,12 @@ class StudioModel @Inject constructor(
             require(System.currentTimeMillis()-file.lastModified() in 0..86400000L)
             require(file.length() in 1..2097152)
             val doc=DocumentContent.fromJson(staged.readFully().decodeToString())
-            require(layerFile(app,requireNotNull(doc.layerId)).isFile)
-            val layout=TextLayout.fromSaved(requireNotNull(doc.originalLayout))
-            doc to layout.needsLetters(doc.pageKinds)
-        }.getOrNull()?.takeIf { dao.getById(requireNotNull(it.first.layerId))==null }
+            if(doc.solution!=null && doc.newPaper) doc to true else {
+                require(layerFile(app,requireNotNull(doc.layerId)).isFile)
+                val layout=TextLayout.fromSaved(requireNotNull(doc.originalLayout))
+                doc to layout.needsLetters(doc.pageKinds)
+            }
+        }.getOrNull()?.takeIf { dao.getById(requireNotNull(it.first.layerId ?: it.first.solution?.documentId))==null }
         if(waiting==null) staged.delete()
         for(file in File(app.filesDir,"layers").listFiles().orEmpty()) {
             if(file.extension=="part" || (file.extension=="pdf" && file.nameWithoutExtension!=waiting?.first?.layerId &&
@@ -135,7 +147,7 @@ class StudioModel @Inject constructor(
         initialized=true
         waitingDocument=waiting?.first
         if(waiting!=null) {
-            saved["inputPdf"]=Uri.parse("pending:${waiting.first.layerId}")
+            saved["inputPdf"]=Uri.parse("pending:"+(waiting.first.layerId ?: waiting.first.solution?.documentId))
             saved["needsText"]=waiting.second
             resumeSetup=true
         } else if(incoming.value?.scheme=="pending") accessLost()
@@ -145,24 +157,24 @@ class StudioModel @Inject constructor(
         if (draft.value==null) saved.get<String>("draft")?.let { id -> open(id) {} }
     }
 
-    private fun task(label: String, run: suspend ()->Unit) {
+    private fun task(label: UiMessage, run: suspend ()->Unit) {
         if (busy.value!=null) return
         busy.value=Work(label)
-        notice.value=""
+        notice.value=null
         running=viewModelScope.launch {
             try { run() }
-            catch (e: CancellationException) { notice.value=tr("Abgebrochen","Cancelled"); throw e }
+            catch (e: CancellationException) { notice.value=UiMessage("Abgebrochen","Cancelled"); throw e }
             catch (e: ImagePage) {
-                notice.value=tr("Eine getippte PDF mit auswählbarem Text wählen.",
+                notice.value=UiMessage("Eine getippte PDF mit auswählbarem Text wählen.",
                     "Choose a typed PDF with selectable text.")
             } catch (_: InsufficientSpace) {
-                notice.value=tr("Mindestens 48 MB Speicher freigeben.","Free at least 48 MB of storage.")
+                notice.value=UiMessage("Mindestens 48 MB Speicher freigeben.","Free at least 48 MB of storage.")
             } catch (_: WrongSheet) {
-                notice.value=tr("Vorlage mit allen vier Eckmarken verwenden.","Use a Handwriting sheet with all four corner marks.")
+                notice.value=UiMessage("Vorlage mit allen vier Eckmarken verwenden.","Use a Handwriting sheet with all four corner marks.")
             } catch (_: SecurityException) {
-                notice.value=tr("Passwortschutz oder fehlende Dateirechte.","Password protection or missing file access.")
+                notice.value=UiMessage("Passwortschutz oder fehlende Dateirechte.","Password protection or missing file access.")
             } catch (_: Exception) {
-                notice.value=tr("Vorgang fehlgeschlagen. PDF, Speicher und Rechte prüfen. Max. 32 MB, 50 Seiten.",
+                notice.value=UiMessage("Vorgang fehlgeschlagen. PDF, Speicher und Rechte prüfen. Max. 32 MB, 50 Seiten.",
                     "Failed. Check PDF, storage and permissions. Limit 32 MB, 50 pages.")
             } finally { busy.value=null }
         }
@@ -170,27 +182,37 @@ class StudioModel @Inject constructor(
     private fun progress(a: Int,b: Int) { busy.update { it?.copy(done=a,total=b) } }
     fun cancel() { running?.cancel() }
 
-    fun read(uri: Uri, mode: PdfMode, done: ()->Unit) = task(tr("Einlesen","Reading")) {
+    fun read(uri: Uri, mode: PdfMode, done: ()->Unit) = task(UiMessage("Einlesen","Reading")) {
         if (mode==PdfMode.NOTES) {
             notes.value=try { Notebook.read(app,input,uri,::progress) }
             catch(_:NoteLimit) {
-                notice.value=tr("Für Mitschriften bis zu sechs Seiten wählen.","Choose up to six pages of notes.")
+                notice.value=UiMessage("Für Mitschriften bis zu sechs Seiten wählen.","Choose up to six pages of notes.")
                 return@task
             }
             if(notes.value.isEmpty()) {
-                notice.value=tr("Keine Zeilen gefunden. Importiere eine weitere Seite mit gut lesbaren Notizen.",
+                notice.value=UiMessage("Keine Zeilen gefunden. Importiere eine weitere Seite mit gut lesbaren Notizen.",
                     "No lines found. Use dark ink on light paper.")
                 return@task
             }
         } else if (mode==PdfMode.SAMPLE) {
             review.value=input.samples(uri,::progress)
-        } else if (mode==PdfMode.POSITIONED) {
-            val prepared=waitingDocument
+        } else {
+            val homework=mode==PdfMode.HOMEWORK
+            val prepared=waitingDocument?.takeIf { mode==waitingMode }
             waitingDocument=null
-            val id=prepared?.layerId ?: UUID.randomUUID().toString()
+            val id=prepared?.layerId ?: prepared?.solution?.documentId ?: UUID.randomUUID().toString()
             var kept=false
             try {
-                val inputDoc=prepared ?: prepareInput(uri,id) ?: return@task
+                val inputDoc=prepared ?: if(homework) {
+                    busy.value=Work(UiMessage("Aufgaben lesen","Reading worksheet"))
+                    val pages=input.worksheet(uri,::progress)
+                    busy.value=Work(UiMessage("Lokal lösen und prüfen","Solving and checking locally"))
+                    saved["needsText"]=true
+                    withContext(Dispatchers.Default) {
+                        LocalWorksheetSolver().solve(pages,languageHint=com.handscript.app.i18n.AppLanguage.current,progress=::progress)
+                            .copy(documentId=id).sheet(UUID.randomUUID().leastSignificantBits)
+                    }
+                } else prepareInput(uri,id) ?: return@task
                 val base=readyProfile(needsText.value)
                 if(base==null) {
                     stage(inputDoc)
@@ -211,27 +233,29 @@ class StudioModel @Inject constructor(
                 replace(imported)
                 queuePdf(null)
             } catch (e: PdfAccessLost) {
-                accessLost()
+                if(homework) notice.value=UiMessage("Kein Zugriff. Aufgabenblatt erneut wählen.","Access lost. Select the worksheet again.")
+                else accessLost()
                 return@task
             } catch (e: SecurityException) {
                 queuePdf(null)
-                notice.value=tr("Entferne den Passwortschutz und importiere die PDF erneut.",
+                notice.value=UiMessage("Entferne den Passwortschutz und importiere die PDF erneut.",
                     "Remove password protection and import the PDF again.")
                 return@task
             } catch (e: IllegalArgumentException) {
                 queuePdf(null)
-                notice.value=tr("Wähle eine gültige PDF mit bis zu 50 Seiten und 32 MB.",
+                notice.value=UiMessage("Wähle eine gültige PDF mit bis zu 50 Seiten und 32 MB.",
                     "Choose a valid PDF of up to 50 pages and 32 MB.")
                 return@task
             } catch (e: InsufficientSpace) {
                 throw e
             } catch (e: java.io.IOException) {
                 queuePdf(null)
-                notice.value=tr("PDF nicht sicher trennbar. Bitte als einfache Text-PDF exportieren.",
+                notice.value=UiMessage("PDF nicht sicher trennbar. Bitte als einfache Text-PDF exportieren.",
                     "PDF layers could not be separated. Export a simple text PDF.")
                 return@task
             } finally {
                 if(!kept) {
+                    if(homework && prepared==null) retryHomework.value=uri
                     layerFile(app,id).delete()
                     queuePdf(null)
                 }
@@ -245,10 +269,10 @@ class StudioModel @Inject constructor(
         val convertible=layout.pages.filterIndexed { i,_ -> kinds[i] in listOf("mixed","text") }
         if(convertible.isEmpty()) {
             queuePdf(null)
-            rejected.value=if(kinds.all { it=="image" }) tr(
+            rejected.value=if(kinds.all { it=="image" }) UiMessage(
                 "Wähle eine getippte PDF mit markierbarem Text. Eigene Notizen gehören zur Schrifteinrichtung.",
                 "Choose a typed PDF with selectable text. Import handwritten notes in handwriting setup.")
-            else tr("Exportiere die Quelle als einfache Text-PDF und versuche es erneut.",
+            else UiMessage("Exportiere die Quelle als einfache Text-PDF und versuche es erneut.",
                 "Export the source as a simple text PDF and try again.")
             return null
         }
@@ -264,7 +288,7 @@ class StudioModel @Inject constructor(
 
     private fun accessLost() {
         queuePdf(null)
-        rejected.value=tr("Kein Zugriff mehr auf diese PDF. Bitte die Datei erneut auswählen.",
+        rejected.value=UiMessage("Kein Zugriff mehr auf diese PDF. Bitte die Datei erneut auswählen.",
             "Access to this PDF was lost. Select the file again.")
     }
 
@@ -280,7 +304,7 @@ class StudioModel @Inject constructor(
         return if(save || enriched!=p) store.save(enriched) else p
     }
 
-    fun importProfile(uri:Uri,done:()->Unit) = task(tr("Schriftprofil","Writing profile")) {
+    fun importProfile(uri:Uri,done:()->Unit) = task(UiMessage("Schriftprofil","Writing profile")) {
         val p=try {
             withContext(Dispatchers.IO) {
                 require(uri.scheme=="content")
@@ -288,7 +312,7 @@ class StudioModel @Inject constructor(
             }
         } catch(e:CancellationException) { throw e }
         catch(_:Exception) {
-            notice.value=tr("Ungültiges Profil. Wähle eine Handwriting-JSON-Datei bis 1 MB.",
+            notice.value=UiMessage("Ungültiges Profil. Wähle eine Handwriting-JSON-Datei bis 1 MB.",
                 "Invalid profile. Choose a Handwriting JSON file up to 1 MB.")
             return@task
         }
@@ -297,14 +321,14 @@ class StudioModel @Inject constructor(
         done()
     }
 
-    fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(tr("Speichern","Saving")) {
+    fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(UiMessage("Speichern","Saving")) {
         val updated=completeProfile(profile,true)
         store.setActiveAsync(updated.id)
         review.value=emptyList()
         done()
     }
 
-    fun removeProfile(id: String) = task(tr("Löschen","Deleting")) {
+    fun removeProfile(id: String) = task(UiMessage("Löschen","Deleting")) {
         store.delete(id)
         draft.value?.let { d ->
             if (d.profile.id==id) {
@@ -314,8 +338,8 @@ class StudioModel @Inject constructor(
         undo.removeAll { it.profile.id==id }
         redo.removeAll { it.profile.id==id }
     }
-    fun select(id: String) = task(tr("Schrift","Writing")) { store.setActiveAsync(id) }
-    fun remove(id: String) = task(tr("Löschen","Deleting")) { writing.withLock {
+    fun select(id: String) = task(UiMessage("Schrift","Writing")) { store.setActiveAsync(id) }
+    fun remove(id: String) = task(UiMessage("Löschen","Deleting")) { writing.withLock {
         if (draft.value?.id==id) {
             pending?.cancel()
             draft.value=null
@@ -326,13 +350,13 @@ class StudioModel @Inject constructor(
         if(runCatching { UUID.fromString(id).toString()==id }.getOrDefault(false)) layerFile(app,id).delete()
     } }
 
-    fun open(id: String,done: ()->Unit) = task(tr("Öffnen","Opening")) {
+    fun open(id: String,done: ()->Unit) = task(UiMessage("Öffnen","Opening")) {
         val row=requireNotNull(dao.getById(id))
         val doc=DocumentContent.fromJson(row.contentJson)
         val pid=doc.selectedProfileId ?: row.handwritingProfileId
         val p=if (pid==null) store.activeProfile() ?: standard else store.get(pid,doc.profileRevision) ?: standard
         if (p==standard && pid!=null && pid!=standard.id)
-            notice.value=tr("Schrift gelöscht. Bitte neu wählen.","Profile deleted. Choose a new one.")
+            notice.value=UiMessage("Schrift gelöscht. Bitte neu wählen.","Profile deleted. Choose a new one.")
         replace(Draft(id,doc.copy(selectedProfileId=p.id,profileRevision=p.revision,
             fallbackAllowed=doc.fallbackAllowed && pid==p.id),p))
         done()
@@ -350,7 +374,7 @@ class StudioModel @Inject constructor(
         val before=draft.value ?: return
         if(doc.body!=before.doc.body || doc.originalLayout!=before.doc.originalLayout || doc.mathLatex!=before.doc.mathLatex) return
         if (doc.body.length>50000) {
-            notice.value=tr("Maximal 50.000 Zeichen","Maximum 50,000 characters")
+            notice.value=UiMessage("Maximal 50.000 Zeichen","Maximum 50,000 characters")
             return
         }
         undo.addLast(before)
@@ -390,16 +414,16 @@ class StudioModel @Inject constructor(
         if (!dirty) return
         val d=draft.value ?: return
         viewModelScope.launch {
-            try { persist(d) } catch (_: Exception) { notice.value=tr("Speichern fehlgeschlagen","Save failed") }
+            try { persist(d) } catch (_: Exception) { notice.value=UiMessage("Speichern fehlgeschlagen","Save failed") }
         }
     }
-    fun save(done: ()->Unit) = task(tr("Speichern","Saving")) {
+    fun save(done: ()->Unit) = task(UiMessage("Speichern","Saving")) {
         persist(requireNotNull(draft.value))
-        notice.value=tr("Lokal gespeichert","Saved locally")
+        notice.value=UiMessage("Lokal gespeichert","Saved locally")
         done()
     }
 
-    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK) = task("PDF") {
+    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK) = task(UiMessage("PDF","PDF")) {
         if (paper!=null) {
             val d=requireNotNull(draft.value)
             require(preview.value?.first==layoutKey(d) && preview.value?.second===paper)
@@ -435,14 +459,14 @@ class StudioModel @Inject constructor(
             file.delete()
             return
         }
-        task(tr("Datei schreiben","Writing file")) {
+        task(writingFile) {
             try {
                 withContext(Dispatchers.IO+NonCancellable) {
                     writeExport(file) { app.contentResolver.openOutputStream(uri,"wt") }
                 }
-                notice.value=tr("PDF gespeichert","PDF saved")
+                notice.value=UiMessage("PDF gespeichert","PDF saved")
             } catch(_:Exception) {
-                notice.value=tr("Speichern fehlgeschlagen. Wähle einen anderen Speicherort und versuche es erneut.",
+                notice.value=UiMessage("Speichern fehlgeschlagen. Wähle einen anderen Speicherort und versuche es erneut.",
                     "Could not save. Choose a different location and try again.")
             } finally { file.delete() }
         }

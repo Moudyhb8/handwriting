@@ -1,0 +1,1 @@
+Import a handwriting profile, choose your paper and ink, and review the PDF before saving. Selected maths exercises now have a separate solution sheet showing steps and flagging open questions. Text recognition runs on your device.

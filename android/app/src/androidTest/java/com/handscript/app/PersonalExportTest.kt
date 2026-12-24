@@ -84,12 +84,12 @@ class PersonalExportTest {
             val stream=uri(file("profile.json"))
             ui.runOnUiThread { vm.importProfile(stream) {} }
             ui.waitUntil(30000) { vm.busy.value==null }
-            assertTrue(vm.notice.value,vm.store.activeProfile()?.glyphs?.values?.flatten()?.any { it.traced }==true)
+            assertTrue(vm.notice.value?.text,vm.store.activeProfile()?.glyphs?.values?.flatten()?.any { it.traced }==true)
         } else if(args.getString("reuse")!="yes") {
             val p=runBlocking { confirmed() }
             ui.runOnUiThread { vm.saveProfile(p) {} }
             ui.waitUntil(30000) { vm.busy.value==null }
-            assertEquals(vm.notice.value,p.id,vm.store.activeProfile()?.id)
+            assertEquals(vm.notice.value?.text,p.id,vm.store.activeProfile()?.id)
         }
         val resolver=ctx.contentResolver
         val source=requireNotNull(resolver.insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI,
@@ -198,7 +198,7 @@ class PersonalExportTest {
             var chosen=false
             ui.runOnUiThread { vm.publish(paper,choose={ chosen=true }) }
             ui.waitUntil(30000) { vm.busy.value==null }
-            assertTrue(vm.notice.value,chosen)
+            assertTrue(vm.notice.value?.text,chosen)
             val result=file("$mode-out.pdf")
             ui.runOnUiThread { vm.finishSave(uri(result)) }
             ui.waitUntil(20000) { vm.busy.value==null }

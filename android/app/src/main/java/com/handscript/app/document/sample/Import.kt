@@ -82,11 +82,16 @@ class PdfInput(private val context: Context, private val available: (File)->Long
             } finally { temp.delete() }
         }
 
+    internal suspend fun positions(file: File, pageCount: Int): TextLayout {
+        val data = PdfWorker.read(context, file, PdfWorker.POSITIONS)
+        return TextLayout.unpack(requireNotNull(data.getByteArray("layout"))).also {
+            require(it.pages.size == pageCount)
+        }
+    }
+
     suspend fun positioned(uri: Uri, progress: (Int,Int)->Unit): TextLayout = open(uri) { file,pdf ->
         progress(0,pdf.pageCount)
-        val data=PdfWorker.read(context,file,PdfWorker.POSITIONS)
-        val layout=TextLayout.unpack(requireNotNull(data.getByteArray("layout")))
-        require(layout.pages.size==pdf.pageCount)
+        val layout=positions(file,pdf.pageCount)
         if (layout.pages.none { it.anchors.isNotEmpty() }) throw ImagePage(1)
         progress(pdf.pageCount,pdf.pageCount)
         layout

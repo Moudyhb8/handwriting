@@ -15,6 +15,14 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 
 Zum Testen ohne eigene Daten die synthetische [ausgefüllte Vorlage](verification/Demo.pdf) importieren, danach die [getippte Beispiel-PDF](verification/Ebenen-Eingabe.pdf) öffnen. Bei dieser Datei enthalten Seiten 1 und 3 umwandelbaren Text.
 
+## Hausaufgaben lösen
+
+**Hausaufgaben lösen** öffnet die PDF-Auswahl. Eine Textebene wird direkt gelesen. Mit `-PHW_OCR=true` prüft das gebündelte lateinische ML-Kit-Modell zusätzlich das Seitenbild und liest Scans. Bei fehlender Schrift bleibt das eingelesene Blatt während der Einrichtung erhalten. Vor **PDF speichern** die Rechenwege und bei Scans besonders die erkannten Angaben unter **Details anzeigen** prüfen.
+
+Der lokale Prototyp unterstützt nummerierte Aufgaben mit Grundrechenarten, einfachen linearen Gleichungen mit ganzzahliger Lösung, Bruchsummen und -differenzen, ganzzahligen Quadratwurzeln, ausgewählten Potenzen und linearen Wertetabellen. Für einfache Preis- und Wegaufgaben auf Deutsch und Englisch klassifiziert ein kleines Naive-Bayes-Modell die Frage. Es gibt kein allgemeines Sprachmodell. Unklare Aufgaben, Diagramme und unbekannte Aufgabentypen bleiben offen. Die Eingaben gehen an keinen KI-Dienst.
+
+[Aufgabenblatt](test_files/Hausaufgaben/aufgaben.pdf) · [Scan mit fehlendem Preis](test_files/Hausaufgaben/scan.pdf) · [Lösungsblatt aus Android](test_files/Hausaufgaben/hausaufgaben_loesung_test.pdf)
+
 ## Eigene Mitschrift ohne KI verwenden
 
 Die Schriftformen stammen aus der Tinte. Für freie Seiten wie die [synthetische Mitschrift](verification/Mitschrift-Demo.pdf) die erkannten Zeilen prüfen, den Ausschnitt bei Bedarf eingrenzen und die Beschriftung bestätigen, korrigieren oder die Zeile ausschließen. Bei passender Zeilenzahl liefert eine vorhandene Textebene Vorschläge. Der optionale Build mit `-PHW_OCR=true` kann dafür auch das eingebettete lateinische ML-Kit-Modell lokal einsetzen. Der Standard-Build funktioniert ohne dieses Modell. Beide Varianten erzeugen die Handschrift ohne generative KI.

@@ -1,0 +1,120 @@
+{
+  "documentId": "086886b0-1c32-4bb6-a830-1107cc08aad1",
+  "detectedLanguage": "de",
+  "exercises": [
+    {
+      "exerciseId": "1a",
+      "recognizedQuestion": "2x +3 = 13",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "explanation": "2x +3 = 13"
+        },
+        {
+          "stepNumber": 2,
+          "explanation": "2x = 13 - 3 = 10"
+        },
+        {
+          "stepNumber": 3,
+          "explanation": "x = 10 : 2"
+        }
+      ],
+      "finalResult": "x = 5",
+      "finalMathLatex": "x=5",
+      "verification": {
+        "verified": true,
+        "method": "substitution",
+        "details": "Check: 2.0*5.0+3.0 = 13.0 ; expected 13.0"
+      },
+      "uncertainty": "Scandaten prüfen."
+    },
+    {
+      "exerciseId": "1b",
+      "recognizedQuestion": "1/2 + 1/4",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "explanation": "Gemeinsamer Nenner 4",
+          "mathLatex": "\\frac{1}{2}+\\frac{1}{4}=\\frac{2}{4}+\\frac{1}{4}"
+        },
+        {
+          "stepNumber": 2,
+          "explanation": "2 + 1 = 3"
+        }
+      ],
+      "finalResult": "3/4",
+      "finalMathLatex": "\\frac{3}{4}",
+      "verification": {
+        "verified": true,
+        "method": "cross-multiplication"
+      },
+      "uncertainty": "Scandaten prüfen."
+    },
+    {
+      "exerciseId": "2",
+      "recognizedQuestion": "3 Hefte kosten je Euro. Wie viel kosten sie zusammen?",
+      "uncertainty": "Der Einzelpreis fehlt. Bitte die Angabe im Original prüfen."
+    },
+    {
+      "exerciseId": "3",
+      "recognizedQuestion": "sqrt(81) + 2^3",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "explanation": "9 · 9 = 81",
+          "mathLatex": "\\sqrt{81}=9"
+        },
+        {
+          "stepNumber": 2,
+          "explanation": "2 · 2 · 2 = 8",
+          "mathLatex": "2^{3}=8"
+        },
+        {
+          "stepNumber": 3,
+          "explanation": "9 + 8 = 17"
+        }
+      ],
+      "finalResult": "17",
+      "verification": {
+        "verified": true,
+        "method": "square"
+      },
+      "uncertainty": "Scandaten prüfen."
+    },
+    {
+      "exerciseId": "4",
+      "recognizedQuestion": "y= 2x + 1 x|1|2|3|5",
+      "steps": [
+        {
+          "stepNumber": 1,
+          "explanation": "Wertetabelle für y = 2x + 1"
+        }
+      ],
+      "finalResult": "y = 3, 5, 7, 11",
+      "verification": {
+        "verified": true,
+        "method": "substitution"
+      },
+      "uncertainty": "Scandaten prüfen.",
+      "table": [
+        [
+          "x",
+          "1",
+          "2",
+          "3",
+          "5"
+        ],
+        [
+          "y",
+          "3",
+          "5",
+          "7",
+          "11"
+        ]
+      ]
+    }
+  ],
+  "warnings": [
+    "Seite 1 · Scan. Bitte Vorzeichen, Hochzahlen und Einheiten prüfen."
+  ]
+}

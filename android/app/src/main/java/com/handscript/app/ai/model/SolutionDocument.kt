@@ -23,6 +23,8 @@ data class ExerciseSolution(
     val verification: VerificationInfo? = null,
     val uncertainty: String? = null,
     val warnings: List<String> = emptyList(),
+    val sourcePage: Int = 1,
+    val table: List<List<String>> = emptyList(),
 )
 
 @Serializable

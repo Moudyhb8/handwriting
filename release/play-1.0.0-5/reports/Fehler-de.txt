@@ -1,0 +1,5 @@
+Locales for com.handscript.app for user 0 are [de-DE]
+Getippte PDF benötigt
+Wähle eine getippte PDF mit markierbarem Text. Eigene Notizen gehören zur Schrifteinrichtung.
+Schließen
+Andere PDF wählen

@@ -1,0 +1,14 @@
+Locales for com.handscript.app for user 0 are []
+Writing sheets
+Save the template. Fill it in using a handwriting app, then import the completed PDF here.
+A4 sheet
+2 pages · A4
+Lowercase and uppercase letters, umlauts, numbers and punctuation.
+General
+Selected
+Mathematics
+Save template
+Import completed template
+Use dark ink and leave the four corner marks clear.
+Back
+Templates

@@ -143,11 +143,12 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
             if(learnConnections) for((label,tile) in links) next=next.learn(label,tile.sample(label),true)
             if(learnLetters) for((label,tile,context) in pieces)
                 next=next.learn(label,tile.sample(label).inWord(context.first,context.second))
-            if(next==p) vm.notice.value=tr("Schon vorhanden oder kein Platz für weitere Varianten.",
+            if(next==p) vm.notice.value=UiMessage("Schon vorhanden oder kein Platz für weitere Varianten.",
                 "Already saved or no room for more variants.")
             else vm.saveProfile(next) {
                 val count=next.words.values.sumOf { it.size }+next.joins.values.sumOf { it.size }+next.glyphs.values.sumOf { it.size }-before
-                vm.notice.value=tr("$count neue Proben · ","$count new samples · ")+next.name
+                vm.notice.value=if(count==1) UiMessage("1 neue Probe · "+next.name,"1 new sample · "+next.name)
+                    else UiMessage("$count neue Proben · "+next.name,"$count new samples · "+next.name)
                 if(next.coverage().fits(needsText)) onReady()
                 else if(range.first==0 && range.last==line.width-1 && canNext) index++
             }

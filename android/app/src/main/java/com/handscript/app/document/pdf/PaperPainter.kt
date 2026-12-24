@@ -19,7 +19,7 @@ fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     val font = Paint(Paint.ANTI_ALIAS_FLAG)
     val printable=if(doc.renderVersion>=4 || doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
         OpticalInk.prepare(profile,doc.renderVersion>=3,doc.renderVersion>=4 && doc.writing.inkflow) else profile
-    return HandwritingEngine().layout(doc,printable) { text,size ->
+    return HandwritingEngine().layout(doc,if(doc.solution!=null && doc.newPaper) printable.forSolution() else printable) { text,size ->
         font.textSize = size*1.14f
         font.measureText(text)
     }
@@ -139,7 +139,7 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             }
         }
         paint.color=ink
-        page.source?.grids?.forEachIndexed { gridIndex,grid ->
+        (page.source?.grids.orEmpty()+page.tables).forEachIndexed { gridIndex,grid ->
             paint.style=Paint.Style.STROKE
             paint.strokeWidth=.68f
             fun rule(vertical:Boolean,at:Float,lo:Float,hi:Float) {
@@ -232,6 +232,9 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                     g.isFallback -> {
                         paint.textSize = g.scale*100
                         c.drawText(g.character,g.x,g.y+85*g.scale,paint)
+                    }
+                    paper.solutionSheet && glyph?.traced==true -> g.strokes.forEach {
+                        stroke(c,it,glyph.strokeThickness*g.scale)
                     }
                     else -> g.strokes.forEach { stroke(c,it,paper.size*.055f) }
                 }

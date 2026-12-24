@@ -38,7 +38,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val current by nav.currentBackStackEntryAsState()
     val route=current?.destination?.route
     val work by vm.busy.collectAsState()
-    val msg by vm.notice.collectAsState()
+    val notice by vm.notice.collectAsState()
+    val msg = notice?.text.orEmpty()
     val pdf by vm.incoming.collectAsState()
     val intent by received.collectAsState()
     val all by vm.store.profiles.collectAsState()
@@ -69,7 +70,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     fun read(uri: Uri, mode: PdfMode) {
-        if(mode==PdfMode.POSITIONED) {
+        if(mode==PdfMode.POSITIONED || mode==PdfMode.HOMEWORK) {
             fromPreview=false
             if(vm.incoming.value!=uri) vm.queuePdf(uri)
         }
@@ -77,7 +78,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             when(mode) {
                 PdfMode.NOTES -> go("notes")
                 PdfMode.SAMPLE -> go("review")
-                PdfMode.POSITIONED -> if(vm.incoming.value!=null) {
+                PdfMode.HOMEWORK, PdfMode.POSITIONED -> if(vm.incoming.value!=null) {
                     creating=true
                     setup()
                 } else {
@@ -93,13 +94,23 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val collect=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.SAMPLE) } }
     val notebook=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.NOTES) } }
     val typed=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.POSITIONED) } }
+    val homework=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK) } }
+    val retry by vm.retryHomework.collectAsState()
+    retry?.let { source ->
+        if(work==null) AlertDialog(onDismissRequest={vm.retryHomework.value=null},
+            title={Text(tr("Aufgabenblatt erneut versuchen?","Retry worksheet?"))},
+            text={Text(msg.ifBlank { tr("Die Verarbeitung wurde unterbrochen.","Processing was interrupted.") })},
+            confirmButton={TextButton({vm.retryHomework.value=null; read(source,PdfMode.HOMEWORK)}) {
+                Text(tr("Wiederholen","Retry"))
+            }},dismissButton={TextButton({vm.retryHomework.value=null}) { Text(tr("Schließen","Close")) }})
+    }
     fun create() {
         when {
             vm.readyProfile()==null -> {
                 creating=true
                 setup(profile!=null)
             }
-            vm.incoming.value!=null -> read(requireNotNull(vm.incoming.value),PdfMode.POSITIONED)
+            vm.incoming.value!=null -> read(requireNotNull(vm.incoming.value),vm.waitingMode)
             else -> typed.launch(arrayOf("application/pdf"))
         }
     }
@@ -119,7 +130,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     LaunchedEffect(route,work,creating,active,all,needsText,pdf) {
         if(route==Routes.Handwriting && creating && work==null && vm.readyProfile()!=null) {
             creating=false
-            if(pdf!=null) read(pdf!!,PdfMode.POSITIONED)
+            if(pdf!=null) read(pdf!!,vm.waitingMode)
             else {
                 nav.popBackStack(Routes.Home,false)
                 typed.launch(arrayOf("application/pdf"))
@@ -129,7 +140,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val rejection by vm.rejected.collectAsState()
     rejection?.let { reason ->
         AlertDialog(onDismissRequest={vm.rejected.value=null},title={Text(tr("Getippte PDF benötigt","Typed PDF required"))},
-            text={Text(reason)},confirmButton={TextButton({vm.rejected.value=null;creating=false;nav.popBackStack(Routes.Home,false);typed.launch(arrayOf("application/pdf"))}) {
+            text={Text(reason.text)},confirmButton={TextButton({vm.rejected.value=null;creating=false;nav.popBackStack(Routes.Home,false);typed.launch(arrayOf("application/pdf"))}) {
                 Text(tr("Andere PDF wählen","Choose another PDF"))
             }},dismissButton={TextButton({vm.rejected.value=null}) { Text(tr("Schließen","Close")) }})
     }
@@ -144,7 +155,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     LaunchedEffect(msg) {
         if (msg.isNotBlank()) {
             snackbar.showSnackbar(msg)
-            vm.notice.value=""
+            vm.notice.value=null
         }
     }
     val prefs=remember { context.getSharedPreferences("entry",0) }
@@ -174,13 +185,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                     val uri=IntentCompat.getParcelableExtra(i,Intent.EXTRA_STREAM,Uri::class.java) ?: i.clipData?.getItemAt(0)?.uri
                     if (uri?.scheme=="content" && uri.authority!=context.packageName+".fileprovider") read(uri,PdfMode.POSITIONED)
                 }
-                else -> vm.notice.value=tr("Bitte eine getippte PDF teilen.","Share a typed PDF.")
+                else -> vm.notice.value=UiMessage("Bitte eine getippte PDF teilen.","Share a typed PDF.")
             }
         }
     }
     work?.let { w ->
-        val copying=w.label==tr("Datei schreiben","Writing file")
-        AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label)},text={
+        val copying=w.label==writingFile
+        AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label.text)},text={
             Column {
                 if (w.total>0) {
                     LinearProgressIndicator(progress={ w.done.toFloat()/w.total })
@@ -238,10 +249,12 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create)
+                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create) {
+                    homework.launch(arrayOf("application/pdf"))
+                }
             }
             composable("sheets") {
-                Sheets({book -> vm.publish(null,choose={template.launch(book.filename+".pdf")},book=book)},::collectSheet)
+                Sheets({book -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book)},::collectSheet)
             }
             composable(Routes.Handwriting) {
                 BackHandler { back() }

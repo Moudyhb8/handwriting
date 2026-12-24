@@ -1,0 +1,175 @@
+{
+  "seed": -6500662256833346243,
+  "profileRevision": 1,
+  "inkArgb": -14663272,
+  "pageBackground": "LINED",
+  "solution": {
+    "schemaVersion": 1,
+    "documentId": "695f20d9-dfd0-4f51-a04c-5e9f18d7e465",
+    "detectedLanguage": "de",
+    "subject": "mathematics",
+    "exercises": [
+      {
+        "exerciseId": "1a",
+        "recognizedQuestion": "2x + 3 = 13",
+        "assumptions": [],
+        "steps": [
+          {
+            "stepNumber": 1,
+            "explanation": "2x + 3 = 13",
+            "mathLatex": null
+          },
+          {
+            "stepNumber": 2,
+            "explanation": "2x = 13 - 3 = 10",
+            "mathLatex": null
+          },
+          {
+            "stepNumber": 3,
+            "explanation": "x = 10 : 2",
+            "mathLatex": null
+          }
+        ],
+        "finalResult": "x = 5",
+        "finalMathLatex": "x=5",
+        "verification": {
+          "verified": true,
+          "method": "substitution",
+          "details": "Check: 2.0*5.0+3.0 = 13.0 ; expected 13.0"
+        },
+        "uncertainty": null,
+        "warnings": [],
+        "sourcePage": 1,
+        "table": []
+      },
+      {
+        "exerciseId": "1b",
+        "recognizedQuestion": "1/2 + 1/4",
+        "assumptions": [],
+        "steps": [
+          {
+            "stepNumber": 1,
+            "explanation": "Gemeinsamer Nenner 4",
+            "mathLatex": "\\frac{1}{2}+\\frac{1}{4}=\\frac{2}{4}+\\frac{1}{4}"
+          },
+          {
+            "stepNumber": 2,
+            "explanation": "2 + 1 = 3",
+            "mathLatex": null
+          }
+        ],
+        "finalResult": "3/4",
+        "finalMathLatex": "\\frac{3}{4}",
+        "verification": {
+          "verified": true,
+          "method": "cross-multiplication",
+          "details": ""
+        },
+        "uncertainty": null,
+        "warnings": [],
+        "sourcePage": 1,
+        "table": []
+      },
+      {
+        "exerciseId": "2",
+        "recognizedQuestion": "3 Hefte kosten je 5 Euro. Wie viel kosten sie zusammen?",
+        "assumptions": [],
+        "steps": [
+          {
+            "stepNumber": 1,
+            "explanation": "Einzelpreis mal Anzahl",
+            "mathLatex": null
+          },
+          {
+            "stepNumber": 2,
+            "explanation": "5 · 3 = 15",
+            "mathLatex": null
+          }
+        ],
+        "finalResult": "15 Euro",
+        "finalMathLatex": null,
+        "verification": {
+          "verified": true,
+          "method": "inverse",
+          "details": ""
+        },
+        "uncertainty": null,
+        "warnings": [],
+        "sourcePage": 1,
+        "table": []
+      },
+      {
+        "exerciseId": "3",
+        "recognizedQuestion": "sqrt(81) + 2^3",
+        "assumptions": [],
+        "steps": [
+          {
+            "stepNumber": 1,
+            "explanation": "9 · 9 = 81",
+            "mathLatex": "\\sqrt{81}=9"
+          },
+          {
+            "stepNumber": 2,
+            "explanation": "2 · 2 · 2 = 8",
+            "mathLatex": "2^{3}=8"
+          },
+          {
+            "stepNumber": 3,
+            "explanation": "9 + 8 = 17",
+            "mathLatex": null
+          }
+        ],
+        "finalResult": "17",
+        "finalMathLatex": null,
+        "verification": {
+          "verified": true,
+          "method": "square",
+          "details": ""
+        },
+        "uncertainty": null,
+        "warnings": [],
+        "sourcePage": 1,
+        "table": []
+      },
+      {
+        "exerciseId": "4",
+        "recognizedQuestion": "y = 2x + 1 x|1|2|3|5",
+        "assumptions": [],
+        "steps": [
+          {
+            "stepNumber": 1,
+            "explanation": "Wertetabelle für y = 2x + 1",
+            "mathLatex": null
+          }
+        ],
+        "finalResult": "y = 3, 5, 7, 11",
+        "finalMathLatex": null,
+        "verification": {
+          "verified": true,
+          "method": "substitution",
+          "details": ""
+        },
+        "uncertainty": null,
+        "warnings": [],
+        "sourcePage": 1,
+        "table": [
+          [
+            "x",
+            "1",
+            "2",
+            "3",
+            "5"
+          ],
+          [
+            "y",
+            "3",
+            "5",
+            "7",
+            "11"
+          ]
+        ]
+      }
+    ],
+    "warnings": []
+  }
+}

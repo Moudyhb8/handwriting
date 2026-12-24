@@ -29,7 +29,7 @@ import com.handscript.app.data.model.DocumentContent
 
 @Composable
 fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: String,account: ()->Unit,profiles: ()->Unit,
-         editor: ()->Unit,typed: ()->Unit) {
+         editor: ()->Unit,typed: ()->Unit,homework: ()->Unit) {
     val recent by vm.recent.collectAsState()
     var remove by remember { mutableStateOf<String?>(null) }
     val dark=isSystemInDarkTheme()
@@ -100,6 +100,12 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
                 else -> Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add,onClick=typed)
             }
         }
+        item {
+            Action(tr("Hausaufgaben lösen","Solve homework"),false,icon=Icons.Outlined.Calculate,onClick=homework)
+            Spacer(Modifier.height(6.dp))
+            Detail(tr("Lokal für einfache Rechnungen, lineare Gleichungen, Brüche, Quadratwurzeln, lineare Wertetabellen und einzelne Preis- und Wegaufgaben. Unklare Aufgaben bleiben offen.",
+                "Offline for basic arithmetic, linear equations, fractions, square roots, linear value tables and some price and travel problems. Unclear tasks stay open."))
+        }
         item { Spacer(Modifier.height(5.dp)); SectionTitle(tr("Zuletzt bearbeitet","Recently edited")) }
         if (recent.isEmpty()) item {
             Detail(tr("Dein erstes Dokument erscheint hier.","Your first document will appear here."))
@@ -111,7 +117,7 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
                 Badge(Icons.Outlined.Description)
                 Column(Modifier.weight(1f)) {
                     Text(row.title,fontSize=16.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                    Text(java.text.DateFormat.getDateTimeInstance(3,3).format(java.util.Date(row.updatedAtEpochMs)),fontSize=13.sp,color=muted)
+                    Text(java.text.DateFormat.getDateTimeInstance(3,3,com.handscript.app.i18n.AppLanguage.locale).format(java.util.Date(row.updatedAtEpochMs)),fontSize=13.sp,color=muted)
                 }
                 IconButton({remove=row.id}) { Icon(Icons.Outlined.DeleteOutline,tr("Löschen","Delete"),Modifier.size(19.dp),muted) }
             }

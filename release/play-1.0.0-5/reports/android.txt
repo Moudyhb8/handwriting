@@ -1,0 +1,20 @@
+
+com.handscript.app.AcceptanceTest:....
+com.handscript.app.AuthTest:..
+com.handscript.app.CompactTest:..
+com.handscript.app.HomeworkTest:.
+com.handscript.app.NightSkyTest:...
+com.handscript.app.NotesTest:.
+com.handscript.app.OfflineFlowTest:........
+com.handscript.app.PersonalExportTest:
+com.handscript.app.PersonalExportTest:
+com.handscript.app.PositionTest:....
+com.handscript.app.ProfilePdfTest:...
+com.handscript.app.ScanTest:
+com.handscript.app.ScanTest:.
+com.handscript.app.SmokeNavigationTest:...
+com.handscript.app.ToggleAccessibilityTest:.
+
+Time: 81.046
+
+OK (36 tests)

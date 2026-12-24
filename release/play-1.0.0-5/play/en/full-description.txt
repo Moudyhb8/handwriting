@@ -1,0 +1,25 @@
+Turn typed study notes into a new PDF in your handwriting. Handwriting builds each page from the letter shapes in your samples. Review the finished pages before saving.
+
+Handwriting follows your Android app or device language. You can switch between English and German under My profile. Your profiles and documents stay on the device. Text in your PDFs is kept in its original language.
+
+Set up your handwriting
+
+Complete a template outside the app and bring it back as a PDF. You can also import up to six pages of your own handwritten PDF notes and review the samples. Already have a compatible Handwriting profile? Import its JSON file. For prose, you need at least eight different recognized letters. Add more samples whenever you like.
+
+Convert a typed PDF
+
+Choose a document with selectable text. Keep the original page layout and adjust ink, paper and natural variation under Change style. You can also reflow text onto fresh paper. Graphics may be omitted when reflowing. Image-only scans cannot be converted in this mode.
+
+Practise simple maths
+
+Solve homework creates a separate solution sheet for selected numbered exercises. Supported examples include basic arithmetic with integer results, simple linear equations, sums and differences of fractions, exact integer square roots and linear value tables. Some short word problems about prices and travel are supported in English and German.
+
+Solutions follow the detected worksheet language. If the language is unclear or the sheet contains only numbers and formulas, solutions use your app language.
+
+Review the steps and see which exercises remain open. The app cannot interpret diagrams or answer every school question. For scans, check numbers, signs and units carefully. An arithmetic check cannot rule out a reading error.
+
+Save and share
+
+Review the digitally generated handwriting in the preview. Some characters may be approximated. Check tables, special symbols and complex pages before you save. You decide where to store the PDF and whether to share it.
+
+Processing runs on your device without an account or internet access by the app. A file service you choose may sync files. Use only your own handwriting or samples you have permission to use. Leave out signatures.

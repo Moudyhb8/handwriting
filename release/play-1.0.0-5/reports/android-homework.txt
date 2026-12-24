@@ -1,0 +1,9 @@
+
+
+com.handscript.app.HomeworkTest:..
+
+Time: 12.241
+
+OK (2 tests)
+
+

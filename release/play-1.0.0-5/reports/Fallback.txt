@@ -1,0 +1,16 @@
+Locales for com.handscript.app for user 0 are [fr-FR]
+Handwriting
+My profile
+Overview
+My writing
+Ready
+Paper preview, page 1
+My handwriting
+Choose a typed PDF with selectable text to preview it in your handwriting.
+Choose typed PDF
+Solve homework
+Offline for basic arithmetic, linear equations, fractions, square roots, linear value tables and some price and travel problems. Unclear tasks stay open.
+Recently edited
+A day in the park
+12/24/26 3:07 AM
+Delete

@@ -305,8 +305,8 @@ class MathLayoutEngine(
         val strokes = mutableListOf(
             // radical sign
             line(x + 2f * scale, y, x + 8f * scale, y + height * 0.35f),
-            line(x + 8f * scale, y + height * 0.35f, x + radicalWidth - 2f * scale, y - placed.baseline + 4f),
-            line(x + radicalWidth - 2f * scale, y - placed.baseline + 4f, x + width - 2f * scale, y - placed.baseline + 4f),
+            line(x + 8f * scale, y + height * 0.35f, x + radicalWidth - 2f * scale, y - placed.baseline - 3f),
+            line(x + radicalWidth - 2f * scale, y - placed.baseline - 3f, x + width - 2f * scale, y - placed.baseline - 3f),
         )
 
         return MathBox(

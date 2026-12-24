@@ -1,0 +1,21 @@
+Aus deinem getippten Lernblatt wird eine neue PDF in deiner Handschrift. Handwriting setzt den Text mit Formen aus deiner Schriftprobe neu zusammen. Vor dem Speichern siehst du die fertigen Seiten.
+
+Deine Handschrift einrichten
+
+Fülle eine Vorlage außerhalb der App aus und bringe sie als PDF zurück. Alternativ kannst du bis zu sechs Seiten eigener PDF-Notizen einlesen und die erkannten Ausschnitte prüfen. Ein vorhandenes Handwriting-Schriftprofil lässt sich als passende JSON-Datei importieren. Für Fließtext brauchst du mindestens acht verschiedene erkannte Buchstaben. Mit weiteren Proben kannst du dein Profil ergänzen.
+
+Getippte PDF umwandeln
+
+Wähle ein Dokument mit markierbarem Text. Im Originalformat bleibt die Seitenaufteilung erhalten. Unter „Stil ändern“ kannst du Tinte, Papier und natürliche Variation anpassen. Auf neuem Papier wird der Text neu umbrochen. Grafiken können dabei entfallen. Reine Scans lassen sich in diesem Modus nicht in Handschrift umwandeln.
+
+Einfache Matheaufgaben üben
+
+„Hausaufgaben lösen“ erstellt ein eigenes Lösungsblatt für ausgewählte nummerierte Aufgaben. Dazu gehören Grundrechenarten mit ganzzahligen Ergebnissen, einfache lineare Gleichungen, Summen und Differenzen von Brüchen, ganzzahlige Quadratwurzeln und lineare Wertetabellen. Einige kurze Preis- und Wegaufgaben auf Deutsch und Englisch werden ebenfalls erkannt.
+
+Die App zeigt Rechenschritte und weist auf offene Aufgaben hin. Sie kann weder beliebige Schulaufgaben lösen noch Diagramme auswerten. Prüfe bei Scans besonders Zahlen, Vorzeichen und Einheiten. Auch eine nachgerechnete Lösung kann auf einem Lesefehler beruhen.
+
+Speichern und Teilen
+
+Kontrolliere die digital erzeugte Schrift in der Vorschau. Fehlende Zeichen können angenähert sein. Prüfe auch Tabellen, Sonderzeichen und komplexe Seiten. Du entscheidest, wo die PDF gespeichert wird und ob du sie teilst.
+
+Die Verarbeitung läuft auf deinem Gerät, ohne Konto und ohne Internetzugriff der App. Gewählte Dateidienste können Dateien synchronisieren. Verwende nur eigene oder freigegebene Schriftproben ohne Unterschriften.

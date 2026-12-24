@@ -7,7 +7,9 @@ import com.handscript.app.math.parser.LatexMathParser
 
 // Only explicit display math in reflowed PDF text. Never reconstruct expressions
 // from baseline offsets or interpret ordinary letters as mathematical notation.
-private val simpleFormula=Regex("""(?:[A-Za-z0-9]+(?:[_^]\{[A-Za-z0-9]+})?|\\frac\{[A-Za-z0-9]+}\{[A-Za-z0-9]+}|\\sqrt\{[A-Za-z0-9]+})(?:[+\-=](?:[A-Za-z0-9]+(?:[_^]\{[A-Za-z0-9]+})?|\\frac\{[A-Za-z0-9]+}\{[A-Za-z0-9]+}|\\sqrt\{[A-Za-z0-9]+}))*""")
+// Android ICU also requires an escaped closing brace outside a quantifier.
+private const val atom = """(?:[A-Za-z0-9]+(?:[_^]\{[A-Za-z0-9]+\})?|\\frac\{[A-Za-z0-9]+\}\{[A-Za-z0-9]+\}|\\sqrt\{[A-Za-z0-9]+\})"""
+private val simpleFormula=Regex("""$atom(?:[+\-=]$atom)*""")
 
 internal fun HandwritingEngine.displayFormula(line:String,p:HandwritingProfile,size:Float,seed:Long):MathBox? {
     val raw=line.trim()

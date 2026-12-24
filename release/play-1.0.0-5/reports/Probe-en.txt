@@ -1,0 +1,10 @@
+Locales for com.handscript.app for user 0 are []
+Handwriting ready
+Paper preview, page 1
+After saving, choose the typed PDF with your text.
+My writing
+Profile name
+Save profile
+Recognition details
+Back
+Review samples

@@ -1,0 +1,6 @@
+
+com.handscript.app.ScanTest:..
+
+Time: 1.981
+
+OK (2 tests)

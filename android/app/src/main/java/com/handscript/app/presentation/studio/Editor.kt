@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.geometry.Offset
 import com.handscript.app.data.model.DocumentContent
+import com.handscript.app.ai.local.WorksheetMessage
+import com.handscript.app.i18n.AppLanguage
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -130,12 +132,18 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             part.formula?.glyphs.orEmpty().filter { it.isFallback }.map { it.character }).distinct()
         if(values.isEmpty()) null else i to values
     } }
-    val estimates=remember(paper) { paper?.pages.orEmpty().flatMap { it.letters }
-        .filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value }.distinct() }
+    val estimates=remember(paper) { paper?.pages.orEmpty().flatMap { part ->
+        part.letters.filter { it.glyph.origin==Origin.ESTIMATE }.map { it.value } +
+            part.formula?.glyphs.orEmpty().filter { g ->
+                paper?.profile?.variantsFor(g.unicode.toChar())?.find { it.variantId==g.variantId }.origin==Origin.ESTIMATE
+            }.map { it.character }
+    }.distinct() }
     val coverage=remember(paper) {
         val letters=paper?.pages.orEmpty().flatMap { it.letters }
-        val total=letters.sumOf { it.value.length }
-        val own=letters.filter { it.glyph.origin==Origin.SAMPLE }.sumOf { it.value.length }
+        val formulas=paper?.pages.orEmpty().flatMap { it.formula?.glyphs.orEmpty() }
+        val total=letters.sumOf { it.value.length }+formulas.size
+        val own=letters.filter { it.glyph.origin==Origin.SAMPLE }.sumOf { it.value.length }+
+            formulas.count { g -> paper?.profile?.variantsFor(g.unicode.toChar())?.find { it.variantId==g.variantId }.origin==Origin.SAMPLE }
         if(total>0 && own*2<total) tr("Nur $own von $total Zeichen aus deinen Proben. Ergänze deine Handschrift.",
             "Only $own of $total characters come from your samples. Add more handwriting.") else if(total>0 && doc.renderVersion>=4) tr("$own von $total Zeichen aus Proben","$own of $total characters from samples") else null
     }
@@ -171,6 +179,18 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
+                doc.solution?.let { sheet ->
+                    val open=sheet.exercises.filter { it.finalResult.isBlank() }
+                    val count=sheet.exercises.size-open.size
+                    val total = sheet.exercises.size
+                    Detail(if (total == 1) tr("$count von 1 Aufgabe lokal gelöst", "$count of 1 exercise solved locally")
+                        else tr("$count von $total Aufgaben lokal gelöst", "$count of $total exercises solved locally"))
+                    sheet.warnings.forEach { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
+                    open.forEach { q ->
+                        Detail(tr("Seite ","Page ")+q.sourcePage+tr(" · Aufgabe "," · Exercise ")+q.exerciseId+" · "+WorksheetMessage.display(q.uncertainty.orEmpty(), !AppLanguage.german))
+                    }
+                    paper.expressionWarnings.forEach { Detail(tr("Formelsatz prüfen · ","Review formula · ")+it) }
+                }
                 coverage?.let { Detail(it) }
                 if(!doc.newPaper && doc.pageKinds.getOrNull(index)=="mixed")
                     Detail(tr("Bildtext und nicht erkannte Rahmen bleiben im Original. Prüfe die Beschriftungen.",
@@ -218,7 +238,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     if(paper.pages.size>1) IconButton({page=index-1},enabled=index>0) {
                         Icon(Icons.Outlined.ChevronLeft,tr("Vorherige Seite","Previous page"))
                     }
-                    val format=if(doc.originalLayout!=null && !doc.newPaper) tr("Originalformat","Original format") else doc.pageSize
+                    val format=if(doc.originalLayout!=null && !doc.newPaper) tr("Originalformat","Original format") else pageSizeName(doc.pageSize)
                     Text("$format   ·   ${index+1} / ${paper.pages.size}",color=muted,fontSize=14.sp,
                         modifier=Modifier.weight(1f),textAlign=TextAlign.Center)
                     if(paper.pages.size>1) IconButton({page=index+1},enabled=index<paper.pages.lastIndex) {
@@ -238,7 +258,12 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     if(estimates.isNotEmpty()) Detail(tr("Angenähert · ","Estimated · ")+estimates.joinToString(" "))
                     gaps.forEach { (i,values) -> Detail(tr("Seite ","Page ")+(i+1)+" · "+values.joinToString(" ",limit=40)) }
                     if(!doc.newPaper) unchanged.forEach { i -> Detail("${i+1} · "+pageStatus(doc.pageKinds[i])) }
-                    DocumentDetails(vm,d,paper,index)
+                    doc.solution?.exercises?.forEach { q ->
+                        Detail(tr("Seite ","Page ")+q.sourcePage+" · "+q.exerciseId+" · "+q.recognizedQuestion)
+                        if(q.finalResult.isNotBlank()) Detail(q.finalResult+" · "+tr("nachgerechnet","checked"))
+                        q.uncertainty?.let { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
+                    }
+                    if(doc.solution==null) DocumentDetails(vm,d,paper,index)
                 }
             } else LinearProgressIndicator(Modifier.fillMaxWidth())
         }
@@ -251,7 +276,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
         }
         Box(Modifier.widthIn(max=620.dp).padding(bottom=12.dp)) {
             Action(tr("PDF speichern","Save PDF"),true,enabled,Icons.Outlined.FileDownload) {
-                if(paper!=null) vm.publish(paper,choose={save.launch("HANDWRITING.pdf")})
+                if(paper!=null) vm.publish(paper,choose={save.launch(if(doc.solution!=null) tr("hausaufgaben_loesung.pdf","homework_solutions.pdf") else "HANDWRITING.pdf")})
             }
         }
     }
@@ -351,7 +376,7 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
             Toggle(tr("Natürliche Bewegung","Natural movement"),w.moving) {
                 update(w.copy(movement=it,tilt=w.tilt && !it))
             }
-            Toggle("Inkflow",w.inkflow) { update(w.copy(inkflow=it)) }
+            Toggle(tr("Strichstärke ausgleichen","Balance stroke weight"),w.inkflow) { update(w.copy(inkflow=it)) }
             Toggle(tr("Jeden Buchstaben neigen","Tilt each letter"),w.tilt) { update(w.withTilt(it)) }
             Detail(tr("Für Druckschrift. Einzelne Neigungen trennen Verbindungen und schalten die natürliche Bewegung aus.",
                 "Best for print. Separate tilts break joins and turn off natural movement."))
@@ -377,9 +402,9 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
         Level(tr("Seitenrand","Margins"),"${doc.marginMm.toInt()} mm",doc.marginMm,8f..35f,26) {vm.change(doc.copy(marginMm=it))}
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("A4","LETTER").forEach { type ->
-                FilterChip(doc.pageSize==type,{vm.change(doc.copy(pageSize=type))},{Text(type)},shape=CircleShape)
+                FilterChip(doc.pageSize==type,{vm.change(doc.copy(pageSize=type))},{Text(pageSizeName(type))},shape=CircleShape)
             }
-            FilterChip(doc.pageNumbers,{vm.change(doc.copy(pageNumbers=!doc.pageNumbers))},{Text(tr("Seitenzahlen","Numbers"))},shape=CircleShape)
+            FilterChip(doc.pageNumbers,{vm.change(doc.copy(pageNumbers=!doc.pageNumbers))},{Text(tr("Seitenzahlen","Page numbers"))},shape=CircleShape)
         }
     }
 }
@@ -395,3 +420,5 @@ private fun Level(label: String,text: String,value: Float,range: ClosedFloatingP
             colors=SliderDefaults.colors(activeTickColor=Color.Transparent,inactiveTickColor=Color.Transparent))
     }
 }
+
+private fun pageSizeName(value: String) = if (value == "LETTER") tr("US-Briefformat", "US Letter") else value

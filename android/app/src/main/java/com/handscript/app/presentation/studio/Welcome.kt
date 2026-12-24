@@ -40,6 +40,7 @@ import com.handscript.app.data.model.DocumentContent
 
 import android.app.KeyguardManager
 import android.app.Activity
+import com.handscript.app.i18n.AppLanguage
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
@@ -112,6 +113,7 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
                 if(request!=null) confirm.launch(request) else cancelled=true
             } else done(name.trim())
         }
+        LanguagePicker()
         if(account==null) PrivacyNotice()
         if(account!=null) Action(tr("Online-Konto","Online account"),false,true,onClick=account)
         if(!first) {
@@ -119,6 +121,26 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
             Detail(tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
                 "Documents and samples belong to this device. The profile does not restrict access."))
         }
+    }
+}
+
+@Composable
+private fun LanguagePicker() {
+    val activity = LocalActivity.current ?: return
+    var choice by remember { mutableStateOf(AppLanguage.preference(activity)) }
+    Column {
+        SectionTitle(tr("App-Sprache", "App language"))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("" to tr("Gerätesprache", "Device language"),
+                "de" to tr("Deutsch", "German"), "en" to tr("Englisch", "English")).forEach { (tag, title) ->
+                FilterChip(selected = tag == choice, onClick = {
+                    choice = tag
+                    AppLanguage.select(activity, tag)
+                }, label = { Text(title) }, shape = CircleShape)
+            }
+        }
+        Detail(tr("PDF-Inhalte bleiben in ihrer Sprache. Bei unklarer Aufgabensprache gilt die App-Sprache.",
+            "PDF content keeps its original language. If a worksheet’s language is unclear, solutions use the app language."))
     }
 }
 

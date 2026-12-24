@@ -1,0 +1,9 @@
+Park 378066 f7762b9f6526f86c7ec82a57680c49c997f90e9aa2008ab06462978b174911ac
+Park: 154 masks, 12 filled cells, 9 matching grid lines
+Uebung 109142 61ab20346118e05403986eab516c56dc8e685ecfd203ed9fbc84a35aaa4e6349
+Uebung 191 masks, 8 filled cells
+Scan 107656 848514753b9ab13440f11e02a1ff1d57ade3907eaa0d9c8792d14ac5d08970ec
+Scan 178 masks, 8 filled cells
+Same 10 glyph masks in corresponding cells of both tables
+Grenzen 108008 eb197e6a8266dbd36d9702e1aad7c124731e774ad105e2aa0bbf76d7fd759da9
+OK

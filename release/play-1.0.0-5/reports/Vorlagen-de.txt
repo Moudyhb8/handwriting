@@ -1,0 +1,14 @@
+Locales for com.handscript.app for user 0 are [de-DE]
+Schreibvorlagen
+Speichere die Vorlage. Fülle sie in einer Schreib-App aus und importiere sie hier als PDF.
+A4-Vorlage
+2 Seiten · A4
+Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.
+Allgemein
+Ausgewählt
+Mathematik
+Vorlage speichern
+Ausgefüllte Vorlage importieren
+Verwende dunkle Tinte und lass die vier Eckmarken frei.
+Zurück
+Vorlagen
