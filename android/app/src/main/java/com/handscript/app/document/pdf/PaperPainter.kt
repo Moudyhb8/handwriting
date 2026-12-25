@@ -19,14 +19,14 @@ fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     val font = Paint(Paint.ANTI_ALIAS_FLAG)
     val printable=if(doc.renderVersion>=4 || doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
         OpticalInk.prepare(profile,doc.renderVersion>=3,doc.renderVersion>=4 && doc.writing.inkflow) else profile
-    return HandwritingEngine().layout(doc,if(doc.solution!=null && doc.newPaper) printable.forSolution() else printable) { text,size ->
+    val ready=printable.readyForRender()
+    return HandwritingEngine().layout(doc,if(doc.solution!=null && doc.newPaper) ready.forSolution() else ready) { text,size ->
         font.textSize = size*1.14f
         font.measureText(text)
     }
 }
 
 class PaperPainter(private val paper: Paper, private val context: Context?=null) {
-    private val fallbackBounds=mutableMapOf<String,Rect>()
     private val cache = mutableMapOf<String,Bitmap>()
     private val ink = paper.inkArgb
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
@@ -55,8 +55,8 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
     private val nibs=mutableMapOf<String,List<Path>>()
     private fun drawGlyph(c: Canvas,glyph: Glyph) {
         if (glyph.maskPng != null) drawMask(c,glyph,RectF(0f,0f,glyph.width,glyph.height))
-        else if(glyph.traced || paper.inkflow) {
-            val width=if(glyph.traced) glyph.strokeThickness else 5.6f
+        else if(glyph.centreLine || paper.inkflow) {
+            val width=if(glyph.centreLine) glyph.strokeThickness else 5.6f
             if(!paper.inkflow) glyph.strokes.forEach { stroke(c,it,width) }
             else nibs.getOrPut(glyph.variantId) { glyph.strokes.map { inkPath(it,width) } }
                 .forEach { c.drawPath(it,paint) }
@@ -161,9 +161,23 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             paint.style=Paint.Style.FILL
         }
         if (paper.numbered) {
-            paint.textSize=9f
             val label="${index+1} / ${paper.pages.size}"
-            c.drawText(label,xEnd-paint.measureText(label),cfg.pageHeightPt-m*.45f,paint)
+            val size=9f
+            var cursor=xEnd
+            for (ch in label.reversed()) {
+                if (ch==' ') { cursor-=size*.35f; continue }
+                val glyph=paper.profile.variantsFor(ch).firstOrNull()
+                    ?: paper.profile.approximations[ch.toString()]
+                    ?: paper.profile.estimate(ch)
+                val scale=size/100f
+                cursor-=glyph.advanceWidth*scale
+                c.save()
+                c.translate(cursor+glyph.leftBearing*scale,cfg.pageHeightPt-m*.45f)
+                c.scale(scale,scale)
+                c.translate(0f,-glyph.baseline)
+                drawGlyph(c,glyph)
+                c.restore()
+            }
         }
         paint.textSize=paper.size*1.14f
         for (letter in page.letters) {
@@ -175,26 +189,16 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                 else c.translate(fixed.x,fixed.y)
                 c.rotate(fixed.angle)
                 if (glyph==null) {
-                    val ch=letter.value.singleOrNull()
-                    if(paper.originalScale!=null && fixed.advance>0f && ch!=null && (ch in 'A'..'Z' || ch in 'a'..'z' ||
-                            ch in "äöüÄÖÜß0123456789.,:;„“”")) {
-                        val m=inkMetrics(ch)
-                        paint.textSize=100f
-                        val bounds=fallbackBounds.getOrPut(letter.value) {
-                            Rect().also { paint.getTextBounds(letter.value,0,1,it) }
-                        }
-                        val em=letter.fitted ?: (fixed.pt*fixed.cap*paper.originalScale/100f)
-                        val height=em*m.height/bounds.height().coerceAtLeast(1)
-                        val width=min(height, letter.advance*.91f/bounds.width().coerceAtLeast(1))
-                        c.translate((letter.advance-bounds.width()*width)/2,-m.baseline*em)
-                        c.scale(width,height)
-                        c.translate(-bounds.left.toFloat(),-bounds.top.toFloat())
-                    } else {
-                        paint.textSize=fixed.pt
-                        val natural=paint.measureText(letter.value)
-                        if (natural>0f && fixed.advance>0f) c.scale(fixed.advance/natural,1f)
+                    val estimated=letter.value.singleOrNull()?.let { paper.profile.estimate(it) }
+                    if (estimated!=null) {
+                        val height=letter.fitted ?: (fixed.pt*fixed.cap/100f)
+                        val width=height*letter.pose.width*letter.widthFit
+                        val fit=if(letter.fitted!=null) width else if(fixed.advance>0f) min(width,fixed.advance/estimated.advanceWidth.coerceAtLeast(1f)) else width
+                        c.skew(letter.pose.shear,0f)
+                        c.scale(fit,height*letter.pose.height)
+                        c.translate(if(letter.fitted!=null) 0f else estimated.leftBearing,-estimated.baseline)
+                        drawGlyph(c,estimated)
                     }
-                    c.drawText(letter.value,0f,0f,paint)
                 } else {
                     val height=letter.fitted ?: (fixed.pt*fixed.cap/100f)
                     val width=height*letter.pose.width*letter.widthFit
@@ -209,7 +213,14 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                 continue
             }
             if (glyph==null) {
-                c.drawText(letter.value,letter.x,letter.baseline,paint)
+                val estimated=letter.value.singleOrNull()?.let { paper.profile.estimate(it) } ?: continue
+                val scale = paper.size/100f
+                c.save()
+                c.translate(letter.x+estimated.leftBearing*scale,letter.baseline)
+                c.scale(scale,scale)
+                c.translate(0f,-estimated.baseline)
+                drawGlyph(c,estimated)
+                c.restore()
                 continue
             }
             val scale = paper.size/100f
@@ -230,8 +241,13 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                 when {
                     glyph?.maskPng != null -> drawMask(c,glyph,RectF(b.minX,b.minY,b.maxX,b.maxY))
                     g.isFallback -> {
-                        paint.textSize = g.scale*100
-                        c.drawText(g.character,g.x,g.y+85*g.scale,paint)
+                        val estimated=paper.profile.estimate(g.unicode.toChar())
+                        c.save()
+                        c.translate(g.x,g.y)
+                        c.scale(g.scale,g.scale)
+                        c.translate(0f,-estimated.baseline)
+                        drawGlyph(c,estimated)
+                        c.restore()
                     }
                     paper.solutionSheet && glyph?.traced==true -> g.strokes.forEach {
                         stroke(c,it,glyph.strokeThickness*g.scale)

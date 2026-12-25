@@ -1,0 +1,7 @@
+Locales for com.handscript.app for user 0 are [de]
+Handwriting
+Deine PDF.
+Deine Schrift.
+Aus einer getippten PDF wird eine neue PDF in deiner Handschrift. Dafür brauchst du eine Schriftprobe.
+Ohne Anmeldung starten
+Anzeigenamen festlegen

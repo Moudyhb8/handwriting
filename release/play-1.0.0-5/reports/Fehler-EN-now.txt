@@ -1,0 +1,5 @@
+Locales for com.handscript.app for user 0 are [en]
+Typed PDF required
+Choose a typed PDF with selectable text. Import handwritten notes in handwriting setup.
+Close
+Choose another PDF

@@ -427,7 +427,7 @@ class StudioModel @Inject constructor(
         if (paper!=null) {
             val d=requireNotNull(draft.value)
             require(preview.value?.first==layoutKey(d) && preview.value?.second===paper)
-            require(paper.missing.isEmpty() || d.doc.fallbackAllowed)
+            require(paper.missing.isEmpty())
             persist(d)
         }
         val result=withContext(Dispatchers.IO) {

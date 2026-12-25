@@ -32,5 +32,9 @@ internal fun opticalWidth(ch:Char, width:Float):Float = when(ch) {
     in '0'..'9' -> width.coerceIn(43f,69f)
     in 'A'..'Z', in "ÄÖÜ" -> width.coerceIn(44f,81f)
     in 'a'..'z', in "äöüß" -> width.coerceIn(36f,67f)
+    in "+-=×÷±" -> width.coerceIn(36f,62f)
+    '√' -> width.coerceIn(48f,78f)
+    in "()[]{}" -> width.coerceIn(18f,38f)
+    '/' -> width.coerceIn(28f,52f)
     else -> width
 }

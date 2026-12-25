@@ -1,6 +1,5 @@
 package com.handscript.app.handwriting.render
 
-import com.handscript.app.handwriting.fallback.FallbackGlyphLibrary
 import com.handscript.app.handwriting.model.Glyph
 import com.handscript.app.handwriting.model.HandwritingProfile
 import kotlin.random.Random
@@ -16,9 +15,11 @@ class VariantSelector(
     private val occurrenceCounters = mutableMapOf<Int, Int>()
 
     fun select(char: Char): Glyph {
-        val variants = profile.variantsFor(char)
+        val variants = profile.variantsFor(char).ifEmpty {
+            listOfNotNull(profile.approximations[char.toString()])
+        }
         if (variants.isEmpty()) {
-            return FallbackGlyphLibrary.glyphFor(char)
+            return profile.estimate(char)
         }
         if (variants.size == 1 || !profile.stylePreferences.enableVariantRotation) {
             return variants.first()

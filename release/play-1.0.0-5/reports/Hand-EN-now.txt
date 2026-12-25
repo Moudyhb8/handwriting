@@ -1,0 +1,11 @@
+Locales for com.handscript.app for user 0 are [en]
+My handwriting
+Demo
+Manage profile
+Handwriting ready
+Paper preview, page 1
+Choose typed PDF
+Add handwriting sample
+Recognition details
+Back
+Handwriting

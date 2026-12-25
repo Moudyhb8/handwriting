@@ -1,0 +1,26 @@
+Locales for com.handscript.app for user 0 are [de]
+Ziehpunkt
+Stil ändern
+Fertig
+Layout
+Originalformat
+Neues Papier
+Das Seitenformat bleibt erhalten. Erkannte Tabellen werden neu gezeichnet.
+Papier
+Original
+Liniert
+Kariert
+Punkte
+Tintenfarbe
+Schwarz
+Blau
+Grün
+Rot
+Handschrift
+Einrichten
+Demo
+Papiervorschau, Seite 1
+Jeden Buchstaben variieren
+Zusätzlicher Buchstabenabstand
+0 %
+Zusätzlicher Buchstabenabstand

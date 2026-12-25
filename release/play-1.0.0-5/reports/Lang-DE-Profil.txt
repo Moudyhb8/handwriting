@@ -1,0 +1,14 @@
+Locales for com.handscript.app for user 0 are [de]
+Zurück
+Mein Profil
+Wie dürfen wir dich nennen? Dein Name bleibt auf diesem Gerät.
+Vorname
+Ohne Gerätesperre wird nur der Name gespeichert. Du brauchst kein Online-Konto.
+Profil verwenden
+App-Sprache
+Gerätesprache
+Deutsch
+Englisch
+PDF-Inhalte bleiben in ihrer Sprache. Bei unklarer Aufgabensprache gilt die App-Sprache.
+Datenschutz
+Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.

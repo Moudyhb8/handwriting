@@ -156,7 +156,7 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     }
     val enabled=!invalidProfile && paper!=null && issues.isEmpty() && ((unchanged.isEmpty() && graphics.isEmpty()) || accepted) &&
         (doc.layerId!=null || doc.body.isNotBlank() || doc.mathLatex.isNotBlank()) &&
-        (paper.missing.isEmpty() || doc.fallbackAllowed)
+        paper.missing.isEmpty()
     if(style) {
         ModalBottomSheet(onDismissRequest={style=false},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal=20.dp)) {
@@ -226,12 +226,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                         val estimated=estimates.joinToString(" ",limit=4,truncated="…")
                         Detail(tr("$where · Es fehlen $missing\nAngenähert · $estimated",
                             "$where · Missing $missing\nEstimated · $estimated"))
-                    } else Detail(tr("$where · Fehlende Zeichen ($missing)\nErgänze die Probe oder erlaube die Ersatzschrift.",
-                        "$where · Missing characters ($missing)\nAdd a sample or allow a fallback font."))
-                    Toggle(if(numeric.isEmpty()) tr("Ersatzschrift erlauben","Allow fallback font")
-                        else tr("Ersatzschrift erlauben · "+missing,"Allow fallback font · "+missing),doc.fallbackAllowed) {
-                        vm.change(doc.copy(fallbackAllowed=it))
-                    }
+                    } else Detail(tr("$where · Fehlende Zeichen ($missing)\nDie Ausgabe bleibt handschriftlich. Ergänze bei Bedarf die Probe.",
+                        "$where · Missing characters ($missing)\nThe page stays handwritten. Add a sample if you want a closer match."))
                     TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
                 }
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {

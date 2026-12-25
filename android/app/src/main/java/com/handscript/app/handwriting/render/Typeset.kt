@@ -73,7 +73,7 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
             val g=l.glyph
             val radius=when {
                 g==null || g.maskPng!=null -> 0f
-                g.traced -> g.strokeThickness*.52f
+                g.centreLine -> g.strokeThickness*.52f
                 else -> 3.2f
             }
             val bearing=(radius+abs(l.pose.shear)*52f)*em
@@ -184,7 +184,7 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
         val y=l.baseline+dy
         val g=l.glyph
         val em=requireNotNull(l.fitted)*l.pose.height
-        val pen=if(g?.traced==true) g.strokeThickness*.55f else 0f
+        val pen=if(g?.centreLine==true) g.strokeThickness*.55f else 0f
         val top=y-((g?.baseline ?: 100f)+pen)*em
         val bottom=y+((g?.let { it.height-it.baseline } ?: 20f)+pen)*em
         if(top<0 || bottom>source.height || c!=null && (top<adjusted[c.table].ys[c.row]+.5f ||
@@ -223,7 +223,7 @@ private fun alignRows(letters:MutableList<Letter>,cells:List<Cell?>,grids:List<G
             val l=letters[i]
             val g=l.glyph
             val em=requireNotNull(l.fitted)*l.pose.height
-            val pen=if(g?.traced==true) g.strokeThickness*.58f else if(g?.maskPng!=null) 0f else 3.3f
+            val pen=if(g?.centreLine==true) g.strokeThickness*.58f else if(g?.maskPng!=null) 0f else 3.3f
             ascent=max(ascent,((g?.baseline ?: 100f)+pen)*em)
             descent=max(descent,((g?.let { it.height-it.baseline } ?: 20f)+pen)*em)
         }

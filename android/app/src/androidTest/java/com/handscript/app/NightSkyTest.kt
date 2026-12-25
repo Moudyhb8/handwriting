@@ -163,8 +163,9 @@ class NightSkyTest {
                 }
                 val incomplete=profile.copy(glyphs=profile.glyphs-listOf(Glyph.idFor('9'),Glyph.idFor(':')))
                 val gaps=preparePaper(doc,incomplete)
-                assertEquals(setOf("9",":"),gaps.missing)
-                assertEquals(4,gaps.pages.single().letters.count { it.glyph.origin==Origin.FALLBACK })
+                assertTrue(gaps.missing.toString(),gaps.missing.isEmpty())
+                assertEquals(4,gaps.pages.single().letters.count { it.glyph.origin==Origin.ESTIMATE && it.value in "9:" })
+                assertTrue(gaps.pages.single().letters.filter { it.value in "9:" }.all { it.glyph!!.strokes.isNotEmpty() || it.glyph!!.maskPng!=null })
             }
             assertTrue(problems.take(5).toString(),problems.isEmpty())
             assertTrue(paper.missing.toString(),paper.missing.isEmpty())

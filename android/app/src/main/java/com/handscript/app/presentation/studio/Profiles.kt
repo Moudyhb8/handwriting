@@ -124,8 +124,8 @@ fun CoverageInfo(p:HandwritingProfile) {
     if(gaps.isNotEmpty() && !c.math) Detail(tr("Hilfreich auf weiteren Seiten · ","Useful on additional pages · ")+gaps.toList().joinToString(" "))
     if(p.uncertainCharacters.isNotEmpty()) Detail(tr("Unsichere Proben · nicht übernommen · ","Uncertain samples · excluded · ")+p.uncertainCharacters.toList().joinToString(" "))
     if(p.approximations.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+p.approximations.keys.joinToString(" "))
-    if(c.ready && !c.strong && !c.math) Detail(tr("Noch wenig Stilmerkmale. Für mehr automatische Schätzungen weitere Buchstaben ergänzen.",
-        "Limited style evidence. Add more letters for automatic estimates."))
+    if(c.ready && !c.strong && !c.math) Detail(tr("Noch wenig Stilmerkmale. Weitere Buchstaben machen die Schätzungen ähnlicher.",
+        "Limited style evidence. More letters make the estimates closer to your writing."))
     if(p.words.isNotEmpty() || p.joins.isNotEmpty()) Detail("${p.words.size} "+(if(p.words.size==1) tr("Wort","word") else tr("Wörter","words"))+" · ${p.joins.size} "+(if(p.joins.size==1) tr("Verbindung","connection") else tr("Verbindungen","connections")))
 }
 
@@ -144,7 +144,9 @@ fun TestLine(p:HandwritingProfile) {
         preparePaper(DocumentContent(body=body,renderVersion=4,sizePt=23f,marginMm=9f,pageNumbers=false,naturalness=.8f),p)
     }
     Group { PageView(sample,0,true) }
-    if(sample.missing.isNotEmpty()) Detail(tr("Einige Zeichen im Beispiel nutzen Ersatzschrift.","Some examples use a fallback font."))
+    if(sample.missing.isNotEmpty()) Detail(tr("Einige Zeichen im Beispiel sind noch ohne Form.","Some characters in the example still have no form."))
+    else if(sample.pages.flatMap { it.letters }.any { it.glyph.origin==Origin.ESTIMATE })
+        Detail(tr("Fehlende Zeichen sind aus deiner Schrift geschätzt.","Missing characters are estimated from your handwriting."))
 }
 
 @Composable

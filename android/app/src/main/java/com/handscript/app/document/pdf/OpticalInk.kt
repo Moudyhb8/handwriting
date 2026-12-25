@@ -166,7 +166,7 @@ internal object OpticalInk {
         val xHeight=if(body!=null && tall!=null && body/tall in .42f.. .93f)
             (100f*body/tall).coerceIn(61f,79f) else 74f
         fun adjusted(g:Glyph):Glyph {
-            if(g.traced) return g // Already normalized, including dots, punctuation and descenders.
+            if(g.centreLine) return g // Already normalized, including dots, punctuation and descenders.
             if(g.maskPng==null && g.strokes.isNotEmpty() && (g.char.isLetterOrDigit() || g.char in ".,:;„“”")
                 && g.char !in CompactSheet.MORE && g.char !in CompactSheet.OPERATORS) {
                 val box=BoundingBox.fromStrokes(g.strokes)

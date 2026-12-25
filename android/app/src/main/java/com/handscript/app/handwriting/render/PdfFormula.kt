@@ -17,7 +17,7 @@ internal fun HandwritingEngine.displayFormula(line:String,p:HandwritingProfile,s
     val expression=raw.substring(2,raw.length-2).replace(" ","")
     if(!simpleFormula.matches(expression)) return null
     val expected=expression.replace("\\frac","").replace("\\sqrt","").filter { it !in "{}^_" }
-    if(!expected.all { p.hasCharacter(it) }) return null
+    if(!expected.all { p.hasCharacter(it) || it.toString() in p.approximations }) return null
     val config=RenderConfig(characterSizePx=size,seed=seed,enableBaselineJitter=false,enablePositionJitter=false)
     val result=runCatching { MathLayoutEngine(this).layout(LatexMathParser().parse(expression),p,config) }.getOrNull()
         ?: return null

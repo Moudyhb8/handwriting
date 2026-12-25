@@ -1,0 +1,14 @@
+Locales for com.handscript.app for user 0 are [en]
+Back
+My profile
+What should we call you? Your name stays on this device.
+First name
+Without a screen lock, only your name is saved. No online account is needed.
+Use profile
+App language
+Device language
+German
+English
+PDF content keeps its original language. If a worksheet’s language is unclear, solutions use the app language.
+Privacy policy
+Documents and samples belong to this device. The profile does not restrict access.

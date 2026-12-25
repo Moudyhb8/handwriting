@@ -1,0 +1,12 @@
+Locales for com.handscript.app for user 0 are []
+Meine Handschrift einrichten
+Aus deiner Schriftprobe übernimmt die App die Formen deiner Zeichen.
+Sobald deine Schrift bereit ist, wählst du die getippte PDF mit deinem Text.
+Vorlage verwenden
+Felder ausfüllen und die PDF importieren.
+Eigene Notizen importieren
+Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.
+Schriftprofil importieren
+Gespeicherte Formen aus einer JSON-Datei als neue Schrift verwenden.
+Zurück
+Handschrift

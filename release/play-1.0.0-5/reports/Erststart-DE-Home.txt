@@ -1,0 +1,11 @@
+Locales for com.handscript.app for user 0 are []
+Handwriting
+Mein Profil
+Übersicht
+PDF in deiner Schrift
+Richte zuerst deine Handschrift ein. Danach wählst du die getippte PDF.
+Handschrift einrichten
+Hausaufgaben lösen
+Lokal für einfache Rechnungen, lineare Gleichungen, Brüche, Quadratwurzeln, lineare Wertetabellen und einzelne Preis- und Wegaufgaben. Unklare Aufgaben bleiben offen.
+Zuletzt bearbeitet
+Dein erstes Dokument erscheint hier.

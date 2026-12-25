@@ -1,0 +1,7 @@
+Locales for com.handscript.app for user 0 are []
+Handwriting
+Your PDF.
+Your handwriting.
+Use a handwriting sample to turn a typed PDF into a new PDF in your handwriting.
+Start without signing in
+Set a display name

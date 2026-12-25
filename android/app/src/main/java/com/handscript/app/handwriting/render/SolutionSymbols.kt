@@ -5,7 +5,12 @@ import com.handscript.app.handwriting.model.*
 /** Render-only sketches in cap-height coordinates. Never learned or saved as samples. */
 internal fun HandwritingProfile.forSolution(): HandwritingProfile {
     val available = glyphs.toMutableMap()
-    approximations.values.filterNot { it.source=="caveat-estimate" && it.char in "xy" }
+    for (ch in "xy") {
+        val key = Glyph.idFor(ch)
+        val group = available[key]
+        if (group != null && group.all { it.source in setOf("caveat-estimate", "style-estimate") }) available.remove(key)
+    }
+    approximations.values.filterNot { it.source in setOf("caveat-estimate","style-estimate") && it.char in "xy" }
         .forEach { available.putIfAbsent(it.characterId, listOf(it)) }
     val pen = strokeThickness.takeIf { it in 4f..13f } ?: 6f
     fun symbol(c: Char, vararg paths: String) {

@@ -1,0 +1,16 @@
+pairs 341
+identical 3
+ IDENT presentation\studio\Editor.kt Original
+ IDENT presentation\studio\Editor.kt Layout
+ IDENT presentation\studio\StudioModel.kt PDF
+empty []
+--- possible mixed ---
+none
+--- studio Text literals ---
+Design.kt Handwriting
+Editor.kt $format   ·   ${index+1} / ${paper.pages.size}
+Editor.kt ${i+1} · 
+Profiles.kt a–z  ${c.lower.length}/30    A–Z  ${c.upper.length}/29    0–9  ${c.numbers.length}
+Profiles.kt ${p.words.size} 
+ScanReview.kt ${index+1} / ${pages.size}
+Studio.kt ${w.done} / ${w.total}

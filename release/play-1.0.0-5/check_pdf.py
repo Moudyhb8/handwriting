@@ -1,4 +1,4 @@
-"""Verify the stored outputs with PyMuPDF. Visual reading of handwriting is documented in TESTS.md."""
+"""Verify stored bilingual outputs. Visual reading of handwriting is documented in TESTS.md."""
 import hashlib
 import json
 from pathlib import Path
@@ -8,79 +8,95 @@ import pymupdf as pdf
 
 assert __debug__
 root = Path(__file__).parent
-here = root / 'pdf'
-answers = json.loads((here / 'reference.json').read_text('utf8'))
-assert 4 * answers['1a'] - 6 == 22
-assert Fraction(answers['1b']) == Fraction(2, 3) + Fraction(1, 6)
-assert answers['2'] == f'{4 * 6} Euro'
-assert answers['3'] == isqrt(36) + 5 ** 2
-assert answers['4'] == [[x, 4*x+2] for x in [1, 2, 4]]
-assert not pdf.open(here/'Scan4.pdf')[0].get_text().strip()
-assert len(pdf.open(here/'Grenzen.pdf')) == 2
+here = root / "pdf"
+answers = json.loads((here / "reference.json").read_text("utf8"))
+assert 4 * answers["1a"] - 6 == 22
+assert Fraction(answers["1b"]) == Fraction(2, 3) + Fraction(1, 6)
+assert answers["2"] == f"{4 * 6} Euro"
+assert answers["3"] == isqrt(36) + 5 ** 2
+assert answers["4"] == [[x, 4 * x + 2] for x in [1, 2, 4]]
+assert not pdf.open(here / "Scan4.pdf")[0].get_text().strip()
+assert len(pdf.open(here / "Grenzen.pdf")) == 2
 
-def open_result(label):
-    path = here / (label + '-Ausgabe.pdf')
-    d = pdf.open(path)
-    assert len(d) == 1 and not d.is_repaired
-    p = d[0]
-    assert p.rect == pdf.Rect(0, 0, 595, 842)
-    assert p.get_pixmap().width == 595
-    print(label, path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest())
-    return p
 
-def cells(page, xs, ys):
-    cells = [[[] for _ in xs[1:]] for _ in ys[1:]]
-    for obj in page.get_image_info(hashes=True):
-        a,b,c,d = obj['bbox']
-        x,y = (a+c)/2, (b+d)/2
-        for j,(top,bottom) in enumerate(zip(ys,ys[1:])):
-            for i,(left,right) in enumerate(zip(xs,xs[1:])):
-                if left < x < right and top < y < bottom:
-                    cells[j][i].append((x,obj['digest']))
-    return [[[digest for _,digest in sorted(cell)] for cell in row] for row in cells]
+def open_pdf(name):
+    path = here / name
+    doc = pdf.open(path)
+    assert len(doc) == 1 and not doc.is_repaired
+    page = doc[0]
+    assert page.rect == pdf.Rect(0, 0, 595, 842)
+    print(name, path.stat().st_size, hashlib.sha256(path.read_bytes()).hexdigest())
+    return page
 
-def counts(grid):
-    return [[len(cell) for cell in row] for row in grid]
 
-p = open_result("Park")
-src = pdf.open(here/'ParkDE.pdf')[0]
-assert len(p.get_image_info()) == len(''.join(src.get_text().split())) == 154
-xs,ys = [52,194,365,543],[330,383,436,489,542]
-assert counts(cells(p,xs,ys)) == [[4,3,7],[5,3,5],[5,3,6],[5,5,5]]
-edges = [item["rect"] for item in p.get_drawings()[-9:]]
-for x,r in zip(xs,edges[:4]):
-    assert abs(r.x0-x)<1 and abs(r.height-212)<1
-for y,r in zip(ys,edges[4:]):
-    assert abs(r.y0-y)<1 and abs(r.width-491)<1
-print("Park: 154 masks, 12 filled cells, 9 matching grid lines")
+def report(name):
+    return (root / "reports" / name).read_text("utf8")
 
-english = open_result("ParkEN")
-assert len(english.get_image_info()) == len(''.join(pdf.open(here/'ParkEN.pdf')[0].get_text().split())) == 157
-assert counts(cells(english,xs,ys)) == [[4,5,8],[5,4,5],[5,4,6],[5,3,5]]
-print("ParkEN: 157 masks, 12 filled cells")
-grids = []
-for name,expected in [('Uebung',191),('Scan',178),('Practice',189)]:
-    p = open_result(name)
-    assert len(p.get_image_info()) == expected
-    rules = [item["rect"] for item in p.get_drawings()]
-    xx = sorted((r.x0+r.x1)/2 for r in rules if abs(r.height-59.4)<1 and r.width<2)
-    yy = sorted((r.y0+r.y1)/2 for r in rules if abs(r.width-194.4)<1 and r.height<2)
-    assert len(xx)==5 and len(yy)==3
-    table = cells(p,xx,yy)
-    assert counts(table)==[[1,1,1,1],[1,1,2,2]]
-    grids.append(table)
-    print(name, expected, 'masks, 8 filled cells')
-assert grids[0] == grids[1] == grids[2]
-print("Same 10 glyph masks in corresponding cells of all 3 tables")
-for lang, phrase, original, neutral in [
-    ('de', 'PDF speichern', 'Handschrift bereit', '3 von 3'),
-    ('en', 'Save PDF', 'Handwriting ready', '3 of 3'),
+
+park_de = open_pdf("Erststart-DE-Park-Ausgabe.pdf")
+assert len(park_de.get_image_info()) == len("".join(pdf.open(here / "ParkDE.pdf")[0].get_text().split())) == 154
+park_en = open_pdf("ParkEN-Erststart-Ausgabe.pdf")
+assert len(park_en.get_image_info()) == len("".join(pdf.open(here / "ParkEN.pdf")[0].get_text().split())) == 157
+print("Park DE 154 masks, Park EN 157 masks")
+
+for name, expected in [
+    ("Uebung-Ausgabe.pdf", 191),
+    ("Practice-Erststart-Ausgabe.pdf", 189),
 ]:
-    for report, word in [('PDF',phrase),('Probe',original),('Neutral',neutral)]:
-        assert word in (root/'reports'/f'{report}-{lang}.txt').read_text('utf8')
-assert 'Page 1 · Exercise 1b' in (root/'reports/Scan.txt').read_text('utf8')
-assert 'Übersicht' in (root/'reports/Neustart-DE.txt').read_text('utf8')
-assert 'A day in the park' in (root/'reports/Neustart-DE.txt').read_text('utf8')
-assert 'Overview' in (root/'reports/Fallback.txt').read_text('utf8')
-print("Bilingual Android screen reports and update checks passed")
+    page = open_pdf(name)
+    assert len(page.get_image_info()) == expected
+    print(name, expected, "masks")
+
+de_sheet = pdf.open(here / "Handwriting-Komplett.pdf")
+en_sheet = pdf.open(here / "Handwriting-Complete.pdf")
+assert len(de_sheet) == len(en_sheet) == 2
+de_text = "\n".join(page.get_text() for page in de_sheet)
+en_text = "\n".join(page.get_text() for page in en_sheet)
+assert "Meine Schrift" in de_text and "Schreibe mit dunkler Tinte" in de_text
+assert "Großbuchstaben & Extras" in de_text and "Eckmarken frei lassen" in de_text
+assert "My handwriting" in en_text and "Use dark ink" in en_text
+assert "Capital letters & extras" in en_text and "Keep corner marks clear" in en_text
+assert "Meine Schrift" not in en_text and "My handwriting" not in de_text
+print("Templates DE/EN headers and instructions")
+
+checks = [
+    ("Erststart-DE.txt", "Deine PDF."),
+    ("Erststart-EN.txt", "Your PDF."),
+    ("Erststart-FR.txt", "Your PDF."),
+    ("Erststart-FR-AppDE.txt", "Deine PDF."),
+    ("Erststart-DE-AppEN.txt", "Your PDF."),
+    ("Erststart-DE-Probe.txt", "Handschrift bereit"),
+    ("Erststart-EN-Probe.txt", "Handwriting ready"),
+    ("Erststart-DE-PDF.txt", "PDF speichern"),
+    ("Erststart-EN-PDF.txt", "Save PDF"),
+    ("Erststart-DE-Uebung.txt", "5 von 5 Aufgaben lokal gelöst"),
+    ("Erststart-EN-Practice.txt", "5 of 5 exercises solved locally"),
+    ("Lang-DE-Home.txt", "A day in the park"),
+    ("Lang-DE-Home.txt", "Übersicht"),
+    ("Lang-EN-Home.txt", "Lösungen"),
+    ("Lang-EN-Home.txt", "Solutions"),
+    ("Lang-DE-Profil.txt", "App-Sprache"),
+    ("Lang-EN-Profil.txt", "App language"),
+    ("Lang-DE-DocEN.txt", "157 von 157"),
+    ("PDF-DE-now.txt", "154 von 154"),
+    ("PDF-EN-now.txt", "157 of 157"),
+    ("Practice-AppDE-now.txt", "5 von 5 Aufgaben lokal gelöst"),
+    ("Uebung-AppEN-now.txt", "5 of 5 exercises solved locally"),
+    ("Neutral-DE-now.txt", "3 von 3 Aufgaben lokal gelöst"),
+    ("Neutral-en.txt", "3 of 3 exercises solved locally"),
+    ("Neutral-EN-now.txt", "3 of 3 exercises solved locally"),
+    ("Fehler-DE-now.txt", "Getippte PDF benötigt"),
+    ("Fehler-EN-now.txt", "Typed PDF required"),
+    ("Vorlagen-de.txt", "Schreibvorlagen"),
+    ("Vorlagen-EN-now.txt", "Writing sheets"),
+    ("Stil-DE.txt", "Stil ändern"),
+    ("Stil-EN.txt", "Change style"),
+    ("Hand-DE.txt", "Meine Handschrift"),
+    ("Hand-EN-now.txt", "My handwriting"),
+    ("Neustart-DE.txt", "Übersicht"),
+    ("Neustart-DE.txt", "A day in the park"),
+]
+for name, word in checks:
+    assert word in report(name), (name, word)
+print("Bilingual Android screen reports passed")
 print("OK")

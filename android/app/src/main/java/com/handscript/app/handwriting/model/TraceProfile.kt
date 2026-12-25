@@ -14,6 +14,7 @@ private data class TraceFile(val format:String, val name:String, val pen:Float,
     val slant:Float, val gap:Float, val space:Float, val forms:List<TraceForm>)
 
 val Glyph.traced get()=source=="trace" || source=="trace-estimate"
+val Glyph.centreLine get()=traced || source=="style-estimate"
 
 object TraceProfile {
     fun read(input:InputStream):HandwritingProfile {

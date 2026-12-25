@@ -143,13 +143,15 @@ class NightWritingTest {
             p.withGlyph(s.copy(unicode=ch.code,characterId=Glyph.idFor(ch),variantId=ch.toString()))
         }
         val paper=engine.layout(d,profile)
-        assertEquals(setOf("9"),paper.missing)
+        assertTrue(paper.missing.isEmpty())
         val page=paper.pages.single()
         assertTrue(page.fitNotes.none { it.overflow })
         assertEquals(d.body,page.letters.joinToString("") { it.value })
-        val fallback=page.letters[1]
-        assertEquals(Origin.FALLBACK,fallback.glyph.origin)
-        assertTrue(fallback.x+fallback.advance<page.letters[2].x)
+        val estimated=page.letters[1]
+        assertEquals("9", estimated.value)
+        assertEquals(Origin.ESTIMATE,estimated.glyph.origin)
+        assertTrue(estimated.x<page.letters[2].x)
+        assertTrue(estimated.glyph!!.strokes.isNotEmpty() || estimated.glyph!!.maskPng!=null)
     }
 
     @Test fun reloadAndShuffleBothModes() {
@@ -225,7 +227,8 @@ class NightWritingTest {
         val paper=engine.layout(DocumentContent(body=text,renderVersion=2),p)
         val run=paper.pages.flatMap { it.letters }
         assertEquals(text.filterNot { it.isWhitespace() },run.joinToString("") { it.value })
-        assertTrue("S" in paper.missing)
+        assertTrue(paper.missing.isEmpty())
+        assertEquals(Origin.ESTIMATE, run.first { it.value=="S" }.glyph.origin)
         assertEquals("start",run.first { it.value=="s" }.glyph!!.variantId)
         assertEquals("one",run.filter { it.value=="s" }[1].glyph!!.variantId)
     }

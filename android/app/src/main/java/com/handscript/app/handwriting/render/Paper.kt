@@ -86,6 +86,7 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
 /** Points throughout. Glyph coordinates use the engine's 100-unit em. */
 fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                              measure: (String, Float)->Float = { _,size -> size*.65f }): Paper {
+    val profile = profile.readyForRender()
     doc.originalLayout?.let {
         val source=TextLayout.fromSaved(it)
         if(!doc.newPaper) return positioned(doc,profile,source)

@@ -1,0 +1,23 @@
+Locales for com.handscript.app for user 0 are [en]
+Drag handle
+Change style
+Done
+Ink color
+Black
+Blue
+Green
+Red
+Handwriting
+Set up
+Demo
+Paper preview, page 1
+Vary each letter
+Extra letter spacing
+0 %
+Extra letter spacing
+Natural movement
+Balance stroke weight
+Tilt each letter
+Best for print. Separate tilts break joins and turn off natural movement.
+Natural variation
+80 %

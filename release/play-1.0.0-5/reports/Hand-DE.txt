@@ -1,0 +1,11 @@
+Locales for com.handscript.app for user 0 are [de]
+Meine Handschrift
+Demo
+Profil verwalten
+Handschrift bereit
+Papiervorschau, Seite 1
+Getippte PDF wählen
+Schriftprobe ergänzen
+Erkennungsdetails
+Zurück
+Handschrift

@@ -3,7 +3,7 @@ package com.handscript.app.handwriting.model
 enum class Origin { SAMPLE, ESTIMATE, FALLBACK }
 val Glyph?.origin:Origin get()=when {
     this==null || isFallback -> Origin.FALLBACK
-    source in setOf("caveat-estimate","personal-umlaut","trace-estimate") -> Origin.ESTIMATE
+    source in setOf("caveat-estimate","personal-umlaut","trace-estimate","style-estimate") -> Origin.ESTIMATE
     else -> Origin.SAMPLE
 }
 

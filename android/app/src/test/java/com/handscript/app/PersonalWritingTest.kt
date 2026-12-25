@@ -22,7 +22,9 @@ class PersonalWritingTest {
         val paper=engine.layout(d,p)
         assertEquals(listOf("schön",",","sch","ö","n","st","e","S","ch","u","l","e","ei","st","ch"),
             paper.pages.single().letters.map { it.value })
-        assertTrue("S" in paper.missing && "s" !in paper.missing)
+        assertTrue(paper.missing.isEmpty())
+        assertEquals(Origin.ESTIMATE, paper.pages.single().letters.first { it.value=="S" }.glyph.origin)
+        assertEquals(Origin.SAMPLE, paper.pages.single().letters.first { it.value=="schön" }.glyph.origin)
         assertTrue(engine.layout(d.copy(renderVersion=1),p).pages.single().letters.all { it.value.length==1 })
     }
     @Test fun replaceAndRoundTrip() {
@@ -54,7 +56,8 @@ class PersonalWritingTest {
     @Test fun explicitEstimateYieldsToOwnSample() {
         val estimated=p.copy(approximations=mapOf("z" to shape("z")))
         val d=DocumentContent(body="z",renderVersion=2)
-        assertTrue(engine.layout(d,p).missing.contains("z"))
+        assertEquals(Origin.ESTIMATE, engine.layout(d,p).pages.first().letters.single().glyph.origin)
+        assertTrue(engine.layout(d,p).missing.isEmpty())
         assertTrue(engine.layout(d,estimated).missing.isEmpty())
         val typed=estimated.withGlyph(shape("z",15f))
         assertTrue(typed.approximations.isEmpty())

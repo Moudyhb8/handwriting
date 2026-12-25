@@ -1,3 +1,15 @@
+# HANDWRITING · Google Play 1.0.0 (5) · 24.12.2026
+
+[Release und Signierbefehl](release/play-1.0.0-5/RELEASE.md) · [AAB lokal](release/play-1.0.0-5/HANDWRITING-1.0.0-5-unsigned.aab) · [Test-APK](release/play-1.0.0-5/HANDWRITING-1.0.0-5-test.apk) · [Prüfbericht](release/play-1.0.0-5/TESTS.md) · [Store-Unterlagen](release/play-1.0.0-5/play/README.md) · [Prüfsummen](release/play-1.0.0-5/SHA256SUMS.txt)
+
+**Upload blockiert.** Das neue AAB unter `C:\handwriting\release\play-1.0.0-5\HANDWRITING-1.0.0-5-unsigned.aab` ist unsigniert. SHA-256 `d1b0e6708523315205729c09676140f105de84b299870694ccacd9c2fdd5fbb6`. Kein sicher konfigurierter Upload-Schlüssel und keine Vergleichsdaten zum vorgesehenen Play-Zertifikat verfügbar. Das Signierskript prüft den Eingabehash und den erwarteten Zertifikatsfingerabdruck. Kein Signieren mit einem Ersatzschlüssel, kein Upload. Für `com.handscript.app` folgt 5 lokal auf 4. Belegung der Nummer und Paketzuordnung in der Play Console sind offen.
+
+**Sprachen.** Deutsch und Englisch stehen im selben Bundle. Beim ersten Start gilt die Android-App-Sprache, sonst die erste Gerätesprache. Andere Sprachen führen zu Englisch. Unter „Mein Profil“ lässt sich die Sprache wechseln. Profile und Dokumente bleiben erhalten. Importierte PDF-Inhalte bleiben in der Originalsprache. Neue Lösungsblätter folgen der erkannten Blatt-Sprache. Bei unklarer Sprache gilt die App-Sprache. 341 Übersetzungspaare geprüft, drei absichtlich gleich: Original, Layout und PDF.
+
+**Abnahme.** 190 Unit-Tests jeweils unter Debug und Release. AndroidJUnitRunner 36 gemeldet ohne Fehler, HomeworkTest, PersonalExportTest und ScanTest zusätzlich aktiviert. Release-Lint 0 Fehler und 42 Warnungen. bundletool 1.18.3 validiert. Testsignierte Universal-APK direkt aus dem AAB. SHA-256 stimmt mit der installierten Datei überein. Medium_Phone API 37 mit 4-KB-Seiten im Flugmodus. Erststart auf de-DE, en-US, fr-FR sowie mit gesetzter App-Sprache geprüft. Sprachwechsel von Englisch auf Deutsch und zurück behielt „A day in the park“, „Lösungen“ und „Solutions“. Getippte PDFs, Vorlagen, Hausaufgaben und der Fehlerdialog „Getippte PDF benötigt“ liefen in beiden Sprachen. Das AAB blieb unverändert, weil im Release keine fehlenden oder gemischten Texte gefunden wurden.
+
+**Veröffentlichung.** Je sechs Telefonaufnahmen, Texte, Versionshinweise und Datenschutzentwürfe auf Deutsch und Englisch. Betreiber und Anschrift, Support-E-Mail, Datenschutzkontakt, öffentliche Datenschutz-URL sowie der endgültige SDK- und Data-Safety-Abgleich im Play-Konto fehlen. Der Pilot mit echter Handschrift steht aus.
+
 # HANDWRITING · Google Play 1.0.0 (4) · 24.12.2026
 
 [Release und Signierbefehl](release/play-1.0.0-4/RELEASE.md) · [AAB lokal](release/play-1.0.0-4/HANDWRITING-1.0.0-4-unsigned.aab) · [Test-APK](release/play-1.0.0-4/HANDWRITING-1.0.0-4-test.apk) · [Prüfbericht](release/play-1.0.0-4/TESTS.md) · [Store-Unterlagen](release/play-1.0.0-4/play/README.md) · [Prüfsummen](release/play-1.0.0-4/SHA256SUMS.txt)

@@ -1,7 +1,7 @@
 package com.handscript.app.handwriting.render
 
 import kotlin.math.*
-import com.handscript.app.handwriting.model.traced
+import com.handscript.app.handwriting.model.centreLine
 
 data class FitNote(val x:Float,val y:Float,val length:Float,val pt:Float,val angle:Float,
                    val factor:Float,val overflow:Boolean)
@@ -49,7 +49,7 @@ internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false):
                 continue
             }
             val extent=max(abs(g.baseline),abs(g.height-g.baseline))
-            val pen=if(g.traced) g.strokeThickness*.58f else if(g.maskPng==null) 3.3f else 0f
+            val pen=if(g.centreLine) g.strokeThickness*.58f else if(g.maskPng==null) 3.3f else 0f
             edge[i]=(pen+abs(l.pose.shear)*(extent+pen)*l.pose.height)*em
             ink[i]=g.width*l.pose.width*em
         }
@@ -106,7 +106,7 @@ internal fun fitRuns(page: PaperPage, requested: Float, personal:Boolean=false):
             val y=a.y+dy*origin+dx*shift
             result[start+i]=l.copy(x=x,baseline=y,fitted=em,
                 widthFit=grow,advance=if(g==null) span else l.advance)
-            val pen=if(g?.traced==true) g.strokeThickness*.58f else if(g!=null && g.maskPng==null) 3.3f else 0f
+            val pen=if(g?.centreLine==true) g.strokeThickness*.58f else if(g!=null && g.maskPng==null) 3.3f else 0f
             val base=dx*y-dy*x
             val left=dx*x+dy*y-side
             val vertical=em*l.pose.height

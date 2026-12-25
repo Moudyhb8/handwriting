@@ -1,0 +1,16 @@
+Locales for com.handscript.app for user 0 are [de]
+Handwriting
+Mein Profil
+Übersicht
+Demo
+Bereit
+Papiervorschau, Seite 1
+Meine Handschrift
+Wähle eine getippte PDF mit markierbarem Text für die Vorschau in deiner Handschrift.
+Getippte PDF wählen
+Hausaufgaben lösen
+Lokal für einfache Rechnungen, lineare Gleichungen, Brüche, Quadratwurzeln, lineare Wertetabellen und einzelne Preis- und Wegaufgaben. Unklare Aufgaben bleiben offen.
+Zuletzt bearbeitet
+A day in the park
+24.12.26 12:46
+Löschen

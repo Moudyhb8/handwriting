@@ -20,6 +20,7 @@ class HandwritingEngine {
         pageConfig: PageConfig = PageConfig.a4(),
         renderConfig: RenderConfig = RenderConfig(),
     ): HandwritingRenderResult {
+        val profile = profile.readyForRender()
         val effectiveConfig = renderConfig.copy(
             characterSizePx = renderConfig.characterSizePx.takeIf { it > 0 }
                 ?: profile.averageCharacterSize,

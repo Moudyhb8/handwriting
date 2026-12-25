@@ -1,0 +1,10 @@
+com.handscript.app
+base.apk SHA-256 e96a7170ec50f8a4d91d7f4c957be0dd1a86f7464931fcdf157fb96b5a575cd5
+versionCode=5 minSdk=26 targetSdk=36
+versionName=1.0.0
+    lastUpdateTime=2026-12-24 12:46:07
+    firstInstallTime=2026-12-24 12:46:07
+Airplane mode 1
+WiFi 0
+API 37
+Page size 4096

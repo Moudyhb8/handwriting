@@ -45,15 +45,16 @@ class HandwritingEngineTest {
     fun renderText_reportsMissingCharacters() {
         val profile = HandwritingProfile.create("empty")
         val result = engine.renderText("Z", profile, PageConfig.a4(), RenderConfig(seed = 1))
-        assertThat(result.missingCharacters).contains("U+005A")
-        assertThat(result.pages.first().glyphs.first().isFallback).isTrue()
+        assertThat(result.missingCharacters).isEmpty()
+        assertThat(result.pages.first().glyphs.first().isFallback).isFalse()
+        assertThat(result.pages.first().glyphs.first().strokes).isNotEmpty()
     }
 
     @Test
     fun fallbackLibrary_coversDigitsAndOperators() {
         listOf('0', '5', '9', '+', '=', '(', '√').forEach { ch ->
             val glyph = FallbackGlyphLibrary.glyphFor(ch)
-            assertThat(glyph.isFallback).isTrue()
+            assertThat(glyph.isFallback).isFalse()
             assertThat(glyph.strokes).isNotEmpty()
         }
     }
