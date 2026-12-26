@@ -2,7 +2,11 @@ package com.handscript.app.presentation.studio
 
 import android.content.*
 import com.handscript.app.ai.local.LocalWorksheetSolver
+import com.handscript.app.ai.remote.AiRemoteException
 import com.handscript.app.ai.local.sheet
+import com.handscript.app.ai.remote.RemoteAiSolver
+import com.handscript.app.auth.AuthRepository
+import okhttp3.OkHttpClient
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.lifecycle.*
@@ -50,8 +54,32 @@ class StudioModel @Inject constructor(
     @ApplicationContext private val app: Context,
     val store: HandwritingProfileStore,
     private val dao: DocumentDao,
-    private val saved: SavedStateHandle
+    private val saved: SavedStateHandle,
+    private val auth: AuthRepository,
+    private val http: OkHttpClient,
 ): ViewModel() {
+    val luna=LunaFlow(RemoteAiSolver(auth,http))
+    val retryCloud=MutableStateFlow<Uri?>(null)
+    val waitingRun get() = waitingDocument?.solution?.cloudRunId.orEmpty()
+
+    fun analyzeNotes(lines:List<NoteLine>,start:Int,base:HandwritingProfile) =
+        task(UiMessage("Ausschnitte vorbereiten","Preparing samples")) {
+            luna.identify(lines,start,base) {
+                busy.value=Work(UiMessage("Luna ordnet Schriftproben zu","Luna is reading your samples"))
+            }
+        }
+
+    fun previewNotes(approved:List<Approved>) =
+        task(UiMessage("Vorschau erstellen","Preparing preview")) {
+            try { luna.prepare(app,approved) }
+            catch(e:CancellationException) { throw e }
+            catch(e:AiRemoteException) { throw e }
+            catch(_:Exception) { throw AiRemoteException("profile_failed") }
+        }
+
+    fun reportAi(id:String,category:String) =
+        task(UiMessage("Meldung senden","Sending report")) { luna.report(id,category) }
+
     val recent = dao.observeAll().stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),emptyList())
     val busy = MutableStateFlow<Work?>(null)
     val notice = MutableStateFlow<UiMessage?>(null)
@@ -164,6 +192,7 @@ class StudioModel @Inject constructor(
         running=viewModelScope.launch {
             try { run() }
             catch (e: CancellationException) { notice.value=UiMessage("Abgebrochen","Cancelled"); throw e }
+            catch (e: AiRemoteException) { luna.failure.value=e.code }
             catch (e: ImagePage) {
                 notice.value=UiMessage("Eine getippte PDF mit auswählbarem Text wählen.",
                     "Choose a typed PDF with selectable text.")
@@ -182,8 +211,9 @@ class StudioModel @Inject constructor(
     private fun progress(a: Int,b: Int) { busy.update { it?.copy(done=a,total=b) } }
     fun cancel() { running?.cancel() }
 
-    fun read(uri: Uri, mode: PdfMode, done: ()->Unit) = task(UiMessage("Einlesen","Reading")) {
+    fun read(uri: Uri, mode: PdfMode, cloud:Boolean=false, done: ()->Unit) = task(UiMessage("Einlesen","Reading")) {
         if (mode==PdfMode.NOTES) {
+            luna.discard()
             notes.value=try { Notebook.read(app,input,uri,::progress) }
             catch(_:NoteLimit) {
                 notice.value=UiMessage("Für Mitschriften bis zu sechs Seiten wählen.","Choose up to six pages of notes.")
@@ -205,13 +235,26 @@ class StudioModel @Inject constructor(
             try {
                 val inputDoc=prepared ?: if(homework) {
                     busy.value=Work(UiMessage("Aufgaben lesen","Reading worksheet"))
-                    val pages=input.worksheet(uri,::progress)
-                    busy.value=Work(UiMessage("Lokal lösen und prüfen","Solving and checking locally"))
                     saved["needsText"]=true
-                    withContext(Dispatchers.Default) {
-                        LocalWorksheetSolver().solve(pages,languageHint=com.handscript.app.i18n.AppLanguage.current,progress=::progress)
-                            .copy(documentId=id).sheet(UUID.randomUUID().leastSignificantBits)
+                    val result=if(cloud) {
+                        try {
+                            luna.solve(input,uri,::progress) {
+                                busy.value=Work(UiMessage("Luna löst die Aufgaben","Luna is solving the worksheet"))
+                            }
+                        } catch(e:AiRemoteException) {
+                            retryCloud.value=uri
+                            throw e
+                        }
+                    } else {
+                        val pages=input.worksheet(uri,::progress)
+                        busy.value=Work(UiMessage("Lokal lösen und prüfen","Solving and checking locally"))
+                        withContext(Dispatchers.Default) {
+                            LocalWorksheetSolver().solve(pages,languageHint=com.handscript.app.i18n.AppLanguage.current,progress=::progress)
+                        }
                     }
+                    val sheet=result.copy(documentId=id).sheet(UUID.randomUUID().leastSignificantBits)
+                    if(cloud && sheet.body.length>50000) throw AiRemoteException("limit_size")
+                    sheet
                 } else prepareInput(uri,id) ?: return@task
                 val base=readyProfile(needsText.value)
                 if(base==null) {
@@ -255,7 +298,7 @@ class StudioModel @Inject constructor(
                 return@task
             } finally {
                 if(!kept) {
-                    if(homework && prepared==null) retryHomework.value=uri
+                    if(homework && !cloud && prepared==null && currentCoroutineContext().isActive) retryHomework.value=uri
                     layerFile(app,id).delete()
                     queuePdf(null)
                 }
@@ -322,7 +365,12 @@ class StudioModel @Inject constructor(
     }
 
     fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(UiMessage("Speichern","Saving")) {
-        val updated=completeProfile(profile,true)
+        val updated=try { completeProfile(profile,true) }
+            catch(e:CancellationException) { throw e }
+            catch(e:Exception) {
+                if(luna.preview.value!=null) throw AiRemoteException("profile_failed")
+                throw e
+            }
         store.setActiveAsync(updated.id)
         review.value=emptyList()
         done()

@@ -1,3 +1,34 @@
+# HANDWRITING · Supabase-Backend · 26.12.2026
+
+[Produktionsstatus](SUPABASE_PRODUCTION_STATUS.md)
+
+- Phase 9. SUPABASE_PRODUCTION_STATUS.md enthält Remote-Nachweise, Kostenrechnung, SMTP-Schritte, Änderungsumfang und offene Abnahme.
+- Phase 8. Store-Beschreibungen, Data Safety und Datenschutzhinweise DE/EN, Play-Zahlungen und Release-Checkliste auf den bereitgestellten Stand aktualisiert.
+- Phase 7. Android-Aufrufpfade, lokale PDF-Grenze, Auth-Callbacks, DE/EN-Freigabe, Profil- und PDF-Renderer statisch nachvollzogen. Laufzeitabnahme offen.
+- Phase 4. Beide Funktionen im bestätigten Projekt deployt. functions list zeigt ACTIVE, Version 1 und verify_jwt=true für beide.
+- Phase 6. Atomare Reservierung, UTC-Tages- und Monatsbudget, Duplikat- und Parallelitätsgrenzen, Tokenverbrauch und Abschalter migriert.
+- Phase 2. Beide genehmigten Migrationen angewendet. migration list zeigt identische lokale und entfernte Versionen. Anschließender Dry Run meldet migrations=[].
+- Phase 3. OPENAI_API_KEY als Secret-Name vorhanden. Modell-ID gpt-6-luna und Preisangaben anhand der offiziellen Modellseite bestätigt. Kontozugriff auf das Modell ungeprüft.
+- Phase 5. Auth-Konfiguration ausgelesen. E-Mail-Registrierung und Bestätigung aktiv. Beide Release-Redirects über die Management API gesetzt und zurückgelesen.
+- Phase 1. Projektverknüpfung bestätigt. Remote nur rls_auto_enable im öffentlichen Katalog, keine kollidierenden Objekte. Beide erwarteten Migrationen ausstehend. Keine Edge Functions vorhanden.
+# HANDWRITING · GPT-6 Luna und Play-Vorbereitung · 26.12.2026
+
+**Implementiert, noch nicht getestet.** Geplanter Cloud-Stand 1.0.0 (6) für `com.handscript.app`. [Release-Checkliste](release/play-1.0.0-6/RELEASE.md) · [Play-Unterlagen DE/EN](release/play-1.0.0-6/play/README.md) · [Supabase-Vertrag](supabase/README.md). Code 5 bleibt der bisher dokumentierte Offline-Build. Für 6 gibt es kein AAB.
+
+**Secret nicht gesetzt.** `supabase/.temp/project-ref` fehlt. Aus den vorhandenen Projekt- und Gradle-Einstellungen ergibt sich keine eindeutige Supabase-Instanz. Kein verfügbarer autorisierter CLI- oder Connector-Schreibzugriff. Den im Chat offengelegten Schlüssel vor einer Inbetriebnahme widerrufen und ersetzen. Nur das Ersatz-Secret `OPENAI_API_KEY` im bestätigten Projekt hinterlegen. Kein Schlüssel im App-Code oder Repository abgelegt.
+
+## Änderungen
+
+- `android/app/build.gradle.kts` und `android/app/src/network/AndroidManifest.xml` bereiten die spätere Variante `-PHW_LUNA=true` mit Auth, OCR und Netzwerk vor. Der Standardschalter für Luna ist aus. Unter `android/app/src/main/java/com/handscript/app` betreffen die Änderungen folgende Bereiche.
+- `presentation/studio/Home.kt`, `Studio.kt`, `StudioModel.kt`, `LunaFlow.kt` und `LunaUI.kt` trennen lokale Abläufe von der optionalen Online-Lernhilfe. Vor jedem Modellaufruf gibt es eine Freigabe mit Seitentext, wählbaren Bildern oder einzelnen Ausschnitten. Die Vorgänge lassen sich abbrechen. Nach Versand kann bereits erfolgte Verarbeitung fortbestehen. Kein automatischer Versand ungelöster lokaler Aufgaben.
+- `document/sample/WorksheetReader.kt` und `LunaInput.kt` verwenden lokale Textextraktion, OCR, Seitenrendering und Notizausschnitte. `ai/remote/RemoteAiSolver.kt` bindet die Sitzung und den abbrechbaren HTTP-Aufruf ein. `ai/local/HybridWorksheetSolver.kt` prüft zuordenbare lokale Ergebnisse, kennzeichnet Abweichungen und ergänzt lokal erkennbare fehlende Aufgaben als offen. Fehlende oder falsch erkannte Nummerierungen sind weiterhin möglich. `ai/model/SolutionDocument.kt`, `ai/local/SolutionSheet.kt`, `handwriting/render/Paper.kt` und `presentation/studio/Editor.kt` führen die Lösungen über das bestehende Profil, den Formelsatz, die Vorschau und den Export. Kurze Tabellenzellen verwenden das Raster, lange Felder einen lesbaren Text mit Spaltenbezug.
+- `presentation/studio/NoteReview.kt` und `Profiles.kt` sowie `handwriting/model/HandwritingProfile.kt` verwenden bestätigte lokale Masken, Varianten und optional einzeln erkennbare Buchstaben. Die KI liefert Zuordnungen. Zusammenhängende Wörter werden nicht künstlich in Einzelzeichen zerlegt. Ein reines Wortprofil kann eine weitere Probe benötigen. Separates Profil oder Ergänzung, Korrektur, Vorschau, Kennzeichnung von Schätzungen und Speichern als Revision. Meldeweg für Lösung und Zuordnung einschließlich gespeicherter Vorgangs-ID. `Account.kt`, `Welcome.kt` und `android/app/src/main/assets/luna-de.txt` sowie `luna-en.txt` unterscheiden lokale und optionale Cloud-Verarbeitung.
+- `supabase/functions/ai-solve/index.ts`, `handler.ts`, `schema.ts`, `supabase/migrations/20261226010000_luna.sql` und `supabase/README.md` enthalten serverseitige Nutzerprüfung, Kontingent, getrennte strukturierte Antworten, Inhaltsgrenzen und kontogebundene Meldungen ohne Dokumentinhalte. `release/play-1.0.0-6/` enthält Store- und Datenschutzentwürfe, Data Safety, offene Zielgruppenentscheidung, Screenshot-Plan und Checklisten.
+
+## Ausstehend
+
+Projekt, neuer Schlüssel, Betreiberangaben, Anbieterfristen, Moderation und Löschwege klären. Erst nach Freigabe Supabase konfigurieren, Migration und Funktionen bereitstellen, Modellzugang und Fehlerzustände prüfen. Bestehender Supabase-Testentwurf passt noch zum alten Vertrag. Danach Android-Abnahme beider Sprachen, Datenflüsse, Pilot mit echter Handschrift, Lösungs-PDF im zweiten Viewer, Update und Offline-Regression, AAB, Signierung und Play Console. In diesem Auftrag keine Tests, Builds, Emulatoren, OpenAI-Anfragen, Uploads, Deployments oder Veröffentlichungen.
+
 # HANDWRITING · Google Play 1.0.0 (5) · 24.12.2026
 
 [Release und Signierbefehl](release/play-1.0.0-5/RELEASE.md) · [AAB lokal](release/play-1.0.0-5/HANDWRITING-1.0.0-5-unsigned.aab) · [Test-APK](release/play-1.0.0-5/HANDWRITING-1.0.0-5-test.apk) · [Prüfbericht](release/play-1.0.0-5/TESTS.md) · [Store-Unterlagen](release/play-1.0.0-5/play/README.md) · [Prüfsummen](release/play-1.0.0-5/SHA256SUMS.txt)

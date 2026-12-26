@@ -53,7 +53,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     fun go(page: String) { nav.navigate(page) { launchSingleTop=true } }
     fun back() {
         if (route=="studio-editor") vm.flush()
-        if (route=="notes") vm.notes.value=emptyList()
+        if (route=="notes") { vm.luna.discard(); vm.notes.value=emptyList() }
         if (route==Routes.Handwriting) {
             creating=false
             fromPreview=false
@@ -69,12 +69,12 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             launchSingleTop=true
         }
     }
-    fun read(uri: Uri, mode: PdfMode) {
+    fun read(uri: Uri, mode: PdfMode, cloud:Boolean=false) {
         if(mode==PdfMode.POSITIONED || mode==PdfMode.HOMEWORK) {
             fromPreview=false
             if(vm.incoming.value!=uri) vm.queuePdf(uri)
         }
-        vm.read(uri,mode) {
+        vm.read(uri,mode,cloud) {
             when(mode) {
                 PdfMode.NOTES -> go("notes")
                 PdfMode.SAMPLE -> go("review")
@@ -94,6 +94,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val collect=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.SAMPLE) } }
     val notebook=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.NOTES) } }
     val typed=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.POSITIONED) } }
+    val lunaPicker=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK,true) } }
     val homework=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK) } }
     val retry by vm.retryHomework.collectAsState()
     retry?.let { source ->
@@ -115,6 +116,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     fun completed() {
+        vm.luna.discard()
         vm.notes.value=emptyList()
         val updated=vm.store.activeProfile()
         if(fromPreview && updated!=null && updated.coverage().fits(vm.draft.value?.needsLetters==true)) {
@@ -189,7 +191,9 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             }
         }
     }
-    work?.let { w ->
+    val disclosure by vm.luna.disclosure.collectAsState()
+    LunaDialogs(vm,disclosure,{showAccount=true}) { source -> read(source,PdfMode.HOMEWORK,true) }
+    if(disclosure==null) work?.let { w ->
         val copying=w.label==writingFile
         AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label.text)},text={
             Column {
@@ -205,6 +209,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         name=value
         prefs.edit().putString("name",value).putBoolean("entered",true).apply()
         screen="app"
+    }
+    fun chooseLunaWorksheet() {
+        when {
+            !account.auth.isConfigured() -> vm.luna.failure.value="not_configured"
+            account.auth.currentSession()==null -> showAccount=true
+            else -> lunaPicker.launch(arrayOf("application/pdf"))
+        }
     }
     fun collectSheet() { collect.launch(arrayOf("application/pdf")) }
     LaunchedEffect(route) {
@@ -249,7 +260,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create) {
+                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create,::chooseLunaWorksheet) {
                     homework.launch(arrayOf("application/pdf"))
                 }
             }

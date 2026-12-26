@@ -5,140 +5,131 @@ import com.handscript.app.ai.AiSolver
 import com.handscript.app.ai.SolutionDocumentValidator
 import com.handscript.app.ai.model.SolutionDocument
 import com.handscript.app.auth.AuthRepository
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.*
+import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
-import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 import java.io.IOException
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
+import kotlin.coroutines.resume
+import kotlin.coroutines.resumeWithException
 
-/**
- * Calls the Supabase `ai-solve` Edge Function.
- * OpenAI keys never leave the backend.
- */
+@Serializable data class CloudPage(val number:Int,val text:String,val image:String?=null)
+@Serializable data class CloudCrop(val id:Int,val image:String)
+@Serializable data class Reading(val id:Int,val label:String,val uncertain:Boolean,val usable:Boolean)
+@Serializable data class Readings(val runId:String,val labels:List<Reading>)
+
 @Singleton
 class RemoteAiSolver @Inject constructor(
     private val authRepository: AuthRepository,
-    private val httpClient: OkHttpClient,
+    httpClient: OkHttpClient
 ) : AiSolver {
+    private val http=httpClient.newBuilder().retryOnConnectionFailure(false)
+        .followRedirects(false).followSslRedirects(false).callTimeout(95,TimeUnit.SECONDS).build()
 
-    private val json = Json {
-        ignoreUnknownKeys = true
-        encodeDefaults = true
-        isLenient = true
+    // Old callers have no disclosure UI. Never silently send their text.
+    override suspend fun analyzeAndSolve(documentText:String,subjectHint:String?,languageHint:String?):SolutionDocument =
+        throw AiRemoteException("consent_required")
+
+    fun account():String {
+        if(!authRepository.isConfigured()) throw AiRemoteException("not_configured")
+        return authRepository.currentSession()?.userId ?: throw AiRemoteException("unauthorized")
     }
 
-    override suspend fun analyzeAndSolve(
-        documentText: String,
-        subjectHint: String?,
-        languageHint: String?,
-    ): SolutionDocument = withContext(Dispatchers.IO) {
-        val baseUrl = BuildConfig.SUPABASE_URL.trimEnd('/')
-        if (baseUrl.isBlank() || BuildConfig.SUPABASE_ANON_KEY.isBlank()) {
-            throw AiRemoteException(
-                code = "not_configured",
-                message = "Supabase is not configured. Set SUPABASE_URL and SUPABASE_ANON_KEY.",
-            )
+    suspend fun homework(owner:String,pages:List<CloudPage>,language:String):SolutionDocument = withContext(Dispatchers.IO) {
+        val raw=post(owner,buildJsonObject {
+            put("action","homework");put("language",language);put("pages",Json.encodeToJsonElement(pages))
+        })
+        decode {
+            val doc=Json.decodeFromString<SolutionDocument>(raw)
+            require(doc.exercises.size in 1..60 && doc.detectedLanguage in listOf("de","en"))
+            require(UUID.fromString(doc.cloudRunId).toString()==doc.documentId)
+            require(doc.exercises.all { it.sourcePage in pages.map { page -> page.number } && it.steps.size in 1..12 &&
+                it.table.size<=20 && it.table.all { row->row.size in 1..10 } &&
+                (it.finalResult.isNotBlank() || !it.uncertainty.isNullOrBlank()) })
+            requireNotNull(SolutionDocumentValidator.validate(doc).document)
         }
-        val session = authRepository.currentSession()
-            ?: throw AiRemoteException(
-                code = "unauthenticated",
-                message = "Sign in required for cloud AI solving.",
-            )
+    }
 
-        val payload = SolveRequest(
-            documentText = documentText.take(20_000),
-            subjectHint = subjectHint,
-            languageHint = languageHint,
-        )
-        val body = json.encodeToString(payload)
-            .toRequestBody("application/json; charset=utf-8".toMediaType())
-        val request = Request.Builder()
-            .url("$baseUrl/functions/v1/ai-solve")
-            .addHeader("Authorization", "Bearer ${session.accessToken}")
-            .addHeader("apikey", BuildConfig.SUPABASE_ANON_KEY)
-            .addHeader("x-idempotency-key", UUID.randomUUID().toString())
-            .post(body)
-            .build()
-
-        val response = try {
-            httpClient.newCall(request).execute()
-        } catch (io: IOException) {
-            throw AiRemoteException(
-                code = "network",
-                message = "Network failure: ${io.message ?: "unreachable"}",
-                cause = io,
-            )
-        }
-
-        response.use { resp ->
-            val raw = resp.body?.string().orEmpty()
-            when (resp.code) {
-                200 -> {
-                    val parsed = runCatching {
-                        json.decodeFromString<SolutionDocument>(raw)
-                    }.getOrElse {
-                        throw AiRemoteException(
-                            code = "malformed",
-                            message = "Malformed AI response JSON",
-                            cause = it,
-                        )
-                    }
-                    val validated = SolutionDocumentValidator.validate(parsed)
-                    if (!validated.isValid || validated.document == null) {
-                        throw AiRemoteException(
-                            code = "invalid_schema",
-                            message = validated.errors.joinToString("; "),
-                        )
-                    }
-                    validated.document
-                }
-                401 -> throw AiRemoteException("unauthorized", "Session expired. Sign in again.")
-                402 -> throw AiRemoteException("quota", "Page allowance exhausted.")
-                408, 504 -> throw AiRemoteException("timeout", "AI request timed out.")
-                429 -> throw AiRemoteException("rate_limit", "Rate limited. Try again shortly.")
-                502, 503 -> throw AiRemoteException("upstream", parseError(raw) ?: "AI service unavailable")
-                else -> throw AiRemoteException(
-                    code = "http_${resp.code}",
-                    message = parseError(raw) ?: "Unexpected server response (${resp.code})",
-                )
+    suspend fun handwriting(owner:String,crops:List<CloudCrop>,language:String):Readings = withContext(Dispatchers.IO) {
+        val raw=post(owner,buildJsonObject {
+            put("action","handwriting");put("language",language);put("crops",Json.encodeToJsonElement(crops))
+        })
+        decode {
+            Json.decodeFromString<Readings>(raw).also { result ->
+                UUID.fromString(result.runId)
+                require(result.labels.map { it.id }.sorted()==crops.map { it.id }.sorted())
+                require(result.labels.all { it.label.length<=24 })
             }
         }
     }
 
-    private fun parseError(raw: String): String? =
-        runCatching { json.decodeFromString<ErrorBody>(raw).error }.getOrNull()
+    suspend fun report(run:String,category:String)=withContext(Dispatchers.IO) {
+        val raw=post(account(),buildJsonObject {
+            put("action","report");put("runId",run);put("category",category)
+        })
+        decode { require(Json.parseToJsonElement(raw).jsonObject["reported"]?.jsonPrimitive?.boolean==true) }
+    }
 
-    @Serializable
-    private data class SolveRequest(
-        val documentText: String,
-        val subjectHint: String? = null,
-        val languageHint: String? = null,
-    )
+    private inline fun <T> decode(block:()->T):T = try { block() }
+        catch(e:CancellationException){throw e}
+        catch(_:Exception){throw AiRemoteException("invalid_output")}
 
-    @Serializable
-    private data class ErrorBody(val error: String? = null, val detail: String? = null)
+    private suspend fun post(owner:String,body:JsonObject):String {
+        val session=authRepository.currentSession()?.takeIf { it.userId==owner } ?: throw AiRemoteException("unauthorized")
+        val bytes=body.toString().encodeToByteArray()
+        if(bytes.size>4_500_000) throw AiRemoteException("limit_size")
+        val request=Request.Builder().url(BuildConfig.SUPABASE_URL.trimEnd('/')+"/functions/v1/ai-solve")
+            .header("apikey",BuildConfig.SUPABASE_ANON_KEY)
+            .header("Authorization","Bearer "+session.accessToken)
+            .post(bytes.toRequestBody("application/json".toMediaType())).build()
+        return suspendCancellableCoroutine { continuation ->
+            val call=http.newCall(request)
+            continuation.invokeOnCancellation { call.cancel() }
+            call.enqueue(object: Callback {
+                override fun onFailure(call:Call,e:IOException) {
+                    continuation.resumeWithException(AiRemoteException(if(e is java.io.InterruptedIOException) "timeout" else "network"))
+                }
+                override fun onResponse(call:Call,response:Response) {
+                    val value=try {
+                        response.use { r ->
+                            val src=r.body?.source() ?: throw AiRemoteException("service_unavailable")
+                            if(src.request(250001)) throw AiRemoteException("invalid_output")
+                            val raw=src.readUtf8()
+                            if(!r.isSuccessful) {
+                                val code=runCatching { Json.parseToJsonElement(raw).jsonObject["error"]?.jsonPrimitive?.content }.getOrNull()
+                                throw AiRemoteException(when(r.code) {
+                                    401->"unauthorized"
+                                    403->if(code=="wrong_account") "unknown_run" else "unauthorized"
+                                    404->"not_ready"
+                                    413->"limit_size"
+                                    429->"limit"
+                                    408,504->"timeout"
+                                    else->code ?: "service_unavailable"
+                                })
+                            }
+                            if(authRepository.currentSession()?.userId!=owner) throw AiRemoteException("unauthorized")
+                            raw
+                        }
+                    } catch(e:Exception) {
+                        continuation.resumeWithException(e as? AiRemoteException ?: AiRemoteException("network"))
+                        return
+                    }
+                    continuation.resume(value)
+                }
+            })
+        }
+    }
 
     companion object {
-        fun defaultHttpClient(): OkHttpClient =
-            OkHttpClient.Builder()
-                .connectTimeout(20, TimeUnit.SECONDS)
-                .readTimeout(90, TimeUnit.SECONDS)
-                .writeTimeout(30, TimeUnit.SECONDS)
-                .build()
+        fun defaultHttpClient():OkHttpClient=OkHttpClient.Builder().connectTimeout(20,TimeUnit.SECONDS)
+            .readTimeout(90,TimeUnit.SECONDS).writeTimeout(30,TimeUnit.SECONDS).build()
     }
 }
-
-class AiRemoteException(
-    val code: String,
-    override val message: String,
-    override val cause: Throwable? = null,
-) : Exception(message, cause)
+class AiRemoteException(val code:String,override val message:String=code,override val cause:Throwable?=null):Exception(message,cause)

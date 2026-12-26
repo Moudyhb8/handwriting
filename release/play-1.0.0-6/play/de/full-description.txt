@@ -1,0 +1,13 @@
+Verwandle eine getippte PDF mit auswählbarem Text in ein Dokument in deiner eigenen Handschrift.
+
+Ohne Konto
+Fülle eine Vorlage außerhalb der App aus oder importiere eigene Notizen. Prüfe Buchstaben und Wörter und speichere dein Profil auf dem Gerät. Du kannst auch ein kompatibles Schriftprofil importieren. Passe Papier, Tinte und Schrift an, prüfe die Vorschau und speichere oder teile die neue PDF. Unbekannte Zeichen können angenähert sein.
+
+„Lokal rechnen“ unterstützt ausgewählte nummerierte Rechenübungen, zum Beispiel Brüche und lineare Gleichungen. Die Texterkennung für Scans läuft auf dem Gerät.
+
+Optionale Online-Lernhilfe
+Mit Internet und bestätigtem E-Mail-Konto kannst du dir Aufgaben erklären lassen. Wähle eine PDF mit bis zu sechs Seiten. Du siehst vor dem Senden, welcher Aufgabentext und welche vollständigen Seitenbilder über Supabase an OpenAI gehen. Luna schlägt Rechenschritte und Ergebnisse vor. Dein Gerät erstellt daraus ein als KI-Lernhilfe gekennzeichnetes Lösungsblatt in deiner Schrift.
+
+Beim Einrichten deiner Schrift kann Luna ausgewählte Bildausschnitte deinen Buchstaben und Wörtern zuordnen. Überprüfe die Vorschläge und bestätige die passenden Proben. Die App verwendet dafür die tatsächlichen Formen aus deinen Notizen.
+
+Verwende nur eigenes Material ohne persönliche Angaben oder Unterschriften. KI kann sich irren, insbesondere bei Scans, Diagrammen und Formeln. Prüfe die Ergebnisse und beachte die Regeln deiner Bildungseinrichtung. Du kannst KI-Ausgaben direkt in der App melden. Die Anzahl der Online-Anfragen ist begrenzt.

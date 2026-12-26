@@ -1,0 +1,5 @@
+Optional mit Online-Konto verfügbar
+• Luna erklärt Aufgaben aus ausgewählten PDF-Seiten und schlägt Zuordnungen für Schriftproben vor.
+• Prüfe vor dem Senden, welche Texte oder Bilder über Supabase an OpenAI gehen.
+• Bestätige Schriftformen vor dem Speichern und melde problematische KI-Ausgaben in der App.
+PDF-Umwandlung und einfache Rechenübungen bleiben lokal nutzbar.

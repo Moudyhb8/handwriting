@@ -177,16 +177,22 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     Column(Modifier.fillMaxSize().padding(horizontal=12.dp),horizontalAlignment=Alignment.CenterHorizontally) {
         Column(Modifier.weight(1f).widthIn(max=680.dp).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            doc.solution?.cloudRunId?.takeIf { it.isNotBlank() }?.let {
+                Detail(tr("KI-Lernhilfe · Prüfe Rechenwege und Ergebnisse am Aufgabenblatt.",
+                    "AI study aid · Check the steps and results against the worksheet."))
+                ReportButton(vm,it)
+            }
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
                 doc.solution?.let { sheet ->
                     val open=sheet.exercises.filter { it.finalResult.isBlank() }
                     val count=sheet.exercises.size-open.size
                     val total = sheet.exercises.size
-                    Detail(if (total == 1) tr("$count von 1 Aufgabe lokal gelöst", "$count of 1 exercise solved locally")
+                    Detail(if(sheet.cloudRunId.isNotBlank()) tr("$count von $total mit KI beantwortet","$count of $total answered by AI")
+                        else if (total == 1) tr("$count von 1 Aufgabe lokal gelöst", "$count of 1 exercise solved locally")
                         else tr("$count von $total Aufgaben lokal gelöst", "$count of $total exercises solved locally"))
                     sheet.warnings.forEach { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
-                    open.forEach { q ->
+                    sheet.exercises.filter { it.finalResult.isBlank() || !it.uncertainty.isNullOrBlank() }.forEach { q ->
                         Detail(tr("Seite ","Page ")+q.sourcePage+tr(" · Aufgabe "," · Exercise ")+q.exerciseId+" · "+WorksheetMessage.display(q.uncertainty.orEmpty(), !AppLanguage.german))
                     }
                     paper.expressionWarnings.forEach { Detail(tr("Formelsatz prüfen · ","Review formula · ")+it) }
@@ -256,7 +262,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     if(!doc.newPaper) unchanged.forEach { i -> Detail("${i+1} · "+pageStatus(doc.pageKinds[i])) }
                     doc.solution?.exercises?.forEach { q ->
                         Detail(tr("Seite ","Page ")+q.sourcePage+" · "+q.exerciseId+" · "+q.recognizedQuestion)
-                        if(q.finalResult.isNotBlank()) Detail(q.finalResult+" · "+tr("nachgerechnet","checked"))
+                        if(q.finalResult.isNotBlank()) Detail(q.finalResult+" · "+if(q.verification?.verified==true)
+                            tr("Ergebnis lokal nachgerechnet","Result checked locally") else tr("Nicht nachgerechnet","Not checked"))
                         q.uncertainty?.let { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
                     }
                     if(doc.solution==null) DocumentDetails(vm,d,paper,index)

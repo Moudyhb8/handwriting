@@ -29,7 +29,7 @@ import com.handscript.app.data.model.DocumentContent
 
 @Composable
 fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: String,account: ()->Unit,profiles: ()->Unit,
-         editor: ()->Unit,typed: ()->Unit,homework: ()->Unit) {
+         editor: ()->Unit,typed: ()->Unit,luna: ()->Unit,homework: ()->Unit) {
     val recent by vm.recent.collectAsState()
     var remove by remember { mutableStateOf<String?>(null) }
     val dark=isSystemInDarkTheme()
@@ -101,7 +101,14 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
             }
         }
         item {
-            Action(tr("Hausaufgaben lösen","Solve homework"),false,icon=Icons.Outlined.Calculate,onClick=homework)
+            if(com.handscript.app.BuildConfig.HW_LUNA) {
+                Action(tr("Hausaufgaben mit Luna lösen","Solve with Luna"),icon=Icons.Outlined.Calculate,onClick=luna)
+                Detail(tr("Mit Online-Konto. Prüfe die Daten vor dem Senden an OpenAI.",
+                    "Online account required. Review the data before sending it to OpenAI."))
+                Spacer(Modifier.height(10.dp))
+            }
+            Action(if(com.handscript.app.BuildConfig.HW_LUNA) tr("Lokal rechnen","Solve offline")
+                else tr("Hausaufgaben lösen","Solve homework"),false,icon=Icons.Outlined.Calculate,onClick=homework)
             Spacer(Modifier.height(6.dp))
             Detail(tr("Lokal für einfache Rechnungen, lineare Gleichungen, Brüche, Quadratwurzeln, lineare Wertetabellen und einzelne Preis- und Wegaufgaben. Unklare Aufgaben bleiben offen.",
                 "Offline for basic arithmetic, linear equations, fractions, square roots, linear value tables and some price and travel problems. Unclear tasks stay open."))

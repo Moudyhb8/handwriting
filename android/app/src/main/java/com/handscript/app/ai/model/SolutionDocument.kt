@@ -10,6 +10,7 @@ data class SolutionDocument(
     val subject: String = "mathematics",
     val exercises: List<ExerciseSolution> = emptyList(),
     val warnings: List<String> = emptyList(),
+    val cloudRunId: String = "",
 )
 
 @Serializable

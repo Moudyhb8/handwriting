@@ -114,11 +114,14 @@ fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Uni
             } else done(name.trim())
         }
         LanguagePicker()
-        if(account==null) PrivacyNotice()
+        PrivacyNotice()
         if(account!=null) Action(tr("Online-Konto","Online account"),false,true,onClick=account)
         if(!first) {
             if(startName.isNotBlank()) TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
-            Detail(tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
+            Detail(if(com.handscript.app.BuildConfig.HW_LUNA) tr(
+                "Deine Profile und Dokumente sind lokal gespeichert. Nur für Luna werden freigegebene Inhalte übertragen. Das Profil ist keine Zugriffssperre.",
+                "Profiles and documents are stored locally. Only approved content is sent for Luna. A profile is not an access lock.")
+                else tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
                 "Documents and samples belong to this device. The profile does not restrict access."))
         }
     }
@@ -150,7 +153,7 @@ private fun PrivacyNotice() {
     TextButton({open=true}) { Text(tr("Datenschutz","Privacy policy")) }
     if(open) {
         val ctx=LocalContext.current
-        val file=tr("privacy-de.txt","privacy-en.txt")
+        val file=if(com.handscript.app.BuildConfig.HW_LUNA) tr("luna-de.txt","luna-en.txt") else tr("privacy-de.txt","privacy-en.txt")
         val body=remember(file) { ctx.assets.open(file).bufferedReader().use { it.readText() } }
         AlertDialog(onDismissRequest={open=false},title={Text(tr("Datenschutz","Privacy policy"))},
             text={Text(body,Modifier.verticalScroll(rememberScrollState()))},

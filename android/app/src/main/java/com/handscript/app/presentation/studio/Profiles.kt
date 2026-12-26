@@ -86,6 +86,8 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 }
             }
         }
+        p?.let { ReportButton(vm,it.cloudRunId,true) }
+        if(vm.waitingRun.isNotEmpty()) ReportButton(vm,vm.waitingRun)
         if(choose || p==null) {
             Group {
                 Option(Icons.Outlined.GridView,tr("Vorlage verwenden","Use a template"),
@@ -93,7 +95,8 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                         "Fill in the boxes and import the completed PDF."),onClick=template)
                 Rule()
                 Option(Icons.Outlined.HistoryEdu,tr("Eigene Notizen importieren","Import my notes"),
-                    tr("Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.",
+                    if(com.handscript.app.BuildConfig.HW_LUNA) tr("Lokal prüfen oder ausgewählte Ausschnitte mit Luna zuordnen.",
+                        "Review locally or use Luna to label selected samples.") else tr("Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.",
                         "Review up to six PDF pages of handwritten notes line by line."),onClick=notes)
                 Rule()
                 Option(Icons.Outlined.FileOpen,tr("Schriftprofil importieren","Import writing profile"),

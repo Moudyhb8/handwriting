@@ -156,11 +156,11 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     var lineStart=0
     val tokens = Regex("\\s+|\\S+")
     val paragraphs=text.split('\n')
-    var skipRow=false
+    var skipRows=0
     paragraphs.forEachIndexed { index, paragraph ->
         val paragraphStart=lineStart
         lineStart+=paragraph.length+1
-        if (skipRow) { skipRow=false; return@forEachIndexed }
+        if (skipRows>0) { skipRows--; return@forEachIndexed }
         if (cards && paragraph.isBlank()) {
             if (line.isNotEmpty() && line.last().baseline==y && x>left()) nextArea()
             return@forEachIndexed
@@ -169,9 +169,9 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         style.startParagraph()
         if (solution && Regex("""^(?:\d+[A-Za-z]?|\?)\.  """).containsMatchIn(paragraph) &&
             y+2*pitch>bottom() && (line.isNotEmpty() || mathGlyphs.isNotEmpty())) nextArea()
-        if (solution && paragraph.startsWith("x\t") && paragraphs.getOrNull(index+1)?.startsWith("y\t")==true) {
-            val rows=listOf(paragraph,paragraphs[index+1]).map { it.split('\t') }
-            if (rows[0].size==rows[1].size && rows.all { row -> row.all { it.length in 1..8 } }) {
+        if (solution && '\t' in paragraph) {
+            val rows=paragraphs.asSequence().drop(index).takeWhile { '\t' in it }.map { it.split('\t') }.toList()
+            if (rows.size in 1..20 && rows.all { row -> row.size==rows.first().size && row.all { it.length in 1..8 } }) {
                 // Pack whole columns only. Repeat the row labels when the table wraps.
                 val cells=rows.map { row -> row.map { value -> value.map { c ->
                     val g=profile.variantsFor(c).firstOrNull()
@@ -181,32 +181,38 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                 val widths=rows.first().indices.map { col ->
                     maxOf(size*2.7f, cells.maxOf { row -> row[col].sumOf { it.advance.toDouble() }.toFloat() } + size)
                 }
+                val maxRows=maxOf(2,((bottom()-top()-size*1.22f)/pitch).toInt()+1)
                 var col=1
                 while(col<widths.size) {
-                    if(y+pitch+size*.22f>bottom()) nextArea()
-                    val xs=mutableListOf(left(),left()+widths[0])
+                    val labelWidth=minOf(widths[0],(right()-left())*.5f)
+                    val xs=mutableListOf(left(),left()+labelWidth)
                     val selected=mutableListOf(0)
                     while(col<widths.size && (selected.size==1 || xs.last()+widths[col]<=right())) {
                         xs+=minOf(right(),xs.last()+widths[col])
                         selected+=col++
                     }
-                    val topEdge=y-size*1.17f
-                    tables+=Grid(xs, List(3) { topEdge+pitch*it })
-                    for((i,cell) in selected.withIndex()) for(row in 0..1) {
-                        val letters=cells[row][cell]
-                        val width=letters.sumOf { it.advance.toDouble() }.toFloat()
-                        val span=xs[i+1]-xs[i]
-                        val scale=minOf(1f,(span-size*.3f)/width)
-                        var start=xs[i]+(span-width*scale)/2
-                        for(l in letters) {
-                            line+=l.copy(x=start,baseline=y+row*pitch,pose=Pose(width=scale))
-                            start+=l.advance*scale
+                    val chunks=rows.indices.drop(1).chunked(maxRows-1).ifEmpty { listOf(emptyList()) }
+                    chunks.forEachIndexed { part, body ->
+                        val block=listOf(0)+body
+                        if(part>0 || y+(block.size-1)*pitch+size*.22f>bottom()) nextArea()
+                        val topEdge=y-size*1.17f
+                        tables+=Grid(xs, List(block.size+1) { topEdge+pitch*it })
+                        for((i,cell) in selected.withIndex()) for((row,source) in block.withIndex()) {
+                            val letters=cells[source][cell]
+                            val width=letters.sumOf { it.advance.toDouble() }.toFloat()
+                            val span=xs[i+1]-xs[i]
+                            val scale=((span-size*.3f)/width.coerceAtLeast(.1f)).coerceIn(.01f,1f)
+                            var start=xs[i]+(span-width*scale)/2
+                            for(l in letters) {
+                                line+=l.copy(x=start,baseline=y+row*pitch,pose=Pose(width=scale))
+                                start+=l.advance*scale
+                            }
                         }
+                        y+=(block.size-1)*pitch
                     }
-                    y+=pitch
                     if(col<widths.size) nextLine()
                 }
-                skipRow=true
+                skipRows=rows.size-1
                 return@forEachIndexed
             }
         }

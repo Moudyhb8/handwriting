@@ -1,0 +1,5 @@
+Optional with an online account
+• Luna explains exercises on selected PDF pages and suggests labels for handwriting samples.
+• Review the text and images sent to OpenAI via Supabase before sharing.
+• Confirm handwriting samples before saving and report problematic AI outputs in the app.
+PDF conversion and basic exercises still work offline.

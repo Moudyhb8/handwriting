@@ -29,6 +29,11 @@ internal fun Toggle(label:String,checked:Boolean,set:(Boolean)->Unit) {
 fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,nextStep:String?,onReady:()->Unit,done:()->Unit) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val p=profile ?: remember { HandwritingProfile.create(tr("Meine Mitschrift","My notes")) }
+    val aiReview by vm.luna.review.collectAsState()
+    aiReview?.let { sample ->
+        LunaReview(vm,sample,done)
+        return
+    }
     val line=lines[index]
     val image=remember(line) { line.preview().asImageBitmap() }
     var text by rememberSaveable(index) { mutableStateOf(line.hint) }
@@ -67,6 +72,15 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
             SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+tr("Zeile ","Line ")+(index+1)+" / "+lines.size)
             TextButton(done) { Text(tr("Fertig","Done")) }
+        }
+        if(com.handscript.app.BuildConfig.HW_LUNA) {
+            var separate by rememberSaveable { mutableStateOf(false) }
+            if(profile!=null) Toggle(tr("Neues Profil anlegen","Create a separate profile"),separate) { separate=it }
+            Action(tr("Ausschnitte mit Luna zuordnen","Label samples with Luna")) {
+                vm.analyzeNotes(lines,index,if(separate) HandwritingProfile.create(tr("Meine Mitschrift","My notes")) else p)
+            }
+            Detail(tr("Ab dieser Zeile bis zu 32 Ausschnitte auswählen. Online-Konto erforderlich.",
+                "Choose up to 32 crops starting here. Online account required."))
         }
         LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
         Detail(if(line.hint.isNotBlank()) tr("${line.hintSource}-Vorschlag · unsichere Zuordnung. Prüfe Schrift und Trennung.",

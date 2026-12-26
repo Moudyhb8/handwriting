@@ -7,7 +7,12 @@ import kotlinx.coroutines.*
 import kotlin.math.abs
 
 // Read the PDF once, so a changing provider cannot substitute a different image on the second pass.
-suspend fun PdfInput.worksheet(uri: Uri, progress: (Int, Int) -> Unit): List<WorksheetPage> = open(uri) { file, pdf ->
+suspend fun PdfInput.worksheet(uri: Uri, progress: (Int, Int) -> Unit): List<WorksheetPage> =
+    readWorksheet(uri,progress,null)
+
+internal suspend fun PdfInput.readWorksheet(uri:Uri,progress:(Int,Int)->Unit,
+    capture:((android.graphics.pdf.PdfRenderer.Page)->Unit)?):List<WorksheetPage> = open(uri) { file, pdf ->
+    if(capture!=null && pdf.pageCount>6) throw com.handscript.app.ai.remote.AiRemoteException("limit_size")
     progress(0, pdf.pageCount)
     val formatted = try { positions(file, pdf.pageCount).pages }
         catch (e: java.io.IOException) { if (!ScanReader.available) throw e else emptyList() }
@@ -15,6 +20,7 @@ suspend fun PdfInput.worksheet(uri: Uri, progress: (Int, Int) -> Unit): List<Wor
     List(pdf.pageCount) { index ->
         currentCoroutineContext().ensureActive()
         val text = formatted.getOrNull(index)?.worksheetText().orEmpty()
+        if(capture!=null) pdf.openPage(index).use { capture(it) }
         var failed = false
         val image = if (!ScanReader.available) null else try {
             pdf.openPage(index).use { page ->

@@ -1,3 +1,15 @@
+# HANDWRITING · Supabase
+
+Projekt rxdujzuesgdrbpaaztwu. Migrationen und Funktionen sind bereitgestellt. Konfiguration, Budgets, Auth und offene Abnahme stehen im [Produktionsstatus](../SUPABASE_PRODUCTION_STATUS.md). Die Anweisungen zum lokalen Kontotest weiter unten sind historisch.
+
+## Vertrag für POST /functions/v1/ai-solve
+
+- `homework` mit `language` de/en und `pages`. Ein bis sechs aufsteigende Originalseitennummern 1–6, `text` bis 16.000 Zeichen je Seite und 32.000 gesamt, optional `image` als Base64-JPEG mit höchstens 1.200.000 Zeichen und maximal 1.600 Pixel Kantenlänge. Ohne Text ist ein Bild Pflicht. Antwort ist ein SolutionDocument mit maximal 60 Aufgaben, 12 Schritten je Aufgabe und Tabellen bis 20 × 10. Nummer und Teil werden für die bestehende Anzeige zu einer Kennung kombiniert, Einheit und Ergebnis zu einem Ergebnistext.
+- `handwriting` mit `language` und `crops`. Bis zu 32 eindeutige `id` von 1 bis 32 und `image` als JPEG mit maximal 640 Pixeln und 120.000 Base64-Zeichen. Die Antwort muss jede ID genau einmal mit Label, Unsicherheit und Verwendbarkeit enthalten. Keine Profilvektoren oder Dateipfade.
+- `report` mit `runId` und `category` aus harm, offensive, privacy, misleading oder other. Nur für eigene Vorgänge. Ein Eintrag je Vorgang, wiederholte Übermittlung behält die erste Kategorie. Keine Modellanfrage, kein Modellschlüssel erforderlich. Prüfer arbeiten mit eingeschränktem Zugriff auf `ai_reports`. [Ablauf](../release/play-1.0.0-6/play/Console.md).
+- 4.500.000 Byte pro Request. `reserve_ai` begrenzt beide Modellaktionen zusammen auf 20 Versuche je Konto in einem 24-Stunden-Fenster ab erstem Versuch mit mindestens 5 Sekunden Abstand. Reservierungen zählen auch bei Providerfehlern. Speicherung der Nutzungs-, Vorgangs- und Meldemetadaten bis zur endgültigen Kontolöschung, keine weitere automatische Löschfrist eingerichtet. Aufbewahrungsregeln vor Betrieb festlegen.
+- Nur Modellaktionen verwenden die Responses API mit `gpt-6-luna` und strikten Schemata. Ausgang maximal 12.000 bzw. 3.500 Modell-Tokens, 64.000 Zeichen im Modelltext und 48.000 Zeichen normalisiert. Struktur, Seiten, Feldlängen und Zuordnung werden nochmals geprüft. Modellfehler führen zu keinem stillen Wechsel auf ein anderes Modell. Technische und fachliche Abnahme offen. `tests/ai-solve.mjs` gehört zum früheren Handlervertrag und wurde nicht ausgeführt.
+
 # HANDWRITING · lokaler Kontotest
 
 **Abnahme vom 16.12.2026** Lokale Supabase Auth, Mailpit, PostgREST, RLS und Android-Sitzung nach Prozessneustart wurden mit synthetischen Konten geprüft. Der produktive Löschhandler lief mit Deno 2.9.9 gegen den lokalen Auth-Server. Die Edge Runtime unter Docker Desktop blieb beim Start hängen. Die Prüfung dieses Gateways und der zugehörigen Laufzeit steht aus. Keine externen E-Mails und keine Veröffentlichung.

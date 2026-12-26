@@ -1,0 +1,13 @@
+Turn a typed PDF with selectable text into a new document in your handwriting.
+
+Without an account
+Fill out a template outside the app or import your notes. Review letters and words and save your profile on this device. You can also import a compatible handwriting profile. Adjust the paper, ink and writing style. Preview, save or share the new PDF. Missing characters may be approximated.
+
+Solve offline supports selected numbered exercises such as fractions and linear equations. Text recognition for scans runs on this device.
+
+Optional online study aid
+With internet access and a confirmed email account, you can get explanations for exercises. Choose a PDF of up to six pages. Before sending, review the worksheet text and full page images that will go to OpenAI via Supabase. Luna suggests steps and results. Your device creates a solution sheet in your handwriting marked as an AI study aid.
+
+During handwriting setup, Luna can suggest labels for selected images of your letters and words. Check the suggestions and confirm the samples to keep. Your profile uses real shapes from your notes.
+
+Use your own material without personal details or signatures. AI can make mistakes, particularly with scans, diagrams and formulas. Check the results and follow your institution’s rules. You can report AI outputs inside the app. Online requests are limited.

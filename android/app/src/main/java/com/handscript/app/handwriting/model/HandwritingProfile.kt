@@ -29,6 +29,7 @@ data class HandwritingProfile(
     val joins: Map<String,List<Glyph>> = emptyMap(),
     val approximations: Map<String,Glyph> = emptyMap(),
     val uncertainCharacters: String = "",
+    val cloudRunId: String = "",
 ) {
     fun variantsFor(char: Char): List<Glyph> =
         glyphs[Glyph.idFor(char)].orEmpty()

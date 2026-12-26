@@ -6,15 +6,16 @@ export async function removeAccount(request: Request, origin: string, key: strin
   if (!auth || !/^Bearer [^\s]+$/i.test(auth)) return fail(401)
   if (!origin || !key) return fail(503)
   const base = origin.replace(/\/$/, "") + "/auth/v1"
+  const signal=AbortSignal.any([request.signal,AbortSignal.timeout(15000)])
   try {
     const user = await send(base + "/user", {
-      headers: {apikey: key, Authorization: auth}, redirect: "error"
+      headers: {apikey: key, Authorization: auth}, redirect: "error", signal
     })
     if (!user.ok) return fail(user.status >= 500 ? 503 : 401)
     const {id} = await user.json()
     if (typeof id !== "string" || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(id)) return fail(401)
     const result = await send(base + "/admin/users/" + id, {
-      method: "DELETE", redirect: "error",
+      method: "DELETE", redirect: "error", signal,
       headers: {apikey: key, Authorization: "Bearer " + key}
     })
     if (!result.ok) return fail(502)

@@ -9,8 +9,9 @@ plugins {
     id("com.google.devtools.ksp")
 }
 
-val ocrEnabled = providers.gradleProperty("HW_OCR").orNull == "true"
-val authEnabled = providers.gradleProperty("HW_AUTH").orNull == "true"
+val lunaEnabled = providers.gradleProperty("HW_LUNA").orNull == "true"
+val ocrEnabled = lunaEnabled || providers.gradleProperty("HW_OCR").orNull == "true"
+val authEnabled = lunaEnabled || providers.gradleProperty("HW_AUTH").orNull == "true"
 val authUrl = if (authEnabled) providers.gradleProperty("SUPABASE_URL").orNull.orEmpty().trimEnd('/') else ""
 val publicKey = if (authEnabled) providers.gradleProperty("SUPABASE_ANON_KEY").orNull.orEmpty() else ""
 require(authUrl.isEmpty() || authUrl.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?"))) {
@@ -32,11 +33,12 @@ android {
         applicationId = "com.handscript.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
+        versionCode = 6
         versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("boolean","HW_LUNA",lunaEnabled.toString())
         buildConfigField("String", "SUPABASE_URL", "\"$authUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$publicKey\"")
         buildConfigField("String", "REVENUECAT_API_KEY", "\"\"")
