@@ -1,0 +1,25 @@
+Schriftprobe und Vergleich · © 2026 Daniel Uzcategui, Bayesian Modelling, Lecture 01 (Set Theory)
+https://github.com/Danuzco/bayesian-modelling-notes
+https://github.com/Danuzco/bayesian-modelling-notes/blob/f0bb81fa089d657e3388b75179b9c49941d645a3/lecture01_set_theory/lecture01_set_theory.pdf
+CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+Schriftprobe: Originalseiten 1, 2, 3, 4 und 6. Vergleich: Originalseite 12. Als JPEG gerendert und als Bild-PDF neu zusammengestellt. Die Aufgabe und die Lösung stammen nicht vom Autor der Notizen. Bei Weitergabe der abgeleiteten Probe Quellenangabe beibehalten.
+
+# License for the lecture notes
+
+The handwritten lecture notes in this repository (all `lecture*/lecture*.pdf`
+files and `assets/handwritten-preview.png`) are © 2026 Daniel Uzcategui and are
+licensed under the
+**[Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)**.
+
+You are free to:
+
+- **Share**: copy and redistribute the material in any medium or format.
+- **Adapt**: remix, transform and build upon the material for any purpose.
+
+As long as you give **appropriate credit**: name the author (Daniel Uzcategui),
+link to this repository and to the license, and indicate if changes were made.
+
+Full legal text: <https://creativecommons.org/licenses/by/4.0/legalcode>
+
+The code (Jupyter notebooks) is licensed separately under the MIT License; see
+[`LICENSE`](LICENSE).
