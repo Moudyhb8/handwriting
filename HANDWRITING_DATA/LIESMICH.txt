@@ -1,0 +1,19 @@
+HANDWRITING   /   Referenzsammlung 01
+100 Seiten aus 11 öffentlichen Repositorien
+
+Entpacke das gesamte Archiv und öffne START.html im Browser. Die Galerie funktioniert offline. Die Links zu den Originalen brauchen Internetzugang.
+
+Für die App
+• PDF/ enthält dieselben 100 Seiten wie Bilder/, gebündelt in 38 Bild-PDFs. Jede PDF umfasst ein bis fünf Seiten aus einem Repository und einer Kategorie. Es gibt keine OCR-Textebene und keine Stiftdaten.
+• Beginne im Modus „Eigene Mitschrift“ mit PDF/02_Englisch_Danuzco_01.pdf. Vergleiche danach die schwierigeren Handyfotos in PDF/01_Deutsch_Freeclimber22_01.pdf in einem separaten Testprofil. Die PDFs sind Schriftproben, keine getippten Eingabedokumente. Die Erkennung in der App wurde nicht getestet.
+• 07_Stile enthält zehn Einzelbeispiele aus zehn Quellen. Verwende sie zum visuellen Vergleich. Eine Quelle ist keine verifizierte Personen-ID.
+• Beim automatischen Import nur Bilder/ oder nur PDF/ verwenden. Verschiedene Quellen getrennt halten. Für einen unabhängigen Vergleich am besten komplette Quellen zurückhalten.
+• Die Auswahl ist für Layout- und Erkennungstests gedacht. Sie enthält keine bestätigten Transkriptionen, keine Musterlösungsgarantie und keine Zuordnung einzelner Buchstaben.
+
+Auswahl
+20 deutsche Seiten (18 aus der DHBW-Sammlung und 2 digitale Mathe-Notizen), 10 englische, 20 Mathematik, 20 Übungslösungen, 10 Tabellen, 10 Formeln und Diagramme und 10 Schreibstile. Kategorien kennzeichnen den Schwerpunkt. Tabellen und Skizzen stehen oft im Fließtext. Die Lösungsseiten sind Auszüge aus Hochschulübungen zu theoretischer Physik und Signalverarbeitung. Einige Rechenwege setzen auf einer anderen Seite an. Die Auswahl ist technisch geprägt und nicht repräsentativ für alle Schülerhandschriften. Einige Fotografien haben Schatten, Unschärfe oder abgeschnittene Ränder. Dunkle digitale Tafeln sind bewusst enthalten.
+
+Herkunft und Nutzung
+Quellen.csv (UTF-8, Semikolon) und manifest.json ordnen jeder Seite das Original mit Versionsstand, Seitenzahl, Quellenangabe, Lizenznachweis, Bearbeitung und SHA-256 des JPG zu. Lizenzen/ enthält die zugehörigen Lizenzhinweise. Die Originaldaten wurden weder ergänzt noch mit synthetischen Schriftzeichen vermischt. Die PDF-Fassungen betten die JPGs unverändert ein. Die Lizenzzuordnung beruht auf den Angaben der Repositorien. Bei Freeclimber22 fehlt im MIT-Hinweis der Name. Tim H ist die Ordnerbezeichnung. Bei den MIT-Repositorien wurde die Lizenz des Gesamtprojekts erfasst. Eine separate Freigabe zur Handschriftimitation oder zum kommerziellen KI-Training wurde nicht eingeholt.
+
+Namensnennungen und Lizenztexte beibehalten. Die bearbeiteten Seiten von Sai Pandian stehen ebenfalls unter CC BY-SA 4.0, die von Daniel Uzcategui unter CC BY 4.0. Vor Weitergabe, kommerziellem Einsatz oder Training Rechte pro Quelle für den konkreten Zweck prüfen. Die Sammlung wurde nicht an Supabase oder eine Modell-API übermittelt.
