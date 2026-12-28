@@ -58,6 +58,7 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
         else if(glyph.centreLine || paper.inkflow) {
             val width=if(glyph.centreLine) glyph.strokeThickness else 5.6f
             if(!paper.inkflow) glyph.strokes.forEach { stroke(c,it,width) }
+            else if ('@' in glyph.variantId) glyph.strokes.forEach { c.drawPath(inkPath(it,width),paint) }
             else nibs.getOrPut(glyph.variantId) { glyph.strokes.map { inkPath(it,width) } }
                 .forEach { c.drawPath(it,paint) }
         } else glyph.strokes.forEach { stroke(c,it,5.6f) }
@@ -139,9 +140,14 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             }
         }
         paint.color=ink
+        for(grid in page.tables) {
+            paint.color=0xfffffefa.toInt()
+            c.drawRect(grid.xs.first(),grid.ys.first(),grid.xs.last(),grid.ys.last(),paint)
+        }
+        paint.color=ink
         (page.source?.grids.orEmpty()+page.tables).forEachIndexed { gridIndex,grid ->
             paint.style=Paint.Style.STROKE
-            paint.strokeWidth=.68f
+            paint.strokeWidth=.52f
             fun rule(vertical:Boolean,at:Float,lo:Float,hi:Float) {
                 val path=Path()
                 val phase=(paper.seed%65536)*.001f+index+gridIndex+at

@@ -5,6 +5,7 @@ import android.graphics.BitmapFactory
 import android.util.Base64
 import com.handscript.app.document.sample.*
 import com.handscript.app.handwriting.model.*
+import com.handscript.app.handwriting.render.inkStyle
 import kotlin.math.*
 
 /** Render copies only. Never change a stored sample, its provenance or its revision. */
@@ -153,7 +154,39 @@ internal object OpticalInk {
         }
         val weights=all.filter { it.usableSample && it.char.isLetterOrDigit() }
             .mapNotNull { tiles[it.variantId]?.weight }.sorted()
-        val target=(weights.getOrNull(weights.size/2) ?: 7f).coerceIn(5f,11f)
+        val skeletons=mutableMapOf<String,List<Stroke>>()
+        // Measure cross sections normal to the skeleton in final cap-height units.
+        val diameters=all.filter { personal && it.usableSample && it.char.isLetterOrDigit() }.mapNotNull { g ->
+            val t=tiles[g.variantId] ?: return@mapNotNull null
+            val sized=g.copy(width=t.width,height=t.metrics.height)
+            val strokes=sampleSkeleton(t.ink.alpha,t.ink.width,t.ink.height,sized)
+            skeletons[g.variantId]=strokes
+            val widths=mutableListOf<Float>()
+            for(stroke in strokes) {
+                val pts=stroke.points
+                for(i in 3 until pts.size-3 step 3) {
+                    val dx=pts[i+2].x-pts[i-2].x
+                    val dy=pts[i+2].y-pts[i-2].y
+                    val length=hypot(dx,dy)
+                    if(length<1f) continue
+                    fun radius(sign:Int):Float {
+                        var r=0f
+                        while(r<16f) {
+                            val x=floor((pts[i].x+sign*r*dy/length)*t.ink.width/sized.width).toInt()
+                            val y=floor((pts[i].y-sign*r*dx/length)*t.ink.height/sized.height).toInt()
+                            if(x !in 0 until t.ink.width || y !in 0 until t.ink.height ||
+                                (t.ink.alpha[y*t.ink.width+x].toInt() and 255)<128) break
+                            r+=.4f
+                        }
+                        return r
+                    }
+                    val a=radius(-1); val b=radius(1)
+                    if(min(a,b)>1f && max(a,b)<min(a,b)*2.5f) widths+=a+b
+                }
+            }
+            widths.sorted().let { it.getOrNull(it.size/2) }
+        }.sorted()
+        val target=(diameters.getOrNull(diameters.size/2) ?: weights.getOrNull(weights.size/2) ?: 7f).coerceIn(5f,11f)
         // Only compare like-sized notebook crops. Printed guide cells and draft outlines
         // have unrelated coordinate systems and must not affect these proportions.
         val notes=all.filter { it.usableSample && it.source=="notes" }
@@ -165,7 +198,40 @@ internal object OpticalInk {
         val tall=medianHeight("bdfhkl")
         val xHeight=if(body!=null && tall!=null && body/tall in .42f.. .93f)
             (100f*body/tall).coerceIn(61f,79f) else 74f
+        // Estimate the lean from the isolated upper stems of notebook ascenders.
+        val stems = notes.filter { it.char in "bdhlt" }.mapNotNull { glyph ->
+            val ink = tiles[glyph.variantId]?.ink ?: return@mapNotNull null
+            val centers = (ink.height / 8 until ink.height / 2).mapNotNull { row ->
+                var mass = 0.0
+                var moment = 0.0
+                for (col in 0 until ink.width) {
+                    val alpha = ink.alpha[row * ink.width + col].toInt() and 255
+                    mass += alpha
+                    moment += alpha * col
+                }
+                if (mass > 0) row to moment / mass else null
+            }
+            if (centers.size < 4) return@mapNotNull null
+            val mid = centers.map { it.first }.average()
+            val slope = -centers.sumOf { (row, x) -> (row - mid) * x } /
+                centers.sumOf { (row, _) -> (row - mid) * (row - mid) }
+            slope.toFloat().coerceIn(-.5f, .5f)
+        }.sorted()
+        val storedSlant = profile.inkStyle().slant
+        val lean = if (stems.size >= 3) stems[stems.size / 2] else null
         fun adjusted(g:Glyph):Glyph {
+            if (personal && g.centreLine && g.origin == Origin.ESTIMATE && g.maskPng == null && weights.isNotEmpty()) {
+                val pen = g.copy(strokeThickness = target)
+                if (lean == null || !g.char.isLetter() || g.source != "style-estimate") return pen
+                val delta = lean - storedSlant
+                val tilted = g.strokes.map { stroke -> stroke.copy(points = stroke.points.map {
+                    it.copy(x = it.x + (g.baseline - it.y) * delta)
+                }) }
+                val box = BoundingBox.fromStrokes(tilted)
+                return pen.copy(strokes = tilted.map { it.transformed(1f, 1f, -box.minX, 0f) },
+                    width = box.width, advanceWidth = box.width + g.leftBearing + g.rightBearing,
+                    boundingBox = BoundingBox(0f, box.minY, box.width, box.maxY))
+            }
             if(g.centreLine) return g // Already normalized, including dots, punctuation and descenders.
             if(g.maskPng==null && g.strokes.isNotEmpty() && (g.char.isLetterOrDigit() || g.char in ".,:;„“”")
                 && g.char !in CompactSheet.MORE && g.char !in CompactSheet.OPERATORS) {
@@ -222,7 +288,21 @@ internal object OpticalInk {
                 advanceWidth=t.width+g.leftBearing+g.rightBearing,
                 boundingBox=BoundingBox(0f,0f,t.width,t.metrics.height))
         }
+        fun centerline(g:Glyph):Glyph {
+            val adjusted=adjusted(g)
+            if (!personal || g.maskPng==null) return adjusted
+            val tile=tiles[g.variantId] ?: read(g) ?: return adjusted
+            val strokes=skeletons[g.variantId]?.map { it.transformed(adjusted.width/tile.width,
+                adjusted.height/tile.metrics.height,0f,0f) } ?: sampleSkeleton(tile.ink.alpha,tile.ink.width,tile.ink.height,adjusted)
+            if(strokes.isEmpty()) return adjusted
+            return adjusted.copy(maskPng=null, strokes=strokes, form="scan-centerline", strokeThickness=target)
+        }
         fun sequence(g:Glyph):Glyph {
+            if(personal && g.maskPng!=null) {
+                val ink=read(g)?.ink ?: return g
+                val lines=sampleSkeleton(ink.alpha,ink.width,ink.height,g)
+                if(lines.isNotEmpty()) return g.copy(maskPng=null,strokes=lines,form="scan-centerline",strokeThickness=target)
+            }
             if(!inkflow || g.maskPng==null) return g
             val tile=read(g) ?: return g
             return g.copy(maskPng=flow(tile.ink).glyph(g.char).maskPng)
@@ -231,7 +311,7 @@ internal object OpticalInk {
             joins=profile.joins.mapValues { it.value.map(::sequence) },glyphs=profile.glyphs.mapValues { (_,group) ->
             // Reject extreme weight variants only when there is a sound alternative.
             val sane=group.filter { g -> tiles[g.variantId]?.let { if(personal) it.weight in target*.35f..target*2.55f else it.weight in target*.48f..target*1.9f } ?: true }
-            sane.ifEmpty { group }.map(::adjusted)
-        },approximations=profile.approximations.mapValues { adjusted(it.value) })
+            sane.ifEmpty { group }.map(::centerline)
+        },approximations=profile.approximations.mapValues { centerline(it.value) })
     }
 }

@@ -100,6 +100,12 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
     val sheet=plan.worksheet
     var selected by remember { mutableStateOf(sheet?.suggested.orEmpty()) }
     var pages by remember { mutableStateOf(sheet?.pages?.map { it.number }?.toSet().orEmpty()) }
+    var concise by remember { mutableStateOf(false) }
+    val format = if (sheet != null && concise) {
+        val visible = sheet.local.filterIndexed { index,_ -> index + 1 in pages }
+        val language = com.handscript.app.ai.local.WorksheetLanguage.detect(visible,com.handscript.app.i18n.AppLanguage.current)
+        conciseFormat(language == "en")
+    } else ""
     fun select(id:Int,on:Boolean) { selected=if(on) selected+id else selected-id }
     AlertDialog(onDismissRequest=cancel,title={Text(tr("An OpenAI senden?","Send to OpenAI?"))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -109,6 +115,10 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
                 "Luna receives only the selected images for labeling. Your profile uses the local shapes."))
             Text(tr("Über Supabase mit Sprachvorgabe und Seiten- oder Bildnummer. Supabase prüft dein Konto und zählt Anfragen. Keine Namen, Unterschriften oder fremden Daten senden. Nach dem Senden kann Abbrechen die Übertragung nicht rückgängig machen.",
                 "Sent via Supabase with a language hint and page or image numbers. Supabase checks your account and counts requests. Exclude names, signatures and other people's data. Cancelling cannot undo a transfer."))
+            if (sheet != null) {
+                Toggle(tr("Kurze Lösung in Klartext", "Concise plain text solution"),concise) { concise=it }
+                if (concise) Text(tr("Zusätzlicher Formatwunsch · ", "Additional formatting preference · ") + format)
+            }
             sheet?.pages?.forEach { p ->
                 HorizontalDivider()
                 Toggle(tr("Seite ","Page ")+p.number,p.number in pages) { pages=if(it) pages+p.number else pages-p.number }
@@ -126,7 +136,7 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
             }
         }
     },confirmButton={
-        TextButton({ plan.accepted.complete(Selection(selected,pages)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
+        TextButton({ plan.accepted.complete(Selection(selected,pages,format)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
             Text(tr("Jetzt senden","Send now"))
         }
     },dismissButton={TextButton(cancel) { Text(tr("Abbrechen","Cancel")) }})

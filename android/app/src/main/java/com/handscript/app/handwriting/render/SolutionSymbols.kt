@@ -48,5 +48,6 @@ internal fun HandwritingProfile.forSolution(): HandwritingProfile {
     symbol(':',"4,52 5,55","1,92 2,95")
     symbol('.',"3,96 4,98")
     symbol('/',"1,108 50,7")
+    symbol('\\',"1,7 50,108")
     return copy(glyphs = available)
 }

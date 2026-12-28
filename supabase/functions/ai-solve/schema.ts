@@ -59,7 +59,14 @@ function clean(s:string, max:number, required=false) {
 }
 function math(s:string) {
   const v=clean(s,116)
-  if(v && !/^[0-9a-zA-Z()+\-*/=^.,{}\s\\:×÷√²³]+$/.test(v)) throw Error()
+  if(v && !/^[0-9a-zA-Z()+\-*/=^.,{}\s\\:×÷√²³%−≤≥<>·]+$/.test(v)) throw Error()
+  const closing:Record<string,string>={"{":"}","(":")"}
+  const stack:string[]=[]
+  for(const c of v){
+    if(c in closing) stack.push(closing[c])
+    else if((c==="}" || c===")") && stack.pop()!==c) throw Error()
+  }
+  if(stack.length || /[=+÷×^]$/.test(v)) throw Error()
   return v || null
 }
 export function normalize(input:Input,raw:unknown,runId:string) {
@@ -90,16 +97,22 @@ export function normalize(input:Input,raw:unknown,runId:string) {
       if(!row.length||row.length>10||row.length!==ex.table[0].length) throw Error()
       return row.map(value=>clean(value,32,true))
     })
-    const steps=ex.steps.map((s,i)=>({stepNumber:i+1,explanation:clean(s.explanation,400,true),mathLatex:math(s.mathLatex)}))
+    const steps=ex.steps.map((s,i)=>{
+      const formula=math(s.mathLatex)
+      // Preserve source code indentation and multiline paragraphs. Never execute them.
+      if(s.explanation.length>400 || /[\u0000-\u0008\u000b-\u001f\u007f\u2028-\u202e\u2066-\u2069]/.test(s.explanation)) throw Error()
+      const explanation=s.explanation.trimEnd() || formula
+      if(!explanation) throw Error()
+      return {stepNumber:i+1,explanation,mathLatex:formula}
+    })
     const result=clean(ex.result,500), unit=clean(ex.unit,32), uncertainty=clean(ex.uncertainty,240)
     if(!result && (!uncertainty||unit||table.length||ex.formula)) throw Error()
     if(result && uncertainty) throw Error()
     if(!steps.length){
-      if(result) throw Error()
-      steps.push({stepNumber:1,explanation:uncertainty,mathLatex:null})
+      steps.push({stepNumber:1,explanation:result || uncertainty,mathLatex:null})
     }
     return {exerciseId,sourcePage:prev,recognizedQuestion:clean(ex.question,500,true),steps,
-      finalResult:[result,unit].filter(Boolean).join(" "),finalMathLatex:unit?null:math(ex.formula),
+      finalResult:unit && !result.endsWith(" "+unit) ? result+" "+unit : result,finalMathLatex:unit?null:math(ex.formula),
       uncertainty:uncertainty||null,table}
   })
   return {documentId:runId,cloudRunId:runId,detectedLanguage:doc.language,subject:"general",exercises}

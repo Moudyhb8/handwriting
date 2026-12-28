@@ -62,6 +62,24 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
         return points.zipWithNext { a,b -> a until b }
     }
 
+    /** Return contiguous ink only. A candidate may still be a ligature or a symbol. */
+    fun singleCandidates(): List<NoteLine> {
+        val pieces = mutableListOf<NoteLine>()
+        var start = -1
+        for (x in 0..width) {
+            if (x < width && columns[x] != 0) {
+                if (start < 0) start = x
+            } else if (start >= 0) {
+                val piece = crop(start until x)
+                if (piece != null && piece.height >= height * .21f && piece.plausibleLetter()) {
+                    pieces.add(piece)
+                }
+                start = -1
+            }
+        }
+        return pieces
+    }
+
     fun separated():List<NoteLine> {
         val n=gaps(columns.indices).size+1
         if(n !in 2..MAX_FORM_LENGTH) return emptyList()
@@ -109,6 +127,74 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
     }
 }
 
+// Ascenders and descenders from adjacent lines can overlap in the vertical projection.
+// Assign connected strokes as units so a cut does not trim a loop or leave fragments.
+internal fun NoteLine.splitLines(pageHeight: Int): List<NoteLine> {
+    val distance = max(16, pageHeight / 34)
+    if (height < distance * 2) return listOfNotNull(crop(0 until width))
+    val density = IntArray(height)
+    for (i in alpha.indices) if (alpha[i].toInt() != 0) density[i / width]++
+    val radius = max(1, distance / 14)
+    val weight = IntArray(height) { y ->
+        (max(0, y-radius)..min(height-1, y+radius)).sumOf { density[it] }
+    }
+    val peaks = mutableListOf<Int>()
+    for (y in weight.indices.sortedByDescending { weight[it] }) {
+        if (weight[y] < max(8, width / 40) * (radius * 2 + 1)) break
+        if (peaks.none { abs(it-y) < distance }) peaks += y
+    }
+    val cuts = peaks.sorted().zipWithNext().mapNotNull { (lo,hi) ->
+        val valley = (lo+radius..hi-radius).minBy { weight[it] }
+        valley.takeIf { weight[it] <= min(weight[lo],weight[hi]) * .24f }
+    }
+    if (cuts.isEmpty()) return listOfNotNull(crop(0 until width))
+    val labels = IntArray(alpha.size) { -1 }
+    val stack = IntArray(density.sum())
+    val bands = IntArray(height) { y -> cuts.count { y >= it } }
+    val top = IntArray(cuts.size+1) { height }
+    val bottom = IntArray(cuts.size+1) { -1 }
+    val counts = IntArray(cuts.size+1)
+    for (start in alpha.indices) {
+        if (alpha[start].toInt()==0 || labels[start]!=-1) continue
+        counts.fill(0)
+        var head=0
+        var tail=1
+        stack[0]=start
+        labels[start]=-2
+        while (head<tail) {
+            val pos=stack[head++]
+            val x=pos%width
+            val y=pos/width
+            counts[bands[y]]++
+            for (ny in max(0,y-1)..min(height-1,y+1)) {
+                for (nx in max(0,x-1)..min(width-1,x+1)) {
+                    val next=ny*width+nx
+                    if (labels[next]==-1 && alpha[next].toInt()!=0) {
+                        stack[tail++]=next
+                        labels[next]=-2
+                    }
+                }
+            }
+        }
+        val band=counts.indices.maxBy { counts[it] }
+        for (i in 0 until tail) {
+            val pos=stack[i]
+            labels[pos]=band
+            top[band]=min(top[band],pos/width)
+            bottom[band]=max(bottom[band],pos/width)
+        }
+    }
+    return top.indices.mapNotNull { band ->
+        val h=bottom[band]-top[band]+1
+        if (h<6) return@mapNotNull null
+        val data=ByteArray(h*width) { i ->
+            val pos=top[band]*width+i
+            if (labels[pos]==band) alpha[pos] else 0
+        }
+        NoteLine(page,width,h,data).crop(0 until width)
+    }
+}
+
 object Notebook {
     fun lines(bitmap:Bitmap,page:Int):List<NoteLine> {
         val w=bitmap.width
@@ -134,10 +220,12 @@ object Notebook {
         var last=-1
         val bridge=max(3,h/180)
         fun finish() {
-            if(start<0 || last-start<6 || last-start>h*.25f) return
+            if(start<0 || last-start<6) return
             val row=NoteLine(page,w,last-start+1,ink.copyOfRange(start*w,(last+1)*w))
-            val trimmed=row.crop(0 until w) ?: return
-            if(trimmed.width>=5 && trimmed.alpha.count { it.toInt()!=0 }>20) result+=trimmed
+            for (piece in row.splitLines(h)) {
+                if (piece.height <= h * .25f && piece.width >= 5 &&
+                    piece.alpha.count { it.toInt()!=0 } > 20) result += piece
+            }
         }
         for(y in rows.indices) {
             var n=0

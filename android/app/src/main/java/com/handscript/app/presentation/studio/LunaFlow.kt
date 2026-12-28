@@ -10,7 +10,15 @@ import com.handscript.app.i18n.AppLanguage
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 
-data class Selection(val images:Set<Int>,val pages:Set<Int>)
+data class Selection(val images:Set<Int>,val pages:Set<Int>,val format:String = "")
+
+internal fun conciseFormat(english:Boolean):String = if (english)
+    "Short working in plain text. Put simple calculations and units directly in the explanation, without LaTeX. " +
+    "One complete sentence for a written answer. Preserve tables as rectangular cells, including headers and units."
+else
+    "Kurzer Rechenweg in Klartext. Einfache Rechnungen und Einheiten direkt in der Erklärung, ohne LaTeX. " +
+    "Bei Textantworten ein vollständiger Antwortsatz. Tabellen mit gleich vielen Zellen je Zeile, einschließlich Überschriften und Einheiten."
+
 class Disclosure(val worksheet: WorksheetUpload?=null, val crops:List<CropUpload> = emptyList()) {
     val accepted=CompletableDeferred<Selection>()
 }
@@ -42,12 +50,16 @@ class LunaFlow(private val client:RemoteAiSolver) {
         val selected=data.pages.filter { it.number in choice.pages }.map { p ->
             if(p.number in choice.images) p else p.copy(image=null)
         }
-        if(selected.isEmpty() || selected.any { it.text.length>16000 || (it.text.isBlank() && it.image==null) } ||
-            selected.sumOf { it.text.length }>32000) throw AiRemoteException("limit_size")
+        val payload = selected.mapIndexed { i, page ->
+            if (i != selected.lastIndex || choice.format.isEmpty()) page
+            else page.copy(text = page.text + "\n\n" + choice.format)
+        }
+        if(payload.isEmpty() || payload.any { it.text.length>16000 || (it.text.isBlank() && it.image==null) } ||
+            payload.sumOf { it.text.length }>32000) throw AiRemoteException("limit_size")
         sending()
         val visible=data.local.mapIndexed { i,page -> if(i+1 in choice.pages) page else WorksheetPage("") }
         val language=WorksheetLanguage.detect(visible,AppLanguage.current)
-        val solution=client.homework(owner,selected,language)
+        val solution=client.homework(owner,payload,language)
         return withContext(Dispatchers.Default) {
             HybridWorksheetSolver().check(visible,solution,choice.pages)
         }

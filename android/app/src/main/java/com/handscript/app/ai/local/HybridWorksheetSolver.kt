@@ -9,7 +9,20 @@ class HybridWorksheetSolver {
         val local=try { LocalWorksheetSolver().solve(pages,answer.detectedLanguage) }
             catch(_:IllegalArgumentException) { null } // A dense worksheet may exceed the local parser limit.
         val reference=local?.exercises.orEmpty()
-        val checked=answer.exercises.map { ex ->
+        // The API can prefix standalone lettered parts with a synthetic question number.
+        // Match only when the page itself contains one unambiguous set of bare labels.
+        val bareByPage = reference.groupBy { it.sourcePage }.mapValues { (_, rows) ->
+            rows.map { it.exerciseId }.filter { it != "?" }.takeIf { ids ->
+                ids.isNotEmpty() && ids.all { it.length == 1 && it.first().isLetter() }
+            }.orEmpty()
+        }
+        val checked=answer.exercises.map { raw ->
+            val id = raw.exerciseId.trimEnd('.', ')')
+            val part = id.takeLast(1)
+            val standalone = part in bareByPage[raw.sourcePage].orEmpty() &&
+                answer.exercises.count { it.sourcePage == raw.sourcePage &&
+                    it.exerciseId.trimEnd('.', ')').endsWith(part) } == 1
+            val ex = if (standalone) raw.copy(exerciseId = part) else raw
             val same=reference.singleOrNull { it.exerciseId==ex.exerciseId && it.sourcePage==ex.sourcePage }
             val verified=same?.takeIf { it.verification?.verified==true && it.finalResult.isNotBlank() }
             val clean=ex.copy(verification=null)
@@ -38,7 +51,11 @@ class HybridWorksheetSolver {
             }
         }
         val warnings=selected.filter { pages[it-1].text.isBlank() }.map { WorksheetMessage.SCAN.onPage(it,en) }
-        return answer.copy(exercises=ordered,warnings=warnings)
+        val language = WorksheetLanguage.detect(selected.map { pages[it-1] },answer.detectedLanguage)
+        val languageNotes = if(language!=answer.detectedLanguage)
+            listOf(if(language=="de") "Antwortsprache am Aufgabenblatt prüfen." else "Check the answer language against the worksheet.")
+            else emptyList()
+        return answer.copy(exercises=ordered,warnings=(warnings + languageNotes + ordered.flatMap { reviewAnswer(it,en) }).distinct())
     }
 
     companion object {
@@ -48,17 +65,26 @@ class HybridWorksheetSolver {
                 if (item.finalResult.isNotBlank() && item.verification?.verified == true) item
                 else take(unused, item)?.let { fill(item, it) } ?: item
             }
+            val review = if (unused.size == remote.exercises.size) emptyList() else listOf(
+                if (local.detectedLanguage == "de") "KI-Ergänzungen prüfen." else "Review AI additions."
+            )
             return local.copy(
                 subject = remote.subject.ifBlank { local.subject },
                 exercises = exercises,
-                warnings = (local.warnings + remote.warnings).distinct(),
+                warnings = (local.warnings + remote.warnings + review).distinct(),
             )
         }
 
         private fun take(pool: MutableList<ExerciseSolution>, item: ExerciseSolution): ExerciseSolution? {
             val byId = pool.indexOfFirst { it.sourcePage == item.sourcePage && it.exerciseId == item.exerciseId }
             val index = if (byId >= 0) byId else pool.indexOfFirst { it.sourcePage == item.sourcePage && it.recognizedQuestion == item.recognizedQuestion }
-            return if (index >= 0) pool.removeAt(index) else null
+            if (index >= 0) return pool.removeAt(index)
+            // A partial upload may be renumbered. Only reconcile a unique, exact question.
+            if (item.recognizedQuestion.isBlank()) return null
+            val exact = pool.indices.singleOrNull { i ->
+                pool[i].exerciseId == item.exerciseId && pool[i].recognizedQuestion == item.recognizedQuestion
+            }
+            return exact?.let { pool.removeAt(it) }
         }
 
         private fun fill(local: ExerciseSolution, remote: ExerciseSolution) = remote.copy(

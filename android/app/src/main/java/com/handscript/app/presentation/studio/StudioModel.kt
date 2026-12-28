@@ -400,7 +400,9 @@ class StudioModel @Inject constructor(
 
     fun open(id: String,done: ()->Unit) = task(UiMessage("Öffnen","Opening")) {
         val row=requireNotNull(dao.getById(id))
-        val doc=DocumentContent.fromJson(row.contentJson)
+        val stored=DocumentContent.fromJson(row.contentJson)
+        val cloudSolution=stored.solution?.takeIf { it.cloudRunId.isNotBlank() && stored.newPaper }
+        val doc=cloudSolution?.let { stored.copy(body=it.sheet(stored.seed).body) } ?: stored
         val pid=doc.selectedProfileId ?: row.handwritingProfileId
         val p=if (pid==null) store.activeProfile() ?: standard else store.get(pid,doc.profileRevision) ?: standard
         if (p==standard && pid!=null && pid!=standard.id)

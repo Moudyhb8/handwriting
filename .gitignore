@@ -37,3 +37,6 @@ node_modules/
 *.log
 
 **/.kotlin/
+
+/HANDWRITING_Test_01/
+/Ergebnis_V2/

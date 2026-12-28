@@ -19,6 +19,32 @@ data class Paper(val config: PageConfig, val size: Float, val pitch: Float, val 
     } ?: config
 }
 
+/** Join only lower-zone terminals facing the next letter, within a short pen movement. */
+private fun joinEndpoints(word: MutableList<Letter>, size:Float) {
+    for(i in 0 until word.lastIndex) {
+        val l=word[i]; val r=word[i+1]
+        val a=l.glyph ?: continue
+        val b=r.glyph ?: continue
+        if(!a.centreLine || !b.centreLine || l.value.singleOrNull()?.isLowerCase()!=true ||
+            r.value.singleOrNull()?.isLowerCase()!=true || a.char in "osvx" || b.char in "xz") continue
+        fun ends(g:Glyph)=g.strokes.filter { it.points.size>=2 && kotlin.math.hypot(it.points.first().x-it.points.last().x,it.points.first().y-it.points.last().y)>2f }
+            .flatMap { listOf(it.points.first(),it.points.last()) }
+            .filter { it.y in g.baseline-g.height*.32f..g.baseline+2f }
+        val start=ends(a).maxByOrNull { it.x } ?: continue
+        val end=ends(b).minByOrNull { it.x } ?: continue
+        if(start.x<a.width*.70f || end.x>b.width*.38f) continue
+        val dx=l.advance*100f/size+b.leftBearing-a.leftBearing+end.x-start.x
+        val dy=end.y-b.baseline+a.baseline-start.y
+        if(dx !in 0f..20f || kotlin.math.abs(dy)>14f) continue
+        val points=(0..4).map { j ->
+            val t=j/4f
+            start.copy(x=start.x+t*dx,y=start.y+t*dy+3*t*(1-t))
+        }
+        word[i]=l.copy(glyph=a.copy(strokes=a.strokes+Stroke(points,a.strokes.size),
+            variantId=a.variantId+"~"+b.variantId))
+    }
+}
+
 private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: TextLayout): Paper {
     require(doc.body==layout.body)
     if (doc.layerId!=null) require(doc.pageKinds.size==layout.pages.size)
@@ -72,7 +98,8 @@ private fun positioned(doc: DocumentContent,profile: HandwritingProfile,layout: 
                 if (forms==null) Pose(width=sampled.width,shear=sampled.shear)
                 else Pose(width=1f+(sampled.width-1f)*.55f,shear=sampled.shear*.35f)
             }
-            Letter(value,a.x,a.y,a.advance,glyph,pose,a)
+            val drawn=if(modern && rotate && profile.stylePreferences.enableVariantRotation && glyph!=null && value.length==1) style.contour(glyph,doc.seed,pageStart+a.offset) else glyph
+            Letter(value,a.x,a.y,a.advance,drawn,pose,a)
         }
         val placed=PaperPage(letters,source=page,originalPage=index)
         if(modern) typeset(placed,doc,profile,key) else if(forms==null) placed else fitRuns(placed,doc.originalScale,doc.renderVersion>=3)
@@ -153,8 +180,53 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         profile.copy(words=emptyMap(),joins=emptyMap()) else profile
     val matcher=if(forms!=null && (repertoire.words.isNotEmpty() || repertoire.joins.isNotEmpty() ||
         repertoire.approximations.isNotEmpty())) SequenceMatcher(repertoire) else null
+    fun shapeWord(valueText:String, key:Long, offset:Int, wordIndex:Int):List<Letter> {
+        val word = mutableListOf<Letter>()
+        var pos = 0
+        while (pos < valueText.length) {
+            val cp = valueText.codePointAt(pos)
+            val value = matcher?.match(valueText,pos) { n ->
+                // Keep enough room for a complete form even in a narrow study card.
+                val label=valueText.substring(pos,pos+n)
+                matcher.options(valueText,pos,label).all { (it.advanceWidth*1.07f+7f)*size/100f<=right()-left() }
+            } ?: String(Character.toChars(cp))
+            val base = matcher?.options(valueText,pos,value) ?: if (value.length==1) profile.variantsFor(value[0]) else emptyList()
+            val choices=if(!rotate) base else if(doc.renderVersion>=3) forms!!.contextual(base,offset+pos)
+                else forms?.variants(base,offset+pos) ?: base
+            val glyph = when {
+                choices.isEmpty() -> null
+                !rotate || choices.size==1 || !profile.stylePreferences.enableVariantRotation -> choices.first()
+                else -> style.select(choices,key,wordIndex+pos)
+            }
+            if (glyph==null) missing += value
+            val pose=if (glyph==null) Pose() else if(modern) style.controlled(options,key,0,wordIndex,wordIndex+pos) else if(doc.renderVersion>=3)
+                style.rhythm(key,0,wordIndex,wordIndex+pos) else style.pose(glyph.char,key,wordIndex,wordIndex+pos)
+            val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
+                else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing+if(modern) options.tracking/100f else 0f)*size
+            val drawn=if(modern && rotate && profile.stylePreferences.enableVariantRotation && value.length==1 && glyph!=null) style.contour(glyph,doc.seed,offset+pos) else glyph
+            val cursive=modern && value.length==1 && value[0].isLowerCase() && valueText.getOrNull(pos+1)?.isLowerCase()==true
+            // Local contour deformation can push a numeral beyond the old mask advance.
+            // Reserve room for the visible nib on both sides, particularly next to a colon.
+            val digit=drawn?.takeIf { it.char.isDigit() && it.centreLine && it.strokes.isNotEmpty() }
+            val bounds=digit?.let { BoundingBox.fromStrokes(it.strokes) }
+            val ink=if(digit!=null && bounds!=null && bounds.minX<digit.strokeThickness*.5f) {
+                val dx=digit.strokeThickness*.5f-bounds.minX
+                digit.copy(strokes=digit.strokes.map { it.transformed(1f,1f,dx,0f) })
+            } else drawn
+            val stride=when {
+                digit!=null && bounds!=null -> maxOf(advance,(bounds.width+digit.strokeThickness+4f)*size*pose.width/100f)
+                cursive -> advance-size*.10f
+                else -> advance
+            }
+            word += Letter(value,0f,0f,stride,ink,pose)
+            pos += value.length
+        }
+        if (modern && options.moving && !options.tilt) joinEndpoints(word,size)
+        return word
+    }
     var lineStart=0
-    val tokens = Regex("\\s+|\\S+")
+    val tokens = Regex("""\s+|\d+(?:[:,.]\d+)*\s+(?i:Uhr|Minuten?|minutes?|Stunden?|hours?|min|km/h|km|cm|kg|m|h)\b[.,;!?]?|\S+""")
+    val verbatimRows=doc.solution?.exercises.orEmpty().flatMap { ex -> ex.steps.flatMap { it.explanation.lines() } }.filter { '\t' in it }.map { it.trimStart() }.toSet()
     val paragraphs=text.split('\n')
     var skipRows=0
     paragraphs.forEachIndexed { index, paragraph ->
@@ -169,9 +241,28 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         style.startParagraph()
         if (solution && Regex("""^(?:\d+[A-Za-z]?|\?)\.  """).containsMatchIn(paragraph) &&
             y+2*pitch>bottom() && (line.isNotEmpty() || mathGlyphs.isNotEmpty())) nextArea()
-        if (solution && '\t' in paragraph) {
-            val rows=paragraphs.asSequence().drop(index).takeWhile { '\t' in it }.map { it.split('\t') }.toList()
-            if (rows.size in 1..20 && rows.all { row -> row.size==rows.first().size && row.all { it.length in 1..8 } }) {
+        if (solution && '\t' in paragraph && paragraph.trimStart() !in verbatimRows) {
+            val rows=paragraphs.asSequence().drop(index).takeWhile { '\t' in it && it.trimStart() !in verbatimRows }.map { it.split('\t') }.toList()
+            val rectangular = rows.size in 1..20 && rows.all { row ->
+                row.size == rows.first().size && row.all { it.length in 1..32 }
+            }
+            if (rectangular && (modern || rows.any { row -> row.any { it.length > 8 || it.any(Char::isWhitespace) } })) {
+                val blocks = wrapTable(rows, paragraphStart, size, right()-left(), pitch, bottom()-top()-size) { word, offset ->
+                    shapeWord(word, doc.seed xor offset.toLong(), offset, offset)
+                }
+                for ((part,block) in blocks.withIndex()) {
+                    if (part > 0) nextLine()
+                    if (y - size * 1.18f + block.height > bottom()) nextArea()
+                    val dx = left()
+                    val dy = y - size * .82f
+                    tables += Grid(block.grid.xs.map { dx + it }, block.grid.ys.map { dy + it })
+                    line += block.letters.map { it.copy(x = dx + it.x, baseline = dy + it.baseline) }
+                    y = top()+size+kotlin.math.floor((dy+block.height+size*.6f-top()-size)/pitch)*pitch
+                }
+                skipRows = rows.size - 1
+                return@forEachIndexed
+            }
+            if (rectangular) {
                 // Pack whole columns only. Repeat the row labels when the table wraps.
                 val cells=rows.map { row -> row.map { value -> value.map { c ->
                     val g=profile.variantsFor(c).firstOrNull()
@@ -248,34 +339,19 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                         .43f+style.rhythm(key,0,token.range.first,token.range.first).shift else .43f)
                 continue
             }
-            var width = 0f
-            val word = mutableListOf<Letter>()
-            var pos = 0
-            while (pos < token.value.length) {
-                val cp = token.value.codePointAt(pos)
-                val value = matcher?.match(token.value,pos) { n ->
-                    // Keep enough room for a complete form even in a narrow study card.
-                    val label=token.value.substring(pos,pos+n)
-                    matcher.options(token.value,pos,label).all { (it.advanceWidth*1.07f+7f)*size/100f<=right()-left() }
-                } ?: String(Character.toChars(cp))
-                val base = matcher?.options(token.value,pos,value) ?: if (value.length==1) profile.variantsFor(value[0]) else emptyList()
-                val choices=if(!rotate) base else if(doc.renderVersion>=3) forms!!.contextual(base,paragraphStart+token.range.first+pos)
-                    else forms?.variants(base,paragraphStart+token.range.first+pos) ?: base
-                val glyph = when {
-                    choices.isEmpty() -> null
-                    !rotate || choices.size==1 || !profile.stylePreferences.enableVariantRotation -> choices.first()
-                    else -> style.select(choices,key,token.range.first+pos)
-                }
-                if (glyph==null) missing += value
-                val pose=if (glyph==null) Pose() else if(modern) style.controlled(options,key,0,token.range.first,token.range.first+pos) else if(doc.renderVersion>=3)
-                    style.rhythm(key,0,token.range.first,token.range.first+pos) else style.pose(glyph.char,key,token.range.first,token.range.first+pos)
-                val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
-                    else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing+if(modern) options.tracking/100f else 0f)*size
-                word += Letter(value,0f,0f,advance,glyph,pose)
-                pos += value.length
-                width += advance
+            val word = if (token.value.any(Char::isWhitespace)) {
+                val parts=token.value.split(Regex("\\s+"),limit=2)
+                val first=shapeWord(parts.first(),key,paragraphStart+token.range.first,token.range.first).toMutableList()
+                if(first.isNotEmpty()) first[first.lastIndex]=first.last().copy(advance=first.last().advance+size*.43f)
+                val next=token.range.last+1-parts.last().length
+                first+shapeWord(parts.last(),key,paragraphStart+next,next)
+            } else shapeWord(token.value, key, paragraphStart + token.range.first, token.range.first)
+            val width = word.sumOf { it.advance.toDouble() }.toFloat()
+            if (x>left() && x+width>right()) {
+                nextLine()
+                if(solution && paragraph.startsWith("     ") && width<=right()-left()-size*2.15f)
+                    x+=size*2.15f
             }
-            if (x>left() && x+width>right()) nextLine()
             for (letter in word) {
                 if (x>left() && x+letter.advance>right()) nextLine()
                 line += letter.copy(x=x,baseline=y)

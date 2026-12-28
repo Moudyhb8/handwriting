@@ -1,0 +1,65 @@
+HANDWRITING | Schriftbild korrigieren und Test 01 mit derselben Aufgabe wiederholen
+
+Arbeite im vorhandenen Android-Projekt C:\handwriting. Führe diesen Auftrag vollständig aus. Ändere die Implementierung, baue sie, teste den echten App-Ablauf und öffne das exportierte Ergebnis zur Sichtprüfung. Ein Bericht ohne neue Ausgabe genügt nur bei einem konkret dokumentierten technischen Blocker.
+
+Ziel
+Die Lösung soll zur Vorlage passen. Die Grundform wiederholter Buchstaben und Ziffern darf sichtbar wechseln. Tinte, Stiftbreite, Kantenschärfe, Grundneigung und Größenverhältnisse sollen über die ganze Seite zusammenpassen. Die Bedienung bleibt einfach. Keine neuen Pflichtschritte, Einstellungsseiten, externen Dienste oder zusätzliche Handschriftensammlung. Keine auf diese eine Aufgabe zugeschnittenen Zeichen, Antworten oder Layout-Koordinaten.
+
+1. Ausgangsstand sichern und Fehler reproduzieren
+
+Lies die aktuellen Projektanweisungen, HANDWRITING_FORTSCHRITT.md und den letzten Testbericht. Berücksichtige uncommittete Änderungen. Finde HANDWRITING_Test_01 mit Eingabe/Schriftprobe.pdf, Eingabe/Aufgabe.pdf und der ersten echten App-Ausgabe Hausaufgaben_Loesung.pdf oder ihrem lokal identischen Export. Nutze falls vorhanden Schriftvergleich_Test_01.pdf. Sichere den ersten Export unverändert und protokolliere seine Prüfsumme. Schreibe neue Ergebnisse in einen separaten Ordner Ergebnis_V2. Keine vorhandenen Profile, Dokumente, Ergebnisse oder privaten Installationen überschreiben.
+
+Der untersuchte Erstexport hat eine Seite. Folgende Bildobjekte wurden darin gezählt: 49 Platzierungen der gleichen n-Vorlage, 32 derselben 0 und 17 Zweien aus zwei Vorlagen (11 und 6). Die Objekt-IDs dieses einen PDFs waren 31, 45 und 53/71. Verwende diese IDs nur zur Diagnose des Originals. Die Objekte werden bereits leicht anders skaliert und geschert. Der charakteristische Bogen wiederholt sich trotzdem. Prüfe das tatsächliche PDF und die tatsächlich benutzten Codepfade für Hausaufgaben, Tabellen und normalen PDF-Export.
+
+Ermittle, wie viele verschiedene brauchbare Formen je Zeichen aus der Probe gewonnen, gespeichert, nach Neustart geladen und schließlich gezeichnet werden. Prüfe OCR-Zuordnung, Trennung, Duplikaterkennung, Auswahl, Seed, Versionspfad, Cache und die Übergabe zwischen KI-Ausgabe und Renderer. Für eine lokale Diagnose protokolliere pro Zeichen anonymisierte Herkunft, Varianten-ID, Typ (Maske, Pfad, Ersatz), Zielhöhe, Breite, Position und gemessene Strichstärke. Keine persönlichen Inhalte oder Zugangsdaten loggen. Unterscheide belegte Ursache und Vermutung.
+
+2. Gleichmäßiger Stift für alle Zeichen
+
+Untersuche besonders „07:38“, „08:28“, „24 min“, „Beginn“, „Stunden“ und „Minuten“. Die 0, die 2 und das n sind oft dunkel und weich, die 4, die 8 und das m auffällig dünn und scharf. Prüfe, ob gescannte Bildmasken und gezeichnete Ersatzformen unterschiedlich behandelt werden.
+
+• Bestimme aus gut erkannten Proben die typische Kleinbuchstabenhöhe, Ober- und Unterlängen, Ziffernhöhe, Neigung sowie eine robuste Strichbreite in Relation zur Schriftgröße. Erhalte die Unterschiede zwischen Kleinbuchstaben, Versalien und Ziffern.
+• Miss Strichbreite am fertigen Umriss, z. B. über Distanztransformation entlang der Mittellinie. Schließe Kreuzungen, Punkte, Endkappen, Tabellen- und Papierlinien aus. Bewerte auch Kantenschärfe und Deckkraft. Dunkler Pixelanteil allein ist kein Maß für die Stiftbreite.
+• Entferne störende Papierränder oder Linienreste aus den Masken. Gleiche Scanmasken, eigene Pfade und Ersatzzeichen nach der Größenanpassung an denselben Stift an. Nutze eine gemeinsame Ausgabeauflösung, Kantenglättung und Tintenfarbe. Vermeide mehrfaches Skalieren kleiner Bitmaps. Keine pauschale Unschärfe oder globale Fettung. Schütze Innenräume von 0, 6, 8, 9, e und a sowie i-Punkte und Umlaute.
+• Druckänderungen dezent und stetig entlang nachvollziehbarer Striche. Keine zufällige Dicke je Buchstabe. Bei statischen Bildern ist der echte Stiftdruck unbekannt.
+
+3. Mehr echte Formvariation und Schreibfluss
+
+• Nutze möglichst viele unterschiedliche, verlässlich zugeordnete Formen derselben Probe. Bevorzuge passende Wortbilder, Buchstabenpaare und echte Verbindungen. Bei der Auswahl zählen Wortanfang, Wortmitte, Wortende, Nachbarn, Satzanfang und Doppelbuchstaben. Verändere den eigentlichen Text dabei nie.
+• Vermeide unmittelbare Wiederholungen und erkennbare A-B-A-B-Zyklen. Berücksichtige kürzlich benutzte Formen auch über Tabellenzellen hinweg. Prüfe insbesondere „beginnend“, „Beginn“, „Minuten“, „Unterrichtsbeginn“ und mehrfach vorkommende Uhrzeiten.
+• Bei nur einer Probe variiere innerhalb sicherer Grenzen den tatsächlichen Umriss. Beispielsweise beim n Ansatz, Schulterhöhe, Bogenweite und Auslauf, bei der 2 obere Rundung, Übergang in die Diagonale und Fußlänge, bei der 0 Oval und Achsenlage. Nutze glatte, lokal begrenzte Verformungen. Nur Drehung, Verschiebung, Skalierung oder Pixelrauschen reichen nicht. Bei unsicherer Lesbarkeit auf die sichere Variante zurückfallen. Keine Verwechslungen zwischen Ziffern riskieren.
+• Variiere zunehmend, bis die Formen in normaler Lesegröße unterscheidbar bleiben und noch wie dieselbe Hand wirken. Nutze nach Möglichkeit die beobachtete Streuung der Probe. Keine starre Mindestanzahl erfundener Formen. Dokumentiere angenäherte Formen getrennt.
+• Die Vorlage ist stärker verbunden als die erste Ausgabe. Platziere Buchstaben nach sichtbaren Konturen und Ein- und Ausgängen. Nur bei passenden Anschlüssen dezent verbinden. Keine künstliche Linie zwischen allen Buchstaben. Innerhalb eines Wortes sollen die Bewegungen zusammenpassen. Zwischen Wörtern sichtbare, natürlich leicht wechselnde Abstände.
+• Speichere den Zufallsstartwert im Dokument. Derselbe Entwurf muss nach Neustart in Vorschau und PDF gleich aussehen. „Neu mischen“ muss auch die Konturen verändern. Stelle sicher, dass der Cache die Varianten nicht wieder auf eine einzige Form reduziert. Bestehende gespeicherte Dokumente müssen weiter lesbar bleiben.
+
+4. Seitengestaltung und Inhalt
+
+• Direkt mit a), b) und c) beginnen. Normale Schriftgröße. Keine großen Titel, keine Fettschrift, keine unnötigen Rahmen. Bestehende KI-Kennzeichnung und Quellenangaben erhalten.
+• Erzeuge einen knappen, nachvollziehbaren Lösungsweg. Keine Arbeitsanweisungen wie „Addiere die Dauer“, „Wandle … um“ oder „Vergleiche …“. Bei b) wurde die Umrechnung zweimal ausgeschrieben. Prüfe, ob der Modelltext und der Formelsatz denselben Schritt doppelt ausgeben. Entferne echte Dopplungen ohne Rechenschritte, Einheiten oder geforderte Antwortsätze zu verlieren.
+• Gruppiere Uhrzeit und Uhr, Zahl und Einheit sowie Dezimalzahlen als untrennbare Einheiten. Keine alleinstehenden „Uhr.“ oder „Stunden.“ und kein Umbruch zwischen „2“ und „Minuten“. Verwende lesbare Abstände vor und nach Rechenzeichen. Halte Folgezeilen konsistent eingerückt.
+• Nach der Tabelle liegt die Schrift zunehmend zwischen den Papierlinien. Berechne die nächste Grundlinie aus Papierursprung und Zeilenraster neu, auch nach Formeln und Blockwechseln. Nutze eine kleine, zusammenhängende Abweichung pro Wort oder Zeile. Keine kumulierte Verschiebung. Unterlängen dürfen über die Linie hinausragen.
+• Tabelle aus strukturierten Daten neu zeichnen. Die Spalte „Beginn“ braucht mehr Innenabstand. Vermeide Berührungen mit Rahmen und Nachbarzellen. Halte Doppelpunkte und Ziffern lesbar, Spalten sauber und Linien dezent. Richte Zelltext am Papier aus oder verhindere optisch störende Doppelraster. Die Abstände zum ersten Rechenschritt über und zur Zeile unter der Tabelle vergrößern. Behalte das einseitige A4-Format, sofern ohne Quetschen möglich.
+• Alle Änderungen sollen auch im englischen Modus funktionieren.
+
+5. Erneut mit der App testen
+
+Arbeite in einer isolierten Installation mit der tatsächlichen Cloud-Variante (-PHW_LUNA=true). Für einen fairen Vergleich zuerst die gesicherten Profil- und KI-Daten desselben Tests über den echten Renderer der App erneut verarbeiten, soweit vorhanden. Kennzeichne das als Wiederverwendung einer früheren Antwort. Danach dasselbe Schriftprofil aus Eingabe/Schriftprobe.pdf neu aufbauen, wenn die Importstrecke geändert wurde. Nur dieses eine Schriftprofil verwenden. Die Lösung aus Eingabe/Aufgabe.pdf im normalen Hausaufgabenmodus erzeugen und über den echten App-Export speichern.
+
+Beachte die vorhandene Freigabe und das Restbudget des ersten Tests. Dieser Auftrag hebt das bisherige Gesamtlimit von 0,50 USD nicht an. Nur bei bestätigtem Schlüsseltausch, ausreichendem belegtem Restbudget und bestehender Freigabe erneut kostenpflichtig aufrufen. Sonst den lokalen Vergleich abschließen und vor weiteren Kosten fragen. Keine persönlichen Dokumente hochladen, keine Schutzmaßnahmen umgehen, keine produktiven Änderungen an Supabase, kein Git-Push und kein Google-Play-Upload. Keine außerhalb der App erstellte Ersatzlösung und keine manuelle Nachbearbeitung des PDFs als Erfolg ausgeben.
+
+Kontrolle/Musterloesung.pdf und Kontrolle/Vergleich.pdf erst nach dem neuen Export zur Auswertung verwenden. Niemals für Profilaufbau oder als Eingabe an das Lösungsmodell senden. Prüfe alle Tabellenzellen, Uhrzeiten, Einheiten, Umrechnungen und den Antwortsatz. Rechenfehler dürfen durch die optischen Änderungen nicht entstehen.
+
+6. Abnahme und Nachweise
+
+Öffne die echte PDF zusätzlich in einem unabhängigen Viewer. Vergleiche Alt und Neu in gleicher Größe, einmal als ganze Seite und zusätzlich bei 300 % mit den Ausschnitten „Beginn“, „24 min“, „07:38“, „08:28“, „Minuten“ und dem letzten Antwortsatz. Vergleiche auch mit der zurückgehaltenen Schriftprobe.
+
+Erstelle einen separaten lokalen Render-Test mit Wiederholungen von „nn“, „beginnend“, „Minuten“, „22“, „00“ und „08:28“. Vergleiche pro Zeichen die Form nach Ausgleich von Lage, Skalierung und Neigung. Werte Umrisse oder Mittellinien bei gleicher Auflösung aus. Winzige Rasterunterschiede, neue Datei-IDs und andere Positionswerte zählen nicht als neue Grundform. Zeige 10 n, 10 Zweien und 10 Nullen nebeneinander aus dem echten Export, soweit vorhanden. Dokumentiere die Zahl der echten und der erzeugten Formen sowie die gemessene Streuung von Strichbreite und Grundlinie vorher und nachher. Die Formvielfalt soll sichtbar steigen und die störenden Stiftwechsel sollen sinken.
+
+Ergänze Regressionstests für Einzel- und Mehrfachproben, Mischungen aus Bildern und Ersatzzeichen, Varianten in Tabellen, Umbrüche, Neustart und Neumischen. Führe relevante JVM- und Android-Tests aus. Prüfe die gerenderten Seiten nach jeder Korrektur. Bei erkennbaren Problemen weiter verbessern und erneut lokal exportieren. Keine unnötigen KI-Aufrufe.
+
+Speichere in Ergebnis_V2:
+- Loesung_Handschrift_V2.pdf aus der App
+- Vorschau_V2.png der vollständigen Seite
+- Vergleich_V1_V2.pdf mit gleich großen Ausschnitten und Wiederholungsreihen
+- Testbericht.md mit Ursachen, geänderten Dateien, Messwerten, Teststatus, tatsächlichem KI-Einsatz, Kosten und offenen Grenzen
+
+Aktualisiere HANDWRITING_FORTSCHRITT.md. Zeige mir am Ende zuerst die neue Lösung und den visuellen Vergleich. Sag ausdrücklich, welche Teile live gelaufen sind und ob die Schrift der Referenz näherkommt. Wenn sich ein Punkt verschlechtert hat, benenne ihn.

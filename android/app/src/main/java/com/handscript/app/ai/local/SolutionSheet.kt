@@ -3,33 +3,74 @@ package com.handscript.app.ai.local
 import com.handscript.app.ai.model.SolutionDocument
 import com.handscript.app.data.model.DocumentContent
 
+// Linear math shares the body pen. Structural expressions use the formula renderer.
+internal fun sheetFormula(latex: String): String {
+    val linear = latex.replace(Regex("""\\(?:text|mathrm)\{([^{}\\]*)\}""")) { it.groupValues[1] }
+        .replace("{,}", ",").replace("{:}", ":")
+        .replace(Regex("""\\div(?![A-Za-z])"""), "÷")
+        .replace(Regex("""\\cdot(?![A-Za-z])"""), "·")
+    if (linear.any { it in "\\{}_^" }) return "\\[$latex\\]"
+    return linear.replace(Regex("""\s*([=÷·])\s*"""), " $1 ")
+        .replace(Regex("""(?<=[\d)])\s*([+−-])\s*(?=[\d(])"""), " $1 ").trim()
+}
+
+internal fun sheetResult(raw: String): String {
+    val suffix = Regex("""\s+([\p{L}/]+(?:\s*;\s*[\p{L}/]+)+)$""").find(raw) ?: return raw
+    val sentence = raw.substring(0, suffix.range.first)
+    val units = suffix.groupValues[1].split(';').map(String::trim)
+    if (units.all { Regex("(?<!\\p{L})" + Regex.escape(it) + "(?!\\p{L})").containsMatchIn(sentence) ||
+            (it == "min" && "Minuten" in sentence) }) return sentence
+    val parts = sentence.split(';')
+    if (parts.size != units.size || parts.any { it.lastOrNull()?.isDigit() != true }) return raw
+    return parts.zip(units).joinToString(", ") { (value, unit) -> value.trim() + " " + unit }
+}
+
 /** The transcript never becomes a rendering command. Format only solver output. */
 fun SolutionDocument.sheet(seed: Long): DocumentContent {
     val en = detectedLanguage == "en"
     val heading = if (en) "Solutions" else "Lösungen"
-    val lines = mutableListOf(heading)
     val cloud = cloudRunId.isNotBlank()
-    if (cloud) lines += if (en) "AI study aid · Check results" else "KI-Lernhilfe · Ergebnisse prüfen"
+    val lines = if (cloud) mutableListOf<String>() else mutableListOf(heading)
     var page = 0
     for (item in exercises) {
-        if (page != item.sourcePage && (cloud || exercises.last().sourcePage > 1))
+        if (page != item.sourcePage && exercises.last().sourcePage > 1)
             lines += (if (en) "Page " else "Seite ") + item.sourcePage
         page = item.sourcePage
-        val label = item.exerciseId + ".  "
+        val id = item.exerciseId.trimEnd('.', ')')
+        val label = if (cloud) "$id)  " else "$id.  "
+        val result = when {
+            cloud -> "     " + sheetResult(item.finalResult)
+            en -> "     Result  " + item.finalResult
+            else -> "     Ergebnis  " + item.finalResult
+        }
         if (item.finalResult.isBlank()) {
             lines += label + (if (en) "Check original on page " else "Original prüfen auf Seite ") + page
             if (cloud) item.uncertainty?.let { lines += it }
             continue
         }
-        item.steps.forEachIndexed { index, step ->
-            lines += (if (index == 0) label else "     ") + step.explanation
-            step.mathLatex?.let { lines += "\\[$it\\]" }
+        val start = lines.size
+        val answer = if (cloud) sheetResult(item.finalResult) else item.finalResult
+        val emitted = mutableListOf<String>()
+        var lastEquation: String? = null
+        fun emit(value:String) {
+            if(value.isBlank() || (cloud && emitted.lastOrNull()==value)) return
+            emitted += value
+            lines += (if (lines.size==start) label else "     ") + value
         }
+        for (step in item.steps) {
+            val prose=step.explanation
+            val equation=step.mathLatex?.let { if(cloud) sheetFormula(it) else "\\[$it\\]" }
+            if (!cloud || (prose!=answer && prose!=step.mathLatex && prose!=equation))
+                emit(prose)
+            if(equation!=null) emit(equation)
+            lastEquation=equation
+        }
+        if (lines.size==start && item.table.isNotEmpty()) lines+=label.trimEnd()
         if (cloud && !item.uncertainty.isNullOrBlank()) lines += item.uncertainty
         when {
             item.table.isNotEmpty() -> {
                 val rows=item.table
-                if(rows.first().size>=2 && rows.all { row -> row.all { value -> value.length in 1..8 && value.none(Char::isWhitespace) } }) {
+                if (rows.first().size >= 2 && rows.all { it.size == rows.first().size }) {
                     rows.forEach { lines += it.joinToString("\t") }
                 } else {
                     // Retain every header/value association when a cell is too long for a grid.
@@ -38,12 +79,21 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
                         lines += rows.first().zip(row).joinToString(" | ") { (key,value) -> "$key = $value" }
                     }
                 }
-                if(cloud) lines += (if (en) "     Result  " else "     Ergebnis  ") + item.finalResult
+                if(cloud && emitted.lastOrNull()!=answer) emit(answer)
+            }
+            cloud -> {
+                item.finalMathLatex?.let {
+                    lastEquation=sheetFormula(it)
+                    if(lastEquation!=answer) emit(sheetFormula(it))
+                }
+                val alreadyShown = emitted.lastOrNull()==lastEquation && lastEquation?.substringAfterLast('=')?.trim()==answer
+                if (!alreadyShown) emit(answer)
             }
             item.finalMathLatex != null -> lines += "\\[" + item.finalMathLatex + "\\]"
-            else -> lines += (if (en) "     Result  " else "     Ergebnis  ") + item.finalResult
+            else -> lines += result
         }
     }
+    if (cloud) lines += if (en) "AI study aid" else "KI-Lernhilfe"
     return DocumentContent(title = heading, solution = this, body = lines.joinToString("\n"), seed = seed,
-        newPaper = true, renderVersion = 4, sizePt = 18f, marginMm = 16f, naturalness = .8f)
+        newPaper = true, renderVersion = 4, sizePt = if (cloud) 15f else 18f, marginMm = 16f, naturalness = .8f)
 }

@@ -59,7 +59,7 @@ object SolutionDocumentValidator {
             }
             SolutionStep(
                 stepNumber = if (step.stepNumber > 0) step.stepNumber else stepIndex + 1,
-                explanation = step.explanation.trim(),
+                explanation = step.explanation.trimEnd(),
                 mathLatex = step.mathLatex?.trim()?.ifBlank { null },
             )
         }

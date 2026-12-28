@@ -47,7 +47,7 @@ suspend fun PdfInput.lunaInput(uri:Uri,progress:(Int,Int)->Unit):WorksheetUpload
     val visual=Regex("""(?i)diagram|abbildung|skizze|figure|graph|chart|picture|tabelle|table|[√∫∑^²³÷|]|[a-z]\s*=|\d\s*=\s*[a-z]|[0-9]\s*/\s*[0-9]""")
     val suggested=mutableSetOf<Int>()
     val data=pages.mapIndexed { i,page ->
-        val text=page.text.trim()
+        val text=numberBareParts(page.text.trim())
         if(text.isBlank() || visual.containsMatchIn(text) || page.imageProblem ||
             (page.imageText?.length ?: 0)>text.length+50) suggested+=i+1
         CloudPage(i+1,text,images[i])
@@ -57,18 +57,55 @@ suspend fun PdfInput.lunaInput(uri:Uri,progress:(Int,Int)->Unit):WorksheetUpload
 
 // A bounded set of word shapes, never the full notes PDF. Keep the original alpha masks locally.
 fun noteCrops(lines:List<NoteLine>,start:Int):List<CropUpload> {
-    val result=mutableListOf<CropUpload>()
-    for(line in lines.drop(start)) {
-        for(range in line.regions()) {
-            val part=line.crop(range) ?: continue
-            if(part.height<8 || part.width>part.height*16) continue
-            val preview=part.preview()
-            val image=try { jpeg(part.width+16,part.height+16,600) { canvas ->
-                canvas.drawBitmap(preview,null,Rect(6,6,canvas.width-6,canvas.height-6),Paint(Paint.FILTER_BITMAP_FLAG))
-            } } finally { preview.recycle() }
-            result+=CropUpload(part,CloudCrop(result.size+1,image))
-            if(result.size==32) return result
+    return sampleCandidates(lines.drop(start)).mapIndexed { index, part ->
+        val preview = part.preview()
+        val image = try {
+            jpeg(part.width + 16, part.height + 16, 600) { canvas ->
+                val target = Rect(6, 6, canvas.width - 6, canvas.height - 6)
+                canvas.drawBitmap(preview, null, target, Paint(Paint.FILTER_BITMAP_FLAG))
+            }
+        } finally {
+            preview.recycle()
+        }
+        CropUpload(part, CloudCrop(index + 1, image))
+    }
+}
+
+// Offer both single symbols and words from each page, even when the first page
+// alone fills the upload limit. Keep nearby samples together for visual review.
+internal fun sampleCandidates(lines: List<NoteLine>): List<NoteLine> {
+    val pages = lines.groupBy { it.page }.values.map { rows ->
+        val candidates = rows.flatMap { row ->
+            row.regions().mapNotNull { range ->
+                row.crop(range)?.takeIf { it.height >= 8 && it.width <= it.height * 16 }
+            }
+        }
+        val (symbols, words) = candidates.partition { it.plausibleLetter() }
+        val ordered = buildList {
+            for (i in 0 until maxOf(symbols.size, words.size)) {
+                symbols.getOrNull(i)?.let { add(it) }
+                words.getOrNull(i)?.let { add(it) }
+            }
+        }
+        ordered.iterator()
+    }
+    val result = mutableListOf<NoteLine>()
+    while (result.size < 32 && pages.any { it.hasNext() }) {
+        for (page in pages) {
+            if (page.hasNext()) result.add(page.next())
+            if (result.size == 32) break
         }
     }
-    return result
+    return result.sortedBy { it.page }
+}
+
+// The server expects both a parent exercise number and a part. Give a standalone
+// sequence a single transport number, then match the original labels locally.
+internal fun numberBareParts(text: String): String {
+    val numbered = Regex("""(?im)^\s*(?:(?:Aufgabe|Exercise|Task)\s+\d+|\d+[a-z]?[.)](?:\s|$))""")
+    if (numbered.containsMatchIn(text)) return text
+    val part = Regex("""(?m)^([ \t]*)([a-z])\)(?=\s|$)""")
+    val labels = part.findAll(text).map { it.groupValues[2].first() }.toList()
+    if (labels.size < 2 || labels.withIndex().any { (i, label) -> label != 'a' + i }) return text
+    return part.replace(text) { it.groupValues[1] + "1" + it.groupValues[2] + ")" }
 }

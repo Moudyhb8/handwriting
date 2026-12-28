@@ -34,6 +34,11 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
         LunaReview(vm,sample,done)
         return
     }
+    var symbols by rememberSaveable { mutableStateOf(false) }
+    if (symbols) {
+        ReviewSymbols(lines,p, { symbols=false }) { updated -> vm.saveProfile(updated,done) }
+        return
+    }
     val line=lines[index]
     val image=remember(line) { line.preview().asImageBitmap() }
     var text by rememberSaveable(index) { mutableStateOf(line.hint) }
@@ -82,6 +87,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
             Detail(tr("Ab dieser Zeile bis zu 32 Ausschnitte auswählen. Online-Konto erforderlich.",
                 "Choose up to 32 crops starting here. Online account required."))
         }
+        Action(tr("Einzelzeichen prüfen", "Review individual characters")) { symbols=true }
         LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
         Detail(if(line.hint.isNotBlank()) tr("${line.hintSource}-Vorschlag · unsichere Zuordnung. Prüfe Schrift und Trennung.",
             "${line.hintSource} suggestion · uncertain. Check each label and split.")
@@ -172,4 +178,65 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
             if(canNext) TextButton({index++}) { Text(tr("Zeile ausschließen","Skip line")) }
         }
     } }
+}
+
+@Composable
+private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, back:()->Unit,
+                          save:(HandwritingProfile)->Unit) {
+    androidx.activity.compose.BackHandler(onBack=back)
+    val candidates = remember(lines) {
+        lines.asSequence().flatMap { it.singleCandidates() }.take(600).toList()
+    }
+    val labels = remember(lines) { mutableStateMapOf<Int,String>() }
+    var preview by remember { mutableStateOf<HandwritingProfile?>(null) }
+    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    val shown = preview
+    if (shown != null) {
+        PageColumn {
+            Heading(tr("Schriftvorschau","Writing preview"),28)
+            TestLine(shown)
+            CoverageInfo(shown)
+            Action(tr("Profil speichern","Save profile"),true) { save(shown) }
+            Action(tr("Ändern","Edit")) { preview=null }
+        }
+        return
+    }
+    Column(Modifier.fillMaxSize().padding(horizontal=14.dp)) {
+        Detail(tr("Nur klare Einzelzeichen beschriften. Lass unklare oder verbundene Formen frei.",
+            "Label clear individual characters. Leave unclear or joined shapes blank."))
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f),state=state) {
+            items((candidates.size+4)/5) { row ->
+                Row(Modifier.fillMaxWidth()) {
+                    repeat(5) { col ->
+                        val index=row*5+col
+                        val sample=candidates.getOrNull(index)
+                        Column(Modifier.weight(1f).padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+                            if (sample!=null) {
+                                val label=labels[index].orEmpty()
+                                Image(remember(sample) { sample.preview().asImageBitmap() },
+                                    tr("Seite ","Page ")+sample.page+" · "+(index+1),
+                                    Modifier.fillMaxWidth().height(44.dp).background(Color.White))
+                                OutlinedTextField(label,{ text ->
+                                    when {
+                                        text.isEmpty() -> labels.remove(index)
+                                        text.length==1 && validLabel(text) -> labels[index]=text
+                                    }
+                                },singleLine=true,modifier=Modifier.fillMaxWidth(),
+                                    placeholder={ Text((index+1).toString(),style=MaterialTheme.typography.labelSmall) },
+                                    keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(
+                                        autoCorrectEnabled=false, keyboardType=androidx.compose.ui.text.input.KeyboardType.Ascii))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if(candidates.isEmpty()) Detail(tr("Keine getrennten Formen gefunden.","No separate shapes found."))
+        Action(tr("Vorschau","Preview")+" · "+labels.size,true,labels.isNotEmpty()) {
+            preview=labels.toSortedMap().entries.fold(base) { profile,(i,text) ->
+                profile.learn(text,candidates[i].sample(text))
+            }
+        }
+        TextButton(back) { Text(tr("Zurück","Back")) }
+    }
 }

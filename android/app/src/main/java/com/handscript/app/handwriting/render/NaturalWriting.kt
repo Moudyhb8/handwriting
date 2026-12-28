@@ -23,10 +23,36 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
 
     fun startParagraph() { lastPos=-2 }
 
+    private val recent = mutableMapOf<Int, ArrayDeque<String>>()
+
+    fun contour(g:Glyph, seed:Long, offset:Int):Glyph {
+        if(amount<=0 || !g.centreLine || !g.char.isLetterOrDigit() || g.maskPng!=null || g.strokes.isEmpty()) return g
+        val random=Random(seed xor (offset.toLong() * -7046029254386353131L))
+        fun swing()=(random.nextFloat()*2f-1f)*amount
+        val arch=swing(); val entry=swing(); val axis=swing(); val shoulder=swing(); val foot=swing()
+        val strokes=g.strokes.map { stroke -> stroke.copy(points=stroke.points.map { p ->
+            val x=(p.x/g.width.coerceAtLeast(1f)).coerceIn(0f,1f)
+            val y=(p.y/g.height.coerceAtLeast(1f)).coerceIn(0f,1f)
+            val waist=sin(Math.PI*y).toFloat()
+            val middle=sin(Math.PI*x).toFloat()
+            p.copy(x=p.x+g.width*(axis*.16f*waist+entry*.13f*(.5f-y)*middle+shoulder*.17f*x*x*y + foot*.16f*(2*x-1)*waist),
+                y=p.y+g.height*(arch*.22f*middle*(1f-y)+shoulder*.085f*sin(2*Math.PI*x).toFloat()*waist))
+        }) }
+        return g.copy(strokes=strokes,variantId=g.variantId+"@"+seed.toString(36)+"."+offset)
+    }
+
     fun select(options: List<Glyph>, key: Long, pos: Int): Glyph {
-        var index=Random(key xor pos.toLong()).nextInt(options.size)
+        val history=recent.getOrPut(options.first().unicode) { ArrayDeque() }
+        val rng=Random(key xor (pos.toLong()*7919L))
+        val alternating=history.size>=3 && history.last()==history[history.lastIndex-2]
+        val repeatAllowed=options.size==2 && alternating && rng.nextBoolean() && lastPos+1!=pos
+        val avoid=if(options.size==2) history.takeLast(1) else history.takeLast(minOf(2,options.size-1))
+        val candidates=if(repeatAllowed) options else options.filter { it.variantId !in avoid }.ifEmpty { options }
+        var index=options.indexOf(candidates[Random(key xor pos.toLong()).nextInt(candidates.size)])
         if (amount>0 && lastPos+1==pos && options.first().unicode==lastChar && index==lastVariant)
             index=(index+1)%options.size
+        history.addLast(options[index].variantId)
+        while(history.size>3) history.removeFirst()
         lastPos=pos
         lastChar=options.first().unicode
         lastVariant=index

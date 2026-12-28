@@ -1,3 +1,17 @@
+## V3 · Antwortgenerierung und Kosten
+
+Bestandsaufnahme: Modelltext, Formeln und Resultat kommen von Luna. Die Android-App ergänzt Kennungen, Einheiten, Formelzeilen und KI-Hinweis. Das alte Schema verlangt selbst bei Faktenantworten einen Schritt. Referenz sind der bytegeprüfte V2-Export und die Nutzungswerte aus Test 01.
+
+V3-Implementierung: statischer DE/EN-Prompt, fachbezogene konstante Ergänzungen und lokale Prüfung. Kurze Fakten und reine Formelschritte erhalten eine kompatible Darstellung. Code und mathematische Vorzeichen bleiben von der sprachlichen Prüfung getrennt.
+
+V3-Abnahme lokal: Debug-Build erfolgreich, 203 JVM-Tests, 16 isolierte Edge-Tests und drei Android-Prüfungen bestanden. Das Testkonto kann die autorisierte Aufgaben-PDF öffnen und das gespeicherte Profil laden. Für die frische V3-Antwort muss die geprüfte Fassung serverseitig verfügbar sein. [Testbericht](Ergebnis_V3/Testbericht_V3.md) · [Kostenanalyse](Ergebnis_V3/Kostenanalyse.md)
+
+## Schriftvergleich Test 02 · Android-Abnahme
+
+Der Hausaufgabenentwurf aus Test 01 wurde auf Handwriting01 mit derselben Schriftprofilrevision, demselben Seed und der gespeicherten Luna-Antwort erneut über die Android-App exportiert. Der Renderer zeichnet individuell verformte Mittellinien, richtet den Text nach Tabellen am Papier aus und hält Zahlen und Einheiten zusammen. 200 JVM-Tests und zwei gezielte Android-Tests bestanden. Die Streuung der sechs gemessenen Zeichenmediane der Strichbreite sank von 0,202 auf 0,041 pt. Weitere API-Kosten: 0 USD.
+
+[Android-PDF](Ergebnis_V2/Loesung_Handschrift_V2.pdf) · [Visueller Vergleich](Ergebnis_V2/Vergleich_V1_V2.pdf) · [Messverfahren, Nachweise und Grenzen](Ergebnis_V2/Testbericht.md)
+
 # HANDWRITING · Supabase-Backend · 26.12.2026
 
 [Produktionsstatus](SUPABASE_PRODUCTION_STATUS.md)
