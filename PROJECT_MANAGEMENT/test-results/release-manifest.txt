@@ -1,0 +1,11 @@
+Merged manifest (-PHW_LUNA=true)
+com.handscript.app 1.0.0 6
+SDK 36
+android.permission.INTERNET
+android.permission.ACCESS_NETWORK_STATE
+com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+features [('android.hardware.camera', 'false'), ('android.hardware.touchscreen', 'false')]
+exported [('activity', 'com.handscript.app.MainActivity'), ('receiver', 'androidx.profileinstaller.ProfileInstallReceiver')]
+0 errors, 59 warnings
+Counter({'UseKtx': 34, 'GradleDependency': 12, 'UnusedResources': 6, 'TrustAllX509TrustManager': 3, 'UsableSpace': 2, 'UnusedAttribute': 1, 'ObsoleteSdkInt': 1})
+app-debug.apk 73725262 bytes, SHA256 fbd01ec57aa13a42bcc06293e63692abb9a0a8ba4a7a188dfd571b5408d3db1c

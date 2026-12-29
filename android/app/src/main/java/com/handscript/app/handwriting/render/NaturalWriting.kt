@@ -18,7 +18,7 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
     private val amount=level.coerceIn(0f,1f)
     val widthRange = if (spread.isEmpty()) .043f else spread[spread.size/2].coerceIn(.02f,.06f)
     private var lastChar=-1
-    private var lastVariant=0
+    private var lastVariant=""
     private var lastPos=-2
 
     fun startParagraph() { lastPos=-2 }
@@ -35,8 +35,11 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
             val y=(p.y/g.height.coerceAtLeast(1f)).coerceIn(0f,1f)
             val waist=sin(Math.PI*y).toFloat()
             val middle=sin(Math.PI*x).toFloat()
-            p.copy(x=p.x+g.width*(axis*.16f*waist+entry*.13f*(.5f-y)*middle+shoulder*.17f*x*x*y + foot*.16f*(2*x-1)*waist),
-                y=p.y+g.height*(arch*.22f*middle*(1f-y)+shoulder*.085f*sin(2*Math.PI*x).toFloat()*waist))
+            val bend = axis*.073f*waist + entry*.09f*(.5f-y)*middle +
+                shoulder*.075f*x*x*y + foot*.08f*(2*x-1)*waist
+            val lift = arch*.105f*middle*(1f-y)+shoulder*.055f*sin(2*Math.PI*x).toFloat()*waist
+            p.copy(x=p.x+g.width*bend.coerceIn(-.11f,.11f),
+                y=p.y+g.height*lift.coerceIn(-.09f,.09f))
         }) }
         return g.copy(strokes=strokes,variantId=g.variantId+"@"+seed.toString(36)+"."+offset)
     }
@@ -46,16 +49,17 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
         val rng=Random(key xor (pos.toLong()*7919L))
         val alternating=history.size>=3 && history.last()==history[history.lastIndex-2]
         val repeatAllowed=options.size==2 && alternating && rng.nextBoolean() && lastPos+1!=pos
-        val avoid=if(options.size==2) history.takeLast(1) else history.takeLast(minOf(2,options.size-1))
+        // Always excluding the last two out of three forces an ABCABC cycle.
+        val avoid=history.takeLast(if (options.size >= 4) 2 else 1)
         val candidates=if(repeatAllowed) options else options.filter { it.variantId !in avoid }.ifEmpty { options }
         var index=options.indexOf(candidates[Random(key xor pos.toLong()).nextInt(candidates.size)])
-        if (amount>0 && lastPos+1==pos && options.first().unicode==lastChar && index==lastVariant)
+        if (amount>0 && lastPos+1==pos && options.first().unicode==lastChar && options[index].variantId==lastVariant)
             index=(index+1)%options.size
         history.addLast(options[index].variantId)
         while(history.size>3) history.removeFirst()
         lastPos=pos
         lastChar=options.first().unicode
-        lastVariant=index
+        lastVariant=options[index].variantId
         return options[index]
     }
 

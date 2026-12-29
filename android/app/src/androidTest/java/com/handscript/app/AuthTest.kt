@@ -19,6 +19,8 @@ class AuthTest {
     private val alias = "auth-instrumentation-only"
     private val prefs = context.getSharedPreferences(alias, 0)
     private var time = 1700000000L
+    private var responseStatus = 200
+    private var existingAccount = false
     private var allowDelete = false
     private var count = 0
     private var challenge = ""
@@ -40,7 +42,7 @@ class AuthTest {
                 assertEquals(redirect + path, r.url.queryParameter("redirect_to"))
                 assertEquals("s256", field("code_challenge_method"))
                 challenge = field("code_challenge")
-                user
+                if (existingAccount) """{"identities":[]}""" else user
             }
             "/auth/v1/token" -> {
                 when (r.url.queryParameter("grant_type")) {
@@ -68,7 +70,7 @@ class AuthTest {
             }
             else -> throw AssertionError()
         }
-        Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(200)
+        Response.Builder().request(r).protocol(Protocol.HTTP_1_1).code(responseStatus)
             .message("test").body(result.toResponseBody()).build()
     }.build()
     private fun repo() = AuthRepository(context, client, "https://example.invalid", "sb_publishable_test", alias) { time }
@@ -121,5 +123,52 @@ class AuthTest {
         assertTrue(r.deleteAccount() is AuthResult.Notice)
         assertNull(r.currentSession())
         assertTrue(prefs.all.isEmpty())
+    }
+
+    @Test fun expiredLinkNeverReachesExchange() = runBlocking {
+        val auth = repo()
+        assertTrue(auth.requestPasswordReset("a@example.invalid") is AuthResult.Notice)
+        time += 3601
+        val initial = count
+        assertTrue(auth.complete(Uri.parse(redirect+"reset?code=one")) is AuthResult.Error)
+        assertEquals(initial,count)
+        assertNull(auth.currentSession())
+    }
+
+    @Test fun existingAccountNoticeDoesNotDiscloseMembership() = runBlocking {
+        val auth = repo()
+        val first = auth.register("a@example.invalid", "test password", "")
+        existingAccount = true
+        val second = auth.register("a@example.invalid", "test password", "")
+        assertTrue(first is AuthResult.Notice)
+        assertEquals(first,second)
+        assertNull(auth.currentSession())
+    }
+
+    @Test fun refusedCredentialsAndRevokedSessionRetainNoSession() = runBlocking {
+        val auth = repo()
+        responseStatus = 400
+        assertTrue(auth.signIn("a@example.invalid","test password") is AuthResult.Error)
+        assertNull(auth.currentSession())
+        responseStatus = 200
+        assertTrue(auth.signIn("a@example.invalid","test password") is AuthResult.Success)
+        val restarted = repo()
+        responseStatus = 401
+        assertTrue(restarted.restoreSession() is AuthResult.Error)
+        assertNull(restarted.currentSession())
+        assertTrue(prefs.all.isEmpty())
+    }
+
+    @Test fun signOutClearsLocalStateEvenIfServerCannotConfirm() = runBlocking {
+        val auth = repo()
+        for (code in listOf(200, 503)) {
+            responseStatus = 200
+            assertTrue(auth.signIn("a@example.invalid","test password") is AuthResult.Success)
+            responseStatus = code
+            assertTrue(auth.signOut() is AuthResult.Notice)
+            assertNull(auth.currentSession())
+            assertTrue(prefs.all.isEmpty())
+            assertTrue(repo().restoreSession() is AuthResult.Notice)
+        }
     }
 }

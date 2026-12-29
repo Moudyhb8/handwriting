@@ -1,0 +1,6 @@
+﻿running 2 tests from ./PROJECT_MANAGEMENT/verification/v03/gate_test.ts
+inspection, owner mismatch, altered bytes, expiry, replay controls block model ... ok (12ms)
+concurrent duplicates hit the same locked reservation. Only one result has a receipt ... ok (7ms)
+
+ok | 2 passed | 0 failed (29ms)
+

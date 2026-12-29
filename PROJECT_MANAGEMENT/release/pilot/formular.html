@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<title>HANDWRITING · Pilot</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6fa;--card:#fff;--line:#dce1ea;--ink:#17243a;--muted:#4e6076;--accent:#1555c8;--soft:#e9f1ff;--warning:#ab2e2e}
+@media(prefers-color-scheme:dark){:root{--bg:#12161e;--card:#1c2330;--line:#3a4659;--ink:#f4f7ff;--muted:#bdcbe1;--accent:#a9c8ff;--soft:#263855;--warning:#ffb5ab}}
+*{box-sizing:border-box}
+body{margin:0;font:1rem/1.53 system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+main{max-width:780px;padding:24px clamp(12px,4vw,36px) 68px;margin:auto}
+header,.row,.foot,.track{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{margin-bottom:28px}
+.brand{font-weight:750;font-size:.95rem;letter-spacing:.07em;color:var(--accent)}
+h1{font-size:clamp(1.7rem,5vw,2.55rem);line-height:1.13;margin:0 0 15px;letter-spacing:-.035em}
+h2{font-size:1.2rem;margin:0 0 8px;line-height:1.3}
+p{margin:6px 0 12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(15px,4vw,27px);margin:18px 0}
+.track{margin:22px 0;justify-content:flex-start;font-size:.92rem;font-weight:650;color:var(--accent)}
+progress{width:8rem;height:9px;accent-color:var(--accent)}
+button,select,input{font:inherit;min-height:44px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 13px;max-width:100%}
+button{color:var(--accent);font-weight:650;cursor:pointer}
+.primary,.scale input:checked+span{background:#1555c8;border-color:#1555c8;color:white}
+button:hover{border-color:var(--accent)}
+:focus-visible,.scale input:focus-visible+span{outline:3px solid var(--accent);outline-offset:3px}
+.row{border-top:1px solid var(--line);padding:17px 0}
+.row:last-child{padding-bottom:0}
+.row>div,.row>label{flex:1 1 270px;min-width:0}
+.row>select,.row>input{width:190px}
+strong,label,legend{font-weight:640}
+small{display:block;color:var(--muted);font-weight:400;font-size:.92rem}
+code{font-size:1.04rem;letter-spacing:.08em;background:var(--soft);color:var(--accent);border-radius:10px;padding:7px;overflow-wrap:anywhere}
+.consent{display:flex;align-items:flex-start;gap:11px;margin:12px 0;cursor:pointer}
+.consent input{accent-color:var(--accent);flex:none;width:22px;height:22px;min-height:0;margin:3px 0}
+fieldset{border:0;padding:0 0 21px;margin:0;min-width:0}
+legend{font-size:1rem;margin-bottom:12px;padding:0}
+.scale{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:7px}
+.scale label{position:relative;cursor:pointer}
+.scale input{position:absolute;width:100%;height:100%;inset:0;opacity:0;margin:0}
+.scale span{border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;min-height:45px}
+.clear{font-size:.9rem;background:none;border:0;padding:6px}
+.foot{margin-top:20px}
+#error{color:var(--warning);font-weight:620}
+#status{color:var(--accent)}
+#reset{color:var(--warning)}
+select:disabled,input:disabled{opacity:.68}
+[hidden]{display:none!important}
+@media(max-width:640px){.scale{grid-template-columns:repeat(5,minmax(0,1fr))}.row>select,.row>input{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="brand">HANDWRITING</span><button type="button" id="toggle" lang="en">English</button></header>
+<div id="track" class="track"></div>
+<form autocomplete="off" novalidate>
+<div id="content"></div>
+<p role="alert" id="error"></p>
+<p role="status" id="status"></p>
+<div class="foot">
+<button type="button" id="back"></button>
+<button type="button" id="next" class="primary"></button>
+</div>
+</form>
+<div class="foot"><small id="privacy"></small><button type="button" id="reset"></button></div>
+<noscript>Bitte JavaScript lokal aktivieren. Enable JavaScript for this local page.</noscript>
+</main>
+<script>
+"use strict";
+const steps = [
+ ["install","Testversion installieren","Install the test build","Nur die freigegebene Version auf dem Testgerät verwenden.","Use only the approved version on the test device."],
+ ["onboarding","Einführung ansehen","Review the introduction","Du kannst sie überspringen.","You may skip the introduction."],
+ ["setup","Eigene Schrift einrichten","Set up your handwriting","Suche die allgemeine Vorlage.","Find the general template."],
+ ["sample","Eigene Probe importieren","Import your own sample","Vorlage außerhalb der App ausfüllen und lokal als PDF importieren. Zuordnung prüfen und Testprofil speichern.","Fill out the template outside the app. Import it as a PDF locally, check the labels and save the test profile."],
+ ["convert","Getippte PDF umwandeln","Convert a typed PDF","Vergleiche die Vorschau des neutralen Testblatts mit deiner Schrift.","Compare the neutral test sheet preview with your writing."],
+ ["solve","Aufgabe lösen lassen","Solve a worksheet","Nur mit separater Freigabe und Testkonto. Vor dem Senden an Supabase und OpenAI die Auswahl prüfen. Keine Schriftprobe senden. Prüfe Lösung und Rechenweg.","Only with separate permission and a test account. Review the selection before sending to Supabase and OpenAI. Leave out writing samples. Check the result and working."],
+ ["style","Stil ändern","Change style","Wechsle Papier und Tintenfarbe in der Vorschau.","Change paper and ink colour in the preview."],
+ ["save","PDF speichern","Save PDF","Im Testordner speichern und in einem zweiten PDF-Viewer ansehen.","Save in the test folder and inspect in a second PDF viewer."],
+ ["reopen","Dokument erneut öffnen","Reopen the document","Schließe die App. Öffne das Dokument erneut und vergleiche es mit der PDF.","Close the app, reopen the document and compare with the PDF."],
+ ["review","Ergebnis beurteilen","Review the result","Prüfe Buchstaben, Wortabstände und Zeilen. Du kannst jede Bewertung weglassen.","Check letters, word spacing and alignment. All ratings are optional."]
+];
+const ratings = [
+ ["clarity","Ich habe sofort verstanden, was die App kann.","I immediately understood what the app does."],
+ ["usability","Ich konnte die App leicht bedienen.","I found the app easy to use."],
+ ["design","Mir gefällt die Gestaltung.","I like the design."],
+ ["speed","Die App reagiert schnell genug.","The app responds quickly enough."],
+ ["recognition","Die App hat meine geschriebenen Zeichen richtig erkannt.","The app identified my handwritten characters correctly."],
+ ["resemblance","Ich erkenne meine eigene Handschrift im Ergebnis wieder.","I recognise my own handwriting in the result."],
+ ["naturalness","Die Schrift wirkt natürlich, auch bei wiederholten Zeichen.","The writing looks natural, including repeated characters."],
+ ["solution_quality","Die Lösung ist richtig und verständlich.","The solution is correct and easy to understand."],
+ ["reliability","Die App hat in meiner Sitzung zuverlässig funktioniert.","The app worked reliably in my session."],
+ ["willingness_to_pay","Ich würde für die getesteten Funktionen Geld ausgeben. Das ist keine Kaufzusage.","I would pay for the features I tested. This is not a purchase commitment."]
+];
+const outcomes=[["","Keine Angabe","No answer"],["ok","Selbstständig","On my own"],["help","Mit Hilfe","With help"],["fail","Nicht geschafft","Could not finish"],["skip","Übersprungen","Skipped"]];
+const keys=["code","version_code","language","cloud_opt_in",...steps.map(s=>s[0]),...ratings.map(s=>s[0]),"first_pdf_s","preview_s"];
+const $=id=>document.getElementById(id);
+let lang=navigator.language.toLowerCase().startsWith("de")?"de":"en";
+let stage=0, data, consent;
+const t=(de,en)=>lang==="de"?de:en;
+const localCode=()=>Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>v.toString(16).padStart(2,"0")).join("");
+function start(){
+  data=Object.fromEntries(keys.map(k=>[k,""]));
+  Object.assign(data,{code:localCode(),cloud_opt_in:"no",solve:"skip"});
+  stage=0;consent=false;render();
+}
+function completed(key){return ["ok","help"].includes(data[key])}
+function reconcile(){
+  if(data.cloud_opt_in==="no") data.solve="skip";
+  if(!completed("solve")) data.solution_quality="";
+  if(!completed("sample")) data.recognition="";
+  if(!completed("save")) data.first_pdf_s="";
+}
+function select(key,options,disabled=false){
+  return '<select id="'+key+'" name="'+key+'" '+(disabled?'disabled':'')+'>'+options.map(([value,de,en])=>
+    '<option value="'+value+'" '+(data[key]===value?'selected':'')+'>'+t(de,en)+'</option>').join("")+'</select>';
+}
+function row(key,label,hint,field){
+  return '<div class="row"><label for="'+key+'">'+label+'<small>'+hint+'</small></label>'+field+'</div>';
+}
+function number(key,integer=false){
+  return '<input id="'+key+'" name="'+key+'" type="number" inputmode="'+(integer?"numeric":"decimal")+
+    '" min="'+(integer?1:0)+'" step="'+(integer?1:.001)+'" max="'+(integer?9999999999:999999)+'" '+(integer?'required':'')+'>';
+}
+function header(title,desc){
+  return '<h1 tabindex="-1">'+title+'</h1><p>'+desc+'</p>';
+}
+function codeLine(){
+  return '<div class="row"><strong>'+t("Teilnahmecode","Participation code")+'</strong><code id="code">'+data.code+'</code></div>';
+}
+function intro(){
+  return header(t("Dein App-Test","Your app pilot"),
+    t("Freiwillig und ohne Namensangabe. Du kannst Fragen auslassen oder jederzeit abbrechen. Die Testleitung erklärt zuerst Kontakt, Datenverarbeitung, Löschfrist und Rückzug.",
+    "Participation is voluntary. No name is needed. Skip questions or stop at any time. First ask the facilitator about contact details, data handling, deletion and withdrawal."))+
+    '<section class="card"><h2>'+t("Vor dem Start","Before you start")+'</h2>'+
+    '<p>'+t("Nutze nur das Testgerät und die neutralen Testblätter. Lass Unterschriften und persönliche Angaben weg. Bewahre deinen zufälligen Code für Rückfragen oder einen Rückzug auf.",
+    "Use only the test device and neutral worksheets. Leave out signatures and personal information. Keep the random code for questions or withdrawal.")+'</p>'+
+    codeLine()+
+    row("version_code",t("Android-Versionscode","Android version code"),t("Die Testleitung nennt dir die Nummer des App-Builds.","Ask the facilitator for the app build number."),number("version_code",true))+
+    row("language",t("Getestete App-Sprache","App language tested"),t("Unabhängig von der Sprache dieses Formulars.","Independent of the language of this form."),select("language",[["","Bitte wählen","Choose"],["de","Deutsch","German"],["en","Englisch","English"]]))+
+    row("cloud_opt_in",t("Separater Onlinetest erlaubt?","Separate online test permitted?"),
+      t("Nur bei eigener Zustimmung und Freigabe der Testleitung. Dieses Formular sendet nichts.","Only with your agreement and facilitator approval. This form sends nothing."),select("cloud_opt_in",[["no","Nein","No"],["yes","Ja","Yes"]]))+
+    '<label class="consent"><input id="consent" type="checkbox" '+(consent?"checked":"")+'>'+t("Ich bin informiert und möchte freiwillig teilnehmen.","I have been informed and would like to take part voluntarily.")+'</label></section>';
+}
+function tasks(){
+  return header(t("Ablauf festhalten","Record your progress"),t("Wähle zu jedem Schritt, wie es lief. Ohne Angabe bleibt der Schritt unbewertet.","Record how each step went. Leave a step unanswered if you prefer."))+
+    '<section class="card">'+steps.map(([key,de,en,hde,hen],i)=>{
+      const off=key==="solve" && data.cloud_opt_in==="no";
+      return row(key,(i+1)+". "+t(de,en),off?t("Kein Onlinetest. Verwende das Blatt aus Schritt 5 weiter.","No online test. Continue with the sheet from step 5."):t(hde,hen),select(key,outcomes,off));
+    }).join("")+'</section>';
+}
+function rate(){
+  return header(t("Wie war der Test?","How was the test?"),t("1 bedeutet „stimme überhaupt nicht zu“, 10 bedeutet „stimme völlig zu“. Alle Angaben sind freiwillig.","1 means strongly disagree and 10 means strongly agree. Every rating is optional."))+
+    '<section class="card">'+ratings.map(([key,de,en],i)=>{
+      const blocked=key==="recognition"&&!completed("sample") || key==="solution_quality"&&!completed("solve");
+      const title='<fieldset id="group-'+key+'"><legend>'+(i+1)+'. '+t(de,en)+'</legend>';
+      if(blocked) return title+'<small>'+t("Nur nach erfolgreichem Schritt ","Only after completing step ")+(key==="recognition"?4:6)+'.</small></fieldset>';
+      return title+'<div class="scale">'+Array.from({length:10},(_,i)=>
+        '<label><input type="radio" name="'+key+'" value="'+(i+1)+'" '+(data[key]===String(i+1)?"checked":"")+'><span>'+(i+1)+'</span></label>').join("")+
+        '</div><button type="button" class="clear" data-clear="'+key+'">'+t("Bewertung löschen","Clear rating")+'</button></fieldset>';
+    }).join("")+'</section>';
+}
+function result(){
+  return header(t("Lokal abschließen","Finish offline"),t("Die Testleitung kann gemessene Zeiten ergänzen. Unbekannte Zeiten bitte leer lassen.","The facilitator may add measured times. Leave unknown times blank."))+
+    '<section class="card">'+codeLine()+
+    row("preview_s",t("Vorschau in Sekunden","Preview in seconds"),t("Von der PDF-Auswahl bis zur Vorschau.","From choosing the PDF to seeing the preview."),number("preview_s"))+
+    (completed("save")?row("first_pdf_s",t("Erste PDF in Sekunden","First PDF in seconds"),t("Vom ersten Start bis zum bestätigten Speichern.","From first launch to a confirmed save."),number("first_pdf_s")):"")+
+    '</section><section class="card"><h2>'+t("Lokaler CSV-Export","Local CSV export")+'</h2>'+
+    '<p>'+t("Die Datei enthält den Code, den Versionscode, die Testsprache, den Onlinetest-Status, die Schritte, deine Bewertungen und Zeiten. Keine Dokumente, Bilder oder Anmeldedaten.",
+    "The file includes the code, build number, test language, online test status, steps, ratings and timings. No documents, images or credentials.")+'</p>'+
+    '<p>'+t("Speichere die CSV einmal in einem geschützten lokalen Ordner. Prüfe den Download. Lösche anschließend die Eingaben und entferne mit der Testleitung die Testdateien.",
+    "Save the CSV once in a protected local folder. Check the download. Then clear this form and remove the test files with the facilitator.")+'</p></section>';
+}
+function render(){
+  reconcile();
+  document.documentElement.lang=lang;
+  $("toggle").lang=lang==="de"?"en":"de";
+  $("toggle").textContent=t("English","Deutsch");
+  $("track").textContent=t("Teil ","Part ")+(stage+1)+t(" von 4"," of 4");
+  const bar=document.createElement("progress");bar.value=stage+1;bar.max=4;bar.setAttribute("aria-label",t("Fortschritt","Progress"));$("track").append(bar);
+  $("content").innerHTML=[intro,tasks,rate,result][stage]();
+  for(const key of ["version_code","first_pdf_s","preview_s"]) if($(key)) $(key).value=data[key];
+  $("privacy").textContent=t("Offline · Beim Neuladen gehen ungesicherte Eingaben verloren.","Offline · Reloading discards unsaved answers.");
+  $("back").hidden=stage===0;$("back").textContent=t("Zurück","Back");
+  $("next").textContent=stage===3?t("CSV herunterladen","Download CSV"):t("Weiter","Next");
+  $("reset").textContent=t("Eingaben löschen","Clear form");
+  $("status").textContent=$("error").textContent="";
+}
+function change(stageNumber){
+  stage=stageNumber;render();
+  document.querySelector("h1").focus({preventScroll:true});window.scrollTo(0,0);
+}
+function reject(id,message){$("error").textContent=message;$(id)?.focus();return false}
+function valid(){
+  if(!/^[1-9][0-9]{0,9}$/.test(data.version_code)) return reject("version_code",t("Bitte den Versionscode als ganze Zahl eingeben.","Enter a whole number for the version code."));
+  if(!["de","en"].includes(data.language)) return reject("language",t("Wähle die Sprache der getesteten App.","Choose the language of the app you tested."));
+  if(!consent) return reject("consent",t("Ohne freiwillige Teilnahme bitte das Formular schließen.","If you prefer not to take part, please close the form."));
+  for(const key of ["first_pdf_s","preview_s"]){
+    if($(key)?.validity.badInput || (data[key]!=="" && !/^[0-9]{1,6}(?:\.[0-9]{1,3})?$/.test(data[key])))
+      return reject(key,t("Bitte nur Sekunden mit bis zu drei Nachkommastellen angeben.","Enter seconds with up to three decimal places."));
+  }
+  return /^[a-f0-9]{12}$/.test(data.code) && ["yes","no"].includes(data.cloud_opt_in) &&
+    steps.every(([k])=>outcomes.some(([v])=>v===data[k])) &&
+    ratings.every(([k])=>data[k]===""||/^(?:[1-9]|10)$/.test(data[k]));
+}
+function download(){
+  const csv=keys.join(",")+"\r\n"+keys.map(k=>data[k]).join(",")+"\r\n";
+  const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;link.download="HANDWRITING-Pilot.csv";document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+  $("status").textContent=t("Download angefordert. Bitte die Datei prüfen.","Download requested. Please check the file.");
+}
+$("content").addEventListener("input",e=>{
+  const field=e.target;
+  if(field.id==="consent") consent=field.checked;
+  else if(keys.includes(field.name) && field.name!=="code"){
+    if(field.name==="cloud_opt_in" && field.value==="yes" && data.cloud_opt_in==="no") data.solve="";
+    data[field.name]=field.value;
+    reconcile();
+  }
+  $("status").textContent=$("error").textContent="";
+});
+$("content").addEventListener("click",e=>{
+  const key=e.target.dataset.clear;
+  if(!key)return;
+  data[key]="";
+  document.querySelectorAll('input[name="'+key+'"]').forEach(r=>r.checked=false);
+});
+$("toggle").onclick=()=>{lang=lang==="de"?"en":"de";render()};
+$("back").onclick=()=>change(stage-1);
+$("next").onclick=()=>{if(valid()){if(stage===3)download();else change(stage+1)}};
+$("reset").onclick=()=>{if(confirm(t("Alle Eingaben verwerfen und einen neuen Code erzeugen? Heruntergeladene Dateien bleiben erhalten.","Discard all entries and create a fresh code? Downloaded files remain."))){start();window.scrollTo(0,0)}};
+document.querySelector("form").onsubmit=e=>e.preventDefault();
+start();
+</script>
+</body>
+</html>

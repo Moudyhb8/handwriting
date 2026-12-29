@@ -188,7 +188,8 @@ class MathLayoutEngine(
             structural += box.structuralStrokes
             maxAscent = max(maxAscent, box.baseline)
             maxDescent = max(maxDescent, box.height - box.baseline)
-            cursor += box.width + 4f * scale
+            val gap = if (item is MathExpression.Operator) max(4f,config.characterSizePx*.3f) else 4f
+            cursor += box.width + gap * scale
         }
         return MathBox(
             width = (cursor - x).coerceAtLeast(0f),
@@ -327,6 +328,26 @@ class MathLayoutEngine(
         scale: Float,
     ): MathBox {
         val inner = layoutNode(node.expression, profile, config, 0f, 0f, scale)
+        // Tall matrix fences are pen paths. Scaling a single glyph to the full height
+        // otherwise also scales its width and leaves the bottom row outside the fence.
+        if (node.expression is MathExpression.Matrix && node.leftDelimiter in listOf("(","[")) {
+            val width = inner.width
+            val h = inner.height/2f + 2f*scale
+            val content = layoutNode(node.expression,profile,config,x,y,scale)
+            val fences = listOf(1f,-1f).map { side ->
+                val edge = if (side > 0) x else x + width
+                val depth = 6f*scale*side
+                val points = if (node.leftDelimiter == "[") listOf(
+                    StrokePoint(edge+depth,y-h,0L),StrokePoint(edge,y-h,5L),
+                    StrokePoint(edge,y+h,10L),StrokePoint(edge+depth,y+h,15L)
+                ) else (0..24).map { step ->
+                    val t=step/12f-1f
+                    StrokePoint(edge+depth*t*t,y+t*h,step*5L)
+                }
+                Stroke(points=points)
+            }
+            return content.copy(height=2*h,baseline=h,structuralStrokes=content.structuralStrokes+fences)
+        }
         val left = layoutText(node.leftDelimiter, profile, config.copy(characterSizePx = max(inner.height, config.characterSizePx)), x, y)
         val content = layoutNode(node.expression, profile, config, x + left.width + 2f * scale, y, scale)
         val right = layoutText(
@@ -412,16 +433,21 @@ class MathLayoutEngine(
         val colWidths = FloatArray(colCount) { c ->
             cellBoxes.maxOf { row -> row.getOrNull(c)?.width ?: 0f }
         }
-        val rowHeights = cellBoxes.map { row -> row.maxOfOrNull { it.height } ?: 0f }
+        val ascents = cellBoxes.map { row -> row.maxOfOrNull { it.baseline } ?: 0f }
+        val rowHeights = cellBoxes.mapIndexed { r,row ->
+            ascents[r] + (row.maxOfOrNull { it.height-it.baseline } ?: 0f)
+        }
         val gapX = 16f * scale
         val gapY = 12f * scale
         val glyphs = mutableListOf<PlacedGlyph>()
         val structural = mutableListOf<Stroke>()
-        var yy = y
+        val height = rowHeights.sum() + gapY * (rowHeights.size - 1).coerceAtLeast(0)
+        var yy = y - height / 2f
         cellBoxes.forEachIndexed { r, row ->
             var xx = x + 10f * scale
             row.forEachIndexed { c, _ ->
-                val placed = layoutNode(node.rows[r][c], profile, config, xx, yy, scale * 0.9f)
+                val centered = xx + (colWidths[c]-row[c].width)/2f
+                val placed = layoutNode(node.rows[r][c], profile, config, centered, yy+ascents[r], scale * 0.9f)
                 glyphs += placed.glyphs
                 structural += placed.structuralStrokes
                 xx += colWidths[c] + gapX
@@ -429,7 +455,6 @@ class MathLayoutEngine(
             yy += rowHeights[r] + gapY
         }
         val width = colWidths.sum() + gapX * (colCount - 1).coerceAtLeast(0) + 20f * scale
-        val height = rowHeights.sum() + gapY * (rowHeights.size - 1).coerceAtLeast(0)
         return MathBox(width, height, height / 2f, glyphs, structural)
     }
 

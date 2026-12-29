@@ -1,0 +1,4 @@
+Handwriting01 API 37 user 10, airplane mode, isolated debug package.
+Intentional am crash by guest PID while viewing the saved correction. Original process disappeared.
+New PID, existing profile, saved corrected copy selectable, PDF export control present.
+RGB difference in measured area x70..529 y735..1179 mean 0.0 max 0.

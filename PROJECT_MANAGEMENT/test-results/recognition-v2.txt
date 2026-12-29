@@ -1,0 +1,3 @@
+Handwriting01 API 37 user 10, NoteRecognitionTest.heldOutCrops
+OK (1 test)
+total=86 correct=23 wrong=0 unknown=63 unseen=19 wrongUnseen=0 pairs=37 pairedCorrect=30 hiddenWrong=8 singleRight=14 singleWrong=0

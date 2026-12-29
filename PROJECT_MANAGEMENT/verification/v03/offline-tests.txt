@@ -1,0 +1,16 @@
+test_archived_observations (test_v03.OfflineAcceptance.test_archived_observations) ... ok
+test_bad_usage_refused (test_v03.OfflineAcceptance.test_bad_usage_refused) ... ok
+test_cache_scenarios_without_assuming_missing_values (test_v03.OfflineAcceptance.test_cache_scenarios_without_assuming_missing_values) ... ok
+test_ceiling_before_any_attempt (test_v03.OfflineAcceptance.test_ceiling_before_any_attempt) ... ok
+test_detect_mistakes_in_table_dates_and_results (test_v03.OfflineAcceptance.test_detect_mistakes_in_table_dates_and_results) ... ok
+test_mismatch_and_no_raw_contents_in_report (test_v03.OfflineAcceptance.test_mismatch_and_no_raw_contents_in_report) ... ok
+test_missing_part_and_wrong_page (test_v03.OfflineAcceptance.test_missing_part_and_wrong_page) ... ok
+test_mock_route_and_solution (test_v03.OfflineAcceptance.test_mock_route_and_solution) ... ok
+test_pdf_pair_does_not_replace_an_existing_file (test_v03.OfflineAcceptance.test_pdf_pair_does_not_replace_an_existing_file) ... ok
+test_reference_from_original_pdf (test_v03.OfflineAcceptance.test_reference_from_original_pdf) ... ok
+test_single_trial_even_after_interrupted_attempt (test_v03.OfflineAcceptance.test_single_trial_even_after_interrupted_attempt) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 1.117s
+
+OK

@@ -255,7 +255,7 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                         drawGlyph(c,estimated)
                         c.restore()
                     }
-                    paper.solutionSheet && glyph?.traced==true -> g.strokes.forEach {
+                    paper.solutionSheet && glyph?.centreLine==true -> g.strokes.forEach {
                         stroke(c,it,glyph.strokeThickness*g.scale)
                     }
                     else -> g.strokes.forEach { stroke(c,it,paper.size*.055f) }

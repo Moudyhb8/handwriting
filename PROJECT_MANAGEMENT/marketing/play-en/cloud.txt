@@ -1,0 +1,1 @@
+With a confirmed account you can optionally use Luna. Before sending, review the exercise text and page images or handwriting samples sent to OpenAI through Supabase. Choose the answer, essential working or a detailed explanation. AI can make mistakes. Check and report problematic output in the app.

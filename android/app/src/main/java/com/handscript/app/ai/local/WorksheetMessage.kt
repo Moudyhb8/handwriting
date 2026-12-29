@@ -33,6 +33,17 @@ internal enum class WorksheetMessage(private val de: String, private val en: Str
 
     companion object {
         private val pageLabel = Regex("""(?:Seite|Page) (\d+) · (.+)""")
+        fun scanPages(warnings:List<String>):Set<Int> = warnings.mapNotNull { warning ->
+            val groups=pageLabel.matchEntire(warning)?.groupValues ?: return@mapNotNull null
+            groups[1].toIntOrNull()?.takeIf { groups[2]==SCAN.de || groups[2]==SCAN.en }
+        }.toSortedSet()
+
+        fun scanLabel(pages:Set<Int>,english:Boolean):String {
+            val label=if(english) (if(pages.size==1) "Page " else "Pages ") else
+                (if(pages.size==1) "Seite " else "Seiten ")
+            return label+pages.sorted().joinToString(", ")+" · "+SCAN.text(english)
+        }
+
         fun display(stored: String, english: Boolean): String {
             val match = pageLabel.matchEntire(stored)
             val message = match?.groupValues?.get(2) ?: stored

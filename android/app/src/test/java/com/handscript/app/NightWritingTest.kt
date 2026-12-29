@@ -2,6 +2,8 @@ package com.handscript.app
 
 import com.handscript.app.data.model.DocumentContent
 import com.handscript.app.document.pdf.*
+import com.handscript.app.document.sample.Ink
+import com.handscript.app.document.sample.Quality
 import com.handscript.app.handwriting.model.*
 import com.handscript.app.handwriting.render.*
 import org.junit.Assert.*
@@ -9,6 +11,29 @@ import org.junit.Test
 import java.util.Base64
 
 class NightWritingTest {
+    @Test fun brokenZeroIsDifferentFromAClosedCounter() {
+        fun zero(gap:Boolean) = Ink(ByteArray(1200) { i ->
+            val x=i%30
+            val y=i/30
+            if ((x in 4..25 && y in 4..35) || (gap && x<5 && y in 16..18)) 0 else -1
+        },0,0,30,40,Quality.OK)
+        assertTrue(OpticalInk.hasCounter(zero(false)))
+        assertFalse(OpticalInk.hasCounter(zero(true)))
+    }
+
+    @Test fun repeatedIsolatedLettersKeepRealAlternativesAndAvoidTripletCycles() {
+        val forms = WordForms("n ".repeat(10),"de")
+        val variants = listOf("start","middle","end").map { s.copy(wordForm=it,variantId=it) }
+        fun render(seed:Long):List<String> {
+            val style=NaturalWriting(multi,.88f)
+            return (0 until 20 step 2).map { style.select(forms.contextual(variants,it),seed,it).variantId }
+        }
+        val run=render(81427)
+        assertEquals(run,render(81427))
+        assertEquals(3,run.distinct().size)
+        assertTrue(run.zipWithNext().none { it.first==it.second })
+        assertNotEquals(run.take(6),run.drop(3).take(6))
+    }
     private val engine=HandwritingEngine()
     private val s=Glyph(Glyph.idFor('s'),115,emptyList(),BoundingBox.EMPTY,70f,52f,70f,60f,4f,4f,variantId="one")
     private val single=HandwritingProfile.create("sample").withGlyph(s)
@@ -92,6 +117,22 @@ class NightWritingTest {
         assertTrue(page.letters.take(8).all { it.x+it.advance<70 && it.baseline<layout.ys[1] })
         assertTrue(page.letters.last().baseline>layout.ys[1])
         assertEquals(2,page.letters.take(8).map { it.baseline }.distinct().size)
+    }
+
+    @Test fun portableProfileKeepsPenTapsAlongsideTheStem() {
+        fun read(strokes:String) = TraceProfile.read("""{"format":"handwriting/1","name":"local",
+            "slant":0,"gap":7,"space":40,"pen":9,"forms":[{"label":"i","sample":1,
+            "estimated":false,"word":"in","index":0,"baseline":95,"strokes":[$strokes]}]}""".byteInputStream())
+        val profile = read("[11,1,1],[9,28,1,7,93,1]")
+        val glyph = profile.variantsFor('i').single()
+        assertTrue(glyph.usableSample)
+        assertEquals(listOf(1,2),glyph.strokes.map { it.points.size })
+        assertEquals(0f,glyph.strokes.first().points.single().y,0f)
+        assertEquals(94f,glyph.baseline,0f)
+        assertEquals("n",glyph.nextLetter)
+        for (invalid in listOf("[11,1,1],[10,50,1]","[],[9,28,1,7,93,1]","[11,1],[9,28,1,7,93,1]")) {
+            assertTrue(runCatching { read(invalid) }.isFailure)
+        }
     }
 
     @Test fun profileLimits() {

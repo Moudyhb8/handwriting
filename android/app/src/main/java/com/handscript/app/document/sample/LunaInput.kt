@@ -74,7 +74,7 @@ fun noteCrops(lines:List<NoteLine>,start:Int):List<CropUpload> {
 // Offer both single symbols and words from each page, even when the first page
 // alone fills the upload limit. Keep nearby samples together for visual review.
 internal fun sampleCandidates(lines: List<NoteLine>): List<NoteLine> {
-    val pages = lines.groupBy { it.page }.values.map { rows ->
+    val pages = lines.filterNot { it.possibleSketch }.groupBy { it.page }.values.map { rows ->
         val candidates = rows.flatMap { row ->
             row.regions().mapNotNull { range ->
                 row.crop(range)?.takeIf { it.height >= 8 && it.width <= it.height * 16 }

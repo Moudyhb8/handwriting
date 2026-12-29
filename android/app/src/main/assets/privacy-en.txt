@@ -1,4 +1,7 @@
-HANDWRITING · Offline version 1.0.0 (5) · 24 December 2026
+HANDWRITING · Offline · Development draft of 29 December 2026
+
+Photos and screenshots
+Choose up to six images using the Android photo picker, camera app or share menu. Private working copies are used for cropping, page order and text recognition. The app removes discarded pages and cleans up completed jobs. For retries it may retain the working PDF until the error dialog closes. On launch it checks for leftover working copies older than 24 hours. Without another launch, there is no fixed deletion deadline. You manage originals and any copies created by your camera app separately.
 
 The provider listed for HANDWRITING on Google Play is responsible for this app. Use App support on the store listing for privacy questions and requests for access, correction or deletion.
 

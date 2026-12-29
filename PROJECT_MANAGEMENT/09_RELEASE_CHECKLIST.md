@@ -11,3 +11,23 @@
 - [ ] Pilot abschließen und Veröffentlichung ausdrücklich freigeben lassen.
 
 [Vorhandene Play-Entwürfe](../release/play/README.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
+## Stand vor dem Cloud-Kandidaten
+
+- [x] [Lokale Nachweise zu Build, Manifest, UI und PDF](reports/V10_QUALITAET.md), [DE/EN-Store-Entwürfe](reports/V11_STORE.md), [Paketprüfer](release/preflight/README.md) und [Pilotplan](release/pilot/PILOT.md) vorhanden.
+- [ ] Warnungen aus Lint und Bibliotheken einschließlich nativer 16-KiB-Prüfung am optimierten Build bewerten.
+- [ ] Im freigegebenen isolierten Ziel Migrationen für Konten, KI-Kontingente, Play-Zuordnung und Auftragskennungen abgleichen. RLS, konkurrierende Datenbankverbindungen, Auth-Mailzustellung und Abbruchfälle prüfen. Die Android-Version mit Idempotency-Key benötigt den passenden Handler und die Migration vor der Verteilung.
+- [ ] Abgenommene Modelle, Limits und tatsächliche Preise belegen. Die technische Kaufzuordnung im Test aktiviert keinen Tarif.
+- [ ] Die in der Zielvariante tatsächlich sichtbaren Funktionen und Texte freigeben. Telefon- und Tablet-Aufnahmen mit finalen Testdaten, Grafiken und Website ggf. neu erstellen. Rechtstexte und Betreiberkontakt eintragen.
+- [ ] Erst nach den offenen Freigaben echten RC1 einschließlich Mapping, Inventar, Signatur- und Bundle-Prüfung erzeugen. Danach Nutzerpilot und RC2 separat dokumentieren.
+- [35 Einzelpunkte für Google Play](release/PLAY_ABGLEICH.md) mit Zuständigkeiten und noch fehlenden Angaben.
+
+## Technische Vorprüfung vom 29.12.2026
+
+- [x] [Unsigniertes Testbundle mit R8 und Mapping](reports/RC01_PROBELAUF.md), bundletool validate, Test-APK aus diesem AAB, Signaturprüfung und zipalign. Nur lokaler Versionscode 6.
+- [x] Frische Installation in Handwriting01 Nutzer 10, Kaltstart, Sprachwechsel, DE/EN-Beispiel speichern und in PyMuPDF öffnen. Die persönlichen Vergleichsblätter und 100 Aufgaben wurden separat im Debug-Build geprüft.
+- [ ] Freien Versionscode bestätigen, nach finalen Backend- und Produktentscheidungen neu bauen und alle Paketprüfungen einschließlich Update, Profilimport, 16-KiB-Laufzeit und echter Cloud-Abnahme wiederholen.
+
+- [x] [Eine echte V3-Lösung und Kostenvergleich](../Ergebnis_V3/Testbericht_V3.md) im begrenzten Test. Testfunktion entfernt.
+- [x] [Update von 6 auf 7 mit Profil, Dokument und PDF-Vergleich](reports/RC01_UPDATE.md) unter gleichem Testzertifikat. TalkBack-Fokus bis zur Dateiauswahl geprüft.
+- [x] [Kaufverifikation mit simulierten Antworten](reports/V08_PUBLISHER.md), [Signaturprüfer](reports/RC01_SIGNIERUNG.md) und [Pilotformular](reports/RC02_FORMULAR.md) lokal geprüft.
+- [ ] Play-Testzugang, Produktkonfiguration und Upload-Zertifikat bestätigen, echte Kaufverläufe und Pilot mit Einwilligung nachholen. Sprachausgabe und vollständige Navigation auf einem physischen Gerät prüfen.

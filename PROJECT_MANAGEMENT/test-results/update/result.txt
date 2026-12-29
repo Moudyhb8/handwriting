@@ -1,0 +1,9 @@
+Version 6 to local rehearsal 7, Handwriting01 user 10, API 37.
+Verified installed APK SHA-256 before and after the install -r update.
+UI after upgrade: Meine Schrift, Bereit, Der Wasserkreislauf, 358/653 sample characters.
+Identical PDF bytes: True
+Page 1 at 144 dpi: identical pixels, 960 x 1220
+Page 2 at 144 dpi: identical pixels, 1281 x 805
+Difference bounds except status and gesture areas: None
+HW6-Update-HANDWRITING.pdf 16061c08b9c74353d1396d2f1f9978a5c8ead9fe1b0e7add4c49c191399a1ffb
+HW7-Update-HANDWRITING.pdf 16061c08b9c74353d1396d2f1f9978a5c8ead9fe1b0e7add4c49c191399a1ffb

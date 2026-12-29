@@ -65,10 +65,14 @@ class PdfWorker : Service() {
                                     if (annotation.subtype != "Ink") continue
                                     val paths = annotation.cosObject.getDictionaryObject(COSName.getPDFName("InkList")) as? COSArray ?: continue
                                     for (path in paths) {
-                                        val points = (path as? COSArray)?.toFloatArray() ?: continue
-                                        if (points.size < 4 || points.size%2 != 0) continue
-                                        remaining -= points.size
+                                        val coords = path as? COSArray ?: continue
+                                        // An isolated pen tap is a valid part of i, j and umlauts.
+                                        if (coords.size() < 2 || coords.size() % 2 != 0) continue
+                                        remaining -= coords.size()
                                         require(remaining >= 0 && count < 1200)
+                                        if (coords.any { it !is COSNumber }) continue
+                                        val points = coords.toFloatArray()
+                                        if (points.any { !it.isFinite() }) continue
                                         for (j in points.indices step 2) {
                                             val x = points[j]-box.lowerLeftX
                                             val y = box.upperRightY-points[j+1]

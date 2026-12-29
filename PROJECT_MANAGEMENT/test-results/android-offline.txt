@@ -1,0 +1,6 @@
+com.handscript.app.OfflineFlowTest:........
+com.handscript.app.ScanTest:.
+
+Time: 9.97
+
+OK (9 tests)

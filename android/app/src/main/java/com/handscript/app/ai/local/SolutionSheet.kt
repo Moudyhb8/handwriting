@@ -54,15 +54,32 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
         var lastEquation: String? = null
         fun emit(value:String) {
             if(value.isBlank() || (cloud && emitted.lastOrNull()==value)) return
+            // A standalone expression must begin its own line for displayFormula.
+            if (lines.size==start && value.trimStart().startsWith("\\[")) lines += label.trimEnd()
             emitted += value
             lines += (if (lines.size==start) label else "     ") + value
         }
+        val finalFormula = if (cloud && item.table.isEmpty()) item.finalMathLatex?.let(::sheetFormula) else null
+        // A general rule belongs before the step substituting the numbers.
+        // Leave conclusions and equations for unrelated variables in place.
+        val rule = finalFormula?.let {
+            Regex("""(\p{L}) = \p{L}\s*([/·×+−-])\s*\p{L}""").matchEntire(it)
+        }
+        var formulaShown=false
         for (step in item.steps) {
             val prose=step.explanation
             val equation=step.mathLatex?.let { if(cloud) sheetFormula(it) else "\\[$it\\]" }
             if (!cloud || (prose!=answer && prose!=step.mathLatex && prose!=equation))
                 emit(prose)
-            if(equation!=null) emit(equation)
+            if (equation!=null) {
+                if (!formulaShown && rule!=null && equation.startsWith(rule.groupValues[1]+" = ") &&
+                    equation.any { it.isDigit() } && equation.contains(rule.groupValues[2])) {
+                    emit(rule.value)
+                    formulaShown=true
+                }
+                emit(equation)
+                if (equation==finalFormula) formulaShown=true
+            }
             lastEquation=equation
         }
         if (lines.size==start && item.table.isNotEmpty()) lines+=label.trimEnd()
@@ -79,12 +96,13 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
                         lines += rows.first().zip(row).joinToString(" | ") { (key,value) -> "$key = $value" }
                     }
                 }
-                if(cloud && emitted.lastOrNull()!=answer) emit(answer)
+                if (cloud && emitted.lastOrNull()!=answer) emit(answer)
+                if (!cloud) lines += result
             }
             cloud -> {
-                item.finalMathLatex?.let {
-                    lastEquation=sheetFormula(it)
-                    if(lastEquation!=answer) emit(sheetFormula(it))
+                if (!formulaShown && finalFormula!=null) {
+                    lastEquation=finalFormula
+                    if(lastEquation!=answer) emit(finalFormula)
                 }
                 val alreadyShown = emitted.lastOrNull()==lastEquation && lastEquation?.substringAfterLast('=')?.trim()==answer
                 if (!alreadyShown) emit(answer)

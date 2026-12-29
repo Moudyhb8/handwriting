@@ -10,8 +10,26 @@ import com.handscript.app.data.local.entity.DocumentEntity
 import com.handscript.app.data.local.entity.DocumentPageEntity
 import kotlinx.coroutines.flow.Flow
 
+data class DocumentSummary(val id:String,val title:String,val updatedAtEpochMs:Long)
+
 @Dao
 interface DocumentDao {
+    @Query("SELECT id, title, updatedAtEpochMs FROM documents ORDER BY updatedAtEpochMs DESC, id")
+    fun summaries(): Flow<List<DocumentSummary>>
+
+    @Insert
+    suspend fun insertCopy(document: DocumentEntity)
+
+    @Transaction
+    suspend fun copyWithPages(source:String,copy:DocumentEntity) {
+        require(source!=copy.id && getById(source)!=null)
+        insertCopy(copy)
+        val pages=pagesFor(source).map {
+            it.copy(id=java.util.UUID.randomUUID().toString(),documentId=copy.id)
+        }
+        if(pages.isNotEmpty()) upsertPages(pages)
+    }
+
     @Query("SELECT * FROM documents ORDER BY updatedAtEpochMs DESC")
     fun observeAll(): Flow<List<DocumentEntity>>
 

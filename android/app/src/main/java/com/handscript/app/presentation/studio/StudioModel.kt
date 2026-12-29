@@ -4,6 +4,7 @@ import android.content.*
 import com.handscript.app.ai.local.LocalWorksheetSolver
 import com.handscript.app.ai.remote.AiRemoteException
 import com.handscript.app.ai.local.sheet
+import com.handscript.app.ai.local.recalculateLocal
 import com.handscript.app.ai.remote.RemoteAiSolver
 import com.handscript.app.auth.AuthRepository
 import okhttp3.OkHttpClient
@@ -37,6 +38,20 @@ val writingFile = UiMessage("Datei schreiben", "Writing file")
 val standard = HandwritingProfile.create("Standard","standard")
 
 enum class PdfMode { SAMPLE, POSITIONED, NOTES, HOMEWORK }
+data class PreviewResult(val key: Draft, val attempt: Int, val paper: Paper?)
+
+// Missing result means still rendering. A result without a page is a terminal error.
+internal fun renderPreview(key: Draft, attempt: Int, render: () -> Paper): PreviewResult {
+    val result = try {
+        render().takeIf { it.pages.isNotEmpty() }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        null
+    }
+    return PreviewResult(key, attempt, result)
+}
+
 data class Work(val label: UiMessage,val done: Int=0,val total: Int=0)
 // Only converted pages require handwriting. Keep this decision across style changes.
 internal fun TextLayout.needsLetters(kinds:List<String>) = pages.withIndex().any { (index,page) ->
@@ -80,7 +95,7 @@ class StudioModel @Inject constructor(
     fun reportAi(id:String,category:String) =
         task(UiMessage("Meldung senden","Sending report")) { luna.report(id,category) }
 
-    val recent = dao.observeAll().stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),emptyList())
+    val recent = dao.summaries().stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),emptyList())
     val busy = MutableStateFlow<Work?>(null)
     val notice = MutableStateFlow<UiMessage?>(null)
     val draft = MutableStateFlow<Draft?>(null)
@@ -129,19 +144,21 @@ class StudioModel @Inject constructor(
     private var dirty = false
     // Changes to name or fallback approval do not change pagination.
     fun layoutKey(d: Draft) = d.copy(doc=d.doc.copy(title="",fallbackAllowed=false))
+    private val attempts = MutableStateFlow(0)
+    val previewAttempt = attempts.asStateFlow()
+    fun retryPreview() { attempts.update { it + 1 } }
+
     @OptIn(ExperimentalCoroutinesApi::class)
-    val preview = draft.map { it?.let(::layoutKey) }.distinctUntilChanged().mapLatest { d ->
-        if (d==null) null else {
-            delay(180)
-            try {
-                withContext(Dispatchers.Default) { d to preparePaper(d.doc,d.profile) }
-            } catch (e: CancellationException) { throw e }
-            catch (_: Exception) {
-                notice.value=UiMessage("Vorschau nicht möglich. Prüfe das Seitenformat oder teile die PDF in kleinere Dateien.","Check page size or split the PDF into smaller files.")
-                null
+    val preview = draft.map { it?.let(::layoutKey) }.distinctUntilChanged()
+        .combine(previewAttempt) { d, attempt -> d to attempt }
+        .mapLatest { (key, attempt) ->
+            if (key == null) null else {
+                delay(180)
+                withContext(Dispatchers.Default) {
+                    renderPreview(key, attempt) { preparePaper(key.doc, key.profile) }
+                }
             }
-        }
-    }.stateIn(viewModelScope,SharingStarted.WhileSubscribed(5000),null)
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // Finish cleanup before opening files. New imports must never race the orphan sweep.
     private val startup=viewModelScope.async(Dispatchers.IO) {
@@ -186,8 +203,7 @@ class StudioModel @Inject constructor(
     }
 
     private fun task(label: UiMessage, run: suspend ()->Unit) {
-        if (busy.value!=null) return
-        busy.value=Work(label)
+        if (!busy.compareAndSet(null, Work(label))) return
         notice.value=null
         running=viewModelScope.launch {
             try { run() }
@@ -211,7 +227,14 @@ class StudioModel @Inject constructor(
     private fun progress(a: Int,b: Int) { busy.update { it?.copy(done=a,total=b) } }
     fun cancel() { running?.cancel() }
 
+    fun discardWorksheet(uri:Uri?) {
+        if (uri!=null) WorksheetImages(app).release(uri)
+    }
+
     fun read(uri: Uri, mode: PdfMode, cloud:Boolean=false, done: ()->Unit) = task(UiMessage("Einlesen","Reading")) {
+        if (mode==PdfMode.NOTES || mode==PdfMode.SAMPLE) {
+            busy.value=Work(UiMessage("Handschrift analysieren", "Analyzing handwriting"))
+        }
         if (mode==PdfMode.NOTES) {
             luna.discard()
             notes.value=try { Notebook.read(app,input,uri,::progress) }
@@ -302,6 +325,7 @@ class StudioModel @Inject constructor(
                     layerFile(app,id).delete()
                     queuePdf(null)
                 }
+                if (homework && retryCloud.value!=uri && retryHomework.value!=uri) discardWorksheet(uri)
             }
         }
         done()
@@ -387,6 +411,31 @@ class StudioModel @Inject constructor(
         redo.removeAll { it.profile.id==id }
     }
     fun select(id: String) = task(UiMessage("Schrift","Writing")) { store.setActiveAsync(id) }
+    fun rename(id:String,title:String) = task(UiMessage("Umbenennen","Renaming")) {
+        writing.withLock {
+            val label=validTitle(title)
+            val row=requireNotNull(dao.getById(id))
+            val current=draft.value?.takeIf { it.id==id }
+            val content=current?.doc ?: DocumentContent.fromJson(row.contentJson)
+            val updated=content.copy(title=label)
+            dao.update(row.copy(title=label,contentJson=updated.toJson(),updatedAtEpochMs=System.currentTimeMillis()))
+            if(current!=null) {
+                pending?.cancel()
+                replace(current.copy(doc=updated))
+            }
+        }
+        notice.value=UiMessage("Name gespeichert","Name saved")
+    }
+
+    fun duplicate(id:String) = task(UiMessage("Kopie erstellen","Making a copy")) {
+        writing.withLock {
+            val row=requireNotNull(dao.getById(id))
+            val name=tr("Kopie von ","Copy of ")+row.title
+            withContext(Dispatchers.IO) { duplicateDocument(app,dao,row,name.take(100)) }
+        }
+        notice.value=UiMessage("Kopie gespeichert","Copy saved")
+    }
+
     fun remove(id: String) = task(UiMessage("Löschen","Deleting")) { writing.withLock {
         if (draft.value?.id==id) {
             pending?.cancel()
@@ -435,6 +484,35 @@ class StudioModel @Inject constructor(
             fallbackAllowed=doc.fallbackAllowed && p==before.profile && doc.newPaper==before.doc.newPaper && doc.body==before.doc.body && doc.mathLatex==before.doc.mathLatex),profile=p)
         changed()
     }
+    fun correctLocal(source: Draft, position: Int, question: String) =
+        task(UiMessage("Aufgabe prüfen", "Checking exercise")) {
+            if (draft.value !== source) return@task
+            val copyTitle = tr("Korrektur · ", "Correction · ") + source.doc.title
+            val revised = withContext(Dispatchers.Default) {
+                source.doc.recalculateLocal(position, question, copyTitle)
+            }
+            if (revised == null) {
+                notice.value = UiMessage(
+                    "Keine sichere Lösung. Prüfe Zahlen und Rechenzeichen in der Aufgabe.",
+                    "No verified result. Check the numbers and operators in the exercise."
+                )
+                return@task
+            }
+            if (draft.value !== source) return@task
+            val next = Draft(requireNotNull(revised.solution).documentId, revised, source.profile)
+            // Flush unsaved style edits before switching to a new, independent document.
+            withContext(NonCancellable) {
+                if (dirty) persist(source, auto = true)
+                if (draft.value === source) {
+                    persist(next)
+                    if (draft.value === source) replace(next)
+                }
+            }
+            if (draft.value === next) notice.value = UiMessage(
+                "Korrektur als Kopie gespeichert", "Correction saved as a copy"
+            )
+        }
+
     fun shuffle() {
         val d=draft.value ?: return
         change(d.doc.copy(seed=UUID.randomUUID().leastSignificantBits))
@@ -452,7 +530,8 @@ class StudioModel @Inject constructor(
         pending?.cancel()
         pending=viewModelScope.launch { delay(550); flush() }
     }
-    private suspend fun persist(d: Draft) = writing.withLock {
+    private suspend fun persist(d: Draft,auto:Boolean=false) = writing.withLock {
+        if(auto && (draft.value!=d || !dirty)) return@withLock
         val old=dao.getById(d.id)
         val now=System.currentTimeMillis()
         val label=d.doc.title.ifBlank { d.doc.body.lineSequence().first().take(55).ifBlank { "A4" } }
@@ -464,7 +543,7 @@ class StudioModel @Inject constructor(
         if (!dirty) return
         val d=draft.value ?: return
         viewModelScope.launch {
-            try { persist(d) } catch (_: Exception) { notice.value=UiMessage("Speichern fehlgeschlagen","Save failed") }
+            try { persist(d,auto=true) } catch (_: Exception) { notice.value=UiMessage("Speichern fehlgeschlagen","Save failed") }
         }
     }
     fun save(done: ()->Unit) = task(UiMessage("Speichern","Saving")) {
@@ -473,10 +552,12 @@ class StudioModel @Inject constructor(
         done()
     }
 
-    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) = task(UiMessage("PDF","PDF")) {
+    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) = task(UiMessage("PDF vorbereiten","Preparing PDF")) {
         if (paper!=null) {
             val d=requireNotNull(draft.value)
-            require(preview.value?.first==layoutKey(d) && preview.value?.second===paper)
+            val visible = preview.value
+            require(visible != null && visible.key == layoutKey(d) &&
+                visible.attempt == previewAttempt.value && visible.paper === paper)
             require(paper.missing.isEmpty())
             persist(d)
         }

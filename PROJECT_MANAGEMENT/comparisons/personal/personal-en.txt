@@ -1,0 +1,1 @@
+placements=132 knownVariant=64 missing=0

@@ -1,0 +1,1 @@
+Optional kannst du mit einem bestätigten Konto Luna nutzen. Vor dem Senden siehst du, welche Aufgabentexte und Seitenbilder oder Schriftausschnitte über Supabase an OpenAI gehen. Wähle zwischen Ergebnis, Lösungsweg und ausführlicher Erklärung. KI-Antworten können Fehler enthalten. Prüfe und melde problematische Ausgaben direkt in der App.

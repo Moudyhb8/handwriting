@@ -4,6 +4,28 @@ import kotlin.math.min
 
 const val MAX_FORM_LENGTH=24
 const val MAX_FORMS=300
+private const val MAX_VARIANTS = 5
+
+internal fun List<Glyph>.acceptsSample(sample: Glyph): Boolean =
+    size < MAX_VARIANTS && none { it.sameInk(sample) }
+
+// Import timestamps and stroke indices can change when a saved path is replayed.
+// Retain distinct paths, pressures and pen angles even if the labels match.
+private fun Glyph.sameInk(other: Glyph): Boolean {
+    if (maskPng != null || other.maskPng != null) return maskPng == other.maskPng
+    if (strokes.size != other.strokes.size) return false
+    return strokes.indices.all { i ->
+        val a = strokes[i].points
+        val b = other.strokes[i].points
+        a.size == b.size && a.indices.all { j ->
+            val left = a[j]
+            val right = b[j]
+            left.x == right.x && left.y == right.y && left.pressure == right.pressure &&
+                left.tiltX == right.tiltX && left.tiltY == right.tiltY && left.orientation == right.orientation
+        }
+    }
+}
+
 
 fun validLabel(text:String) = (text.length==1 && (text[0] in "0123456789:.,?!„“”" || text[0] in MATH_SYMBOLS)) || text.length in 1..MAX_FORM_LENGTH &&
     text.all { it.isLetter() && it in 'A'..'ɏ' }
@@ -14,9 +36,7 @@ fun HandwritingProfile.learn(text:String, sample:Glyph, part:Boolean=false, repl
         else addSamples(listOf(sample))
     val library=if(part) joins else words
     val current=library[text].orEmpty()
-    if(!replace && (current.size>=5 || current.any {
-        if(sample.maskPng!=null) it.maskPng==sample.maskPng else it.strokes==sample.strokes
-    })) return this
+    if (!replace && !current.acceptsSample(sample)) return this
     if(current.isEmpty() && words.size+joins.size>=MAX_FORMS) return this
     val updated=library+(text to if(replace) listOf(sample) else current+sample)
     return if(part) copy(joins=updated) else copy(words=updated)

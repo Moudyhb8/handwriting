@@ -20,4 +20,12 @@
 
 ## Reichweite des Audits
 
-Die Prüfbilder belegen die genannten Gastpfade. Weitere Arbeit umfasst Freihandnotizen und schlechte Scans, Abbruch und Wiederanlauf, TalkBack, Prozessende, echte E-Mail-Zustellung, eingeloggte KI-Meldungen, Kontolöschung unter Testbedingungen und Billing. Die Qualität der persönlichen Handschrift muss mit freiwilligen Nutzern bewertet werden. [Testmatrix](../08_TEST_MATRIX.md) · [Externe Voraussetzungen](../10_EXTERNAL_REQUIREMENTS.md)
+Die Prüfbilder belegen die genannten Gastpfade. Weitere Arbeit umfasst reale Freihandnotizen und Kamerascans, Abbruch und Wiederanlauf, TalkBack, Prozessende, echte E-Mail-Zustellung, eingeloggte KI-Meldungen, Kontolöschung unter Testbedingungen und Billing. Die Qualität der persönlichen Handschrift muss mit freiwilligen Nutzern bewertet werden. [Testmatrix](../08_TEST_MATRIX.md) · [Externe Voraussetzungen](../10_EXTERNAL_REQUIREMENTS.md)
+
+## Nachprüfung der Gastpfade für eigene Notizen
+
+Die Galerie dokumentiert die Schritte ab Bild 28. Das Testprofil wurde um ein [Gleichheitszeichen](../test-results/math-profile.md) und später um [zwei korrigierte Wortformen](../test-results/ocr-review.md) ergänzt. Die App hat ein [Blatt mit drei vollständigen Zeilen](../test-results/Wortformen-Ausgabe.pdf) exportiert. Diese Prüfung nutzt synthetisch gesetzte Schrift. Sie belegt die Wiederverwendung des Profils. Eine Beurteilung der persönlichen Schriftähnlichkeit bleibt dem Pilot vorbehalten.
+
+Auf demselben Emulator wurden außerdem die Hinweise zur [Profilabdeckung](../test-results/coverage.md), die [Schärfeprüfung](../test-results/sharpness.md), [Schatten](../test-results/scan-contrast.md), [gedrehte Karos](../test-results/deskew.md) und [Farbkontrast](../test-results/color.md) geprüft.
+
+[Kontrollen für Perspektive](../test-results/perspective.md) sowie [kleine Schrift, beschädigte Ausschnitte und Einzelzeichen](../test-results/quality.md) ergänzen den Gastlauf.

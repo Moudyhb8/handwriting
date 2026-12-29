@@ -69,4 +69,16 @@ class LanguageTest {
         assertEquals("Handwriting-Math",Workbook.MATH.exportName(false))
         assertEquals(listOf(0,1),Workbook.FULL.pages)
     }
+
+    @Test fun unambiguousStatisticsTermsOverrideAppLanguage() {
+        for (word in listOf("Mittelwert", "Durchschnitt", "Gleichungssystem")) {
+            assertEquals("de", WorksheetLanguage.detect(listOf(WorksheetPage(word)), "en"))
+        }
+        for (word in listOf("Mean", "Average", "Simultaneous equations")) {
+            assertEquals("en", WorksheetLanguage.detect(listOf(WorksheetPage(word)), "de"))
+        }
+        for (language in listOf("de", "en")) {
+            assertEquals(language, WorksheetLanguage.detect(listOf(WorksheetPage("Median: 1 4 5")), language))
+        }
+    }
 }

@@ -1,0 +1,39 @@
+PostgreSQL RLS passed for 2 identities and anon, both tables, including cascade
+OK RLS, RPC permissions, owner binding, parallel and cost limits, idempotent finish/report
+OK rate, duplicate, 24-hour reset, daily/monthly caps, disabled state, stale slots
+OK account cascade and anonymous aggregate preservation
+OK 12 Auth templates with subjects, single action links, no external assets
+7 delete-account scenarios passed (mock fetch)
+running 1 test from ./supabase/tests/handwriting.test.ts
+handwriting crops retain single math symbols and reject entire expressions ... ok (2ms)
+running 2 tests from ./supabase/tests/maths_v5.test.ts
+Rectangular matrices, column vectors and subscripted values survive normalization ... ok (3ms)
+Hints are scoped to relevant subject matter ... ok (440µs)
+running 7 tests from ./supabase/tests/stability.test.ts
+verified owner required before reservation ... ok (13ms)
+page, character, JPEG and stream limits before reservation ... ok (16ms)
+quota refusal never sends material and reports are owner bound ... ok (1ms)
+provider issues leave one conservative settlement without document data ... ok (8ms)
+a removed owner cannot receive a successful result after failed settlement ... ok (1ms)
+an interrupted incoming stream is cancelled without reserving quota ... ok (23ms)
+delete never trusts a caller-supplied target and suppresses caching ... ok (556µs)
+running 17 tests from ./supabase/tests/v3.test.ts
+Berechne die Zeit. ... ok (15ms)
+Calculate the difference. ... ok (1ms)
+Physik: Berechne v. ... ok (672µs)
+Calculate -2 squared. ... ok (619µs)
+Berechne die Änderung. ... ok (799µs)
+Nenne die Startzeit. ... ok (519µs)
+Berechne den Anteil. ... ok (486µs)
+Calculate the fraction. ... ok (471µs)
+Bestimme den Prozentsatz. ... ok (599µs)
+Write SQL. ... ok (540µs)
+Nenne den Begriff. ... ok (392µs)
+Begründe ausführlich. ... ok (1ms)
+Prove the assertion. ... ok (640µs)
+Vergleiche A und B. ... ok (610µs)
+Ergänze die Tabelle. ... ok (802µs)
+Answer both parts. ... ok (552µs)
+Answer mode is a closed setting independent of untrusted text ... ok (698µs)
+
+ok | 27 passed | 0 failed (368ms)

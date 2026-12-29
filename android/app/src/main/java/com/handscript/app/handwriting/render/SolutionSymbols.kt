@@ -12,7 +12,26 @@ internal fun HandwritingProfile.forSolution(): HandwritingProfile {
     }
     approximations.values.filterNot { it.source in setOf("caveat-estimate","style-estimate") && it.char in "xy" }
         .forEach { available.putIfAbsent(it.characterId, listOf(it)) }
-    val pen = strokeThickness.takeIf { it in 4f..13f } ?: 6f
+    // OpticalInk can measure a different width than the stored profile default.
+    // Prefer those actual centre lines. Legacy and synthetic profiles may contain
+    // only 2.4-unit default estimates, too thin for points and decimal separators.
+    val measured = available.values.asSequence().flatten()
+        .filter { it.usableSample && it.centreLine && it.maskPng == null && it.char.isLetterOrDigit() }
+        .map { it.strokeThickness }.filter { it in 2.4f..13f }.sorted().toList()
+    val estimates = available.values.asSequence().flatten()
+        .filter { it.source == "style-estimate" && it.maskPng == null }
+        .map { it.strokeThickness }.filter { it in 4f..13f }.sorted().toList()
+    val pen = measured.getOrNull(measured.size / 2)
+        ?: estimates.getOrNull(estimates.size / 2)
+        ?: strokeThickness.takeIf { it in 4f..13f } ?: 5.6f
+    available.replaceAll { _, group ->
+        group.map { g ->
+            if (g.source == "style-estimate" && g.maskPng == null &&
+                g.strokeThickness !in (pen * .88f)..(pen * 1.12f))
+                g.copy(strokeThickness = pen)
+            else g
+        }
+    }
     fun symbol(c: Char, vararg paths: String) {
         val key = Glyph.idFor(c)
         if (!available[key].isNullOrEmpty()) return
@@ -49,5 +68,5 @@ internal fun HandwritingProfile.forSolution(): HandwritingProfile {
     symbol('.',"3,96 4,98")
     symbol('/',"1,108 50,7")
     symbol('\\',"1,7 50,108")
-    return copy(glyphs = available)
+    return copy(glyphs = available, strokeThickness = pen)
 }

@@ -10,11 +10,67 @@ import kotlin.math.*
 
 class NoteLimit:IOException()
 
+internal enum class NoteIssue { CUT_STROKE, FAINT, SMALL, BLUR, WORD_GAPS }
+
 /** One tightly cropped, transparent line. All column ranges are inclusive. */
-class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val hint:String="",val hintSource:String="") {
+class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val hint:String="",val hintSource:String="",
+               val possibleSketch:Boolean=false) {
     private val columns=IntArray(width).also { counts ->
         for(i in alpha.indices) if(alpha[i].toInt()!=0) counts[i%width]++
     }
+
+    /** A local review hint, independent of the source of the proposed text. */
+    internal fun reviewIssue(range: IntRange, words: List<String>): NoteIssue? {
+        fun splitsStroke(x: Int): Boolean {
+            if (x !in 1 until width || columns[x-1] == 0 || columns[x] == 0) return false
+            return (0 until height).any { y ->
+                val i = y * width + x
+                (alpha[i-1].toInt() and 255) > 70 && (alpha[i].toInt() and 255) > 70
+            }
+        }
+        if (splitsStroke(range.first) || splitsStroke(range.last+1)) return NoteIssue.CUT_STROKE
+        val selected = if (range == columns.indices) this else crop(range) ?: return NoteIssue.FAINT
+        val visible = selected.alpha.count { (it.toInt() and 255) > 70 }
+        if (visible < 12 || visible < selected.alpha.size * .009f) return NoteIssue.FAINT
+        val flat = words.singleOrNull()?.singleOrNull() in listOf('-', '=', '≈')
+        if (selected.height <= 16 && !flat && selected.width > selected.height * 2) return NoteIssue.SMALL
+        if (selected.hasSoftEdges()) return NoteIssue.BLUR
+        if (words.size >= 2) {
+            val gaps = selected.gaps(selected.columns.indices)
+            val last = gaps.getOrNull(words.size-2)?.count() ?: return NoteIssue.WORD_GAPS
+            val next = gaps.getOrNull(words.size-1)?.count() ?: 0
+            if (last < selected.height*.12f || last <= next*1.15f) return NoteIssue.WORD_GAPS
+        }
+        return null
+    }
+
+    /** Count transitions relative to local ink density so pale but sharp strokes stay usable.
+     * Ignore the crop boundary, where the edge is missing by construction. */
+    fun hasSoftEdges(): Boolean {
+        var measured = 0
+        var soft = 0
+        fun measure(start: Int, step: Int, length: Int) {
+            var peak = 0
+            var slope = 0
+            var lightest = 255
+            var previous = alpha[start].toInt() and 255
+            for (i in 0 until length) {
+                val value = alpha[start + i * step].toInt() and 255
+                peak = max(peak, value)
+                lightest = min(lightest, value)
+                slope = max(slope, abs(value - previous))
+                previous = value
+            }
+            val range = peak - lightest
+            if (range < 64) return
+            measured++
+            if (slope < range * .38f) soft++
+        }
+        for (x in 0 until width) measure(x, width, height)
+        for (y in 0 until height) measure(y * width, 1, width)
+        return measured >= 16 && soft >= measured * .7f
+    }
+
     fun preview():Bitmap = Bitmap.createBitmap(IntArray(alpha.size) {
         (alpha[it].toInt() shl 24) or 0x18223d
     },width,height,Bitmap.Config.ARGB_8888)
@@ -62,28 +118,77 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
         return points.zipWithNext { a,b -> a until b }
     }
 
-    /** Return contiguous ink only. A candidate may still be a ligature or a symbol. */
-    fun singleCandidates(): List<NoteLine> {
-        val pieces = mutableListOf<NoteLine>()
+    /** Group a displaced dot with its stem only when there is one plausible
+     * neighbour. Never split a continuous stroke to satisfy a proposed label. */
+    private fun characterRanges(): List<IntRange> {
+        data class Run(val xs: IntRange, val top: Int, val bottom: Int)
+        val runs = mutableListOf<Run>()
         var start = -1
+        var top = height
+        var bottom = -1
         for (x in 0..width) {
             if (x < width && columns[x] != 0) {
                 if (start < 0) start = x
-            } else if (start >= 0) {
-                val piece = crop(start until x)
-                if (piece != null && piece.height >= height * .21f && piece.plausibleLetter()) {
-                    pieces.add(piece)
+                for (y in 0 until height) if (alpha[y*width+x].toInt()!=0) {
+                    top = min(top,y)
+                    bottom = max(bottom,y)
                 }
+            } else if (start >= 0) {
+                runs += Run(start until x,top,bottom)
                 start = -1
+                top = height
+                bottom = -1
             }
         }
-        return pieces
+        val grouped = runs.map { it.xs }.toMutableList()
+        for ((i,dot) in runs.withIndex()) {
+            if (dot.bottom > height*.32f || dot.bottom-dot.top+1 > height*.23f ||
+                dot.xs.count() > height*.25f) continue
+            val stem = listOf(i-1,i+1).singleOrNull { j ->
+                val candidate = runs.getOrNull(j) ?: return@singleOrNull false
+                val gap = max(dot.xs.first,candidate.xs.first) - min(dot.xs.last,candidate.xs.last) - 1
+                gap <= height*.12f && candidate.top > dot.bottom &&
+                    candidate.bottom-candidate.top+1 >= height*.45f
+            } ?: continue
+            grouped[stem] = min(grouped[stem].first,dot.xs.first)..max(grouped[stem].last,dot.xs.last)
+            grouped[i] = IntRange.EMPTY
+        }
+        return grouped.filterNot { it.isEmpty() }
+    }
+
+    fun singleCandidates(): List<NoteLine> = if (possibleSketch) emptyList() else characterRanges().mapNotNull { range ->
+        crop(range)?.takeIf { it.height >= height*.21f && it.plausibleLetter() }
+    }
+
+    /** A large uninterrupted side figure can bridge several handwriting lines.
+     * Keep it available for manual review, outside automatic sample selection. */
+    internal fun splitNotes(pageHeight: Int): List<NoteLine> {
+        if (height < max(80,pageHeight/12)) return splitLines(pageHeight)
+        val gap = gaps(columns.indices).firstOrNull()
+        if (gap == null || gap.count() < height*.25f) return splitLines(pageHeight)
+        val left = crop(0 until gap.first) ?: return splitLines(pageHeight)
+        val right = crop(gap.last+1 until width) ?: return splitLines(pageHeight)
+        fun solidHeight(row: NoteLine) = row.height >= height*.82f && row.width >= height*.45f &&
+            (0 until row.height).all { y ->
+                (0 until row.width).any { x -> row.alpha[y*row.width+x].toInt()!=0 }
+            }
+        val (figure,text) = when {
+            solidHeight(left) -> left to right
+            solidHeight(right) -> right to left
+            else -> return splitLines(pageHeight)
+        }
+        val rows = text.splitLines(pageHeight)
+        if (rows.size < 2 || rows.any { it.height > height*.42f || it.width < it.height*1.5f }) {
+            return splitLines(pageHeight)
+        }
+        return rows + NoteLine(page,figure.width,figure.height,figure.alpha,possibleSketch=true)
     }
 
     fun separated():List<NoteLine> {
-        val n=gaps(columns.indices).size+1
+        val ranges=characterRanges()
+        val n=ranges.size
         if(n !in 2..MAX_FORM_LENGTH) return emptyList()
-        val pieces=regions(count=n).mapNotNull { crop(it) }
+        val pieces=ranges.mapNotNull { crop(it) }
         if(pieces.size!=n || pieces.any { it.height<height*.4f || it.width>height*1.35f }) return emptyList()
         return pieces
     }
@@ -97,7 +202,7 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
     // Only cut at actual empty columns. A fully joined form must be taught as a unit.
     fun connections(text:String):List<Pair<String,NoteLine>> {
         if(text.length<3 || isolated(text).isEmpty()) return emptyList()
-        val spans=regions(count=text.length)
+        val spans=characterRanges()
         return buildList {
             for(part in listOf("sch","ch","ei","st")) {
                 var i=text.indexOf(part)
@@ -207,24 +312,19 @@ internal fun NoteLine.splitLines(pageHeight: Int): List<NoteLine> {
 }
 
 object Notebook {
-    fun lines(bitmap:Bitmap,page:Int):List<NoteLine> {
+    fun lines(bitmap:Bitmap,page:Int,prepareOcr:Boolean=false,deskewed:Boolean=false):List<NoteLine> {
         val w=bitmap.width
         val h=bitmap.height
         val pixels=IntArray(w*h)
         bitmap.getPixels(pixels,0,w,0,0,w,h)
-        val ink=ByteArray(w*h)
-        val rows=IntArray(h)
-        val cols=IntArray(w)
-        for(i in pixels.indices) {
-            val l=InkMask.light(pixels[i])
-            if(l<155) {
-                ink[i]=((180-l)*2).coerceAtMost(255).toByte()
-                rows[i/w]++;cols[i%w]++
+        val ink=NoteInk.extract(pixels,w,h,deskewed)
+        if (prepareOcr) {
+            // Reuse the private rendering buffer for on-device OCR. Keep the source PDF intact.
+            for (i in ink.indices) {
+                val gray=255-(ink[i].toInt() and 255)
+                pixels[i]=Color.rgb(gray,gray,gray)
             }
-        }
-        // Suppress long notebook rules. Short horizontal strokes are retained.
-        for(i in ink.indices) if(ink[i].toInt()!=0 && (rows[i/w]>w*.78f || cols[i%w]>h*.8f)) {
-            ink[i]=0
+            bitmap.setPixels(pixels,0,w,0,0,w,h)
         }
         val result=mutableListOf<NoteLine>()
         var start=-1
@@ -233,16 +333,16 @@ object Notebook {
         fun finish() {
             if(start<0 || last-start<6) return
             val row=NoteLine(page,w,last-start+1,ink.copyOfRange(start*w,(last+1)*w))
-            for (piece in row.splitLines(h)) {
+            for (piece in row.splitNotes(h)) {
                 if (piece.height <= h * .25f && piece.width >= 5 &&
                     piece.alpha.count { it.toInt()!=0 } > 20) result += piece
             }
         }
-        for(y in rows.indices) {
+        for(y in 0 until h) {
             var n=0
             for(x in 0 until w) if(ink[y*w+x].toInt()!=0) n++
             if(n>=2) {
-                if(start<0 || y-last>bridge) {
+                if(start<0 || y-last-1>bridge) {
                     finish()
                     start=y
                 }
@@ -270,26 +370,33 @@ object Notebook {
                     try {
                         image.eraseColor(Color.WHITE)
                         val count=paths.getInt("$i")
-                        if(count==0) page.render(image,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                        // Taps alone must not replace the underlying scan with a few dots.
+                        val vectorInk=(0 until count).any { (paths.getFloatArray("$i/$it")?.size ?: 0) >= 4 }
+                        if(!vectorInk) page.render(image,null,null,android.graphics.pdf.PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
                         else {
                             val canvas=Canvas(image)
                             canvas.scale(scale,scale)
                             val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth=1.6f; strokeCap=Paint.Cap.ROUND }
                             repeat(count) path@ { n ->
                                 val a=paths.getFloatArray("$i/$n") ?: return@path
+                                if (a.size == 2) canvas.drawPoint(a[0], a[1], pen)
                                 for(k in 2 until a.size step 2) canvas.drawLine(a[k-2],a[k-1],a[k],a[k+1],pen)
                             }
                         }
-                        val found=lines(image,i+1)
+                        val deskewed = !vectorInk &&
+                            (NotePerspective.rectify(image) || NoteAlignment.straighten(image))
+                        val found = lines(image, i+1, prepareOcr=ScanReader.available, deskewed=deskewed)
                         val labels=text.getString("$i").orEmpty().lines().map { it.trim() }.filter { it.isNotBlank() }
-                        val embedded=labels.size==found.size
-                        val hints=if(embedded) labels else if(found.isNotEmpty() && ScanReader.available)
+                        val textRows=found.filterNot { it.possibleSketch }
+                        val embedded=labels.size==textRows.size
+                        val hints=if(embedded) labels else if(textRows.isNotEmpty() && ScanReader.available)
                             ScanReader.suggest(image) else emptyList()
-                        for((j,row) in found.withIndex()) {
-                            val hint=if(hints.size==found.size) hints[j] else ""
+                        for((j,row) in textRows.withIndex()) {
+                            val hint=if(hints.size==textRows.size) hints[j] else ""
                             rows+=NoteLine(row.page,row.width,row.height,row.alpha,hint.take(250),
                                 if(hint.isBlank()) "" else if(embedded) "PDF" else "OCR")
                         }
+                        rows += found.filter { it.possibleSketch }
                     } finally { image.recycle() }
                 }
                 progress(i+1,pdf.pageCount)

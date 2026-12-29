@@ -5,21 +5,33 @@ const uuid=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i
 const fail=(status:number,error:string)=>Response.json({error},{status,headers:{"Cache-Control":"no-store"}})
 const ok=(body:unknown)=>Response.json(body,{headers:{"Cache-Control":"no-store"}})
 
-async function bounded(source: Request|Response, limit:number) {
+async function digestFields(fields:unknown[]) {
+  const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify(fields)))
+  return Array.from(new Uint8Array(digest), byte=>byte.toString(16).padStart(2,"0")).join("")
+}
+
+async function bounded(source: Request|Response, limit:number, signal:AbortSignal) {
+  signal.throwIfAborted()
   if(!source.body || Number(source.headers.get("content-length"))>limit) throw Error()
   const reader=source.body.getReader()
+  const stop=()=>{ void reader.cancel().catch(()=>{}) }
+  signal.addEventListener("abort",stop,{once:true})
   const decoder=new TextDecoder("utf-8",{fatal:true})
   let text="", size=0
   try {
     while(true){
       const {done,value}=await reader.read()
+      signal.throwIfAborted()
       if(done) break
       size+=value.length
       if(size>limit) throw Error()
       text+=decoder.decode(value,{stream:true})
     }
     return JSON.parse(text+decoder.decode())
-  } finally { await reader.cancel().catch(()=>{}) }
+  } finally {
+    signal.removeEventListener("abort",stop)
+    stop()
+  }
 }
 
 function payload(data:Input) {
@@ -28,7 +40,7 @@ function payload(data:Input) {
   const text=(obj:unknown)=>content.push({type:"input_text",text:JSON.stringify(obj)})
   let task:string
   if(data.action==="homework"){
-    task=homeworkPrompt(data.language,data.pages.map(p=>p.text).join(" "))
+    task=homeworkPrompt(data.language,data.pages.map(p=>p.text).join(" "),data.answerMode)
     for(const page of data.pages){text({page:page.number,text:page.text});if(page.image) image(page.image)}
   }else{
     task=boundary+"\n"+"Transcribe each isolated handwriting crop exactly once by id. Return one Latin word (up to 24 letters), single letter, digit, punctuation or standalone math symbol (e.g. √, π, =). Preserve case and accents. Repeated labels are separate real variants. Mark unclear readings uncertain. Set usable=false and empty label on illegible, unsuitable or signature-like crops. Never infer identity, invent strokes or complete missing text."
@@ -48,16 +60,18 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
   try {
     const userResponse=await send(origin+"/auth/v1/user",{headers:{apikey:serviceKey,authorization:auth},redirect:"error",signal})
     if(!userResponse.ok) return fail(userResponse.status>=500?503:401,"auth")
-    const user=await bounded(userResponse,65536)
-    if(!uuid.test(user?.id)||user.is_anonymous===true||!user.email_confirmed_at) return fail(401,"unauthorized")
+    const user=await bounded(userResponse,65536,signal)
+    if(typeof user?.id!=="string"||!uuid.test(user.id)||user.is_anonymous===true||
+      typeof user.email_confirmed_at!=="string"||!user.email_confirmed_at.trim()) return fail(401,"unauthorized")
     const rpc=async(name:string,args:Record<string,unknown>, rpcSignal=signal)=>{
       const response=await send(origin+"/rest/v1/rpc/"+name,{method:"POST",redirect:"error",signal:rpcSignal,
         headers:{apikey:serviceKey,Authorization:"Bearer "+serviceKey,"Content-Type":"application/json"},
         body:JSON.stringify({...args,p_owner:user.id})})
       if(!response.ok) throw Error()
-      return bounded(response,1024)
+      return bounded(response,1024,rpcSignal)
     }
-    const raw=await bounded(request,4500000).catch(()=>null)
+    const raw=await bounded(request,4500000,signal).catch(()=>null)
+    signal.throwIfAborted()
     const parsed=requestSchema.safeParse(raw)
     if(!parsed.success) return fail(400,"invalid_input")
     const data=parsed.data
@@ -67,9 +81,14 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
     }
     if(!valid(data)) return fail(400,"invalid_input")
     if(!modelKey.trim()) return fail(503,"missing_secret")
-    const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(JSON.stringify([user.id,data])))
-    const fingerprint=Array.from(new Uint8Array(digest), byte=>byte.toString(16).padStart(2,"0")).join("")
-    const runId=await rpc("reserve_ai",{p_action:data.action,p_fingerprint:fingerprint})
+    // Omission and explicit selection of the default mode are the same request.
+    const material=data.action==="homework" && data.answerMode==="working" ? {...data,answerMode:undefined} : data
+    const key=request.headers.get("Idempotency-Key")?.toLowerCase()
+    if(key!==undefined && (!uuid.test(key) || key[14]!=="4" || !/[89ab]/.test(key[19]))) return fail(400,"invalid_input")
+    const args={p_action:data.action,p_fingerprint:await digestFields([user.id,material])}
+    const runId=key===undefined ? await rpc("reserve_ai",args) :
+      await rpc("reserve_ai_once",{...args,p_request_hash:await digestFields([user.id,key])})
+    if(key!==undefined && runId==="duplicate_request") return fail(409,"duplicate_request")
     if(runId===null) return fail(429,"limit")
     if(typeof runId!=="string"||!uuid.test(runId)) return fail(503,"service_unavailable")
     let inputTokens:number|null=null, outputTokens:number|null=null, completed=false
@@ -78,14 +97,17 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
         headers:{"Content-Type":"application/json",Authorization:"Bearer "+modelKey},body:JSON.stringify(payload(data))})
       if(response.status===401) return fail(503,"provider_key")
       if(!response.ok) return fail(503,"provider_unavailable")
-      const result=await bounded(response,900000)
-      if(Number.isSafeInteger(result.usage?.input_tokens) && Number.isSafeInteger(result.usage?.output_tokens)){
+      const result=await bounded(response,900000,signal).catch(()=>null)
+      signal.throwIfAborted()
+      if(!result || typeof result!=="object") return fail(502,"invalid_output")
+      if(Number.isInteger(result.usage?.input_tokens) && result.usage.input_tokens>0 && result.usage.input_tokens<=1050000 &&
+          Number.isInteger(result.usage.output_tokens) && result.usage.output_tokens>=0 && result.usage.output_tokens<=12000){
         inputTokens=result.usage.input_tokens
         outputTokens=result.usage.output_tokens
       }
       if(result.status!=="completed"||!Array.isArray(result.output)) return fail(502,"incomplete")
-      const parts=result.output.filter((o:{type:string})=>o.type==="message").flatMap((o:{content:unknown[]})=>o.content)
-      if(parts.some((p:{type:string})=>p.type==="refusal")) return fail(422,"unsafe")
+      const parts=result.output.filter((o:{type:string})=>o?.type==="message").flatMap((o:{content:unknown[]})=>o.content)
+      if(parts.some((p:{type:string})=>p?.type==="refusal")) return fail(422,"unsafe")
       if(parts.length!==1||parts[0]?.type!=="output_text"||typeof parts[0].text!=="string"||parts[0].text.length>64000)
         return fail(502,"invalid_output")
       try {
@@ -96,8 +118,10 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
       } catch(e) {return e instanceof Unsafe?fail(422,"unsafe"):fail(502,"invalid_output")}
     } finally {
       // Preserve the full reservation on missing usage or interrupted settlement.
-      await rpc("finish_ai",{p_run:runId,p_input:inputTokens,p_output:outputTokens,p_completed:completed},
+      const settled=await rpc("finish_ai",{p_run:runId,p_input:inputTokens,p_output:outputTokens,p_completed:completed},
         AbortSignal.timeout(4000))
+      // The owner may have been deleted while the provider was working.
+      if(settled!==true) throw Error()
     }
   } catch {return signal.aborted?fail(504,"timeout"):fail(503,"service_unavailable")}
 }

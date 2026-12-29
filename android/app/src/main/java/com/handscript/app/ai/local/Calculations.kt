@@ -2,19 +2,87 @@ package com.handscript.app.ai.local
 
 import com.handscript.app.ai.model.*
 import com.handscript.app.math.verify.MathVerifier
+import java.math.BigDecimal
 import kotlin.math.abs
 import kotlin.math.sqrt
 
 internal object Calculations {
     private val verifier = MathVerifier()
+    // One product and one sum/difference. Reject third operators and unclear punctuation.
+    private val priority = Regex("""(-?\d{1,6})([+-])(\d{1,6})\*(-?\d{1,6})""")
+    private val productFirst = Regex("""(-?\d{1,6})\*(-?\d{1,6})([+-])(\d{1,6})""")
+    private const val quantity = """-?\d{1,6}(?:[.,]\d{1,2})?"""
+    private val decimalPair = Regex("""($quantity)([+*/:-])($quantity)""")
+    private val percentage = Regex("""($quantity)%\s*(?:von|of)\s*($quantity)""", RegexOption.IGNORE_CASE)
+
     fun solve(item: ExerciseSolution, en: Boolean): ExerciseSolution? {
         fun say(de: String, english: String) = if (en) english else de
-        val raw = normalized(item.recognizedQuestion).replaceFirst(intro, "").removeSuffix("?").trimEnd().removeSuffix("=").trimEnd()
+        val question = normalized(item.recognizedQuestion)
+        // A missing value at the end of a system or list must not be trimmed like a blank answer.
+        StructuredCalculations.solve(item, question, en)?.let { return it }
+        val raw = question.replaceFirst(intro, "").removeSuffix("?").trimEnd().removeSuffix("=").trimEnd()
         // Never join adjacent numbers across a broken fraction, a cell or a missing operator.
         if (Regex("""\d \d""").containsMatchIn(raw)) return null
         val s = raw.replace(" ", "")
         fun result(answer: String, steps: List<SolutionStep>, check: VerificationInfo, latex: String? = null) =
             item.copy(finalResult = answer, steps = steps, verification = check, finalMathLatex = latex)
+        val leftProduct = productFirst.matchEntire(s)
+        val rightProduct = priority.matchEntire(s)
+        if (leftProduct != null || rightProduct != null) {
+            val groups = (leftProduct ?: requireNotNull(rightProduct)).groupValues
+            val left = groups[if (leftProduct!=null) 1 else 3].toLong()
+            val right = groups[if (leftProduct!=null) 2 else 4].toLong()
+            val plus = groups[if (leftProduct!=null) 3 else 2]=="+"
+            val other = groups[if (leftProduct!=null) 4 else 1].toLong()
+            val product = left*right
+            val a = if (leftProduct!=null) product else other
+            val b = if (leftProduct!=null) other else product
+            val op = if(plus) "+" else "-"
+            val value = if(plus) a+b else a-b
+            val ok = verifier.evaluateSimpleArithmetic("$left*$right")==product.toDouble() &&
+                verifier.evaluateSimpleArithmetic("$a$op$b")==value.toDouble()
+            fun operand(n: Long) = if (n<0) "($n)" else n.toString()
+            return result("$value",listOf(
+                SolutionStep(1,"$left · " + operand(right) + " = $product"),
+                SolutionStep(2,"$a $op " + operand(b))
+            ),VerificationInfo(ok,"precedence"))
+        }
+        fun parse(q:String)=BigDecimal(q.replace(',','.'))
+        fun display(n:BigDecimal):String {
+            val exact=n.stripTrailingZeros().toPlainString()
+            return if(en) exact else exact.replace('.',',')
+        }
+        // No guessed thousands separators, units, rounding or mixed separators.
+        if (',' !in raw || '.' !in raw) {
+            percentage.matchEntire(raw.replace(" %","%"))?.let {
+                val rate=parse(it.groupValues[1])
+                val base=parse(it.groupValues[2])
+                val factor=rate.movePointLeft(2)
+                val value=base.multiply(factor)
+                val verified=value.movePointRight(2).compareTo(base.multiply(rate))==0
+                return result(display(value),listOf(SolutionStep(1,display(rate)+" % = "+display(factor)),
+                    SolutionStep(2,display(base)+" · "+display(factor))),VerificationInfo(verified,"percent"))
+            }
+            if ('.' in s || ',' in s) decimalPair.matchEntire(s)?.let {
+                val (first,op,last)=it.destructured
+                val a=parse(first)
+                val b=parse(last)
+                val value=when(op) {
+                    "+" -> a.add(b)
+                    "-" -> a.subtract(b)
+                    "*" -> a.multiply(b)
+                    else -> try { a.divide(b) } catch (_:ArithmeticException) { return null }
+                }
+                if (value.stripTrailingZeros().scale()>6) return null
+                val verified=when(op) {
+                    "+" -> value.subtract(b).compareTo(a)==0
+                    "-" -> value.add(b).compareTo(a)==0
+                    "*" -> a.signum()==0 && value.signum()==0 || (a.signum()!=0 && value.divide(a).compareTo(b)==0)
+                    else -> value.multiply(b).compareTo(a)==0
+                }
+                return result(display(value),listOf(SolutionStep(1,raw.replace('*','·'))),VerificationInfo(verified,"decimal"))
+            }
+        }
         Regex("""(-?\d{1,5})x([+-]\d{1,5})=(-?\d{1,5})""").matchEntire(s)?.let {
             val (a, b, c) = it.groupValues.drop(1).map(String::toLong)
             if (a == 0L || (c - b) % a != 0L) return null

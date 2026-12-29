@@ -9,3 +9,5 @@
 | Unklare Lizenz für Handschriftbeispiele | P1 | Bestätigte Herkunft und Nutzungsrechte pro Seite vor Weitergabe erfassen. |
 | Synthetische Zeichen überschätzen die Qualität echter Schrift | P1 | Blinde Gegenüberstellung mit Einwilligung, Variationen und Baseline pro Wort bewerten. |
 | Registrierung scheitert an fehlender E-Mail-Zustellung | P1 | Kontrollierter Versandtest auf freigegebener Domain. |
+| Unpassende Reihenfolge zwischen neuer Android-Version, Handler und SQL | P0 | Zuerst RPC im isolierten Ziel, dann Handler und Client prüfen. Fehlender RPC stoppt Aufträge mit Kennung. Keine automatische Rückkehr zum alten Reservierungspfad. [Nachweis](reports/V07_BACKEND.md) |
+| Verlust persönlicher Informationen beim Überarbeiten einzelner Aufgaben | P1 | Nur lokal neu rechnen und verifiziertes Ergebnis als eigene Kopie speichern. Nummer, Seite und benachbarte Aufgaben im Pilot vergleichen. [Nachweis](reports/V06_STUDIO.md) |

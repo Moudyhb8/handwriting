@@ -12,12 +12,70 @@ class StudioTest {
     private val engine=HandwritingEngine()
     private val empty=HandwritingProfile.create("synthetic")
 
+    @Test fun onlyConfirmedInkCountsAndCanSuggestLabels() {
+        val mask = NoteLine(1,24,24,ByteArray(24*24) {
+            if (it%24 in 1..5 || it/24 in 18..23) -1 else 0
+        })
+        val real = Glyph(Glyph.idFor('a'),'a'.code,emptyList(),BoundingBox.EMPTY,
+            70f,60f,60f,68f,variantId="sample",maskPng="test",inkGrid=mask.fingerprint())
+        val estimated = real.copy(source="style-estimate")
+        for (invalid in listOf(estimated,real.copy(isFallback=true),real.copy(quality="UNCLEAR"))) {
+            val imported = empty.withGlyph(invalid)
+            assertTrue(imported.coverage().real.isEmpty())
+            assertNull(NoteMatch(imported).suggest(mask))
+        }
+        val draft = empty.flagUncertain("a").copy(approximations=mapOf("a" to estimated))
+        assertEquals(Origin.ESTIMATE,draft.approximations["a"].origin)
+        assertEquals(Origin.FALLBACK,draft.approximations["z"].origin)
+        assertEquals(listOf('a','z'),draft.missingCharacters("a z".toList()))
+        assertNull(NoteMatch(draft).suggest(mask))
+        val confirmed = draft.addSamples(listOf(real)).flagUncertain("a")
+        assertEquals(setOf('a'),confirmed.coverage().real)
+        assertEquals(listOf('z'),confirmed.missingCharacters("a z".toList()))
+        assertTrue(confirmed.uncertainCharacters.isEmpty() && confirmed.approximations.isEmpty())
+        assertEquals("a",NoteMatch(confirmed).suggest(mask))
+    }
+
     @Test fun repeatedImportIsIdempotent() {
         val samples=List(8) { i -> Glyph("U+0061",97,emptyList(),BoundingBox.EMPTY,70f,60f,70f,68f,
             variantId="v$i",maskPng="test$i") }
         val p=empty.addSamples(samples.take(1))
         assertEquals(p,p.addSamples(listOf(samples.first().copy(variantId="again"))))
         assertEquals(5,p.addSamples(samples).variantsFor('a').size)
+    }
+
+    @Test fun replayedPathsDoNotCrowdOutRealVariants() {
+        val points = listOf(StrokePoint(0f,0f,0), StrokePoint(2f,4f,10), StrokePoint(5f,1f,20))
+        val first = writtenForm("a", listOf(Stroke(points)))
+        val stroke = first.strokes.single()
+        val replay = first.copy(variantId="again", strokes=listOf(Stroke(
+            stroke.points.map { it.copy(timestampMs=it.timestampMs+500) }, strokeIndex=2)))
+        val changed = replay.copy(variantId="changed", strokes=listOf(Stroke(
+            stroke.points.mapIndexed { i, point -> if (i==1) point.copy(x=point.x+.5f) else point })))
+        for ((label, part) in listOf("a" to false, "an" to true, "also" to false)) {
+            val recorded = empty.learn(label, first, part)
+            assertSame(recorded, recorded.learn(label, replay, part))
+            assertNotEquals(recorded, recorded.learn(label, changed, part))
+        }
+        val pressure = replay.copy(strokes=listOf(Stroke(stroke.points.map { it.copy(pressure=.85f) })))
+        assertEquals(2,empty.addSamples(listOf(first,pressure)).variantsFor('a').size)
+    }
+
+    @Test fun proposedSamplesMeetBothThresholdsWithoutRepeatedCharacters() {
+        for (samples in listOf("", "a", "1234567890", "0123456=", "012345+=", "abcdefghi", "0123456789+ä")) {
+            val coverage = Coverage(samples.toSet())
+            val letters = coverage.suggestedLetters().take(coverage.missingLetterCount)
+            val math = coverage.suggestedMath().take(coverage.missingMathCount)
+            assertTrue((letters + math).none { it in coverage.real })
+            assertEquals(math.length,math.toSet().size)
+            assertTrue(Coverage((samples+letters).toSet()).text)
+            assertTrue(Coverage((samples+math).toSet()).math)
+            assertTrue(CompactSheet.missingFor(Workbook.FULL,coverage.real).containsAll(letters.toList()))
+            assertTrue(CompactSheet.missingFor(Workbook.MATH,coverage.real).containsAll(math.toList()))
+        }
+        val digits = Coverage("0123456789".toSet())
+        assertEquals(2,digits.missingMathCount)
+        assertFalse(Coverage("012345+=".toSet()).fits(requiresLetters=true))
     }
 
     @Test fun flatPenStrokeFits() {

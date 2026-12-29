@@ -1,0 +1,10 @@
+01-DE-1080x2400-420-1.0-no folder + primary visible
+02-EN-1080x2400-420-1.0-no folder + primary visible
+03-EN-1080x2400-420-1.0-yes folder + primary visible
+04-DE-1080x2400-420-1.0-yes folder + primary visible
+05-DE-720x1280-360-1.4-no folder + primary visible
+06-EN-720x1280-360-1.4-yes folder + primary visible
+07-DE-1920x1080-320-1.0-no folder + primary visible
+08-EN-1920x1080-320-1.0-no folder + primary visible
+09-EN-1600x2560-320-1.0-no folder + primary visible
+10-DE-1600x2560-320-1.0-no folder + primary visible

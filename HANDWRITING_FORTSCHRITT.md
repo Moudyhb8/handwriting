@@ -1,3 +1,65 @@
+## 29. Dezember 2026 · V3, persönliche Schrift und Updateprobe
+
+[Ergebnisse](PROJECT_MANAGEMENT/ERGEBNISSE.md) · [Aktuelle Lösung](Ergebnis_V3/Hausaufgaben_Loesung_V3_Neusatz.pdf) · [V2/V3-Vergleich](Ergebnis_V3/Vergleich_V2_V3_Neusatz.pdf) · [Kosten](Ergebnis_V3/Kostenanalyse.md)
+
+Ein autorisierter Modellaufruf über eine separate Funktion auf dem bestätigten Supabase-Projekt. Die Funktion wurde anschließend entfernt. Der zweite Android-Export verwendet die gespeicherte Antwort und dasselbe persönliche Profil. Die Grundformel steht jetzt vor dem Einsetzen. Persönliche Rechenblätter in [Deutsch](PROJECT_MANAGEMENT/comparisons/personal/personal-de-answers.pdf) und [Englisch](PROJECT_MANAGEMENT/comparisons/personal/personal-en-answers.pdf) mit dem lokalen Solver exportiert.
+
+Der [lokale Formenvergleich](PROJECT_MANAGEMENT/test-results/recognition.md) lieferte 23 richtige eindeutige Vorschläge bei 86 zugeschnittenen Formen, zuvor 11. 37 weitere Ausschnitte erhielten eine Auswahl. Die Bestätigung bleibt erforderlich, insbesondere wenn die gesuchte Form im Profil fehlt. Acht Fehlvorschläge in dieser Gegenprobe.
+
+[Abnahme](PROJECT_MANAGEMENT/reports/V10_QUALITAET.md) mit 262 Debug- und 255 Release-JVM-Tests, 42 Android-Tests, 100 PDF-Fällen und 183 lokalen Deno-Tests sowie zwei separaten Tests der temporären Funktion. Release-Lint ergab 0 Fehler und 59 Warnungen. [Updateprobe](PROJECT_MANAGEMENT/reports/RC01_UPDATE.md) auf Handwriting01 Nutzer 10 von 6 auf 7 erfolgreich, PDFs bytegleich. TalkBack-Fokus und Öffnen des Systemdialogs geprüft. Sprachausgabe offen.
+
+[Play-Kaufprüfung](PROJECT_MANAGEMENT/reports/V08_PUBLISHER.md), [Signaturprüfung](PROJECT_MANAGEMENT/reports/RC01_SIGNIERUNG.md) und [Pilotformular](PROJECT_MANAGEMENT/reports/RC02_FORMULAR.md) lokal vorbereitet. Produktion unverändert, kein Play-Upload, kein realer Kauf und noch keine freiwillige Pilotgruppe. Die [Release-Checkliste](PROJECT_MANAGEMENT/09_RELEASE_CHECKLIST.md) enthält die offenen Freigaben.
+
+## 29. Dezember 2026 · Systemneustart und optimierter Android-Prüfbau
+
+[Ergebnisse und PDFs](PROJECT_MANAGEMENT/ERGEBNISSE.md) · [Testbericht](PROJECT_MANAGEMENT/reports/V10_QUALITAET.md) · [Paketprüfung und Prüfsummen](PROJECT_MANAGEMENT/reports/RC01_PROBELAUF.md)
+
+Die lokale Hausaufgabenlösung lässt sich jetzt je Aufgabe als neue Kopie korrigieren. Auf dem Testgerät ergab die geänderte Rechnung 48 − 16 den Wert 32. Das ursprüngliche Blatt behielt 48 − 17 und 31. Nach einem absichtlichen App-Absturz blieb der geprüfte Bereich der gespeicherten Kopie pixelgleich. Der Bildimport prüft vor jeder Seite und beim PDF-Aufbau den freien Platz und zeigt einen konkreten Hinweis. Im Backend wurde eine lokale Verarbeitung für Play-Kaufmeldungen ergänzt. Keine Live-Zustellung oder Freischaltung.
+
+Je 254 JVM-Tests im Debug- und Release-Build, 39 Android-Tests, 100 digitale PDFs mit identischen Eingabeprüfsummen, zwei strukturierte DE/EN-Blätter und 175 Deno-Tests bestanden. Release-Lint ergab 0 Fehler und 59 Warnungen. Die beiden EST-Klassen hinter drei Hinweisen sind laut R8 im optimierten Paket entfernt. Debug-APK unter `android/app/build/outputs/apk/debug/app-debug.apk` mit SHA-256 `1c9247ae6a91a79286e48a4fffe3bb7966f2b9615fb52ee87eed2ca3f7ae7c21`.
+
+Das lokale unsignierte Bundle `android/app/build/cloud-preflight/outputs/bundle/release/app-release.aab` mit SHA-256 `3665085a176ea51e3148e2ab4fb1c9b588b21f28b6cbb63835a5e243b0eba452` lief mit OCR, Auth und Cloud-Konfiguration durch R8 und bundletool validate. Aus diesem Bundle wurde die testweise signierte `android/app/build/cloud-preflight/universal-test.apk` erzeugt. Auf Handwriting01 API 37 im isolierten Nutzer 10 wurden im Flugmodus beide Sprachfassungen der Demo gespeichert und mit PyMuPDF geöffnet. Auf HWOfflineBoot blieb nach einem vollständigen Android-Neustart der lokale Anzeigename erhalten. Die APK ist kein Play-Update. Für einen freigegebenen RC fehlen u. a. Versionscode, Serverabgleich, reale KI-, Kauf- und Pilotabnahme und Signierung. Keine produktive Änderung und keine neuen Modellkosten.
+
+## 29. Dezember 2026 · Abnahme und Store-Vorbereitung
+
+In [V10](PROJECT_MANAGEMENT/reports/V10_QUALITAET.md) bestehen nach der Korrektur von Punkt-vor-Strich dieselben 100 Offline-Blätter. Nach der Stiftkorrektur wurde mit 50 deutschen und 50 englischen Eingaben erneut auf Android geprüft. 249 JVM-Tests je Buildtyp und [168 Backend-Tests](PROJECT_MANAGEMENT/test-results/deno-v11.txt) bestanden lokal. Release-Lint hat 0 Fehler und 60 Warnungen. Die Startseite zeigt auf großen Geräten das Profil neben den Aktionen. Zehn Konfigurationen und ein separates Erststartpaket wurden geprüft.
+
+Die [neuen DE/EN-Lösungen](PROJECT_MANAGEMENT/reports/V05_EINGABE.md) belegen lineare 2×2-Systeme, Mittelwert und Median im lokalen Solver. Im [Stiftvergleich](PROJECT_MANAGEMENT/comparisons/v5/Stiftvergleich.pdf) erhielten geschätzte Variablen und Zahlen eine gemeinsame Strichstärke. Diese beiden Aufgabenblätter verwenden ein synthetisches Profil. Am [separaten V4-Vergleich](PROJECT_MANAGEMENT/reports/V04_VERGLEICH.md) mit 86 manuell zugeordneten Ausschnitten wurden die Buchstabenhöhen geprüft.
+
+[Sprachanweisungen](PROJECT_MANAGEMENT/reports/V03_SPRACHE.md) lokal gemessen und zusätzliche Tests für Floskeln und Aufgabenoperatoren eingeführt. [V7](PROJECT_MANAGEMENT/reports/V07_BACKEND.md) enthält Auftragskennungen und sechs Android-Auth-Fälle. Für [V8](PROJECT_MANAGEMENT/reports/V08_MONETARISIERUNG.md) liegen eine lokale Play-Prüfung mit atomarer Kaufzuordnung und getrennte Wirtschaftlichkeitsrechnungen vor. Keine produktive Migration oder Produktaktivierung.
+
+[Marketing und Play-Unterlagen](PROJECT_MANAGEMENT/reports/V11_STORE.md), [Pilot](PROJECT_MANAGEMENT/release/pilot/PILOT.md) und [Vorprüfung](PROJECT_MANAGEMENT/release/preflight/README.md) für das künftige Paket sind vorbereitet. Echte Nutzer, isolierte Live-Abnahme, Betreiber- und Play-Angaben sowie Signierung bleiben offen. Kein Cloud-RC, Upload, produktiver Versand oder neuer KI-Aufruf.
+
+## 29. Dezember 2026 · V6 bis V10 · Dokumente, Backend und Abnahme
+
+[Dokumente](PROJECT_MANAGEMENT/reports/V06_STUDIO.md) lassen sich suchen, sortieren, umbenennen und mit eigener Ebene kopieren. Ein lokales Beispiel ist ohne Konto und Profil verfügbar. In [V7](PROJECT_MANAGEMENT/reports/V07_BACKEND.md) sind die Auth-Prüfungen, Mailvorlagen, Deno- und SQL-Nachweise dokumentiert. Die [V8-Szenarien](PROJECT_MANAGEMENT/reports/V08_MONETARISIERUNG.md) sind Tarifhypothesen. Keine Käufe oder Preise freigeschaltet. Für [V9](PROJECT_MANAGEMENT/reports/V09_DATENSCHUTZ.md) liegen deutsche und englische Entwürfe sowie 24 bestandene Strukturprüfungen vor. Für V10 wurden 100 synthetische Eingabe-PDFs auf Android verarbeitet. Beim Erstlauf blieben 20 gemischte Aufgaben offen.
+
+## 29. Dezember 2026 · V5 · Aufgaben aus Bildern
+
+Der Android-Photo-Picker und die externe Kamera liefern bis zu sechs Seiten. In der Vorschau sind Reihenfolge, Drehung, Ausschnitt und Schattenkorrektur einstellbar. Der Emulator hat zwei sortierte PNGs lokal eingelesen. In der [gespeicherten Lösung](PROJECT_MANAGEMENT/comparisons/v5/Aufgaben-Fotos.pdf) wurden 25 + 12 = 37 und 48 − 17 = 31 in PyMuPDF bestätigt. Beim Testprofil sind Zeichen angenähert. Der Luna-Dialog bietet drei Antwortmodi. Das geänderte Backend ist lokal geprüft und noch nicht ausgerollt. 225 JVM-, 22 Android- und 18 Deno-Tests erfolgreich, ohne Cloud-Aufruf.
+
+## 29. Dezember 2026 · V4.3 bis V4.5 · Vergleich und Referenzen
+
+[Vergleich mit vier echten n-Formen](PROJECT_MANAGEMENT/comparisons/Vergleich-V4.pdf) und [Messbericht](PROJECT_MANAGEMENT/reports/V04_VERGLEICH.md). Der Renderer filtert offene Nullen bei besseren Alternativen und setzt Wurzeln und Tabellenergebnisse vollständig. Die persönliche Wiedererkennung bleibt zu prüfen. Der [lokale Katalog](PROJECT_MANAGEMENT/research/CATALOG.md) erfasst 100 Referenzseiten. Keine ist kommerziell freigegeben.
+
+## 29. Dezember 2026 · V4.3 · Stiftpfade
+
+Im Renderer verschwand ein abgesetzter Punkt aus vier Pixeln beim Ausdünnen. Die Korrektur erhält isolierte Punkte auch bei Umlauten. Vier JVM-Tests und ein Android-Vergleich der Vorschau mit der gerenderten PDF prüfen die Korrektur. Der Import portabler Strichprofile akzeptiert einzelne Punkte neben einem Stamm. Eine weitere Android-Prüfung bestätigt die einheitliche Zielstärke mehrerer Formvarianten und die unveränderte Speicherung des Ausgangsprofils. [Prüfbericht](PROJECT_MANAGEMENT/test-results/skeleton.md) · [Übergabe](PROJECT_MANAGEMENT/14_SESSION_HANDOVER.md)
+
+## 29. Dezember 2026 · V4 · Import eigener Notizen
+
+Auf dem isolierten Gastprofil von Handwriting01 (Android API 37, Nutzer 10) wurden externe, synthetische PDF-Proben verarbeitet. Die Gleichheitszeichen-Erkennung zählte zuvor die zweite belegte Zeile zum Abstand. Jetzt bleiben beide Striche zusammen. Das bestätigte Zeichen war nach einem Neustart in Revision 3 vorhanden. Neue Formen mit identischen Stiftpfaden und geänderten Zeitstempeln verbrauchen keinen weiteren Variantenplatz. Die Profilansicht und die Ergänzungsvorlage priorisieren fehlende Buchstaben und Mathezeichen nach denselben Kriterien.
+
+Der lokale Import schätzt Papierhelligkeit und Tintenstärke in kleinen Bereichen. Er korrigiert starke Schatten, filtert Lineaturen und erhält dunkle Stiftpunkte auf helleren Linien. Leicht gedrehte Karoseiten und ein trapezförmiges Blatt auf dunkler Fläche ergaben jeweils zwei Textzeilen. Die Perspektivkorrektur benötigt alle vier Kanten. Die äußersten vier Pixel der entzerrten Arbeitskopie bleiben frei. Die Original-PDF bleibt erhalten. [Vergleich der Karos](PROJECT_MANAGEMENT/test-results/deskew.md) · [Perspektive](PROJECT_MANAGEMENT/test-results/perspective.md) · [Schatten](PROJECT_MANAGEMENT/test-results/scan-contrast.md)
+
+OCR und Zuschnitt nutzen dasselbe Seitenbild. Die App verlangt die Bestätigung unveränderter Vorschläge. „Meine Sehrift“ wurde in der deutschen App zu „Meine Schrift“ korrigiert. Revision 4 enthielt zwei Wortbilder neben den neun früheren Einzelproben. Die Vorschau meldete 36 von 36 Zeichen aus Proben. Der [gespeicherte Android-Export](PROJECT_MANAGEMENT/test-results/Wortformen-Ausgabe.pdf) wurde in PyMuPDF geöffnet und auf drei vollständige Zeilen geprüft. Die lokale OCR verwechselt bisweilen L und C. [Ablauf](PROJECT_MANAGEMENT/test-results/ocr-review.md) · [Galerie](PROJECT_MANAGEMENT/screenshots/index.html)
+
+Die Nachweise stammen aus dem Debug-Build mit aktivierter Cloud-Oberfläche und lokaler Verarbeitung. Der [Build](PROJECT_MANAGEMENT/test-results/gradle-continuation.txt), [223 JVM-Tests](PROJECT_MANAGEMENT/test-results/jvm.txt) und [18 ausgewählte Android-Tests](PROJECT_MANAGEMENT/test-results/android-continuation.txt) waren erfolgreich. Die [Qualitätsprüfung](PROJECT_MANAGEMENT/test-results/quality.md) meldete eine zu kleine Zeile und einen Schnitt durch das E. Die [Wiederaufnahme](PROJECT_MANAGEMENT/test-results/sync.txt) bestand drei Tests im isolierten Git-Verzeichnis. Keine kostenpflichtigen Aufrufe, Bereitstellungen oder Änderungen am Produktivkonto. Der Pilot mit echter Handschrift, der isolierte V3-Vergleich und die Release-Abnahme bleiben offen.
+
+Im Einzelzeichentest waren nach der Korrektur alle drei i mit versetzten Punkten sowie drei o sichtbar. Der Formvergleich berücksichtigt gespeicherte Verbindungen. Bei widersprüchlichen Beschriftungen erfolgt kein Vorschlag. Die V4-PDF mit „mit“ verwendete die bestätigte Verbindung „it“ als Einheit. Ein seitlich gezeichnetes Haus neben zwei Zeilen erscheint separat und bleibt von der automatischen Probenauswahl ausgeschlossen. [Vergleiche und Grenzen](PROJECT_MANAGEMENT/test-results/quality.md)
+
+Ein separater lokaler Android-Test auf 86 manuell beschrifteten Ausschnitten der vorhandenen zweitseitigen Notizprobe ergab vor der Anpassung 4 und nachher 11 richtige Vorschläge. Der letzte Durchgang enthielt 0 falsche Vorschläge und 75 Enthaltungen. Identische Masken waren beim jeweiligen Vergleich ausgeschlossen. Die Daten wurden auch zur Abstimmung verwendet. Der Lauf ist kein unabhängiger Pilot. Die drei temporären Cachedateien wurden entfernt. [Messverfahren und Grenzen](PROJECT_MANAGEMENT/test-results/recognition.md)
+
 ## V3 · Antwortgenerierung und Kosten
 
 Bestandsaufnahme: Modelltext, Formeln und Resultat kommen von Luna. Die Android-App ergänzt Kennungen, Einheiten, Formelzeilen und KI-Hinweis. Das alte Schema verlangt selbst bei Faktenantworten einen Schritt. Referenz sind der bytegeprüfte V2-Export und die Nutzungswerte aus Test 01.

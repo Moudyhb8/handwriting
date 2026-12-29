@@ -39,8 +39,11 @@ object TraceProfile {
             require(validLabel(label) && form.word.length<=64 && form.index in form.word.indices &&
                 form.word.startsWith(label,form.index) && form.baseline in -30f..150f)
             require(form.strokes.size in 1..32 && form.sample>=0 && (form.estimated || form.sample>0))
+            // A tap is one (x, y, pressure) triple. Keep dots next to a real
+            // stroke without allowing a sequence of isolated taps as a letter.
+            require(form.strokes.any { it.size >= 6 })
             val strokes=form.strokes.mapIndexed { n,values ->
-                require(values.size in 6..1800 && values.size%3==0)
+                require(values.size in 3..1800 && values.size%3==0)
                 budget-=values.size/3
                 require(budget>=0)
                 Stroke(values.chunked(3).mapIndexed { j,(x,y,pressure) ->

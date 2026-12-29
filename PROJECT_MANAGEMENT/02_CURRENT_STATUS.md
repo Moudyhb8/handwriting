@@ -1,11 +1,11 @@
 # Stand
 
-2026-12-29T14:16:36+01:00 · ai_mode · de03a3e8eb
+2026-12-29T20:14:47+01:00 · ai_mode · 7f11be0274
 
-V04_HANDWRITING_ENGINE · V04-022 · IN_PROGRESS
+RC01_CLOUD · RC01-001 · BLOCKED
 
-Fehlende Annahme mathematischer Einzelzeichen im freien Notizenimport untersuchen.
+Cloud-RC1 mit dem Play-Eintrag und dem vorgesehenen Backend abnehmen.
 
-11/671 Karten verifiziert.
+370/671 Karten verifiziert.
 
-Letzter Nachweis: AUDIT-005.
+Letzter Nachweis: V10-025.

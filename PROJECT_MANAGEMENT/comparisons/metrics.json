@@ -1,0 +1,74 @@
+{
+  "vorher": {
+    "n": {
+      "base": 1,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "2": {
+      "base": 2,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "0": {
+      "base": 3,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "forms": {
+      "ink_mae": 2.93,
+      "sample": 224,
+      "estimate": 14
+    },
+    "math": {
+      "ink_mae": 4.63,
+      "sample": 91,
+      "estimate": 24
+    }
+  },
+  "v4": {
+    "n": {
+      "base": 4,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "2": {
+      "base": 2,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "0": {
+      "base": 2,
+      "paths": 10,
+      "pen": [
+        11.0
+      ],
+      "baseline_span_pt": 0.0
+    },
+    "forms": {
+      "ink_mae": 2.86,
+      "sample": 224,
+      "estimate": 14
+    },
+    "math": {
+      "ink_mae": 4.45,
+      "sample": 101,
+      "estimate": 15
+    }
+  }
+}

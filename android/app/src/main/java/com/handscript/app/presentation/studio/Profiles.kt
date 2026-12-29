@@ -29,8 +29,8 @@ fun progressLabel(c:Coverage,requiresText:Boolean=false):String = when {
     !requiresText && c.math -> tr("Mathematik bereit","Ready for math")
     requiresText || c.letters>0 || (c.operators.isEmpty() && c.numbers.isEmpty()) ->
         tr("${c.letters} von 8 Buchstaben erkannt","${c.letters} of 8 letters recognized")
-    else -> tr("${c.numbers.length+c.operators.length} von 8 Mathezeichen · ${c.operators.length} von 2 Symbolen",
-        "${c.numbers.length+c.operators.length} of 8 math characters · ${c.operators.length} of 2 symbols")
+    else -> tr("Mathezeichen ergänzen · ", "Add math characters · ") +
+        c.suggestedMath().take(c.missingMathCount).toList().joinToString(" ")
 }
 
 @Composable
@@ -123,12 +123,18 @@ fun CoverageInfo(p:HandwritingProfile) {
     if(p.glyphs.values.any { group -> group.any { it.traced } })
         Detail(tr("Konturen aus dem importierten Profil. Stiftdruck und Strichfolge sind geschätzt.",
             "Imported outlines. Pressure and stroke order are estimates."))
-    val gaps="enisratdhulcgmo".filter { it !in c.real }
-    if(gaps.isNotEmpty() && !c.math) Detail(tr("Hilfreich auf weiteren Seiten · ","Useful on additional pages · ")+gaps.toList().joinToString(" "))
+    val letters = c.suggestedLetters().take(c.missingLetterCount).toList().joinToString(" ")
+    val math = c.suggestedMath().take(c.missingMathCount).toList().joinToString(" ")
+    Detail(if (c.text) tr("Fließtext bereit", "Ready for text")
+        else tr("Für Fließtext ergänzen · $letters", "Add for text · $letters"))
+    Detail(if (c.math) tr("Mathematik bereit", "Ready for math")
+        else tr("Für Mathematik ergänzen · $math", "Add for math · $math"))
+    if (c.text && !c.strong) {
+        val extra = c.suggestedLetters().take(6).toList().joinToString(" ")
+        Detail(tr("Für mehr eigene Formen · $extra", "For more personal shapes · $extra"))
+    }
     if(p.uncertainCharacters.isNotEmpty()) Detail(tr("Unsichere Proben · nicht übernommen · ","Uncertain samples · excluded · ")+p.uncertainCharacters.toList().joinToString(" "))
     if(p.approximations.isNotEmpty()) Detail(tr("Geschätzt · ","Estimated · ")+p.approximations.keys.joinToString(" "))
-    if(c.ready && !c.strong && !c.math) Detail(tr("Noch wenig Stilmerkmale. Weitere Buchstaben machen die Schätzungen ähnlicher.",
-        "Limited style evidence. More letters make the estimates closer to your writing."))
     if(p.words.isNotEmpty() || p.joins.isNotEmpty()) Detail("${p.words.size} "+(if(p.words.size==1) tr("Wort","word") else tr("Wörter","words"))+" · ${p.joins.size} "+(if(p.joins.size==1) tr("Verbindung","connection") else tr("Verbindungen","connections")))
 }
 

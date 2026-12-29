@@ -1,0 +1,30 @@
+{
+  "subscriptions": {
+    "free": {"month_eur":0, "profiles":1, "pdf_month":5, "pages_month":5, "paper":2, "ink":2, "advanced":false, "export":true, "ads":false},
+    "pro": {"month_eur":4.99, "year_eur":39.99, "profiles":5, "pdf_month":null, "pages_month":150, "paper":null, "ink":null, "advanced":true, "export":true, "ads":false}
+  },
+  "model_usd_per_million": {"input":0.10, "output":0.50},
+  "basis": {
+    "eur_per_usd":1, "paying_share":0.05, "yearly_share":0.40, "refund_share":0.02,
+    "vat":0.19, "fee":0.15, "other_fixed_eur":0, "mail_per_user":0.5,
+    "retry_rate":0.05, "abuse_rate":0.02, "free_pages":2, "pro_pages":30,
+    "profile_calls":0.10, "supplement_calls":0.05, "months_stored":3,
+    "record_kb":2, "egress_kb":250, "storage_gb":0
+  },
+  "infra_usd": {
+    "fixed":25, "included_users":100000, "extra_user":0.00325, "included_disk":8, "disk_gb":0.125,
+    "included_files":100, "files_gb":0.0213, "included_egress":250, "egress_gb":0.09,
+    "included_calls":2000000, "million_calls":2, "thousand_emails":0.10
+  },
+  "assumed_workloads": {
+    "Mathe kurz":[1800,300,1,0.35],
+    "Mathe lang":[3500,2500,1,0.15],
+    "Textaufgabe":[2500,1200,1,0.20],
+    "Arbeitsblatt":[8500,4500,4,0.10],
+    "Bildaufgabe":[4800,1600,1,0.15],
+    "Universität":[9000,6000,1,0.05]
+  },
+  "supplement":[600,750],
+  "load_per_page":[12000,12000],
+  "load_per_profile":[12000,3500]
+}

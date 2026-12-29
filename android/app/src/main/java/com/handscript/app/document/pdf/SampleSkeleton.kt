@@ -25,6 +25,14 @@ internal fun sampleSkeleton(alpha: ByteArray, width: Int, height: Int, glyph: Gl
                 val n=pixels[p-stride]; val e=pixels[p+1]; val s=pixels[p+stride]; val w=pixels[p-1]
                 if (if(pass==0) !(n && e && s || e && s && w) else !(n && e && w || n && s && w)) remove += p
             }
+            // All four pixels of an isolated 2x2 dot can be selected in the
+            // same pass. Keep one point without changing the thinning of a
+            // connected corner or of a stroke ending in a square.
+            remove.removeAll { p ->
+                pixels[p+1] && pixels[p+stride] && pixels[p+stride+1] &&
+                    !pixels[p-1] && !pixels[p+2] && !pixels[p+stride-1] && !pixels[p+stride+2] &&
+                    (-1..2).none { dx -> pixels[p-stride+dx] || pixels[p+2*stride+dx] }
+            }
             remove.forEach { pixels[it]=false }
             changed = changed || remove.isNotEmpty()
         }

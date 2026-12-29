@@ -1,0 +1,5 @@
+com.handscript.app.NotesTest:.
+
+Time: 0,426
+
+OK (1 test)

@@ -1,0 +1,6 @@
+com.handscript.app.SmokeNavigationTest:...
+com.handscript.app.ToggleAccessibilityTest:.
+
+Time: 10.382
+
+OK (4 tests)

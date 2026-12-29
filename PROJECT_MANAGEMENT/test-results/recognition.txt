@@ -1,0 +1,6 @@
+com.handscript.app.NoteRecognitionTest:.
+
+Time: 1,005
+
+OK (1 test)
+total=86 correct=11 wrong=0 unknown=75 unseen=19 wrongUnseen=0

@@ -1,6 +1,7 @@
 package com.handscript.app.document.sample
 
 import android.graphics.*
+import com.handscript.app.handwriting.model.Coverage
 import android.graphics.pdf.PdfDocument
 import java.io.OutputStream
 
@@ -39,8 +40,9 @@ object CompactSheet {
     // Retain original slot coordinates and page codes so annotated exports still scan offline.
     fun missingFor(book: Workbook, real: Set<Char>): Set<Char> {
         val available = book.pages.joinToString("") { sets[it] }
-        val frequent = if (book == Workbook.MATH) available else
-            "enisratdhulcgmobfkwzpvjyxqäöüß" + NUMBERS + PUNCT + UPPER
+        val coverage = Coverage(real)
+        val frequent = if (book == Workbook.MATH) coverage.suggestedMath() else
+            coverage.suggestedLetters() + NUMBERS + PUNCT + UPPER
         return (frequent + available).asSequence()
             .filter { it in available && it !in real }
             .distinct().take(24).toCollection(linkedSetOf())

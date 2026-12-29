@@ -1,0 +1,44 @@
+// Run from android/ with -I ../PROJECT_MANAGEMENT/release/preflight/cloud.gradle
+// Separate local rehearsal. -PHW_REHEARSE_UPDATE=true simulates version 7 only.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        def upgrade = project.findProperty('HW_REHEARSE_UPDATE') == 'true'
+        def output = project.file(upgrade ? 'build/cloud-update' : 'build/cloud-preflight')
+        project.layout.buildDirectory.set(output)
+        if (upgrade) {
+            project.plugins.withId('com.android.application') {
+                project.androidComponents.finalizeDsl { dsl ->
+                    if (dsl.defaultConfig.versionCode != 6) {
+                        throw new GradleException('This isolated upgrade exercise starts with version 6.')
+                    }
+                    dsl.defaultConfig.versionCode = 7
+                }
+            }
+        }
+        if (project.findProperty('HW_LUNA') != 'true' ||
+            !project.findProperty('SUPABASE_URL')?.trim() ||
+            !project.findProperty('SUPABASE_ANON_KEY')?.trim()) {
+            throw new GradleException('Cloud rehearsal needs the local public client configuration.')
+        }
+        def bundle = new File(output, 'outputs/bundle/release/app-release.aab')
+        def sdk = System.getenv('ANDROID_HOME') ?: System.getenv('ANDROID_SDK_ROOT') ?:
+                  new File(System.getenv('LOCALAPPDATA'), 'Android/Sdk').path
+        def aapt = new File(sdk, 'build-tools/36.0.0/aapt2.exe')
+        def commands = [
+            checkCloudBundle: ['validate', "--bundle=$bundle"],
+            cloudUniversal: ['build-apks', "--bundle=$bundle", '--mode=universal', "--aapt2=$aapt",
+                             "--output=${new File(output, 'test-only.apks')}", '--overwrite']
+        ]
+        commands.each { taskName, parameters ->
+            project.tasks.register(taskName, JavaExec) { task ->
+                task.dependsOn(':app:bundleRelease')
+                task.classpath = project.rootProject.buildscript.configurations.classpath
+                task.mainClass.set('com.android.tools.build.bundletool.BundleToolMain')
+                task.args(parameters)
+            }
+        }
+        project.tasks.named('cloudUniversal').configure { task ->
+            task.dependsOn(':app:checkCloudBundle')
+        }
+    }
+}

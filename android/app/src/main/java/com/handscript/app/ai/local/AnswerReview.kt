@@ -10,8 +10,8 @@ internal fun reviewAnswer(item:ExerciseSolution, en:Boolean):List<String> {
     val distinctWork=item.steps.any { it.mathLatex!=null || it.explanation.trim()!=item.finalResult.trim() }
     val proof=Regex("""(?i)\b(beweise|begründe|erkläre|vergleiche|diskutiere|analysiere|prove|justify|explain|compare|discuss|analyse|analyze)\b""")
     val working=Regex("""(?i)(rechenweg|zwischenschritte|show your work|show your working)""")
-    val prose=explanations.filterNot { '\n' in it || Regex("""[{}=<>]|(?i:\bselect\b|\breturn\b)""").containsMatchIn(it) }
-    val boilerplate=Regex("""(?i)^(hier ist die lösung|im folgenden|zunächst einmal|gerne helfe ich|here is the solution|first and foremost|certainly[,!])\b""")
+    val prose=(explanations + item.finalResult).map { it.trim() }.filterNot { '\n' in it || Regex("""[{}=<>]|(?i:\bselect\b|\breturn\b)""").containsMatchIn(it) }
+    val boilerplate=Regex("""(?i)^(?:(hier ist die lösung|im folgenden|zunächst einmal|gerne helfe ich|here is the solution|first and foremost)\b|certainly[,!])""")
     val flags=mutableListOf<String>()
     if(!distinctWork && (proof.containsMatchIn(question) || working.containsMatchIn(question)))
         flags+=if(en) "Check the requested reasoning." else "Geforderten Lösungsweg prüfen."

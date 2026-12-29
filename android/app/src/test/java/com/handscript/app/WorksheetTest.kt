@@ -12,6 +12,28 @@ class WorksheetTest {
     private val solver = LocalWorksheetSolver()
     private fun answer(s: String) = runBlocking { solver.analyzeAndSolve(s) }
 
+    @Test fun oneProductIsCalculatedBeforeAdditionOrSubtraction() {
+        val items=answer("4) Calculate 14 + 2 * 4\n5) 7 - 3 * 4\n6) -6 * 4 + 8\n7) -1 - 4 * -2").exercises
+        assertEquals(listOf("22","-5","-16","7"),items.map { it.finalResult })
+        assertTrue(items.all { it.steps.size==2 && it.verification?.verified==true })
+        assertNull(com.handscript.app.math.verify.MathVerifier().evaluateSimpleArithmetic("14+2*4"))
+    }
+
+    @Test fun exactDecimalAndPercentValuesFollowWorksheetLanguage() {
+        val de=answer("1) Berechne 0,1 + 0,2\n2) Berechne 12,5 % von 80\n3) 2,7 : 0,3\n4) -2,5 * 3")
+        assertEquals(listOf("0,3","10","9","-7,5"),de.exercises.map { it.finalResult })
+        val en=answer("1) Calculate 7.5% of 30\n2) Calculate 4.5 - 2.4")
+        assertEquals(listOf("2.25","2.1"),en.exercises.map { it.finalResult })
+        assertTrue((de.exercises+en.exercises).all { it.verification?.verified==true })
+    }
+
+    @Test fun uncertainGroupingAndNonTerminatingDecimalsStayOpen() {
+        val text="1) 3,2 : 0\n2) 12,000 + 3\n3) 1.0 / 3\n4) 6.2 + 5,7\n5) 6 + 2 * 3 + 4\n6) 25 % von ?\n7) 1 4 + 2 * 4"
+        val items=answer(text).exercises
+        assertEquals(7,items.size)
+        assertTrue(items.all { it.finalResult.isBlank() && !it.uncertainty.isNullOrBlank() })
+    }
+
     @Test fun numbersAndUnits() {
         val solved = answer("Aufgabe 9: Berechne\n a) 3x - 6 = 15 b) 3/8 + 1/4\n10) 4 Stifte kosten je 9 Euro. Wie viel kosten sie zusammen?\n11) sqrt(49) + 3²")
         assertEquals(listOf("9a","9b","10","11"), solved.exercises.map { it.exerciseId })

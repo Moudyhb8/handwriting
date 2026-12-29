@@ -14,7 +14,7 @@ internal object WorksheetLanguage {
         "die", "das", "den", "und", "eine", "ein", "einer", "eines", "jeweils", "insgesamt", "zusammen",
         "stück", "preis", "gesamtpreis", "einzelpreis", "kosten", "kostet", "teuer", "strecke", "weg",
         "geschwindigkeit", "fährt", "stunden", "stunde", "entfernung", "gleichung", "gleichungen", "tabelle",
-        "wertetabelle", "wert", "werte", "wurzel", "quadratzahl", "brüche", "bruch", "diagramm", "seite",
+        "gleichungssystem", "mittelwert", "durchschnitt", "wertetabelle", "wert", "werte", "wurzel", "quadratzahl", "brüche", "bruch", "diagramm", "seite",
         "abbildung", "ergebnis", "lösung", "lösungen", "beispiel", "zahlen", "zahl", "punkte", "gemischte"
     )
     private val english = setOf(
@@ -25,7 +25,7 @@ internal object WorksheetLanguage {
         "which", "who", "are", "is", "does", "they", "there", "the", "and", "for", "each", "together",
         "altogether", "unit", "price", "total", "cost", "costs", "speed", "distance", "travel", "travels",
         "hours", "hour", "equation", "equations", "table", "value", "values", "square", "root", "fraction",
-        "fractions", "diagram", "figure", "page", "result", "answer", "answers", "solution", "solutions",
+        "average", "mean", "simultaneous", "fractions", "diagram", "figure", "page", "result", "answer", "answers", "solution", "solutions",
         "example", "number", "numbers", "points", "mixed"
     )
 

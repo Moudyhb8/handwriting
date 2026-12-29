@@ -2,20 +2,321 @@
 
 Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen Zeitaufwand. Anforderungen und Prüfkriterien stehen auf den Phasenkarten.
 
-**11 von 671 Karten verifiziert.**
+**370 von 671 Karten verifiziert.**
 
-- [PM](phases/PM.md) · 1 VERIFIED, 1 TODO
-- [AUDIT](phases/AUDIT.md) · 1 TODO, 2 TESTING, 2 VERIFIED
-- [PRODUCT](phases/PRODUCT.md) · 2 TODO
-- [V03_NATURAL_ANSWERS](phases/V03_NATURAL_ANSWERS.md) · 47 TODO, 1 NEEDS_USER
-- [V04_HANDWRITING_ENGINE](phases/V04_HANDWRITING_ENGINE.md) · 107 TODO, 8 VERIFIED, 1 IN_PROGRESS
-- [V05_ADVANCED_INPUT](phases/V05_ADVANCED_INPUT.md) · 56 TODO
-- [V06_USER_EXPERIENCE](phases/V06_USER_EXPERIENCE.md) · 61 TODO
-- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 46 TODO
-- [V08_MONETIZATION](phases/V08_MONETIZATION.md) · 65 TODO
-- [V09_PRIVACY_SECURITY](phases/V09_PRIVACY_SECURITY.md) · 52 TODO
-- [V10_QUALITY_ASSURANCE](phases/V10_QUALITY_ASSURANCE.md) · 70 TODO
-- [V11_MARKETING](phases/V11_MARKETING.md) · 57 TODO
-- [RC01_CLOUD](phases/RC01_CLOUD.md) · 30 TODO
-- [RC02_CLOUD](phases/RC02_CLOUD.md) · 26 TODO
-- [RELEASE_1_0](phases/RELEASE_1_0.md) · 35 TODO
+- [PM](phases/PM.md) · 2 VERIFIED
+- [AUDIT](phases/AUDIT.md) · 3 VERIFIED, 2 TESTING
+  - AUDIT-002 · Alle erreichbaren Screens und Aktionen im Emulator prüfen · TESTING
+  - AUDIT-003 · DE/EN, Layout, Offline und Fehlerzustände im Geräteaudit prüfen · TESTING
+- [PRODUCT](phases/PRODUCT.md) · 1 VERIFIED, 1 TESTING
+  - PRODUCT-002 · Zweisprachiges Produktversprechen und Zielgruppe mit Release abgleichen · TESTING
+- [V03_NATURAL_ANSWERS](phases/V03_NATURAL_ANSWERS.md) · 32 TESTING, 16 VERIFIED
+  - V03-001 · Abnahme · V3 – NATÜRLICHE KI-ANTWORTEN · TESTING
+  - V03-002 · Natürliche Formulierungen · TESTING
+  - V03-003 · Kürzere und verständlichere Antworten · TESTING
+  - V03-004 · Weniger unnötige Erklärungen · TESTING
+  - V03-005 · Keine überflüssigen Chatbot-Floskeln · TESTING
+  - V03-006 · Keine Wiederholung der Aufgabenstellung · TESTING
+  - V03-009 · Keine übertriebene Formatierung · TESTING
+  - V03-010 · Sinnvolle Satzlängen · TESTING
+  - V03-011 · Fachlich korrekte Lösungen · TESTING
+  - V03-012 · Erkennung des Bildungsniveaus · TESTING
+  - V03-013 · Erkennung des Aufgabenoperators · TESTING
+  - V03-015 · Semikolons · TESTING
+  - V03-016 · Doppelte Bindestriche · TESTING
+  - V03-017 · Lange Gedankenstriche · TESTING
+  - V03-018 · Künstliche Übergangsformulierungen · TESTING
+  - V03-019 · Unnötige Zusammenfassungen · TESTING
+  - V03-020 · Übermäßige Klammerausdrücke · TESTING
+  - V03-021 · Dekorative Sonderzeichen · TESTING
+  - V03-022 · Nenne · TESTING
+  - V03-023 · Berechne · TESTING
+  - V03-024 · Bestimme · TESTING
+  - V03-025 · Erkläre · TESTING
+  - V03-026 · Begründe · TESTING
+  - V03-027 · Beschreibe · TESTING
+  - V03-028 · Vergleiche · TESTING
+  - V03-029 · Diskutiere · TESTING
+  - V03-030 · Analysiere · TESTING
+  - V03-031 · Beweise · TESTING
+  - V03-032 · Skizziere · TESTING
+  - V03-033 · Fasse zusammen · TESTING
+  - V03-037 · Keine unnötigen Ausgabe-Tokens · TESTING
+  - V03-038 · Nutzung sinnvoller Cachemöglichkeiten · TESTING
+- [V04_HANDWRITING_ENGINE](phases/V04_HANDWRITING_ENGINE.md) · 23 TESTING, 93 VERIFIED
+  - V04-001 · Abnahme · V4 – HANDSCHRIFTERKENNUNG UND SCHRIFTTECHNOLOGIE · TESTING
+  - V04-040 · Abnahme · V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE · TESTING
+  - V04-054 · Grundneigung · TESTING
+  - V04-055 · Bogenformen · TESTING
+  - V04-057 · Strichansätze · TESTING
+  - V04-058 · Strichenden · TESTING
+  - V04-059 · Verbindungen zwischen Buchstaben · TESTING
+  - V04-063 · Natürliche Zeilenanfänge · TESTING
+  - V04-068 · Persönliche Schreibgewohnheiten · TESTING
+  - V04-069 · Abnahme · V4.4 REFERENZDATENBANK · TESTING
+  - V04-076 · 10 unterschiedliche Stilbeispiele · TESTING
+  - V04-085 · Buchstabenproportionen · TESTING
+  - V04-086 · Strichbreiten · TESTING
+  - V04-087 · Neigungswinkel · TESTING
+  - V04-088 · Buchstabenverbindungen · TESTING
+  - V04-089 · Wortabstände · TESTING
+  - V04-090 · Zeilenabstände · TESTING
+  - V04-091 · Seitenränder · TESTING
+  - V04-092 · Überschriftenverhältnisse · TESTING
+  - V04-093 · Tabellenaufbau · TESTING
+  - V04-094 · Mathematische Schreibweisen · TESTING
+  - V04-095 · Abnahme · V4.5 ABNAHME · TESTING
+  - V04-114 · Wiedererkennbarkeit · TESTING
+- [V05_ADVANCED_INPUT](phases/V05_ADVANCED_INPUT.md) · 25 TESTING, 31 VERIFIED
+  - V05-001 · Abnahme · V5 – BILDERKENNUNG UND KOMPLEXE AUFGABEN · TESTING
+  - V05-020 · Abnahme · V5.1 KOMPLEXE AUFGABENARTEN · TESTING
+  - V05-030 · Integralrechnung · TESTING
+  - V05-031 · Differentialrechnung · TESTING
+  - V05-032 · Matrizen · TESTING
+  - V05-033 · Vektoren · TESTING
+  - V05-035 · Wahrscheinlichkeitsrechnung · TESTING
+  - V05-036 · Geometrie · TESTING
+  - V05-037 · Physik · TESTING
+  - V05-038 · Chemie · TESTING
+  - V05-039 · Biologie · TESTING
+  - V05-040 · Geschichte · TESTING
+  - V05-041 · Deutsch · TESTING
+  - V05-042 · Englisch · TESTING
+  - V05-043 · Informatik · TESTING
+  - V05-044 · Programmierung · TESTING
+  - V05-045 · Universitätsaufgaben · TESTING
+  - V05-047 · Aufgaben mit Bildern · TESTING
+  - V05-050 · Diagramme · TESTING
+  - V05-051 · Koordinatensysteme · TESTING
+  - V05-052 · Mathematische Beweise · TESTING
+  - V05-053 · Abnahme · V5.2 ANTWORTMODI · TESTING
+  - V05-054 · Nur Ergebnis · TESTING
+  - V05-055 · Mit Lösungsweg · TESTING
+  - V05-056 · Ausführlich erklärt · TESTING
+- [V06_USER_EXPERIENCE](phases/V06_USER_EXPERIENCE.md) · 8 TESTING, 53 VERIFIED
+  - V06-001 · Abnahme · V6 – USER EXPERIENCE UND PRODUKTDESIGN · TESTING
+  - V06-002 · Abnahme · V6.1 STARTSEITE · TESTING
+  - V06-010 · Abnahme · V6.2 ONBOARDING · TESTING
+  - V06-020 · Abnahme · V6.3 DOKUMENTENVERWALTUNG · TESTING
+  - V06-032 · Abnahme · V6.4 VERARBEITUNGSABLAUF · TESTING
+  - V06-046 · Abnahme · V6.5 BEDIENBARKEIT · TESTING
+  - V06-054 · Touch-Ziele · TESTING
+  - V06-055 · TalkBack · TESTING
+- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 36 VERIFIED
+  - V07-001 · Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND · TESTING
+  - V07-002 · Abnahme · V7.1 AUTHENTIFIZIERUNG · TESTING
+  - V07-017 · Abnahme · V7.2 SMTP · TESTING
+  - V07-018 · Zustellbarkeit · TESTING
+  - V07-022 · Datenschutz · TESTING
+  - V07-023 · Domainverifizierung · TESTING
+  - V07-028 · Abnahme · V7.3 BACKEND-STABILITÄT · TESTING
+  - V07-037 · Parallelitätslimits · TESTING
+  - V07-044 · Zeitüberschreitungen · TESTING
+  - V07-046 · Datenschutzfreundliche Protokollierung · TESTING
+- [V08_MONETIZATION](phases/V08_MONETIZATION.md) · 37 TESTING, 28 VERIFIED
+  - V08-001 · Abnahme · V8 – MONETARISIERUNG UND GOOGLE PLAY BILLING · TESTING
+  - V08-002 · 0 Euro · TESTING
+  - V08-003 · Ein Handschriftprofil · TESTING
+  - V08-004 · Fünf PDF-Umwandlungen monatlich · TESTING
+  - V08-005 · Fünf KI-Aufgabenseiten monatlich · TESTING
+  - V08-006 · Zwei Papierarten · TESTING
+  - V08-007 · Zwei Schriftfarben · TESTING
+  - V08-008 · PDF-Export · TESTING
+  - V08-009 · Keine Werbung · TESTING
+  - V08-010 · 4,99 Euro monatlich · TESTING
+  - V08-011 · Optional 39,99 Euro jährlich · TESTING
+  - V08-012 · Fünf Handschriftprofile · TESTING
+  - V08-013 · Unbegrenzte lokale PDF-Umwandlungen · TESTING
+  - V08-014 · 150 KI-Aufgabenseiten monatlich · TESTING
+  - V08-015 · Alle Papierarten · TESTING
+  - V08-016 · Alle Schriftfarben · TESTING
+  - V08-017 · Erweiterte Stileinstellungen · TESTING
+  - V08-018 · PDF-Export · TESTING
+  - V08-019 · Keine Werbung · TESTING
+  - V08-020 · Abnahme · V8.1 GOOGLE PLAY BILLING · TESTING
+  - V08-021 · Aktuelle unterstützte Billing Library · TESTING
+  - V08-022 · Produktabfrage · TESTING
+  - V08-023 · Monatliches Abonnement · TESTING
+  - V08-024 · Jährliches Abonnement · TESTING
+  - V08-025 · Kaufvorgang · TESTING
+  - V08-026 · Kaufbestätigung · TESTING
+  - V08-028 · Wiederherstellung von Käufen · TESTING
+  - V08-029 · Kündigung · TESTING
+  - V08-030 · Abgelaufene Abonnements · TESTING
+  - V08-031 · Zahlungsprobleme · TESTING
+  - V08-032 · Rückerstattungen · TESTING
+  - V08-033 · Pending Purchases · TESTING
+  - V08-034 · Grace Period · TESTING
+  - V08-035 · Account Hold · TESTING
+  - V08-036 · Entitlement-Synchronisation · TESTING
+  - V08-037 · Serverseitige Premium-Berechtigungen · TESTING
+  - V08-038 · Real-time Developer Notifications, falls erforderlich · TESTING
+- [V09_PRIVACY_SECURITY](phases/V09_PRIVACY_SECURITY.md) · 41 TESTING, 11 VERIFIED
+  - V09-001 · Abnahme · V9 – DATENSCHUTZ, SICHERHEIT UND COMPLIANCE · TESTING
+  - V09-002 · Abnahme · V9.1 DATENSCHUTZ · TESTING
+  - V09-008 · Speicherdauer · TESTING
+  - V09-009 · Löschfristen · TESTING
+  - V09-010 · Zugriffsmöglichkeiten · TESTING
+  - V09-012 · Datenminimierung · TESTING
+  - V09-013 · Umgang mit Minderjährigen · TESTING
+  - V09-015 · Rechtliche Grundlagen · TESTING
+  - V09-016 · Erforderliche Einwilligungen · TESTING
+  - V09-017 · Auftragsverarbeitung · TESTING
+  - V09-018 · Internationale Datenübertragungen · TESTING
+  - V09-023 · Anbieterinformationen · TESTING
+  - V09-024 · Support-Seite · TESTING
+  - V09-025 · Kontolöschseite · TESTING
+  - V09-026 · Datenschutzinformationen in der App · TESTING
+  - V09-027 · Google Play Data Safety · TESTING
+  - V09-028 · Abnahme · V9.2 TECHNISCHE SICHERHEIT · TESTING
+  - V09-029 · Keine API-Schlüssel in APK oder AAB · TESTING
+  - V09-030 · Keine Secrets im Repository · TESTING
+  - V09-031 · Keine Secrets in Logs · TESTING
+  - V09-032 · Sichere Token-Speicherung · TESTING
+  - V09-033 · Sichere private Dateien · TESTING
+  - V09-034 · Löschung temporärer Dokumente · TESTING
+  - V09-035 · Angemessene Dateiberechtigungen · TESTING
+  - V09-036 · Sichere Verarbeitung hochgeladener PDFs · TESTING
+  - V09-037 · Ressourcenbegrenzungen · TESTING
+  - V09-038 · Sichere Fehlerbehandlung · TESTING
+  - V09-039 · Abhängigkeitsprüfung · TESTING
+  - V09-040 · Schutz persönlicher Daten in Backups · TESTING
+  - V09-041 · Netzwerkkommunikation · TESTING
+  - V09-042 · Authentifizierte Backend-Aufrufe · TESTING
+  - V09-043 · Schutz der KI-Kostenlimits · TESTING
+  - V09-044 · Abnahme · V9.3 KI-VERANTWORTUNG · TESTING
+  - V09-045 · Sichtbare KI-Kennzeichnung · TESTING
+  - V09-046 · Meldefunktion für problematische KI-Antworten · TESTING
+  - V09-047 · Speicherung und Bearbeitung von Meldungen · TESTING
+  - V09-048 · Schutz vor missbräuchlicher Verwendung · TESTING
+  - V09-049 · Umgang mit unsicheren Antworten · TESTING
+  - V09-050 · Hinweise zu möglichen KI-Fehlern · TESTING
+  - V09-051 · Schutz vor unzulässiger Nachahmung fremder Unterschriften · TESTING
+  - V09-052 · Verantwortungsvolle Nutzung persönlicher Schriftprofile · TESTING
+- [V10_QUALITY_ASSURANCE](phases/V10_QUALITY_ASSURANCE.md) · 14 TESTING, 1 NEEDS_USER, 54 VERIFIED, 1 BLOCKED
+  - V10-001 · Abnahme · V10 – UMFASSENDE QUALITÄTSSICHERUNG · TESTING
+  - V10-002 · 30 unterschiedliche freiwillige Testpersonen · NEEDS_USER
+  - V10-005 · 50 deutsche KI-Aufgaben · TESTING
+  - V10-006 · 50 englische KI-Aufgaben · TESTING
+  - V10-010 · Abnahme · V10.1 TESTARTEN · TESTING
+  - V10-024 · Barrierefreiheit · TESTING
+  - V10-028 · Abnahme · V10.2 FEHLERSZENARIEN · TESTING
+  - V10-030 · Langsames Internet · TESTING
+  - V10-042 · Unleserliche Handschrift · TESTING
+  - V10-051 · Mehrfaches Tippen · TESTING
+  - V10-052 · Gleichzeitige Anfragen · TESTING
+  - V10-053 · Falsche KI-Antwort · TESTING
+  - V10-057 · Abgebrochenes Abonnement · TESTING
+  - V10-058 · Abgelaufenes Abonnement · TESTING
+  - V10-059 · Abnahme · V10.3 PERFORMANCE · TESTING
+  - V10-066 · Akkubelastung · BLOCKED
+- [V11_MARKETING](phases/V11_MARKETING.md) · 17 TESTING, 40 VERIFIED
+  - V11-001 · Abnahme · V11 – MARKETING UND PRODUKTPOSITIONIERUNG · TESTING
+  - V11-014 · Abnahme · V11.2 BRANDING · TESTING
+  - V11-015 · Endgültiger App-Name · TESTING
+  - V11-016 · Wiedererkennbarkeit · TESTING
+  - V11-017 · App-Icon · TESTING
+  - V11-018 · Farbpalette · TESTING
+  - V11-019 · Typografie · TESTING
+  - V11-020 · Splashscreen · TESTING
+  - V11-021 · Einheitliche Gestaltung · TESTING
+  - V11-022 · Wiedererkennbare visuelle Identität · TESTING
+  - V11-023 · Verständlichkeit des Produktversprechens · TESTING
+  - V11-024 · Abnahme · V11.3 STORE-VORBEREITUNG · TESTING
+  - V11-038 · Abnahme · V11.4 LANDINGPAGE UND MARKETINGPLAN · TESTING
+  - V11-044 · Support · TESTING
+  - V11-045 · Datenschutzerklärung · TESTING
+  - V11-046 · Nutzungsbedingungen · TESTING
+  - V11-047 · Kontolöschung · TESTING
+- [RC01_CLOUD](phases/RC01_CLOUD.md) · 3 BLOCKED, 24 TESTING, 2 NEEDS_USER, 1 VERIFIED
+  - RC01-001 · Abnahme · RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE · BLOCKED
+  - RC01-002 · Release-Build · TESTING
+  - RC01-003 · R8 · TESTING
+  - RC01-004 · ProGuard-Regeln · TESTING
+  - RC01-005 · Release-Manifest · TESTING
+  - RC01-006 · Berechtigungen · TESTING
+  - RC01-007 · Signierungsvoraussetzungen · NEEDS_USER
+  - RC01-008 · AAB-Validierung · TESTING
+  - RC01-009 · APK-Validierung · TESTING
+  - RC01-010 · Versionsnummer · TESTING
+  - RC01-011 · Versionscode · TESTING
+  - RC01-012 · Ziel-API · TESTING
+  - RC01-013 · Native Bibliotheken · TESTING
+  - RC01-014 · 16-KB-Kompatibilität, soweit relevant · TESTING
+  - RC01-015 · Supabase-Konfiguration · TESTING
+  - RC01-016 · KI-Funktionen · TESTING
+  - RC01-017 · Authentifizierung · BLOCKED
+  - RC01-018 · Billing · BLOCKED
+  - RC01-019 · Datenschutz · NEEDS_USER
+  - RC01-020 · Deutsch und Englisch · TESTING
+  - RC01-021 · Installierbarer Test-APK · TESTING
+  - RC01-022 · Release-AAB · TESTING
+  - RC01-023 · R8-Mapping · TESTING
+  - RC01-024 · Prüfsummen · TESTING
+  - RC01-025 · Testbericht · TESTING
+  - RC01-026 · Bekannten Problemen · TESTING
+  - RC01-027 · Screenshot-Galerie · TESTING
+  - RC01-028 · Installationsanleitung · TESTING
+  - RC01-030 · Google-Play-Checkliste · TESTING
+- [RC02_CLOUD](phases/RC02_CLOUD.md) · 6 BLOCKED, 20 TESTING
+  - RC02-001 · Abnahme · RC2 CLOUD – TESTS MIT ECHTEN NUTZERN · BLOCKED
+  - RC02-002 · App installieren. · TESTING
+  - RC02-003 · Onboarding durchführen. · TESTING
+  - RC02-004 · Handschrift einrichten. · TESTING
+  - RC02-005 · Eigene Schriftprobe importieren. · TESTING
+  - RC02-006 · Getippte PDF umwandeln. · TESTING
+  - RC02-007 · Aufgabe lösen lassen. · TESTING
+  - RC02-008 · Stil ändern. · TESTING
+  - RC02-009 · PDF speichern. · TESTING
+  - RC02-010 · Dokument wieder öffnen. · TESTING
+  - RC02-011 · Ergebnis bewerten. · TESTING
+  - RC02-012 · Verständlichkeit · TESTING
+  - RC02-013 · Bedienbarkeit · TESTING
+  - RC02-014 · Design · TESTING
+  - RC02-015 · Geschwindigkeit · TESTING
+  - RC02-016 · Handschrifterkennung · TESTING
+  - RC02-017 · Wiedererkennbarkeit · TESTING
+  - RC02-018 · Natürlichkeit · TESTING
+  - RC02-019 · Lösungsqualität · TESTING
+  - RC02-020 · Zuverlässigkeit · TESTING
+  - RC02-021 · Zahlungsbereitschaft · TESTING
+  - RC02-022 · Fehler priorisieren · BLOCKED
+  - RC02-023 · Probleme reproduzieren · BLOCKED
+  - RC02-024 · Ursachen beheben · BLOCKED
+  - RC02-025 · Regressionstests durchführen · BLOCKED
+  - RC02-026 · RC2 erstellen · BLOCKED
+- [RELEASE_1_0](phases/RELEASE_1_0.md) · 20 TESTING, 10 NEEDS_USER, 1 VERIFIED, 4 BLOCKED
+  - RELEASE-001 · Abnahme · RELEASE 1.0 – GOOGLE PLAY · TESTING
+  - RELEASE-002 · Google-Play-Entwicklerkonto · NEEDS_USER
+  - RELEASE-003 · Identitätsverifizierung · NEEDS_USER
+  - RELEASE-005 · Versionscode · TESTING
+  - RELEASE-006 · Upload-Schlüssel · NEEDS_USER
+  - RELEASE-007 · Play App Signing · NEEDS_USER
+  - RELEASE-008 · Signiertes Android App Bundle · BLOCKED
+  - RELEASE-009 · Ziel-API · TESTING
+  - RELEASE-010 · Data Safety · TESTING
+  - RELEASE-011 · Datenschutzerklärung · TESTING
+  - RELEASE-012 · Support-E-Mail · NEEDS_USER
+  - RELEASE-013 · Anbieterinformationen · NEEDS_USER
+  - RELEASE-014 · Kontolöschung · TESTING
+  - RELEASE-015 · Altersfreigabe · NEEDS_USER
+  - RELEASE-016 · Zielgruppenangaben · TESTING
+  - RELEASE-017 · App-Zugriff für Google-Prüfer · NEEDS_USER
+  - RELEASE-018 · Testkonto für die Prüfung · NEEDS_USER
+  - RELEASE-019 · Berechtigungserklärungen · TESTING
+  - RELEASE-020 · KI-Richtlinien · TESTING
+  - RELEASE-021 · Billing-Produkte · NEEDS_USER
+  - RELEASE-022 · Store-Eintrag · TESTING
+  - RELEASE-023 · Deutsche Store-Texte · TESTING
+  - RELEASE-024 · Englische Store-Texte · TESTING
+  - RELEASE-025 · Screenshots · TESTING
+  - RELEASE-026 · Feature Graphic · TESTING
+  - RELEASE-027 · Release Notes · TESTING
+  - RELEASE-028 · Interner Test · BLOCKED
+  - RELEASE-029 · Geschlossener Test · BLOCKED
+  - RELEASE-030 · Produktionszugriff · BLOCKED
+  - RELEASE-031 · Direktem Link · TESTING
+  - RELEASE-032 · Exakter Anleitung · TESTING
+  - RELEASE-033 · Benötigten Informationen · TESTING
+  - RELEASE-034 · Zuständigkeit · TESTING
+  - RELEASE-035 · Aktuellem Status · TESTING

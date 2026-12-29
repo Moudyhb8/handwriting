@@ -1,0 +1,3 @@
+HWOfflineBoot x86_64 API 37. Fresh universal-test.apk, no account, Wi-Fi disabled, airplane mode.
+Onboarding finished with local display name BootCheck. Kernel boot ID changed after reboot. Flight mode retained.
+After boot: ActivityManager cold start 1615 ms. Correct local name and setup action visible.

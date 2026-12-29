@@ -55,4 +55,26 @@ class EstimateTest {
         val own = estimated.withGlyph(stroke('9'))
         assertEquals(Origin.SAMPLE, own.variantsFor('9').first { it.variantId == "s-9" }.origin)
     }
+
+    @Test fun variablesAndPunctuationUseTheSamePenAsEstimatesWithoutMeasurements() {
+        val empty = HandwritingProfile.create("Sample")
+        val synthetic = empty.withGlyph(empty.estimate('a')).readyForRender()
+        val sheet = synthetic.forSolution()
+        val indicators = "ax2y+·:,"
+        assertEquals(setOf(5.6f), indicators.map { sheet.variantsFor(it).single().strokeThickness }.toSet())
+        assertEquals(2.4f, synthetic.variantsFor('a').single().strokeThickness, .001f)
+        assertTrue(indicators.all { sheet.variantsFor(it).single().origin == Origin.ESTIMATE })
+    }
+
+    @Test fun solutionPenFollowsRealCentrelinesAndNeverReplacesRealLetters() {
+        val real = stroke('x').copy(source = "trace", strokeThickness = 9f)
+        val thin = stroke('z').copy(source = "trace", strokeThickness = 4f)
+        val source = HandwritingProfile.create("Trace").withGlyph(real).withGlyph(thin)
+            .withGlyph(stroke('a').copy(source = "trace", strokeThickness = 9f))
+        val sheet = source.readyForRender().forSolution()
+        assertEquals(9f, sheet.variantsFor('y').single().strokeThickness, .001f)
+        assertEquals(real, sheet.variantsFor('x').single())
+        assertEquals(thin, sheet.variantsFor('z').single())
+        assertEquals(source.glyphs, source.readyForRender().glyphs.filterKeys { it in source.glyphs })
+    }
 }

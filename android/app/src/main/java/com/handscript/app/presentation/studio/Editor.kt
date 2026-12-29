@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.handscript.app.presentation.studio
 
+import com.handscript.app.ai.local.allowsLocalCorrection
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -111,7 +112,9 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     val current by vm.draft.collectAsState()
     val d=current ?: return
     val preview by vm.preview.collectAsState()
-    val paper=preview?.takeIf { it.first==vm.layoutKey(d) }?.second
+    val attempt by vm.previewAttempt.collectAsState()
+    val rendering = preview?.takeIf { it.key == vm.layoutKey(d) && it.attempt == attempt }
+    val paper = rendering?.paper
     val doc=d.doc
     val context=LocalContext.current
     val save=rememberLauncherForActivityResult(CreateDocument("application/pdf"),vm::finishSave)
@@ -120,6 +123,15 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     var accepted by rememberSaveable(d.id,doc.newPaper) { mutableStateOf(false) }
     var jump by remember(d.id) { mutableStateOf(false) }
     var details by rememberSaveable(d.id) { mutableStateOf(false) }
+    var correction by remember(d.id) { mutableStateOf<Int?>(null) }
+    correction?.let { position ->
+        doc.solution?.exercises?.getOrNull(position)?.let { item ->
+            LocalCorrectionDialog(item, onDismiss = { correction = null }) { question ->
+                correction = null
+                vm.correctLocal(d, position, question)
+            }
+        }
+    }
     val unchanged=remember(doc.pageKinds) { doc.pageKinds.indices.filter { doc.pageKinds[it] !in listOf("mixed","text") } }
     val graphics=remember(doc.pageKinds,doc.newPaper) {
         doc.pageKinds.indices.filter { doc.newPaper && doc.pageKinds[it]=="mixed" }
@@ -178,8 +190,8 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
         Column(Modifier.weight(1f).widthIn(max=680.dp).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             doc.solution?.cloudRunId?.takeIf { it.isNotBlank() }?.let {
-                Detail(tr("KI-Lernhilfe · Prüfe Rechenwege und Ergebnisse am Aufgabenblatt.",
-                    "AI study aid · Check the steps and results against the worksheet."))
+                Detail(tr("KI-Antworten können Fehler enthalten. Prüfe Rechenwege und Ergebnisse am Aufgabenblatt.",
+                    "AI answers can contain errors. Check the steps and results against the worksheet."))
                 ReportButton(vm,it)
             }
             if(paper!=null && paper.pages.isNotEmpty()) {
@@ -191,8 +203,16 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     Detail(if(sheet.cloudRunId.isNotBlank()) tr("$count von $total mit KI beantwortet","$count of $total answered by AI")
                         else if (total == 1) tr("$count von 1 Aufgabe lokal gelöst", "$count of 1 exercise solved locally")
                         else tr("$count von $total Aufgaben lokal gelöst", "$count of $total exercises solved locally"))
-                    sheet.warnings.forEach { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
-                    sheet.exercises.filter { it.finalResult.isBlank() || !it.uncertainty.isNullOrBlank() }.forEach { q ->
+                    val en=!AppLanguage.german
+                    val scans=WorksheetMessage.scanPages(sheet.warnings)
+                    if(scans.isNotEmpty()) Detail(WorksheetMessage.scanLabel(scans,en))
+                    sheet.warnings.map { WorksheetMessage.display(it,en) }.distinct()
+                        .filterNot { text -> scans.any { text==WorksheetMessage.SCAN.onPage(it,en) } }
+                        .forEach { Detail(it) }
+                    sheet.exercises.filter { q ->
+                        q.finalResult.isBlank() || (!q.uncertainty.isNullOrBlank() &&
+                            !(q.sourcePage in scans && WorksheetMessage.display(q.uncertainty,en)==WorksheetMessage.CHECK_SCAN.text(en)))
+                    }.forEach { q ->
                         Detail(tr("Seite ","Page ")+q.sourcePage+tr(" · Aufgabe "," · Exercise ")+q.exerciseId+" · "+WorksheetMessage.display(q.uncertainty.orEmpty(), !AppLanguage.german))
                     }
                     paper.expressionWarnings.forEach { Detail(tr("Formelsatz prüfen · ","Review formula · ")+it) }
@@ -260,15 +280,30 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     if(estimates.isNotEmpty()) Detail(tr("Angenähert · ","Estimated · ")+estimates.joinToString(" "))
                     gaps.forEach { (i,values) -> Detail(tr("Seite ","Page ")+(i+1)+" · "+values.joinToString(" ",limit=40)) }
                     if(!doc.newPaper) unchanged.forEach { i -> Detail("${i+1} · "+pageStatus(doc.pageKinds[i])) }
-                    doc.solution?.exercises?.forEach { q ->
+                    doc.solution?.exercises?.forEachIndexed { position, q ->
                         Detail(tr("Seite ","Page ")+q.sourcePage+" · "+q.exerciseId+" · "+q.recognizedQuestion)
                         if(q.finalResult.isNotBlank()) Detail(q.finalResult+" · "+if(q.verification?.verified==true)
                             tr("Ergebnis lokal nachgerechnet","Result checked locally") else tr("Nicht nachgerechnet","Not checked"))
                         q.uncertainty?.let { Detail(WorksheetMessage.display(it, !AppLanguage.german)) }
+                        if (doc.allowsLocalCorrection()) {
+                            TextButton(onClick = { correction = position }) {
+                                Text(tr("Aufgabe ${q.exerciseId} korrigieren", "Correct exercise ${q.exerciseId}"))
+                            }
+                        }
                     }
                     if(doc.solution==null) DocumentDetails(vm,d,paper,index)
                 }
-            } else LinearProgressIndicator(Modifier.fillMaxWidth())
+            } else if (rendering != null) {
+                SectionTitle(tr("Vorschau nicht möglich", "Preview unavailable"))
+                Detail(tr("Prüfe das Seitenformat oder teile die PDF in kleinere Dateien.",
+                    "Check the page size or split the PDF into smaller files."))
+                TextButton(onClick = vm::retryPreview) {
+                    Text(tr("Vorschau erneut laden", "Retry preview"))
+                }
+            } else {
+                Detail(tr("Handschrift wird erzeugt", "Rendering handwriting"))
+                LinearProgressIndicator(Modifier.fillMaxWidth())
+            }
         }
         Row(Modifier.widthIn(max=620.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
             TextButton({style=true}) { Text(tr("Stil ändern","Change style")) }

@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -16,10 +15,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import com.handscript.app.billing.UsageTracker
+import com.handscript.app.billing.BillingConnectionState
+import com.handscript.app.billing.ReceiptStatus
+import com.handscript.app.presentation.studio.tr
 
 @Composable
 fun SubscriptionScreen(
@@ -28,9 +28,7 @@ fun SubscriptionScreen(
 ) {
     val connection by viewModel.connectionState.collectAsState()
     val products by viewModel.products.collectAsState()
-    val usage by viewModel.usage.collectAsState()
-    val context = LocalContext.current
-
+    val receipt by viewModel.receipt.collectAsState()
     LaunchedEffect(Unit) { viewModel.start() }
 
     Column(
@@ -40,60 +38,44 @@ fun SubscriptionScreen(
             .padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Subscription", style = MaterialTheme.typography.headlineMedium)
-        Text(
-            "Premium is planned at €${UsageTracker.PREMIUM_PRICE_EUR}/month with ${UsageTracker.PREMIUM_MONTHLY_PAGES} generated pages. Play Billing products and server entitlement validation are required before real purchases.",
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        Text("Billing connection: $connection")
-        Text(
-            "Local entitlement: ${usage.entitlement} · ${usage.pagesRemaining}/${usage.monthlyAllowance} pages remaining this period",
-            style = MaterialTheme.typography.titleMedium,
-        )
-
-        if (usage.history.isNotEmpty()) {
-            Text("Recent usage", style = MaterialTheme.typography.titleLarge)
-            usage.history.take(8).forEach { event ->
-                Text(
-                    "${event.eventType} · Δ${event.pagesDelta} · ${event.detail}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+        Text(tr("Abonnements","Subscriptions"),style=MaterialTheme.typography.headlineMedium)
+        Text(tr("Käufe sind noch nicht verfügbar.","Purchases are not available yet."))
+        if(connection==BillingConnectionState.ERROR) {
+            Text(tr("Google Play ist nicht erreichbar.","Google Play is unavailable."))
         }
-
-        if (products.isEmpty()) {
-            Text(
-                "No Play products available yet. Configure product IDs in Play Console (see REQUIRED_CONFIGURATION.md). Purchases are not initiated in development without your approval.",
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        } else {
-            products.forEach { product ->
-                val price = product.subscriptionOfferDetails
-                    ?.firstOrNull()
-                    ?.pricingPhases
-                    ?.pricingPhaseList
-                    ?.firstOrNull()
-                    ?.formattedPrice
-                    ?: "Price unavailable"
-                Button(
-                    onClick = {
-                        (context as? android.app.Activity)?.let { viewModel.purchase(it, product) }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("${product.name} · $price")
+        products.forEach { product ->
+            product.subscriptionOfferDetails.orEmpty().filter { it.offerId==null }.forEach { offer ->
+                val phase=offer.pricingPhases.pricingPhaseList.lastOrNull()
+                val period=when(phase?.billingPeriod) {
+                    "P1M" -> tr("monatlich","monthly")
+                    "P1Y" -> tr("jährlich","yearly")
+                    else -> null
                 }
+                if(phase!=null && period!=null) Text("${product.name} · ${phase.formattedPrice} $period")
             }
         }
-
-        OutlinedButton(
-            onClick = { viewModel.restorePurchases() },
-            modifier = Modifier.fillMaxWidth(),
-        ) { Text("Restore purchases (local query)") }
-
-        OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
-            Text("Back")
+        Text(tr("Zur Prüfung werden passende Kaufbelege über Supabase bei Google Play abgefragt. Es wird nichts gekauft oder freigeschaltet.",
+            "Matching receipts are checked with Google Play through Supabase. Nothing is purchased or unlocked."))
+        val message = when (receipt) {
+            ReceiptStatus.IDLE -> null
+            ReceiptStatus.CHECKING -> tr("Käufe werden geprüft …", "Checking purchases…")
+            ReceiptStatus.SIGN_IN -> tr("Bitte erneut mit deinem Konto anmelden.", "Sign in to your account again.")
+            ReceiptStatus.UNAVAILABLE -> tr("Prüfung nicht verfügbar. Versuche es später erneut.", "Verification unavailable. Try again later.")
+            ReceiptStatus.LIMITED -> tr("Bitte warte eine Minute und versuche es erneut.", "Wait a minute and try again.")
+            ReceiptStatus.NOT_ELIGIBLE -> tr("Ein Beleg konnte nicht zugeordnet werden. Prüfe das verwendete Konto.",
+                "A receipt could not be matched. Check which account you are using.")
+            ReceiptStatus.EMPTY -> tr("Keine Abos gefunden.", "No subscriptions found.")
+            ReceiptStatus.PENDING -> tr("Eine Zahlung steht noch aus.", "A payment is still pending.")
+            ReceiptStatus.ACK_PENDING -> tr("Beleg geprüft. Kaufbestätigung steht aus.", "Receipt checked. Acknowledgement is pending.")
+            ReceiptStatus.RECORDED -> tr("Belege geprüft und zugeordnet.", "Receipts checked and matched.")
+        }
+        if (message != null) Text(message)
+        OutlinedButton(onClick = viewModel::restorePurchases, modifier = Modifier.fillMaxWidth(),
+            enabled = connection == BillingConnectionState.CONNECTED && receipt != ReceiptStatus.CHECKING) {
+            Text(tr("Käufe prüfen","Check purchases"))
+        }
+        OutlinedButton(onClick=onBack,modifier=Modifier.fillMaxWidth()) {
+            Text(tr("Zurück","Back"))
         }
     }
 }

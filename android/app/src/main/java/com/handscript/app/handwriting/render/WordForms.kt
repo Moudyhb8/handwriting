@@ -60,6 +60,11 @@ class WordForms(private val text: String, language: String) {
         val slot=context(pos)
         val before=text.getOrNull(pos-1)?.toString()
         val after=text.getOrNull(pos+1)?.toString()
+        // Isolated letters have no word neighbours. A single word-initial
+        // specimen should not suppress every other confirmed form.
+        if (text.getOrNull(pos-1)?.isLetterOrDigit()!=true &&
+            text.getOrNull(pos+1)?.isLetterOrDigit()!=true &&
+            all.none { it.wordForm=="sentence" || it.wordForm=="isolated" }) return all
         fun score(g:Glyph):Int {
             val position=when {
                 g.wordForm==slot -> 5

@@ -1,0 +1,92 @@
+{
+  "source": "supplied files, provenance requires independent confirmation",
+  "v2": {
+    "input_tokens": 2779,
+    "output_tokens": 943,
+    "cached_tokens": null,
+    "cache_write_tokens": null,
+    "elapsed_ms": null,
+    "no_cache_usd": "0.0007494000",
+    "known_cache_scenario_usd": "0.0007494000",
+    "maximum_with_unknown_writes_and_region_usd": "0.0009007625",
+    "sql_formula_usd": "0.0015430000",
+    "within_cap_after_usage": true
+  },
+  "v3": {
+    "input_tokens": 3002,
+    "output_tokens": 936,
+    "cached_tokens": 0,
+    "cache_write_tokens": null,
+    "elapsed_ms": 7648,
+    "no_cache_usd": "0.0007682000",
+    "known_cache_scenario_usd": "0.0007682000",
+    "maximum_with_unknown_writes_and_region_usd": "0.0009275750",
+    "sql_formula_usd": "0.0015980000",
+    "within_cap_after_usage": true
+  },
+  "differences": {
+    "input_tokens": 223,
+    "output_tokens": -7,
+    "no_cache_usd": "0.0000188000"
+  },
+  "v2_language": {
+    "lines": 8,
+    "words": 98,
+    "longest_line_words": 25,
+    "imperatives": 4,
+    "possible_boilerplate": 0,
+    "semicolons": 4,
+    "duplicate_lines": 0
+  },
+  "checks": {
+    "german": true,
+    "ordered_parts": true,
+    "source_page": true,
+    "no_unresolved_parts": true,
+    "working": true,
+    "table_times_and_durations": true,
+    "arrival": true,
+    "total_minutes": true,
+    "hours_conversion": true,
+    "speed": true,
+    "new_arrival": true,
+    "delay": true,
+    "sentence_candidate": true,
+    "language_markers": {
+      "lines": 8,
+      "words": 74,
+      "longest_line_words": 16,
+      "imperatives": 1,
+      "possible_boilerplate": 0,
+      "semicolons": 0,
+      "duplicate_lines": 0
+    }
+  },
+  "v2_pdf": {
+    "sha256": "8ddfda19b0e882d5412262122a17fa4e50f1649d9ec9eedfaed5e4f7a56442f4",
+    "pages": [
+      {
+        "size_pt": [
+          595.0,
+          842.0
+        ],
+        "ink_pixels": 52334,
+        "render_sha256": "3d4098c447e45ffa1fd15239cf6b4d497524adc7b4dd1375f0a09c7edf9d5017"
+      }
+    ]
+  },
+  "v3_pdf": {
+    "sha256": "216e816d8b89201fce77b464a0b753db9761d9b1dfec4dc3720c2183569b39cb",
+    "pages": [
+      {
+        "size_pt": [
+          595.0,
+          842.0
+        ],
+        "ink_pixels": 71240,
+        "render_sha256": "b2a9676c94affdbde276b57c36f5a0809968d8b86347d8ef16e2e057990c0111"
+      }
+    ]
+  },
+  "same_render": false
+}

@@ -1,0 +1,11 @@
+Offline rehearsal 1.0.0 (7), min 26 target 36, com.handscript.app
+Unsigned AAB. APK test signature verified, zipalign -P 16 passed. No Play signing.
+APK permissions android.permission.ACCESS_NETWORK_STATE, android.permission.INTERNET, com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+R8 mapping matches the one embedded in the bundle. EST JcaJceUtils$1 and $2 removed.
+1 DEX files identical. Project origin present. Native payloads identical.
+ELF and archive checks {'arm64-v8a': 3, 'armeabi-v7a': 3, 'x86': 3, 'x86_64': 3}
+No live requests, no purchase, no 16 KiB runtime claim.
+Same verified test signing certificate for 6 and 7.
+app-release.aab 30765968 bytes SHA256 74b41e9b728ae235de0c1278298806f3b5f5825275f4fcffe62bf52db1a839d2
+universal-test.apk 51285654 bytes SHA256 b9b4810a246237eea9a9ff492c3e4b4934bd4d08feb38d2eed6393de8caf471e
+mapping.txt 52768084 bytes SHA256 3ec267f7d82bb720cbec4c7514323ab191916111479b8d9d3d3745893a2ca7d7

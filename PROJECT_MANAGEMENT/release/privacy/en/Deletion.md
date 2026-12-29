@@ -1,0 +1,21 @@
+# HANDWRITING · Delete your account and associated data
+
+**Draft. The external request channel is not live.**
+
+## In the app
+
+1. Sign in to the account you want to delete.
+2. Open “My profile” → “Online account” → “Delete account”.
+3. Confirm “Delete permanently”. If an error appears, check the status again or contact support. Signing out or uninstalling alone does not delete your account.
+
+## Without the app
+
+Before release the operator must add a working form or monitored contact address here. The process must work without reinstalling. Provide the account email address and request deletion of your HANDWRITING account and associated data. Confirm your request through a verified channel. Never send passwords, login links, documents or writing samples. Define an alternative verification method for lost email access.
+
+## What happens
+
+Confirmed permanent deletion is intended to remove the Auth account, online profile, online settings, usage counters, requests and reports. Daily cost totals without account IDs remain for budget control. Specify deletion times, legal exceptions, provider log retention, sessions and backups before publication. Previously sent data remains subject to applicable provider or contractual schedules.
+
+Local documents and writing profiles remain. Remove them separately in the app or, after saving needed files, clear app storage on every device. Exports, originals and copies held by recipients remain outside the app.
+
+[Help](Help.md) · [Privacy](Privacy.md)

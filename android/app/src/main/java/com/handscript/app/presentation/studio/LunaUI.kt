@@ -1,5 +1,6 @@
 package com.handscript.app.presentation.studio
 
+import com.handscript.app.ai.remote.AnswerMode
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.util.Base64
@@ -28,6 +29,7 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry
     val reported by vm.luna.reported.collectAsState()
     val source by vm.retryCloud.collectAsState()
     fun close() {
+        vm.discardWorksheet(vm.retryCloud.value)
         vm.luna.failure.value=null
         vm.retryCloud.value=null
         vm.luna.reported.value=false
@@ -40,7 +42,7 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry
             confirmButton={
                 if(failure=="unauthorized") TextButton({close();login()}) { Text(tr("Zum Konto","Open account")) }
                 else source?.takeIf { failure in listOf("network","timeout","incomplete","provider_unavailable","invalid_output") }?.let { uri ->
-                    TextButton({close();retry(uri)}) { Text(tr("Erneut prüfen","Review again")) }
+                    TextButton({vm.retryCloud.value=null;close();retry(uri)}) { Text(tr("Erneut prüfen","Review again")) }
                 }
             },
             dismissButton={TextButton(::close) { Text(tr("Schließen","Close")) }})
@@ -48,6 +50,8 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry
 }
 
 private fun cloudMessage(code:String?)=when(code) {
+    "duplicate_request"->tr("Dieser Auftrag wurde bereits angenommen. Für die Wiederholung wird keine weitere Anfrage berechnet.",
+        "This request was already accepted. The duplicate won’t be charged again.")
     "unauthorized"->tr("Für Luna mit einem bestätigten Konto anmelden. Für Meldungen das ursprüngliche Konto verwenden.",
         "Sign in with a confirmed account for Luna. Use the original account for reports.")
     "not_configured"->tr("In dieser App ist noch kein Supabase-Projekt für Luna eingerichtet.",
@@ -100,12 +104,7 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
     val sheet=plan.worksheet
     var selected by remember { mutableStateOf(sheet?.suggested.orEmpty()) }
     var pages by remember { mutableStateOf(sheet?.pages?.map { it.number }?.toSet().orEmpty()) }
-    var concise by remember { mutableStateOf(false) }
-    val format = if (sheet != null && concise) {
-        val visible = sheet.local.filterIndexed { index,_ -> index + 1 in pages }
-        val language = com.handscript.app.ai.local.WorksheetLanguage.detect(visible,com.handscript.app.i18n.AppLanguage.current)
-        conciseFormat(language == "en")
-    } else ""
+    var mode by remember { mutableStateOf(AnswerMode.WORKING) }
     fun select(id:Int,on:Boolean) { selected=if(on) selected+id else selected-id }
     AlertDialog(onDismissRequest=cancel,title={Text(tr("An OpenAI senden?","Send to OpenAI?"))},text={
         Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
@@ -116,8 +115,20 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
             Text(tr("Über Supabase mit Sprachvorgabe und Seiten- oder Bildnummer. Supabase prüft dein Konto und zählt Anfragen. Keine Namen, Unterschriften oder fremden Daten senden. Nach dem Senden kann Abbrechen die Übertragung nicht rückgängig machen.",
                 "Sent via Supabase with a language hint and page or image numbers. Supabase checks your account and counts requests. Exclude names, signatures and other people's data. Cancelling cannot undo a transfer."))
             if (sheet != null) {
-                Toggle(tr("Kurze Lösung in Klartext", "Concise plain text solution"),concise) { concise=it }
-                if (concise) Text(tr("Zusätzlicher Formatwunsch · ", "Additional formatting preference · ") + format)
+                Text(tr("Antwortmodus","Answer mode"),style=MaterialTheme.typography.titleSmall)
+                for ((option,label) in listOf(
+                    AnswerMode.RESULT to tr("Nur Ergebnis","Result only"),
+                    AnswerMode.WORKING to tr("Mit Lösungsweg","Show working"),
+                    AnswerMode.DETAILED to tr("Ausführlich erklärt","Explain in detail")
+                )) {
+                    Row(Modifier.fillMaxWidth().clickable { mode=option },
+                        verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
+                        RadioButton(mode==option,{mode=option})
+                        Text(label)
+                    }
+                }
+                Text(tr("Die Auswahl wird mitgesendet. Geforderte Begründungen bleiben erhalten.",
+                    "Your choice is sent with the worksheet. Required explanations are kept."))
             }
             sheet?.pages?.forEach { p ->
                 HorizontalDivider()
@@ -136,7 +147,7 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
             }
         }
     },confirmButton={
-        TextButton({ plan.accepted.complete(Selection(selected,pages,format)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
+        TextButton({ plan.accepted.complete(Selection(selected,pages,mode)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
             Text(tr("Jetzt senden","Send now"))
         }
     },dismissButton={TextButton(cancel) { Text(tr("Abbrechen","Cancel")) }})

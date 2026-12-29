@@ -1,0 +1,16 @@
+name,basis,pages,attempts,input_tokens,output_tokens,standard_usd,booked_usd
+Mathe kurz,Annahme,1,1,1800,300,0.00033000,0.00074300
+Mathe lang,Annahme,1,1,3500,2500,0.00160000,0.00302500
+Textaufgabe,Annahme,1,1,2500,1200,0.00085000,0.00167800
+Arbeitsblatt,Annahme,4,1,8500,4500,0.00310000,0.00605000
+Bildaufgabe,Annahme,1,1,4800,1600,0.00128000,0.00264000
+Universität,Annahme,1,1,9000,6000,0.00390000,0.00742500
+Aufgabe Test 01,Test 01 übernommen,,1,2779,943,0.00074940,0.00154300
+Handschriftanalyse,Test 01 übernommen,,1,695,1804,0.00097150,0.00168000
+Verworfene Antworten,Test 01 gesamt,,5,8150,7191,0.00441050,0.00817600
+Aufgabe einschließlich Wiederholungen,Test 01 gesamt,,5,9819,6246,0.00410490,0.00785600
+Schrift einschließlich Wiederholung,Test 01 gesamt,,2,1805,3692,0.00202650,0.00354300
+Test 01,Test 01 gesamt,,7,11624,9938,0.00613140,0.01139900
+Profilergänzung,Annahme,,1,600,750,0.00043500,0.00078400
+Volllast je Seite,Annahme,1,1,12000,12000,0.00720000,0.01320000
+Volllast je Profilaufruf,Annahme,,1,12000,3500,0.00295000,0.00618800

@@ -20,6 +20,8 @@ import javax.inject.Singleton
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
+enum class AnswerMode(val wire:String) { RESULT("result"), WORKING("working"), DETAILED("detailed") }
+
 @Serializable data class CloudPage(val number:Int,val text:String,val image:String?=null)
 @Serializable data class CloudCrop(val id:Int,val image:String)
 @Serializable data class Reading(val id:Int,val label:String,val uncertain:Boolean,val usable:Boolean)
@@ -42,9 +44,10 @@ class RemoteAiSolver @Inject constructor(
         return authRepository.currentSession()?.userId ?: throw AiRemoteException("unauthorized")
     }
 
-    suspend fun homework(owner:String,pages:List<CloudPage>,language:String):SolutionDocument = withContext(Dispatchers.IO) {
+    suspend fun homework(owner:String,pages:List<CloudPage>,language:String,mode:AnswerMode=AnswerMode.WORKING):SolutionDocument = withContext(Dispatchers.IO) {
         val raw=post(owner,buildJsonObject {
             put("action","homework");put("language",language);put("pages",Json.encodeToJsonElement(pages))
+            if (mode != AnswerMode.WORKING) put("answerMode",mode.wire)
         })
         decode {
             val doc=Json.decodeFromString<SolutionDocument>(raw)
@@ -88,6 +91,7 @@ class RemoteAiSolver @Inject constructor(
         val request=Request.Builder().url(BuildConfig.SUPABASE_URL.trimEnd('/')+"/functions/v1/ai-solve")
             .header("apikey",BuildConfig.SUPABASE_ANON_KEY)
             .header("Authorization","Bearer "+session.accessToken)
+            .modelRequestKey(body["action"]?.jsonPrimitive?.content)
             .post(bytes.toRequestBody("application/json".toMediaType())).build()
         return suspendCancellableCoroutine { continuation ->
             val call=http.newCall(request)
@@ -133,3 +137,10 @@ class RemoteAiSolver @Inject constructor(
     }
 }
 class AiRemoteException(val code:String,override val message:String=code,override val cause:Throwable?=null):Exception(message,cause)
+
+// One ID per confirmed submission. The immutable request retains it on transport replay.
+internal fun Request.Builder.modelRequestKey(action: String?): Request.Builder = apply {
+    if (action == "homework" || action == "handwriting") {
+        header("Idempotency-Key", UUID.randomUUID().toString())
+    }
+}

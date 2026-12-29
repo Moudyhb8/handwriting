@@ -1,0 +1,1 @@
+Mehrere Bilder als Aufgabenblatt einlesen. Dokumente suchen, sortieren und duplizieren. Ein Beispiel vor der Einrichtung ansehen. Gleichmäßigere Schrift und verbesserte Darstellung von Brüchen und Tabellen.

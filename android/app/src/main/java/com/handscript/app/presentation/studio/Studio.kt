@@ -98,12 +98,12 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val homework=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK) } }
     val retry by vm.retryHomework.collectAsState()
     retry?.let { source ->
-        if(work==null) AlertDialog(onDismissRequest={vm.retryHomework.value=null},
+        if(work==null) AlertDialog(onDismissRequest={vm.retryHomework.value=null; vm.discardWorksheet(source)},
             title={Text(tr("Aufgabenblatt erneut versuchen?","Retry worksheet?"))},
             text={Text(msg.ifBlank { tr("Die Verarbeitung wurde unterbrochen.","Processing was interrupted.") })},
             confirmButton={TextButton({vm.retryHomework.value=null; read(source,PdfMode.HOMEWORK)}) {
                 Text(tr("Wiederholen","Retry"))
-            }},dismissButton={TextButton({vm.retryHomework.value=null}) { Text(tr("Schließen","Close")) }})
+            }},dismissButton={TextButton({vm.retryHomework.value=null; vm.discardWorksheet(source)}) { Text(tr("Schließen","Close")) }})
     }
     fun create() {
         when {
@@ -167,10 +167,23 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     ) }
     var showAccount by rememberSaveable { mutableStateOf(false) }
     if (showAccount) Account(account) { showAccount=false }
-    LaunchedEffect(intent,work,screen) {
+    var worksheetCloud by rememberSaveable { mutableStateOf<Boolean?>(null) }
+    var sharedImages by rememberSaveable { mutableStateOf<List<Uri>>(arrayListOf()) }
+    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WorksheetImages(context).expire() } }
+    worksheetCloud?.let { cloud ->
+        WorksheetPicker(cloud,sharedImages,{
+            worksheetCloud=null
+            sharedImages=arrayListOf()
+        },{
+            if (cloud) lunaPicker.launch(arrayOf("application/pdf"))
+            else homework.launch(arrayOf("application/pdf"))
+        }) { read(it,PdfMode.HOMEWORK,cloud) }
+    }
+    LaunchedEffect(intent,work,screen,worksheetCloud) {
         val i=intent ?: return@LaunchedEffect
-        if (work!=null) return@LaunchedEffect
-        if (i.action==Intent.ACTION_SEND && screen!="app") {
+        if (work!=null || worksheetCloud!=null) return@LaunchedEffect
+        val sharing=i.action==Intent.ACTION_SEND || i.action==Intent.ACTION_SEND_MULTIPLE
+        if (sharing && screen!="app") {
             screen="app"
             return@LaunchedEffect
         }
@@ -181,7 +194,22 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                 account.callback(it)
             }
         }
-        if (i.action==Intent.ACTION_SEND) {
+        if (sharing && i.type?.startsWith("image/")==true) {
+            val sources=runCatching {
+                val streams=if(i.action==Intent.ACTION_SEND_MULTIPLE)
+                    IntentCompat.getParcelableArrayListExtra(i,Intent.EXTRA_STREAM,Uri::class.java).orEmpty()
+                else listOfNotNull(IntentCompat.getParcelableExtra(i,Intent.EXTRA_STREAM,Uri::class.java))
+                streams.ifEmpty {
+                    i.clipData?.let { data -> List(minOf(7,data.itemCount)) { data.getItemAt(it).uri } }.orEmpty().filterNotNull()
+                }
+            }.getOrNull()
+            if (sources.isNullOrEmpty() || sources.size>WorksheetImages.MAX_PAGES) {
+                vm.notice.value=UiMessage("Teile ein bis sechs Bilder.","Share one to six images.")
+            } else {
+                sharedImages=ArrayList(sources)
+                worksheetCloud=false
+            }
+        } else if (i.action==Intent.ACTION_SEND) {
             when(i.type) {
                 "application/pdf" -> {
                     val uri=IntentCompat.getParcelableExtra(i,Intent.EXTRA_STREAM,Uri::class.java) ?: i.clipData?.getItemAt(0)?.uri
@@ -214,7 +242,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         when {
             !account.auth.isConfigured() -> vm.luna.failure.value="not_configured"
             account.auth.currentSession()==null -> showAccount=true
-            else -> lunaPicker.launch(arrayOf("application/pdf"))
+            else -> worksheetCloud=true
         }
     }
     fun collectSheet() { collect.launch(arrayOf("application/pdf")) }
@@ -250,6 +278,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                     Routes.Handwriting -> tr("Handschrift","Handwriting")
                     "notes" -> tr("Mitschrift prüfen","Review notes")
                     "review" -> tr("Schrift prüfen","Review samples")
+                    "library" -> tr("Meine Dokumente","My documents")
                     "studio-editor" -> tr("Vorschau","Preview")
                     "sheets" -> tr("Vorlagen","Templates")
                     else -> "Handwriting"
@@ -260,9 +289,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},::create,::chooseLunaWorksheet) {
-                    homework.launch(arrayOf("application/pdf"))
+                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},{go("library")},::create,::chooseLunaWorksheet) {
+                    worksheetCloud=false
                 }
+            }
+            composable("library") {
+                BackHandler { back() }
+                LibraryScreen(vm) { go("studio-editor") }
             }
             composable("sheets") {
                 Sheets(profile,{book,included -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book,included=included)},::collectSheet)

@@ -1,5 +1,5 @@
 # Nächste Aktion
 
-Gültige Einzelzeichen, Zuschneideprüfung und Wiederverwendung für mathematische Notizen abgleichen.
+Play-Eintrag, Upload-Zertifikat und Testprodukte einrichten. Serverseitige Migrationen und Funktionsstand vor der Verteilung abgleichen. Danach Kaufprüfung und Upgrade über den Testtrack, anschließend Pilot mit Einwilligung.
 
-Get-Content android/app/src/main/java/com/handscript/app/handwriting/model/PersonalForms.kt
+Get-Content PROJECT_MANAGEMENT/reports/RC01_UPDATE.md -Encoding utf8

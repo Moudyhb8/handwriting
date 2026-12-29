@@ -1,0 +1,11 @@
+// Use with -I for the local debug build only. A dedicated package keeps
+// onboarding and old-database tests away from the existing debug install.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { dsl ->
+                dsl.buildTypes.getByName('debug').applicationIdSuffix = '.debug.qa'
+            }
+        }
+    }
+}

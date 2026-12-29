@@ -17,6 +17,7 @@ import kotlin.math.*
 class ImagePage(val number: Int) : IOException()
 class WrongSheet : IOException()
 class InsufficientSpace : IOException()
+internal const val PDF_WORKSPACE_BYTES = 48L * 1024 * 1024
 class PdfAccessLost(cause:Exception): IOException(cause)
 
 object TypedText {
@@ -35,7 +36,7 @@ class PdfInput(private val context: Context, private val available: (File)->Long
         require(type?.lowercase() in listOf(null,"application/pdf","application/octet-stream"))
         val file = File.createTempFile("hw_in_",".pdf",context.cacheDir)
         try {
-            if (available(file) < 48L*1024*1024) throw InsufficientSpace()
+            if (available(file) < PDF_WORKSPACE_BYTES) throw InsufficientSpace()
             val stream=try { resolver.openInputStream(uri) }
                 catch(e:SecurityException) { throw PdfAccessLost(e) }
                 catch(e:FileNotFoundException) { throw PdfAccessLost(e) }
@@ -157,13 +158,13 @@ class PdfInput(private val context: Context, private val available: (File)->Long
             Canvas(ref).apply { scale(3f,3f); Sheet.guides(this,cell.w,cell.h) }
             val mask = InkMask.extract(w,h,tile.colors(),ref.colors(),cell.char)
             val vectors = paths.mapNotNull { original ->
-                if (original.size < 4 || original.size%2 != 0) return@mapNotNull null
+                if (original.size < 2 || original.size%2 != 0) return@mapNotNull null
                 val points = original.clone()
                 matrix.mapPoints(points)
                 if (points.indices.any { !points[it].isFinite() || points[it] !in 4f..((if (it%2==0) w else h)-4f) }) return@mapNotNull null
                 Stroke(List(points.size/2) { j -> StrokePoint(points[2*j],points[2*j+1],0) })
             }
-            if (vectors.isNotEmpty()) {
+            if (vectors.any { s -> s.points.zipWithNext().any { (a,b) -> a.x != b.x || a.y != b.y } }) {
                 val b = BoundingBox.fromStrokes(vectors)
                 val matches = mask.quality==Quality.EMPTY || (mask.quality==Quality.OK &&
                     abs(b.minX-mask.left)<9 && abs(b.minY-mask.top)<9 &&
@@ -173,9 +174,12 @@ class PdfInput(private val context: Context, private val available: (File)->Long
                         .normalize(cell.char,vectors).copy(source="pdf-ink",form="path",pressureProfile=emptyList())
                     return Sample(cell.char,Quality.OK,glyph,tile.copy(Bitmap.Config.ARGB_8888,true).also { image ->
                         if (mask.quality==Quality.EMPTY) {
-                            val pen = Paint().apply { color=Color.BLACK; strokeWidth=4f }
+                            val pen = Paint(Paint.ANTI_ALIAS_FLAG).apply { color=Color.BLACK; strokeWidth=4f; strokeCap=Paint.Cap.ROUND }
                             val canvas = Canvas(image)
-                            vectors.forEach { stroke -> stroke.points.zipWithNext { a,b -> canvas.drawLine(a.x,a.y,b.x,b.y,pen) } }
+                            vectors.forEach { stroke ->
+                                stroke.points.singleOrNull()?.let { canvas.drawPoint(it.x,it.y,pen) }
+                                stroke.points.zipWithNext { a,b -> canvas.drawLine(a.x,a.y,b.x,b.y,pen) }
+                            }
                         }
                     })
                 }

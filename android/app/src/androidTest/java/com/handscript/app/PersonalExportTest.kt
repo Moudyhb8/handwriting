@@ -114,14 +114,14 @@ class PersonalExportTest {
         val squared=args.getString("squared")=="yes"
         if(squared) {
             val initial=vm.draft.value!!
-            ui.waitUntil(30000) { vm.preview.value?.first==vm.layoutKey(initial) }
-            val placement=vm.preview.value!!.second.pages
+            ui.waitUntil(30000) { vm.preview.value?.key==vm.layoutKey(initial) }
+            val placement=requireNotNull(vm.preview.value?.paper).pages
             ui.onNodeWithText(tr("Stil ändern","Change style")).performClick()
             for((label,value) in listOf(tr("Liniert","Lined") to "LINED",tr("Punkte","Dots") to "DOTTED",
                 "Original" to "BLANK",tr("Kariert","Grid") to "SQUARED")) {
                 ui.onNodeWithText(label).performScrollTo().performClick()
-                ui.waitUntil(20000) { vm.preview.value?.second?.originalBackground?.name==value }
-                val updated=vm.preview.value!!.second
+                ui.waitUntil(20000) { vm.preview.value?.paper?.originalBackground?.name==value }
+                val updated=requireNotNull(vm.preview.value?.paper)
                 if(value=="BLANK" || value=="DOTTED") assertEquals(placement,updated.pages)
                 else {
                     val pattern=updated.originalBackground
@@ -140,8 +140,8 @@ class PersonalExportTest {
         val draft=vm.draft.value!!
         assertEquals(version,draft.doc.renderVersion)
         assertFalse(draft.doc.newPaper)
-        ui.waitUntil(30000) { vm.preview.value?.first==vm.layoutKey(draft) }
-        val paper=vm.preview.value!!.second
+        ui.waitUntil(30000) { vm.preview.value?.key==vm.layoutKey(draft) }
+        val paper=requireNotNull(vm.preview.value?.paper)
         val page=paper.pages.single()
         val errors=page.fitNotes.filter { it.overflow }
         val cache=mutableMapOf<String,String>()

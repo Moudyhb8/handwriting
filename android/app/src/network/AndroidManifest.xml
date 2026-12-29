@@ -3,13 +3,16 @@
     <uses-permission android:name="com.android.vending.BILLING" tools:node="remove" />
     <uses-permission android:name="android.permission.CAMERA" tools:node="remove" />
     <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
     <application>
-        <activity android:name=".MainActivity">
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
-                <data android:scheme="${applicationId}.auth" android:host="callback" android:path="/confirm" />
+                <data android:scheme="${applicationId}.auth" />
+                <data android:host="callback" />
+                <data android:path="/confirm" />
                 <data android:path="/reset" />
             </intent-filter>
         </activity>

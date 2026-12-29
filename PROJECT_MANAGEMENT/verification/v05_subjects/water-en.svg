@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="292" viewBox="0 0 360 292" fill="#142e43" font-family="sans-serif" font-size="18">
+  <rect width="360" height="292" fill="white" />
+  <text x="26" y="23">Litres</text>
+  <line x1="52" x2="312" y1="248" y2="248" stroke="#204866" />
+  <text x="34" y="254">0</text>
+  <line x1="52" x2="312" y1="218" y2="218" stroke="#b8c5cc" />
+  <text x="34" y="224">1</text>
+  <line x1="52" x2="312" y1="188" y2="188" stroke="#b8c5cc" />
+  <text x="34" y="194">2</text>
+  <line x1="52" x2="312" y1="158" y2="158" stroke="#b8c5cc" />
+  <text x="34" y="164">3</text>
+  <line x1="52" x2="312" y1="128" y2="128" stroke="#b8c5cc" />
+  <text x="34" y="134">4</text>
+  <line x1="52" x2="312" y1="98" y2="98" stroke="#b8c5cc" />
+  <text x="34" y="104">5</text>
+  <line x1="52" x2="312" y1="68" y2="68" stroke="#b8c5cc" />
+  <text x="34" y="74">6</text>
+  <line x1="52" x2="312" y1="38" y2="38" stroke="#b8c5cc" />
+  <text x="34" y="44">7</text>
+  <rect x="92" y="188" width="56" height="60" fill="#204866" />
+  <text x="114" y="274">A</text>
+  <rect x="212" y="68" width="56" height="180" fill="#204866" />
+  <text x="234" y="274">B</text>
+</svg>

@@ -27,7 +27,7 @@ class LatexMathParser {
                 if (c in stopChars) break
                 if (c == '&') break
                 if (c == '\\' && peekAhead() == '\\') break
-                if (c == '\\' && isCommandAhead("right")) break
+                if (c == '\\' && (isCommandAhead("right") || isCommandAhead("end"))) break
                 items += parseTerm(stopChars)
             }
             return when (items.size) {
@@ -223,27 +223,31 @@ class LatexMathParser {
         }
 
         private fun parseMatrix(env: String): MathExpression {
-            val rows = mutableListOf<MutableList<MathExpression>>()
+            val rows = mutableListOf<List<MathExpression>>()
             var current = mutableListOf<MathExpression>()
-            while (!eof()) {
+            while (true) {
                 skipSpaces()
-                if (matchCommand("end")) {
-                    readGroupedText()
-                    break
-                }
-                if (!eof() && peek() == '&') {
+                val start = i
+                val cell = parseExpression()
+                require(i > start && current.size < 16 && rows.size < 32)
+                current += cell
+                skipSpaces()
+                require(!eof())
+                if (peek() == '&') {
                     consume()
                     continue
                 }
-                if (!eof() && peek() == '\\' && peekAhead() == '\\') {
-                    consume(); consume()
-                    rows += current
-                    current = mutableListOf()
-                    continue
+                require(rows.isEmpty() || current.size == rows.first().size)
+                rows += current
+                if (matchCommand("end")) {
+                    require(readGroupedText()==env)
+                    break
                 }
-                current += parseTerm("}")
+                require(peek() == '\\' && peekAhead() == '\\')
+                consume()
+                consume()
+                current = mutableListOf()
             }
-            if (current.isNotEmpty()) rows += current
             val matrix = MathExpression.Matrix(rows)
             return when (env) {
                 "pmatrix" -> MathExpression.Group(matrix, "(", ")")

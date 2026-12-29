@@ -1,8 +1,7 @@
 package com.handscript.app.billing
 
-import android.app.Activity
 import android.content.Context
-import com.android.billingclient.api.AcknowledgePurchaseParams
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
@@ -11,10 +10,18 @@ import com.android.billingclient.api.ProductDetails
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
+import com.android.billingclient.api.QueryPurchasesParams
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -26,6 +33,7 @@ import javax.inject.Singleton
 @Singleton
 class SubscriptionManager @Inject constructor(
     @ApplicationContext context: Context,
+    private val verifier: PlayVerification,
 ) : PurchasesUpdatedListener {
 
     private val _connectionState = MutableStateFlow(BillingConnectionState.DISCONNECTED)
@@ -34,15 +42,17 @@ class SubscriptionManager @Inject constructor(
     private val _productDetails = MutableStateFlow<List<ProductDetails>>(emptyList())
     val productDetails: StateFlow<List<ProductDetails>> = _productDetails.asStateFlow()
 
-    private val _purchases = MutableStateFlow<List<Purchase>>(emptyList())
-    val purchases: StateFlow<List<Purchase>> = _purchases.asStateFlow()
+    private val updated = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    internal val purchaseUpdates = updated.asSharedFlow()
+    private val verificationLock = Mutex()
 
     private val billingClient = BillingClient.newBuilder(context)
         .setListener(this)
-        .enablePendingPurchases()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
     fun startConnection() {
+        if (_connectionState.value == BillingConnectionState.CONNECTING) return
         if (billingClient.isReady) {
             _connectionState.value = BillingConnectionState.CONNECTED
             queryProducts()
@@ -66,7 +76,8 @@ class SubscriptionManager @Inject constructor(
     }
 
     fun queryProducts(productIds: List<String> = DEFAULT_PRODUCTS) {
-        if (!billingClient.isReady) return
+        _productDetails.value = emptyList()
+        if (!billingClient.isReady || productIds.isEmpty()) return
         val products = productIds.map {
             QueryProductDetailsParams.Product.newBuilder()
                 .setProductId(it)
@@ -76,60 +87,54 @@ class SubscriptionManager @Inject constructor(
         val params = QueryProductDetailsParams.newBuilder().setProductList(products).build()
         billingClient.queryProductDetailsAsync(params) { result, productDetailsList ->
             if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                _productDetails.value = productDetailsList.orEmpty()
+                _productDetails.value = productDetailsList.productDetailsList.filter { it.productId in productIds }
             }
         }
     }
 
-    /** Queries existing Play purchases for restore flows. Does not charge. */
-    fun restorePurchases() {
-        if (!billingClient.isReady) return
-        billingClient.queryPurchasesAsync(
-            com.android.billingclient.api.QueryPurchasesParams.newBuilder()
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build()
-        ) { result, purchaseList ->
-            if (result.responseCode == BillingClient.BillingResponseCode.OK) {
-                _purchases.value = purchaseList.orEmpty()
-                purchaseList
-                    ?.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
-                    ?.forEach { acknowledge(it) }
+    // Deliberately no launch or client acknowledgement. Only prepare an existing Play base plan.
+    internal suspend fun prepareCheckout(product: ProductDetails, basePlanId: String): BillingFlowParams? {
+        if (!billingClient.isReady || product !in productDetails.value ||
+            product.packageName != PlayVerification.PACKAGE || product.productId !in DEFAULT_PRODUCTS ||
+            product.productType != BillingClient.ProductType.SUBS) return null
+        val offer = product.subscriptionOfferDetails.orEmpty().singleOrNull {
+            it.basePlanId == basePlanId && it.offerId == null && it.offerToken.isNotBlank()
+        } ?: return null
+        return verifier.forCheckout { accountId ->
+            val item = BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(product).setOfferToken(offer.offerToken).build()
+            BillingFlowParams.newBuilder().setObfuscatedAccountId(accountId)
+                .setProductDetailsParamsList(listOf(item)).build()
+        }
+    }
+
+    internal suspend fun restorePurchases(): ReceiptStatus = verificationLock.withLock {
+        verifier.restore {
+            if (!billingClient.isReady) return@restore null
+            withTimeoutOrNull(12_000) {
+                suspendCancellableCoroutine<List<PlayReceipt>?> { task ->
+                    val params = QueryPurchasesParams.newBuilder()
+                        .setProductType(BillingClient.ProductType.SUBS).build()
+                    billingClient.queryPurchasesAsync(params) { result, purchases ->
+                        if (!task.isActive) return@queryPurchasesAsync
+                        val receipts = if (result.responseCode == BillingClient.BillingResponseCode.OK) {
+                            runCatching {
+                                purchases.map { p ->
+                                    PlayReceipt(p.packageName, p.productsList.map { it.productId },
+                                        p.purchaseState, p.accountIdentifiers?.obfuscatedAccountId, p.purchaseToken)
+                                }
+                            }.getOrNull()
+                        } else null
+                        task.resume(receipts)
+                    }
+                }
             }
         }
     }
 
-    fun launchPurchase(activity: Activity, details: ProductDetails): BillingResult {
-        val offerToken = details.subscriptionOfferDetails?.firstOrNull()?.offerToken
-            ?: return BillingResult.newBuilder()
-                .setResponseCode(BillingClient.BillingResponseCode.DEVELOPER_ERROR)
-                .build()
-        val params = BillingFlowParams.newBuilder()
-            .setProductDetailsParamsList(
-                listOf(
-                    BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details)
-                        .setOfferToken(offerToken)
-                        .build()
-                )
-            )
-            .build()
-        return billingClient.launchBillingFlow(activity, params)
-    }
-
+    // Never use callback data as a grant. A foreground observer can repeat the restore query.
     override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
-        if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
-            _purchases.value = purchases
-            purchases.filter { it.purchaseState == Purchase.PurchaseState.PURCHASED && !it.isAcknowledged }
-                .forEach { acknowledge(it) }
-            // TODO: send purchase token to Supabase for server-side validation
-        }
-    }
-
-    private fun acknowledge(purchase: Purchase) {
-        val params = AcknowledgePurchaseParams.newBuilder()
-            .setPurchaseToken(purchase.purchaseToken)
-            .build()
-        billingClient.acknowledgePurchase(params) { /* no-op locally */ }
+        if (result.responseCode == BillingClient.BillingResponseCode.OK) updated.tryEmit(Unit)
     }
 
     companion object {

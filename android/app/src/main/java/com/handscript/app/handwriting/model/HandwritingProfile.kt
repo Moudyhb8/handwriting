@@ -59,10 +59,7 @@ data class HandwritingProfile(
 
     fun addSamples(samples: List<Glyph>): HandwritingProfile = samples.fold(this) { current, g ->
         val variants=current.variantsFor(g.char)
-        val duplicate=variants.any {
-            if (g.maskPng!=null) it.maskPng==g.maskPng else it.strokes==g.strokes
-        }
-        if (variants.size>=5 || duplicate) current else current.withGlyph(g)
+        if (variants.acceptsSample(g)) current.withGlyph(g) else current
     }
 
     fun removeVariant(characterId: String, variantId: String): HandwritingProfile {

@@ -1,0 +1,5 @@
+com.handscript.app.OfflineCorpusTest:.
+
+Time: 9,257
+
+OK (1 test)

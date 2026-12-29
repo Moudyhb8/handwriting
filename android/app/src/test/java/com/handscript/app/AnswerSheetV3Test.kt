@@ -15,6 +15,17 @@ class AnswerSheetV3Test {
         assertEquals("a)  1914\nKI-Lernhilfe", sheet(exercise("Nenne das Jahr.","1914","1914")))
         assertEquals("a)  8 ÷ 2 = 4\nKI-Lernhilfe",sheet(exercise("Calculate", "8 ÷ 2 = 4","4","8\\div2=4")))
     }
+
+    @Test fun generalRulePrecedesItsNumericSubstitutionOnlyOnce() {
+        val speed=exercise("Speed", "Average speed", "30 km/h", "v=12 km / 0.4 h=30 km/h")
+            .copy(finalMathLatex="v=s/t")
+        val lines=sheet(speed).lines().map { it.trim() }
+        assertEquals(1,lines.count { it=="v = s/t" })
+        assertTrue(lines.indexOf("v = s/t") < lines.indexOf("v = 12 km / 0.4 h = 30 km/h"))
+        assertFalse("30 km/h" in lines)
+        val other=sheet(speed.copy(finalMathLatex="a=v/t"))
+        assertTrue(other.indexOf("a = v/t")>other.indexOf("v = 12 km"))
+    }
     @Test fun meaningfulRepeatsAndPunctuationSurvive() {
         val code="SELECT a;\n\tSELECT 'x--y';"
         val proof="Da n gerade ist, gilt n = 2k."
@@ -29,5 +40,16 @@ class AnswerSheetV3Test {
     @Test fun checkWeakReasoningWithoutRewritingTheAnswer() {
         assertTrue(reviewAnswer(exercise("Begründe deine Antwort.","Ja.","Ja."),false).isNotEmpty())
         assertTrue(reviewAnswer(exercise("Name one city.","London","London"),true).isEmpty())
+    }
+
+    @Test fun flagOpeningPhrasesInStepsAndFinalProseOnly() {
+        for (start in listOf("Certainly, ", "Certainly! ", " Here is the solution. ")) {
+            assertTrue(reviewAnswer(exercise("Name one city.",start+"Paris","Paris"),true)
+                .any { it.endsWith("Review the wording.") })
+            assertTrue(reviewAnswer(exercise("Name one city.","Paris",start+"Paris"),true)
+                .any { it.endsWith("Review the wording.") })
+        }
+        assertTrue(reviewAnswer(exercise("Find a phrase.","Certainly enough","Certainly enough"),true).isEmpty())
+        assertTrue(reviewAnswer(exercise("Give SQL.","SELECT * FROM x;","SELECT * FROM x;"),true).isEmpty())
     }
 }

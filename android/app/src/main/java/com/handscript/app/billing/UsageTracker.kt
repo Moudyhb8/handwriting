@@ -24,8 +24,8 @@ private val Context.usageDataStore by preferencesDataStore("handscript_usage")
 
 data class UsageSnapshot(
     val entitlement: String = "free",
-    val monthlyAllowance: Int = 3,
-    val pagesRemaining: Int = 3,
+    val monthlyAllowance: Int = UsageTracker.FREE_MONTHLY_PAGES,
+    val pagesRemaining: Int = UsageTracker.FREE_MONTHLY_PAGES,
     val periodStartEpochMs: Long = 0L,
     val history: List<UsageEvent> = emptyList(),
 )
@@ -65,11 +65,10 @@ class UsageTracker @Inject constructor(
     suspend fun hydrate() = mutex.withLock {
         val prefs = context.usageDataStore.data.first()
         var periodStart = prefs[periodKey] ?: currentPeriodStart()
-        var remaining = prefs[remainingKey]
-        var allowance = prefs[allowanceKey] ?: FREE_MONTHLY_PAGES
-        var entitlement = prefs[entitlementKey] ?: "free"
-        if (remaining == null) remaining = allowance
-
+        // A restored preference must never create premium access.
+        val allowance = FREE_MONTHLY_PAGES
+        var remaining = (prefs[remainingKey] ?: allowance).coerceIn(0,allowance)
+        val entitlement = "free"
         if (periodStart < currentPeriodStart()) {
             periodStart = currentPeriodStart()
             remaining = allowance
@@ -88,12 +87,13 @@ class UsageTracker @Inject constructor(
 
     fun pagesRemaining(): Int = _snapshot.value.pagesRemaining
 
-    fun canConsume(pages: Int): Boolean = _snapshot.value.pagesRemaining >= pages
+    fun canConsume(pages: Int): Boolean = pages in 1.._snapshot.value.pagesRemaining
 
     fun cachedSuccess(requestKey: String): SolutionDocument? = successCache[requestKey]
 
     suspend fun tryConsume(pages: Int, requestKey: String, document: SolutionDocument): Boolean =
         mutex.withLock {
+            if(pages<1 || requestKey.isBlank()) return false
             renewIfNeededLocked()
             if (successCache.containsKey(requestKey)) return true
             val snap = _snapshot.value
@@ -137,17 +137,6 @@ class UsageTracker @Inject constructor(
             remaining = snap.pagesRemaining,
             periodStart = snap.periodStartEpochMs,
             history = (listOf(event) + snap.history).take(100),
-        )
-    }
-
-    suspend fun applyPremiumEntitlement() = mutex.withLock {
-        renewIfNeededLocked()
-        persistLocked(
-            entitlement = "premium",
-            allowance = PREMIUM_MONTHLY_PAGES,
-            remaining = PREMIUM_MONTHLY_PAGES,
-            periodStart = currentPeriodStart(),
-            history = _snapshot.value.history,
         )
     }
 
@@ -203,8 +192,6 @@ class UsageTracker @Inject constructor(
     }
 
     companion object {
-        const val FREE_MONTHLY_PAGES = 3
-        const val PREMIUM_MONTHLY_PAGES = 40
-        const val PREMIUM_PRICE_EUR = 9.99
+        const val FREE_MONTHLY_PAGES = 5
     }
 }

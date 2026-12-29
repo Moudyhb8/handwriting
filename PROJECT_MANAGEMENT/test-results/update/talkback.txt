@@ -1,0 +1,10 @@
+Handwriting01, Android 37, user 10, optimized build 7, DE.
+TalkBack bound, touch exploration enabled, spoken feedback configured.
+Tab 1, outline in pixels [37, 100, 162, 201]
+Tab 2, outline in pixels [923, 288, 1048, 413]
+Tab 3, outline in pixels [32, 1809, 359, 1934]
+Tab 4, outline in pixels [32, 1970, 267, 2094]
+Tab 5, outline in pixels [923, 1970, 1048, 2095]
+Tab 6, outline in pixels [32, 2095, 1047, 2241]
+Enter on Save opened Android DocumentsUI.
+Accessibility settings restored. No audio recorded or evaluated.

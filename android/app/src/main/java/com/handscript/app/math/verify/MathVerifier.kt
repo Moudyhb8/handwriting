@@ -38,7 +38,7 @@ class MathVerifier @Inject constructor() {
 
     fun evaluateSimpleArithmetic(expression: String): Double? {
         val cleaned = expression.replace(" ", "")
-        val m = ARITH.find(cleaned) ?: return null
+        val m = ARITH.matchEntire(cleaned) ?: return null
         val left = m.groupValues[1].toDoubleOrNull() ?: return null
         val op = m.groupValues[2]
         val right = m.groupValues[3].toDoubleOrNull() ?: return null

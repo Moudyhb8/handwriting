@@ -48,7 +48,8 @@ import android.graphics.Path as Curve
 val scheme @Composable get()=MaterialTheme.colorScheme
 val muted @Composable get()=scheme.onSurfaceVariant
 val accent @Composable get()=scheme.primary
-val blueGradient=Brush.linearGradient(listOf(Color(0xff5578ff),Color(0xff4246d9)))
+internal val actionColors = listOf(Color(0xff445ff4), Color(0xff4246d9))
+val blueGradient = Brush.linearGradient(actionColors)
 val panel=RoundedCornerShape(24.dp)
 
 @Composable

@@ -5,13 +5,23 @@ const guidance = {
   en: "Write a worked solution in the worksheet language (English or German). Infer level and subject from grade, vocabulary, source material, requested method and command verb. When level is unclear, choose an accessible, correct method. Respect the requested genre, length, evidence and method. Start directly. Use everyday words, active verbs, varied short and medium sentences and precise technical terms. Omit chatbot phrases, deliberate mistakes, forced slang, emoji, preambles and redundant summaries. Prefer periods and commas in prose. Avoid unnecessary semicolons, dashes, brackets, decorative marks and Markdown. Preserve syntax, quotations, hyphens and mathematical notation. List only requested facts. Show essential steps for calculate or determine. Explain relationships, justify claims and describe objectively. Compare both sides, weigh arguments in a discussion, analyse the material and give a complete proof when asked. Condense a summary. If a necessary sketch cannot be rendered, state that limitation. Check every part, quantity, unit, sign and source against the worksheet. Never invent information or personal experiences. Output only necessary reasoning and results. Place a required concluding sentence in the result. Do not repeat an equation in prose."
 }
 const contract = "Keep page order, sourcePage and original ids (1a: number 1, part a). Without numbering use ? and sequential parts. Short question ≤500 chars, result ≤500, uncertainty ≤240. Unclear: state why, leave result/unit/formula/table empty. Otherwise uncertainty empty. Steps optional for direct facts; explanation ≤400 or simple delimiter-free mathLatex ≤116. Put each calculation once. Unit ≤32 only for a bare value. Keep units inside sentences and compound results. Rectangular tables with headers, cells ≤32, ≤20 rows × 10 columns. ≤60 exercises, ≤12 steps. Empty values for absent fields. Refuse deceptive submission."
-export function homeworkPrompt(language:"de"|"en", text:string) {
+export function homeworkPrompt(language:"de"|"en", text:string, mode:"result"|"working"|"detailed"="working") {
   const hints:string[]=[]
+  hints.push("Always include proofs, justifications and full working explicitly requested by the exercise, regardless of answer mode.")
+  hints.push(mode==="result" ? "Otherwise give only the final answer with units, no optional steps." :
+    mode==="detailed" ? "Explain each key step and why it follows. Include a short check where useful." :
+    "Show essential working concisely. Use plain text for simple calculations.")
   if (/\b(mathematik|physics|physik|berechne|calculate|geschwindigkeit|speed|equation|gleichung|km\/h)\b/i.test(text))
-    hints.push("Use compact equations, intermediate values and units. Match decimal notation to language. Keep fractions and superscripts.")
+    hints.push("Match decimal notation to language. Keep fractions, units and superscripts. Check signs and substitute results silently.")
   if (/\b(sql|python|java|algorithmus|algorithm|programmier\w*|pseudocode|programming)\b/i.test(text))
     hints.push("Preserve code indentation, semicolons and requested language. One code block per explanation, without fences. State complexity only if asked.")
   if (/\b(essay|gedicht|poem|geschichte|history|biologie|biology|discuss|diskutiere|analysiere|literature)\b/i.test(text))
     hints.push("Write connected paragraphs in the requested genre. Support claims with the supplied material. Never invent quotations or citations.")
+  if (/matrix|matrizen|matrices|ve[ck]tor/i.test(text))
+    hints.push("Use standalone pmatrix or bmatrix for small numeric matrices and column vectors up to 6 by 6. Keep row order. Otherwise use a rectangular table.")
+  if (/diagram|abbildung|\b(?:skizz(?:e[n]?|ier\w*)|sketch(?:es|ed|ing)?)\b|figure|chart|graph|koordinaten/i.test(text))
+    hints.push("Read axis labels, units and scale from the actual figure. If missing or ambiguous flag that exercise. Never invent coordinates or drawings.")
+  if (/beweis|beweise|prove|proof|universit|derivative|ableitung|integral/i.test(text))
+    hints.push("State relevant assumptions and domains. Justify the key inference. Verify bounds and constants of integration when relevant.")
   return [boundary,guidance[language],contract,...hints,"Fallback language: "+language].join("\n")
 }

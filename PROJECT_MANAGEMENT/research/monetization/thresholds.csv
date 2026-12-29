@@ -1,0 +1,17 @@
+users,scenario,minimum_percent
+100,Basis,8.50000000
+100,Volllast,15.50000000
+100,Jahresabos Volllast,24.30000000
+100,Volllast mit Zusatzkosten,über 100
+1000,Basis,1.00000000
+1000,Volllast,3.70000000
+1000,Jahresabos Volllast,5.80000000
+1000,Volllast mit Zusatzkosten,über 100
+10000,Basis,0.20000000
+10000,Volllast,2.50000000
+10000,Jahresabos Volllast,3.90000000
+10000,Volllast mit Zusatzkosten,13.00000000
+100000,Basis,0.10000000
+100000,Volllast,2.40000000
+100000,Jahresabos Volllast,3.80000000
+100000,Volllast mit Zusatzkosten,3.50000000

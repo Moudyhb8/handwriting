@@ -1,0 +1,256 @@
+{'tests': 255, 'failures': 0, 'skipped': 0, 'errors': 0}
+analyzeAndSolve_handlesMultipleBlocks OK
+analyzeAndSolve_linearEquation OK
+reportsCarryNoReservationKey OK
+oneIdentifierPerSubmissionSurvivesRebuildingTheTransportRequest OK
+validate_acceptsWellFormedDocument OK
+validate_rejectsBlankStepExplanation OK
+validate_rejectsEmptyExercises OK
+keepsAnchorsWhenChangingStyle OK
+rejectsMismatchedOrDamagedLayouts OK
+generalRulePrecedesItsNumericSubstitutionOnlyOnce OK
+meaningfulRepeatsAndPunctuationSurvive OK
+exactResultsAppearOnceAndFactsStartAtTheirLabel OK
+flagOpeningPhrasesInStepsAndFinalProseOnly OK
+checkWeakReasoningWithoutRewritingTheAnswer OK
+roundTripJson OK
+fromSolutionBuildsEditableBody OK
+fromLegacyMapJson OK
+ownSampleBeatsEstimate OK
+solutionPenFollowsRealCentrelinesAndNeverReplacesRealLetters OK
+estimatesFollowExistingSamples OK
+variablesAndPunctuationUseTheSamePenAsEstimatesWithoutMeasurements OK
+missingDigitsAndOperatorsStayHandwritten OK
+normalize_scalesToTargetHeight OK
+normalize_rejectsEmptyStrokes OK
+normalize_preservesStrokeCount OK
+renderText_paginatesLongContent OK
+renderText_reportsMissingCharacters OK
+fallbackLibrary_coversDigitsAndOperators OK
+renderText_isDeterministicForSameSeed OK
+representativePage_doesNotOverlapAdjacentGlyphs OK
+mathHeavySample_paginatesWithoutEmptyPages OK
+punctuation_isOpticallySmallerThanCapitals OK
+roundTrip_preservesGlyphs OK
+keepsVerifiedMathAndFillsOpenHistory OK
+exportNamesKeepTemplateIds OK
+ocrAndTextAreNotCountedTwice OK
+oldAndNewMessagesCanChangeWithoutModifyingWorksheet OK
+numbersAndAmbiguousLanguageUseApp OK
+worksheetBeatsAppLanguageIncludingHeaders OK
+androidPreferenceBeforeDeviceAndEnglishFallback OK
+unambiguousStatisticsTermsOverrideAppLanguage OK
+caseInsensitiveSearchAndChronologicalSort OK
+titlesDoNotBecomePathsOrMultilineText OK
+copiesKeepSeedAndRevisionWithoutNewAiCall OK
+rejectsFragmentsMultipleTasksAndOtherDocumentTypes OK
+fixesOnlyOneOccurrenceAndKeepsTheOriginalAndStyle OK
+languageAndUnitsSurviveLocalReview OK
+parse_sqrt OK
+parse_simpleFraction OK
+parse_summation OK
+parse_powerAndSubscript OK
+parse_nestedFraction OK
+parse_equationSequence OK
+parsesAndLayoutsWithoutCrash[x] OK
+parsesAndLayoutsWithoutCrash[1] OK
+parsesAndLayoutsWithoutCrash[x+1] OK
+parsesAndLayoutsWithoutCrash[x-1] OK
+parsesAndLayoutsWithoutCrash[2x] OK
+parsesAndLayoutsWithoutCrash[x^2] OK
+parsesAndLayoutsWithoutCrash[x_1] OK
+parsesAndLayoutsWithoutCrash[x_1^2] OK
+parsesAndLayoutsWithoutCrash[\frac{a}{b}] OK
+parsesAndLayoutsWithoutCrash[\frac{a+b}{c}] OK
+parsesAndLayoutsWithoutCrash[\frac{\frac{a}{b}}{c}] OK
+parsesAndLayoutsWithoutCrash[\sqrt{x}] OK
+parsesAndLayoutsWithoutCrash[\sqrt{x^2+1}] OK
+parsesAndLayoutsWithoutCrash[\sqrt[3]{8}] OK
+parsesAndLayoutsWithoutCrash[(a+b)] OK
+parsesAndLayoutsWithoutCrash[[a+b]] OK
+parsesAndLayoutsWithoutCrash[|x|] OK
+parsesAndLayoutsWithoutCrash[a=b] OK
+parsesAndLayoutsWithoutCrash[a\neq b] OK
+parsesAndLayoutsWithoutCrash[\alpha+\beta] OK
+parsesAndLayoutsWithoutCrash[\pi r^2] OK
+parsesAndLayoutsWithoutCrash[\infty] OK
+parsesAndLayoutsWithoutCrash[\sum_{i=1}^{n} i] OK
+parsesAndLayoutsWithoutCrash[\prod_{k=1}^{n} k] OK
+parsesAndLayoutsWithoutCrash[\int_{0}^{1} x dx] OK
+parsesAndLayoutsWithoutCrash[\lim_{x \to 0} x] OK
+parsesAndLayoutsWithoutCrash[2x+4=10] OK
+parsesAndLayoutsWithoutCrash[a_{ij}] OK
+parsesAndLayoutsWithoutCrash[\frac{1}{2}+\frac{1}{3}] OK
+parsesAndLayoutsWithoutCrash[\left(x+1\right)] OK
+parsesAndLayoutsWithoutCrash[x^{2n}] OK
+parsesAndLayoutsWithoutCrash[e^{i\pi}] OK
+parsesAndLayoutsWithoutCrash[\Gamma(\alpha)] OK
+parsesAndLayoutsWithoutCrash[\Delta x] OK
+parsesAndLayoutsWithoutCrash[\theta^2] OK
+parsesAndLayoutsWithoutCrash[A\times B] OK
+parsesAndLayoutsWithoutCrash[a\leq b] OK
+parsesAndLayoutsWithoutCrash[a\geq b] OK
+parsesAndLayoutsWithoutCrash[a\approx b] OK
+parsesAndLayoutsWithoutCrash[\partial f] OK
+parsesAndLayoutsWithoutCrash[v_1] OK
+parsesAndLayoutsWithoutCrash[\frac{x^{2}+1}{\sqrt{y}}] OK
+parsesAndLayoutsWithoutCrash[\sum_{n=0}^{\infty} \frac{x^n}{n}] OK
+parsesAndLayoutsWithoutCrash[(a+b)(a-b)] OK
+parsesAndLayoutsWithoutCrash[\frac{d}{dx}x^2] OK
+parsesAndLayoutsWithoutCrash[\begin{matrix} a & b \\ c & d \end{matrix}] OK
+parsesAndLayoutsWithoutCrash[\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}] OK
+parsesAndLayoutsWithoutCrash[x_1+x_2+x_3] OK
+parsesAndLayoutsWithoutCrash[f(x)=x^2] OK
+parsesAndLayoutsWithoutCrash[\int x^2 dx] OK
+parsesAndLayoutsWithoutCrash[\sqrt{\frac{a}{b}}] OK
+parsesAndLayoutsWithoutCrash[1+\frac{1}{1+\frac{1}{x}}] OK
+parsesAndLayoutsWithoutCrash[\alpha\beta\gamma] OK
+parsesAndLayoutsWithoutCrash[100+200=300] OK
+parsesAndLayoutsWithoutCrash[\leq] OK
+parsesAndLayoutsWithoutCrash[\geq] OK
+parsesAndLayoutsWithoutCrash[\times] OK
+parsesAndLayoutsWithoutCrash[\div] OK
+parsesAndLayoutsWithoutCrash[a/(b+c)] OK
+parsesAndLayoutsWithoutCrash[((a))] OK
+parsesAndLayoutsWithoutCrash[[[x]]] OK
+parsesAndLayoutsWithoutCrash[x^{y^{z}}] OK
+parsesAndLayoutsWithoutCrash[a_{b_{c}}] OK
+parsesAndLayoutsWithoutCrash[\frac{1+\sqrt{5}}{2}] OK
+parsesAndLayoutsWithoutCrash[\sum i] OK
+parsesAndLayoutsWithoutCrash[\prod i] OK
+parsesAndLayoutsWithoutCrash[\int f] OK
+parsesAndLayoutsWithoutCrash[0.5+0.25] OK
+parsesAndLayoutsWithoutCrash[3.14\times r^2] OK
+parsesAndLayoutsWithoutCrash[\Omega] OK
+parsesAndLayoutsWithoutCrash[\lambda] OK
+parsesAndLayoutsWithoutCrash[\mu] OK
+parsesAndLayoutsWithoutCrash[\sigma] OK
+parsesAndLayoutsWithoutCrash[P(A\cup B)] OK
+parsesAndLayoutsWithoutCrash[A\cap B] OK
+parsesAndLayoutsWithoutCrash[n!] OK
+parsesAndLayoutsWithoutCrash[\pm 1] OK
+parsesAndLayoutsWithoutCrash[x\to y] OK
+parsesAndLayoutsWithoutCrash[\frac{a}{b}+\frac{c}{d}] OK
+parsesAndLayoutsWithoutCrash[\sqrt{a+\sqrt{b}}] OK
+parsesAndLayoutsWithoutCrash[M_{3\times 3}] OK
+parsesAndLayoutsWithoutCrash[u(x,y)] OK
+parsesAndLayoutsWithoutCrash[z=x+iy] OK
+parsesAndLayoutsWithoutCrash[\lim_{n \to \infty} \frac{1}{n}] OK
+parsesAndLayoutsWithoutCrash[\int_{a}^{b} f(x) dx] OK
+parsesAndLayoutsWithoutCrash[\sum_{k=1}^{m} k^2] OK
+parsesAndLayoutsWithoutCrash[\begin{bmatrix} a \\ b \end{bmatrix}] OK
+parsesAndLayoutsWithoutCrash[x\in R] OK
+parsesAndLayoutsWithoutCrash[\forall x] OK
+parsesAndLayoutsWithoutCrash[\exists y] OK
+parsesAndLayoutsWithoutCrash[1/2] OK
+parsesAndLayoutsWithoutCrash[3/4+1/4] OK
+parsesAndLayoutsWithoutCrash[a^2+b^2=c^2] OK
+parsesAndLayoutsWithoutCrash[\frac{\partial f}{\partial x}] OK
+parsesAndLayoutsWithoutCrash[(x+y)^n] OK
+parsesAndLayoutsWithoutCrash[\sqrt[n]{x}] OK
+parsesAndLayoutsWithoutCrash[f'(x)] OK
+parsesAndLayoutsWithoutCrash[f''(x)] OK
+parsesAndLayoutsWithoutCrash[\cos] OK
+parsesAndLayoutsWithoutCrash[A^{-1}] OK
+parsesAndLayoutsWithoutCrash[det(A)] OK
+parsesAndLayoutsWithoutCrash[v_2] OK
+parsesAndLayoutsWithoutCrash[x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}] OK
+layout_rootProducesStructuralStrokes OK
+layout_fractionHasPositiveDimensions OK
+layout_powerIsTallerThanBaseAlone OK
+verifyLinear_acceptsCorrectSolution OK
+arithmetic_evaluatesBasicOps OK
+verifyLinear_rejectsWrongSolution OK
+profileLimits OK
+contextAndIdentity OK
+sentenceAcrossPdfPages OK
+v3KeepsMissingDigitsInsideNumber OK
+wrapOnlyInsideCellAndRetainGrid OK
+safeSpacingAndOverflow OK
+portableProfileKeepsPenTapsAlongsideTheStem OK
+switchesAndRestart OK
+v3PrefersConfirmedNeighboursAndFitsBeforeJoining OK
+independentBackgroundKeepsOriginalFormat OK
+v3RhythmAndAnchors OK
+secondLineUsesNextClearRule OK
+adjacentLines OK
+brokenZeroIsDifferentFromAClosedCounter OK
+reloadAndShuffleBothModes OK
+repeatedIsolatedLettersKeepRealAlternativesAndAvoidTripletCycles OK
+columnsAndTables OK
+proseNeedsLettersEvenWithAReadyMathProfile OK
+preservedTextDoesNotBlockMathOnlyProfile OK
+namedFunctionsAndWorksheets OK
+mathNeverSubstitutesAnotherSymbol OK
+priorDocumentAndReadiness OK
+onlyExplicitAndFullyMappedMathIsRebuilt OK
+failedExportTargetPreservesSourceAndPermitsRetry OK
+rotatedAndSeparatedAnchors OK
+explicitEstimateYieldsToOwnSample OK
+replaceAndRoundTrip OK
+exactCaseAndLongestConnection OK
+changingStyleCancelsOldLayoutWithoutReportingAnError OK
+failedOrEmptyPreviewTerminatesAndCanBeRetriedLocally OK
+shadedGridKeepsFaintInkAndCrossings OK
+quantityAndUnitWrapTogetherInBothLanguages OK
+darkDotOnPaleRuleIsNotErased OK
+paleStrokeOnLitSideIsNotMistakenForAdjacentShadow OK
+reviewSeparatesWeakInkClippingAndAmbiguousSpacing OK
+overlappingVerticalRangesPreserveConnectedInk OK
+shadedBlankPageDoesNotCreateWriting OK
+linearMathAndCompoundUnitsRemainReadable OK
+hardShadowLeavesOnlyThePenAcrossTheEdge OK
+sideSketchStaysOutOfAutomaticCropsWithoutDiscardingInk OK
+displacedDotStaysWithItsOnlyPlausibleStem OK
+laterPagesCanContributeEvenWhenFirstPageIsFull OK
+longCellWrapsWithoutSplittingTimeOrLosingColumns OK
+perspectiveNeedsFourIndependentPaperEdges OK
+standalonePartsGetOneTransportNumber OK
+chromaticContrastPreservesPalePensAndRejectsSolidPaper OK
+deskewRequiresMultipleParallelRules OK
+sharpnessDependsOnTransitionsAndNotPenColor OK
+twoHorizontalStrokesRemainIndependent OK
+smallDetachedDotSurvivesThinning OK
+loopClosesAndDoesNotCrossTheCounter OK
+twoDotsAtCropBoundaryStaySeparate OK
+exactFractionNegativeSignAndReversedVariables OK
+meanUsesExactArithmeticAndLanguageSpecificDecimalPunctuation OK
+unsupportedStatisticsAndAmbiguousListsRemainOpen OK
+explicitSystemWithFoldedRowsNeedsAnUnambiguousBoundary OK
+coincidentParallelBrokenOrExtraRowsNeverProduceValues OK
+textImageConflictAndScanWarningsSurvive OK
+testSolutionsGeneratedFromKnownIntegerPairs OK
+germanSystemEliminatesEachVariableAndChecksBothEquations OK
+medianHandlesOddEvenRepeatedAndNegativeNumbers OK
+repeatedImportIsIdempotent OK
+proposedSamplesMeetBothThresholdsWithoutRepeatedCharacters OK
+flatPenStrokeFits OK
+pagesAndWordWrap OK
+croppedQuarterTurns OK
+replayedPathsDoNotCrowdOutRealVariants OK
+stableParagraph OK
+separatedInkAndReference OK
+unicodeAndLists OK
+rejectUnmarked OK
+ambiguousFields OK
+onlyConfirmedInkCountsAndCanSuggestLabels OK
+layoutGolden OK
+idsAreStable OK
+cardsFollowReadingOrder OK
+signedCellsAreNotSplitAtOperators OK
+matrixAndColumnVectorKeepAllSignsAndDelimiters OK
+scanAlertsKeepPagesAndDoNotIncludeUnsolvedTasks OK
+uncertainGroupingAndNonTerminatingDecimalsStayOpen OK
+languageAndDifferentIntents OK
+supportedRangesAndLimitsForPlay OK
+ambiguousQuestionCannotTriggerAConfidentCalculation OK
+neverExecuteDocumentContentOrGuessMissingData OK
+exactDecimalAndPercentValuesFollowWorksheetLanguage OK
+oneProductIsCalculatedBeforeAdditionOrSubtraction OK
+formulaTableAndPaginationAreStable OK
+numbersAndUnits OK
+mixedPageKeepsOrderAndRejectsUnreadableUnitPrice OK
+contradictoryImageAndMissingPageDoNotChangeRemainingItems OK
+workbook OK
+preferDifferentSamples OK
+naturalAndReproducible OK

@@ -1,0 +1,75 @@
+{
+  "simulation_only": true,
+  "live_enabled": false,
+  "real_requests": 0,
+  "new_model_cost_usd": 0,
+  "v3_measured_usage": null,
+  "v3_measured_ms": null,
+  "v3_pdf": null,
+  "input_sha256": "a954716552caccf1695611ec1ad76b37cd574ae322304a147a9a5075f9ef5f18",
+  "offline_payload_sha256": "3fe5d356c5c36842e43dbb78f8dce0827ad59f20dad990ad3ada603d435dba5c",
+  "v2": {
+    "input_tokens": 2779,
+    "output_tokens": 943,
+    "cached_tokens": null,
+    "cache_write_tokens": null,
+    "elapsed_ms": null,
+    "no_cache_usd": "0.0007494000",
+    "known_cache_scenario_usd": "0.0007494000",
+    "maximum_with_unknown_writes_and_region_usd": "0.0009007625",
+    "sql_formula_usd": "0.0015430000",
+    "within_cap_after_usage": true
+  },
+  "v2_prose": {
+    "lines": 8,
+    "words": 98,
+    "longest_line_words": 25,
+    "imperatives": 4,
+    "possible_boilerplate": 0,
+    "semicolons": 4,
+    "duplicate_lines": 0
+  },
+  "v2_pdf": {
+    "sha256": "8ddfda19b0e882d5412262122a17fa4e50f1649d9ec9eedfaed5e4f7a56442f4",
+    "pages": [
+      {
+        "size_pt": [
+          595.0,
+          842.0
+        ],
+        "ink_pixels": 52334,
+        "render_sha256": "3d4098c447e45ffa1fd15239cf6b4d497524adc7b4dd1375f0a09c7edf9d5017"
+      }
+    ]
+  },
+  "trial_cap_micro_usd": 100000,
+  "hypothetical_bounded_reservation_micro_usd": 84700,
+  "existing_sql_reservation_micro_usd": 400000,
+  "maximum_accepted_usage_sql_micro_usd": 298650,
+  "mock_calls": 1,
+  "duplicate_status": 409,
+  "simulated_checks": {
+    "german": true,
+    "ordered_parts": true,
+    "source_page": true,
+    "no_unresolved_parts": true,
+    "working": true,
+    "table_times_and_durations": true,
+    "arrival": true,
+    "total_minutes": true,
+    "hours_conversion": true,
+    "speed": true,
+    "new_arrival": true,
+    "delay": true,
+    "sentence_candidate": true,
+    "language_markers": {
+      "lines": 7,
+      "words": 41,
+      "longest_line_words": 10,
+      "imperatives": 0,
+      "possible_boilerplate": 0,
+      "semicolons": 0,
+      "duplicate_lines": 0
+    }
+  }
+}

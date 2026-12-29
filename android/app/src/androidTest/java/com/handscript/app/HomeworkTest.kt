@@ -38,7 +38,7 @@ class HomeworkTest {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("worksheet")=="yes")
         val vm=ui.runOnUiThread { ViewModelProvider(ui.activity)[StudioModel::class.java] }
         val skip=tr("Ohne Anmeldung starten","Start without signing in")
-        val button=tr("Hausaufgaben lösen","Solve homework")
+        val button=if(BuildConfig.HW_LUNA) tr("Lokal rechnen","Solve offline") else tr("Hausaufgaben lösen","Solve homework")
         ui.waitUntil(30000) { listOf(skip,button).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
         if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
         ui.onNodeWithText(button).performScrollTo().assertIsEnabled()
@@ -74,7 +74,7 @@ class HomeworkTest {
         val d=requireNotNull(vm.draft.value)
         val solved=requireNotNull(d.doc.solution)
         file("solved.json").writeText(Json.encodeToString(solved))
-        val paper=runBlocking { withTimeout(30000) { vm.preview.filterNotNull().first { it.first==vm.layoutKey(d) }.second } }
+        val paper=runBlocking { withTimeout(30000) { requireNotNull(vm.preview.filterNotNull().first { it.key==vm.layoutKey(d) }.paper) } }
         file("layout.txt").writeText(d.profile.name+" rev "+d.doc.profileRevision+" seed "+d.doc.seed+"\n"+
             d.doc.body+"\nMissing "+paper.missing+"\nExpressions "+paper.expressionWarnings)
         assertEquals(preparePaper(d.doc,d.profile).pages,paper.pages)

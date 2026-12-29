@@ -68,6 +68,7 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
             }
             Column(Modifier.padding(top=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                 Action(tr("Ohne Anmeldung starten","Start without signing in"),true,icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=onGuest)
+                ExampleSheet()
                 TextButton(onClick=onPersonal,modifier=Modifier.heightIn(min=52.dp)) {
                     Text(tr("Anzeigenamen festlegen","Set a display name"),fontSize=15.sp)
                 }

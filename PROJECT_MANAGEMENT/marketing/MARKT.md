@@ -1,0 +1,43 @@
+# V11.1 · Markt für persönliche Lernblätter
+
+Stand und Abruf aller Quellen am 29. Dezember 2026. Untersucht wurden sechs Produkte, die mindestens einen Schritt vom getippten Dokument bis zum persönlichen Lernblatt abdecken. Die Auswahl ist auf Android und im Browser erreichbare Alternativen ausgerichtet. Die Funktionsangaben stammen von den Anbietern. Sie wurden hier nicht praktisch gegeneinander getestet.
+
+## Entscheidung für den ersten Auftritt
+
+**„Aus deiner getippten PDF wird ein Lernblatt in deiner Handschrift.“** Den Nutzen in einem Bildpaar bei gleicher Vergrößerung zeigen. Dazu eine kurze Erklärung, wie die Probe außerhalb der App entsteht. Den ersten Test auf eine Person ausrichten, die bereits eine Vorlesungs-PDF hat und daraus ein persönliches Blatt zum Wiederholen machen möchte.
+
+Der stärkste Einwand ist der Einrichtungsaufwand. Wer nur einmal ein Blatt schön setzen will, findet kostenlose Schriftwerkzeuge. Wer mehrere PDFs mit demselben Profil umwandeln möchte, sollte im zweiten Durchgang unmittelbar erkennen, was die erste Schriftprobe gebracht hat. Deshalb für den Pilot zwei unterschiedliche PDFs mit derselben Schrift einplanen.
+
+## Was heute angeboten wird
+
+Die Preisbeispiele sind Momentaufnahmen. Währung, Plattform, Laufzeit und Leistungsumfang unterscheiden sich. Wo Google Play keinen festen Preis ausweist, dienen deutsche Apple-Preise ausdrücklich als Orientierung für die Produktfamilie. Daraus lässt sich kein Android-Kaufpreis ableiten. Es wurden weder Downloadzahlen noch Umsätze oder Durchschnittsnoten geschätzt.
+
+| Produkt und Aufgabe | Was Interessierte dort bekommen | Preis und Zahlungsmodell | Konsequenz für HANDWRITING |
+|---|---|---|---|
+| [Calligraphr](https://www.calligraphr.com/en/pricing/) · Handschrift digitalisieren | Eigene TTF- oder OTF-Datei. Je Zeichen bis zu zwei Varianten im kostenlosen Angebot und bis zu 15 in Pro. Ligaturen in Pro. | Kostenlos nach Registrierung mit 75 Zeichen. Pro für einen Monat 10 €, bei sechs Monaten 6 € je Monat. Einmalzahlung oder wiederkehrende Zahlung. | Varianten allein unterscheiden kein Produkt. Zeigen, wie die Person mit dem gespeicherten Profil eine ganze Seite setzt, ohne eine Schriftdatei verwalten zu müssen. |
+| [Text to Handwriting](https://saurabhdaware.github.io/text-to-handwriting/) · Text gestalten | Browserwerkzeug für eingegebenen Text, eigene TTF als Beta, Zeilen, Wortabstände und Papier. Die erzeugten Bilder lassen sich als PDF herunterladen. | Kostenlos mit freiwilliger Unterstützung. | Eine eingelesene PDF mit Überschrift und Tabelle im direkten Vergleich zeigen. Den Unterschied zwischen einer externen Schriftdatei und einem in der App eingerichteten Profil erklären. |
+| [Goodnotes](https://play.google.com/store/apps/details?id=com.goodnotes.android.app&hl=en_US) · digitale Notizen | Handschriftliche Notizbücher, PDF-Anmerkungen und geräteübergreifende Arbeit. | [Anbietertarife](https://www.goodnotes.com/pricing) in US-Dollar. Free bis drei Dateien und 5 MB Importgröße. Essential 11,99 und Pro 35,99 pro Jahr. Der separat ausgewiesene AI Pass kostet 9,99 pro Monat. | Eine vertraute Notiz-App kann die Schriftvorlage ausfüllen. Den PDF-Rückweg zeigen und keine direkte Synchronisation versprechen. |
+| [Adobe Acrobat Reader](https://play.google.com/store/apps/details?id=com.adobe.reader&hl=en_US) · PDF-Konverter | PDF-Anzeige, Bearbeitung, Kompression und Konvertierung. | Kostenfreier Einstieg mit Abos. Der [deutsche App Store](https://apps.apple.com/de/app/acrobat-reader-pdf-converter/id469337564) listet etwa „PDF Editor & Converter“ für 10,99 € pro Monat und eine Acrobat-Premium-Jahresvariante für 77,99 €. | Die eigene Vorschau muss auch nach dem Öffnen in einem zweiten PDF-Reader überzeugen. Die erste Seite sollte mit wenigen Bedienelementen auskommen. |
+| [Photomath](https://play.google.com/store/apps/details?id=com.microblink.photomath&hl=en_US) · Mathematikaufgaben | Fotoeingabe, Lösungswege und ergänzende Erklärungen. Grundlegende Schritte sind laut Anbieter kostenlos. | Automatisch verlängerbares Plus-Abo. Der [deutsche App Store](https://apps.apple.com/de/app/photomath/id919087726) nennt unter anderem 7,99 und 10,99 € ohne eindeutige Laufzeitzuordnung. | Eine nachgerechnete Aufgabe und gut lesbare Zwischenschritte zeigen. Betonen, wo die App bei unklaren Angaben zur Prüfung auffordert. |
+| [Quizlet](https://play.google.com/store/apps/details?id=com.quizlet.quizletandroid&hl=en_US) · KI-Lernhilfe | KI-gestützte Lernkarten, Übungstests und Lösungen. | Plus monatlich oder jährlich. Der [deutsche App Store](https://apps.apple.com/de/app/quizlet-karteikarten-mit-ki/id546473125) nennt 9,99 und 44,99 € für Plus ohne eindeutige Zuordnung zu den Laufzeiten. | Ein fertiges Lernblatt ist als PDF auch außerhalb der Lern-App verwendbar. Das Ergebnis in einem PDF-Viewer zeigen. |
+
+## Welche Probleme in Rezensionen wiederkehren
+
+**Methode.** Elf sichtbare Google-Play-Rezensionen des Jahres 2026 aus deutsch- und englischsprachigen Ansichten wurden nach Nutzungsproblem und beschriebenem Wunsch ausgewertet. Ältere Aussagen und Antworten der Anbieter sind nicht mitgezählt. Das Datum jeder Rezension steht bei der jeweiligen Quelle. Die Store-Auswahl kann sich ändern. Die folgenden Beobachtungen belegen einzelne Erfahrungen und keine Häufigkeit im Gesamtmarkt. Angaben zu Problemen sind Aussagen der Rezensierenden. Die Ursachen wurden nicht reproduziert.
+
+| Ausschnitt | Positive und negative Beobachtungen | Prüfbare Produktentscheidung |
+|---|---|---|
+| [Goodnotes EN](https://play.google.com/store/apps/details?id=com.goodnotes.android.app&hl=en_US) · 19.11., 06.12. und 25.12. | Gute Erfahrungen mit Synchronisation, zugleich fehlende Einstellmöglichkeiten und Unterschiede zwischen iPad und Android. Ein Wechsel der Plattform führte zu einer unerwarteten Abopflicht. | Nur Android-Aufnahmen verwenden. Vorlagenimport über eine PDF zeigen. Im Test nachfragen, ob jemand Synchronisation oder den Kauf einer anderen App erwartet hat. |
+| Acrobat [EN](https://play.google.com/store/apps/details?id=com.adobe.reader&hl=en_US) · 17.04. und [DE](https://play.google.com/store/apps/details?id=com.adobe.reader&hl=de&gl=DE) · 11.08. und 20.12. | Zwei Personen beschreiben störende KI-Hinweise und Menüs, insbesondere bei wenig Platz. Eine weitere meldet unterschiedliche Ergebnisse beim Öffnen einer Datei auf Android und PC. | Den lokalen Export ohne KI-Dialog filmen. Querformat separat testen und die gespeicherte PDF unabhängig öffnen. |
+| Photomath [DE](https://play.google.com/store/apps/details?id=com.microblink.photomath&hl=de&gl=DE) · 19.09. und 18.10. sowie [EN](https://play.google.com/store/apps/details?id=com.microblink.photomath&hl=en_US) · 20.12. | Die Hilfe beim Kontrollieren eigener Rechnungen wird gelobt. Zwei Beiträge kritisieren Zugangsschranken oder wünschen mehr frei zugängliche Schritte. | Das nachvollziehbare Überprüfen einer Rechnung in den Mittelpunkt stellen. Bei einem künftigen Tarif vorher zeigen, welche Schritte enthalten sind. |
+| [Quizlet EN](https://play.google.com/store/apps/details?id=com.quizlet.quizletandroid&hl=en_US) · 13.09. und 28.12. | Eine Person berichtet von bezahlten, mobil unzugänglichen Funktionen. Eine weitere kritisiert Kaufaufforderungen, unpassende Empfehlungen und wenig anpassbare Wiederholungsintervalle. | Wiederherstellung bezahlter Funktionen als Freigabekriterium behandeln. Bei lokaler Arbeit eine ungestörte Vorschau anbieten. |
+
+Kosten, Zugang oder Kaufhinweise tauchten in drei der vier Produktgruppen auf. Vor einer Preisentscheidung sollten Testpersonen aus der App heraus erklären können, was lokal möglich ist, welche Funktion eine Anmeldung benötigt und wann eine Nutzung auf ein Kontingent angerechnet würde.
+
+## Was sich sinnvoll abgrenzen lässt
+
+1. **Schriftprobe einmal einrichten.** Gefundene Formen prüfen, fehlende Zeichen gezielt ergänzen und mit zwei PDFs wiederverwenden. Bei der Demonstration kenntlich machen, welche Zeichen angenähert wurden.
+2. **Lokale PDF als Kernergebnis.** Ein Blatt mit Titel, Text und Tabelle zeigen und anschließend offline im zweiten Viewer öffnen. Eine perfekte Kopie jeder individuellen Handschrift oder beliebiger Layouts ist nicht belegt.
+3. **Aufgaben als eigener Weg.** Eine lokale Rechnung von einer optionalen Cloud-Anfrage trennen. Ausgewählte Cloud-Inhalte müssen vor dem Senden verständlich sein. Den Online-Ablauf erst nach einer echten Abnahme der beworbenen Version zeigen.
+
+Das ist eine Positionierungshypothese. Eine Marktführerschaft oder Exklusivität folgt aus dem Vergleich nicht. [Produktkriterien](../13_PRODUCT_REQUIREMENTS.md) und [30-Tage-Plan](LAUNCH.md) beschreiben die nächsten Prüfungen.

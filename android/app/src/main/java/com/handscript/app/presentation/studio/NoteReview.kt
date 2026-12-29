@@ -51,11 +51,19 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     val words=text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
     val valid=words.isNotEmpty() && words.all(::validLabel)
     val range=(left*(line.width-1)).roundToInt()..(right*(line.width-1)).roundToInt()
-    val suggestion by produceState<String?>(null,line,known,range) {
-        value=null
-        kotlinx.coroutines.delay(180)
-        value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            line.crop(range)?.let(known::suggest)
+    val fullLine = range.first == 0 && range.last == line.width-1
+    val uneditedHint = line.hint.isNotBlank() && text.trim() == line.hint.trim()
+    val issue = remember(line,range,words) { line.reviewIssue(range,words) }
+    var suggestedChoice by rememberSaveable(index) { mutableStateOf<String?>(null) }
+    val needsReview = uneditedHint || issue != null || line.possibleSketch || text.trim()==suggestedChoice
+    var confirmed by rememberSaveable(index, text, range.first, range.last) { mutableStateOf(false) }
+    val suggestions by key(line,known,range) {
+        produceState<List<String>>(emptyList()) {
+            if(line.possibleSketch) return@produceState
+            kotlinx.coroutines.delay(180)
+            value=kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                line.crop(range)?.let(known::choices).orEmpty()
+            }
         }
     }
     val cuts=remember(line,range,words.size) { line.regions(range,words.size.takeIf { it>0 }) }
@@ -72,13 +80,15 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     }
     val connection=part && words.size==1 && words.first().length>1
     val canNext=index<lines.lastIndex
+    val hasSketch=remember(lines) { lines.any { it.possibleSketch } }
     val needsText by vm.needsText.collectAsState()
     key(index) { PageColumn {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
-            SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+tr("Zeile ","Line ")+(index+1)+" / "+lines.size)
+            val unit = if (hasSketch) tr("Bereich ","Area ") else tr("Zeile ","Line ")
+            SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+unit+(index+1)+" / "+lines.size)
             TextButton(done) { Text(tr("Fertig","Done")) }
         }
-        if(com.handscript.app.BuildConfig.HW_LUNA) {
+        if(com.handscript.app.BuildConfig.HW_LUNA && !line.possibleSketch) {
             var separate by rememberSaveable { mutableStateOf(false) }
             if(profile!=null) Toggle(tr("Neues Profil anlegen","Create a separate profile"),separate) { separate=it }
             Action(tr("Ausschnitte mit Luna zuordnen","Label samples with Luna")) {
@@ -89,10 +99,25 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
         }
         Action(tr("Einzelzeichen prüfen", "Review individual characters")) { symbols=true }
         LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
-        Detail(if(line.hint.isNotBlank()) tr("${line.hintSource}-Vorschlag · unsichere Zuordnung. Prüfe Schrift und Trennung.",
-            "${line.hintSource} suggestion · uncertain. Check each label and split.")
-            else tr("Unsichere Probe. Beschrifte den Ausschnitt oder überspringe die Zeile. Keine Unterschriften.",
-                "Uncertain sample. Label the crop or skip this line. No signatures."))
+        when (issue) {
+            NoteIssue.CUT_STROKE -> Detail(tr("Der Ausschnitt trennt einen Strich. Ziehe den Regler bis in eine Lücke.",
+                "The crop cuts through a stroke. Move the slider to a gap."))
+            NoteIssue.FAINT -> Detail(tr("Wenig Tinte sichtbar. Grenze die Schrift enger ein oder lade eine kontrastreichere Seite.",
+                "Very little ink is visible. Tighten the crop or import a page with more contrast."))
+            NoteIssue.SMALL -> Detail(tr("Die Schrift ist sehr klein. Importiere einen vergrößerten Ausschnitt der Notiz.",
+                "The writing is very small. Import an enlarged crop of the note."))
+            NoteIssue.BLUR -> Detail(tr("Die Striche wirken unscharf. Prüfe den Ausschnitt oder importiere die Notiz in höherer Auflösung.",
+                "The strokes look blurry. Check the crop or import a higher-resolution copy of the note."))
+            NoteIssue.WORD_GAPS -> Detail(tr("Wortgrenzen unsicher. Prüfe die blauen Linien oder wähle nur ein Wort aus.",
+                "Word boundaries are uncertain. Check the blue lines or select a single word."))
+            null -> Unit
+        }
+        if (line.possibleSketch) Detail(tr(
+            "Mögliche Zeichnung. Wähle nur die Schrift aus oder lass das Feld leer. Dieser Bereich ist von Luna ausgeschlossen.",
+            "Possible drawing. Select just the writing or leave the field blank. This area is excluded from Luna."))
+        else if (line.hint.isBlank()) Detail(tr(
+            "Beschrifte den Ausschnitt oder überspringe die Zeile. Keine Unterschriften.",
+            "Label the selection or skip this line. Leave out signatures."))
         val evidence=remember(p) { p.coverage() }
         Detail(progressLabel(evidence,needsText))
         Group {
@@ -113,10 +138,22 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                                     androidx.compose.ui.geometry.Offset(x,size.height),2.dp.toPx())
                             }
                         })
-                RangeSlider(left..right,{ left=it.start; right=it.endInclusive },modifier=Modifier.fillMaxWidth())
-                Detail(tr("Ausschnitt eingrenzen oder die ganze Zeile abtippen.","Narrow the selection or type the complete line."))
-                suggestion?.takeIf { it!=text }?.let { label ->
-                    TextButton({text=label}) { Text(tr("Ähnliche Form · ","Similar shape · ")+label) }
+                RangeSlider(left..right, { selection ->
+                    if (uneditedHint && fullLine && (selection.start > 0f || selection.endInclusive < 1f)) {
+                        text = ""
+                    }
+                    left = selection.start
+                    right = selection.endInclusive
+                }, modifier=Modifier.fillMaxWidth())
+                Detail(if (uneditedHint) tr(
+                    "Prüfe den ${line.hintSource}-Vorschlag. Korrigiere falsch gelesene Zeichen.",
+                    "Check the ${line.hintSource} suggestion and correct any mistakes.")
+                    else tr("Ausschnitt eingrenzen oder die ganze Zeile abtippen.",
+                        "Narrow the selection or type the complete line."))
+                NoteSuggestions(suggestions,text) { label ->
+                    text=label
+                    suggestedChoice=label
+                    confirmed=false
                 }
                 OutlinedTextField(text,{text=it.take(250)},Modifier.fillMaxWidth(),
                     label={ Text(tr("Was steht im Ausschnitt?","Text in selection")) },
@@ -156,7 +193,11 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                 "Uncertain letter boundaries. Only complete forms will be saved."))
         }
         if(nextStep!=null) Detail(nextStep)
-        Action(tr("Auswahl ins Profil übernehmen","Add selection to profile"),true,ready) {
+        if (ready && needsReview) {
+            Toggle(tr("Text und Aufteilung stimmen", "Text and spacing match"),confirmed) { confirmed=it }
+        }
+        Action(tr("Auswahl ins Profil übernehmen","Add selection to profile"),true,
+            ready && (!needsReview || confirmed)) {
             var next=p
             val before=p.words.values.sumOf { it.size }+p.joins.values.sumOf { it.size }+p.glyphs.values.sumOf { it.size }
             for((label,tile) in words.zip(samples)) next=next.learn(label,tile.sample(label),connection)
@@ -238,5 +279,20 @@ private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, back:()
             }
         }
         TextButton(back) { Text(tr("Zurück","Back")) }
+    }
+}
+
+@Composable
+internal fun NoteSuggestions(options:List<String>,text:String,choose:(String)->Unit) {
+    if (options.size==2) {
+        Detail(tr("Zwei ähnliche Zeichen. Wähle das passende oder tippe es ein.",
+            "Two similar characters. Choose the correct one or type it."))
+        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            options.forEach { label ->
+                FilterChip(text==label,{choose(label)},{Text(label)},Modifier.heightIn(min=48.dp))
+            }
+        }
+    } else options.singleOrNull()?.takeIf { it!=text }?.let { label ->
+        TextButton({choose(label)}) { Text(tr("Ähnliche Form · ","Similar shape · ")+label) }
     }
 }

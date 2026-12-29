@@ -26,7 +26,7 @@ const page = z.strictObject({
 }).refine(p => p.image ? jpeg(p.image,1600) : !!p.text.trim())
 const crop = z.strictObject({id:z.number().int().min(1).max(32),image:z.string().max(120000).refine(v=>jpeg(v,640))})
 export const requestSchema = z.discriminatedUnion("action",[
-  z.strictObject({action:z.literal("homework"),language,pages:z.array(page).min(1).max(6)}),
+  z.strictObject({action:z.literal("homework"),language,answerMode:z.enum(["result","working","detailed"]).optional(),pages:z.array(page).min(1).max(6)}),
   z.strictObject({action:z.literal("handwriting"),language,crops:z.array(crop).min(1).max(32)}),
   z.strictObject({action:z.literal("report"),runId:z.uuid(),category:z.enum(["harm","offensive","privacy","misleading","other"])})
 ])
@@ -59,7 +59,15 @@ function clean(s:string, max:number, required=false) {
 }
 function math(s:string) {
   const v=clean(s,116)
-  if(v && !/^[0-9a-zA-Z()+\-*/=^.,{}\s\\:×÷√²³%−≤≥<>·]+$/.test(v)) throw Error()
+  if (v.startsWith("\\begin{")) {
+    const matrix=/^\\begin\{(p?matrix|bmatrix)\}(.+)\\end\{\1\}$/.exec(v)
+    if (!matrix) throw Error()
+    const rows=matrix[2].split("\\\\").map(row=>row.split("&"))
+    if (rows.length>6 || rows[0].length>6 || rows.some(row=>row.length!==rows[0].length ||
+        row.some(cell=>!/^[-+]?(?:[A-Za-z]|\d+(?:[.,]\d+)?)$/.test(cell.trim())))) throw Error()
+    return v
+  }
+  if(v && !/^[0-9a-zA-Z_()+\-*/=^.,{}\s\\:×÷√²³%−≤≥<>·]+$/.test(v)) throw Error()
   const closing:Record<string,string>={"{":"}","(":")"}
   const stack:string[]=[]
   for(const c of v){

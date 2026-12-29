@@ -1,11 +1,19 @@
 Handwriting · Privacy notice
-Draft for version 1.0.0 (6) · 26 December 2026
+Development draft of 29 December 2026
 Operator and address [pending]
 Support and privacy contact [pending]
 Public privacy policy and account deletion link [pending]
 
 On your device
 Standard PDF conversion, local sample review, text recognition, selected calculations, preview and PDF creation require no online account. The app stores your optional local name, settings, profiles, handwriting shapes, documents, solutions and applicable AI run IDs locally. These records are independent of your online account. They can remain until you delete them in the app or clear app data. Older profile revisions may be needed for saved documents. Manage originals, exports and shared copies with the storage or sharing service you choose.
+
+Photos and screenshots
+Choose up to six images using the Android photo picker, camera app or share menu. Private working copies are used for cropping, page order and text recognition. The app removes discarded pages and cleans up completed jobs. For retries it may retain the working PDF until the error dialog closes. On launch it checks for leftover working copies older than 24 hours. Without another launch, there is no fixed deletion deadline. You manage originals and any copies created by your camera app separately.
+If you choose Luna, review the complete processed page images and text before sending. Your selected answer mode is also included. AI results may be incorrect.
+
+Text recognition with Google ML Kit
+Text recognition runs on your device. Google lists device and app information, per-installation identifiers, usage and performance data for SDK diagnostics and analytics. The data actually transmitted by this build still needs to be verified.
+https://developers.google.com/ml-kit/android-data-disclosure
 
 Online account
 Luna requires a confirmed account. Supabase Auth receives your email and credentials for registration and sign-in. Supabase handles confirmation, password changes and resets, sessions and deletion. The app protects session data locally. The app does not send login credentials to OpenAI.

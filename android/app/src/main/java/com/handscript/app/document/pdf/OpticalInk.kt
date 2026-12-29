@@ -10,6 +10,63 @@ import kotlin.math.*
 
 /** Render copies only. Never change a stored sample, its provenance or its revision. */
 internal object OpticalInk {
+    /** A zero with a torn outline can read as a different digit. Check for
+     * enclosed paper before choosing between available samples. */
+    internal fun hasCounter(ink: Ink): Boolean {
+        val w = ink.width
+        val h = ink.height
+        if (w<3 || h<3 || ink.alpha.size>180000) return false
+        val outside = BooleanArray(ink.alpha.size)
+        val queue = IntArray(ink.alpha.size)
+        var head = 0
+        var tail = 0
+        fun visit(p: Int) {
+            if (!outside[p] && (ink.alpha[p].toInt() and 255)<92) {
+                outside[p]=true
+                queue[tail++]=p
+            }
+        }
+        for (x in 0 until w) { visit(x); visit((h-1)*w+x) }
+        for (y in 0 until h) { visit(y*w); visit(y*w+w-1) }
+        while (head<tail) {
+            val p=queue[head++]
+            if (p%w>0) visit(p-1)
+            if (p%w<w-1) visit(p+1)
+            if (p>=w) visit(p-w)
+            if (p+w<w*h) visit(p+w)
+        }
+        return ink.alpha.indices.count { !outside[it] && (ink.alpha[it].toInt() and 255)<92 } >= max(4,w*h/20)
+    }
+
+    // Tiny flecks on scanned crops otherwise become full pen taps and enlarge
+    // the measured bounds. Leave punctuation and possible diacritics intact.
+    private fun clearSpecks(pixels: IntArray, w: Int, h: Int) {
+        if (w*h !in 100..180000) return
+        val seen = BooleanArray(pixels.size)
+        val queue = IntArray(pixels.size)
+        val minArea = (pixels.count { it ushr 24 > 12 } / 50).coerceIn(2,8)
+        for (start in pixels.indices) {
+            if (seen[start] || pixels[start] ushr 24 <= 12) continue
+            var head = 0
+            var tail = 1
+            queue[0] = start
+            seen[start] = true
+            while (head<tail) {
+                val p = queue[head++]
+                val x = p%w
+                val y = p/w
+                for (j in max(0,y-1)..min(h-1,y+1)) for (i in max(0,x-1)..min(w-1,x+1)) {
+                    val next=j*w+i
+                    if (!seen[next] && pixels[next] ushr 24 > 12) {
+                        seen[next]=true
+                        queue[tail++]=next
+                    }
+                }
+            }
+            if (tail < minArea) for (i in 0 until tail) pixels[queue[i]]=0
+        }
+    }
+
     private data class Tile(val ink:Ink,val weight:Float,val metrics:InkMetrics,val width:Float,val trimmed:Boolean)
 
     private fun read(g:Glyph):Tile? {
@@ -21,6 +78,9 @@ internal object OpticalInk {
         val pixels=IntArray(w*h)
         image.getPixels(pixels,0,w,0,0,w,h)
         image.recycle()
+        if (g.source=="notes" && g.char in "abcdefghklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789") {
+            clearSpecks(pixels,w,h)
+        }
         var left=w
         var right=-1
         var top=h
@@ -311,7 +371,11 @@ internal object OpticalInk {
             joins=profile.joins.mapValues { it.value.map(::sequence) },glyphs=profile.glyphs.mapValues { (_,group) ->
             // Reject extreme weight variants only when there is a sound alternative.
             val sane=group.filter { g -> tiles[g.variantId]?.let { if(personal) it.weight in target*.35f..target*2.55f else it.weight in target*.48f..target*1.9f } ?: true }
-            sane.ifEmpty { group }.map(::centerline)
+            val usable=sane.ifEmpty { group }
+            val preferred=if (personal && usable.size>1 && usable.first().char=='0') {
+                usable.filter { g -> tiles[g.variantId]?.ink?.let(::hasCounter) != false }.ifEmpty { usable }
+            } else usable
+            preferred.map(::centerline)
         },approximations=profile.approximations.mapValues { centerline(it.value) })
     }
 }
