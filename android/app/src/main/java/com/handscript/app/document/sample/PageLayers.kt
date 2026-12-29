@@ -25,6 +25,13 @@ internal object PageLayers {
         var shown=false
         var count=0
         var clip=false
+        // Android PdfDocument starts each page with a vertical flip and a clip to
+        // the media box. This clip adds no restriction to the visible page.
+        val box=page.mediaBox
+        var androidPagePrefix=box.lowerLeftX==0f && box.lowerLeftY==0f
+        var prefixStep=0
+        fun operandsEqual(vararg expected:Float):Boolean = operands.size==expected.size &&
+            expected.indices.all { (operands[it] as? COSNumber)?.floatValue()==expected[it] }
         val clips=ArrayDeque<Boolean>()
         while (true) {
             val value=parser.parseNextToken() ?: break
@@ -33,6 +40,19 @@ internal object PageLayers {
                 require(operands.size<4096)
                 operands.add(value)
                 continue
+            }
+            if (androidPagePrefix) {
+                androidPagePrefix=when (prefixStep++) {
+                    0 -> value.name=="cm" && operandsEqual(1f,0f,0f,-1f,0f,box.height)
+                    1 -> value.name=="q" && operands.isEmpty()
+                    2 -> value.name=="re" && operandsEqual(0f,0f,box.width,box.height)
+                    3 -> value.name in setOf("W","W*") && operands.isEmpty()
+                    4 -> {
+                        if (value.name=="n" && operands.isEmpty()) clip=false
+                        false
+                    }
+                    else -> false
+                }
             }
             when(val op=value.name) {
                 "Do" -> {

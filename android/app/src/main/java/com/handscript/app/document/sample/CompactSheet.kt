@@ -36,13 +36,28 @@ object CompactSheet {
         }
     }
 
-    fun write(out: OutputStream, book: Workbook, overlay: (Canvas,Int)->Unit={ _,_-> }) {
+    // Retain original slot coordinates and page codes so annotated exports still scan offline.
+    fun missingFor(book: Workbook, real: Set<Char>): Set<Char> {
+        val available = book.pages.joinToString("") { sets[it] }
+        val frequent = if (book == Workbook.MATH) available else
+            "enisratdhulcgmobfkwzpvjyxqäöüß" + NUMBERS + PUNCT + UPPER
+        return (frequent + available).asSequence()
+            .filter { it in available && it !in real }
+            .distinct().take(24).toCollection(linkedSetOf())
+    }
+
+    fun pagesFor(book:Workbook, included:Set<Char>?):List<Int> =
+        book.pages.filter { index -> included==null || sets[index].any { it in included } }
+
+    fun write(out: OutputStream, book: Workbook, included:Set<Char>?=null, overlay: (Canvas,Int)->Unit={ _,_-> }) {
         val pdf=PdfDocument()
         try {
-            book.pages.forEachIndexed { pos,index ->
+            val pages=pagesFor(book,included)
+            require(pages.isNotEmpty())
+            pages.forEachIndexed { pos,index ->
                 val page=pdf.startPage(PdfDocument.PageInfo.Builder(595,842,pos+1).create())
                 try {
-                    draw(page.canvas,index)
+                    draw(page.canvas,index,included)
                     overlay(page.canvas,index)
                 } finally { pdf.finishPage(page) }
             }
@@ -50,7 +65,7 @@ object CompactSheet {
         } finally { pdf.close() }
     }
 
-    fun draw(c: Canvas,index: Int) {
+    fun draw(c: Canvas,index: Int,included:Set<Char>?=null) {
         c.drawColor(Color.WHITE)
         val ink=0xff171933.toInt()
         val blue=0xff4056d6.toInt()
@@ -74,6 +89,7 @@ object CompactSheet {
             else "Use dark ink. Leave any fields you don't need blank.",37,86,10f,grey)
         cells(index).forEachIndexed { i,cell ->
             val (ch,x,y,w,h)=cell
+            if(included!=null && (ch !in included || sets[index].indexOf(ch)!=i)) return@forEachIndexed
             text("$ch",x+2,y-5,15f,blue,true)
             if (index==0 && (i==30 || i==31)) text("Var.",x+19,y-5,8f,grey)
             c.save()
@@ -81,6 +97,7 @@ object CompactSheet {
             Sheet.guides(c,w,h)
             c.restore()
         }
+        if(included!=null) return
         val example=if(index==2) "√(9) + 2² = 7" else if(german) "so sieht es aus" else "this is my writing"
         text((if(german) "Probe    " else "Sample    ")+example,37,730,12f,blue,true)
         c.save()

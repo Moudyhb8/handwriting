@@ -265,7 +265,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                 }
             }
             composable("sheets") {
-                Sheets({book -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book)},::collectSheet)
+                Sheets(profile,{book,included -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book,included=included)},::collectSheet)
             }
             composable(Routes.Handwriting) {
                 BackHandler { back() }

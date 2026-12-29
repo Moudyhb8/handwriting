@@ -133,11 +133,15 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
 }
 
 @Composable
-fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
+fun Sheets(profile:HandwritingProfile?,download: (Workbook,Set<Char>?)->Unit,collect: ()->Unit) {
     var selected by rememberSaveable { mutableStateOf(Workbook.FULL) }
-    val preview=remember(selected) {
+    var focused by rememberSaveable { mutableStateOf(true) }
+    val missing=remember(profile,selected) { profile?.let { CompactSheet.missingFor(selected,it.coverage().real) }.orEmpty() }
+    val included=missing.takeIf { focused && it.isNotEmpty() }
+    val pages=CompactSheet.pagesFor(selected,included)
+    val preview=remember(selected,included) {
         android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
-            CompactSheet.draw(android.graphics.Canvas(it),selected.pages.first())
+            CompactSheet.draw(android.graphics.Canvas(it),pages.first(),included)
         }.asImageBitmap()
     }
     PageColumn {
@@ -149,9 +153,9 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
             Image(preview,tr("A4-Vorlage","A4 sheet"),Modifier.width(104.dp).aspectRatio(595f/842)
                 .rotate(-5f).shadow(7.dp,RoundedCornerShape(5.dp)))
             Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text(if(selected==Workbook.FULL) tr("2 Seiten · A4","2 pages · A4") else tr("1 Seite · A4","1 page · A4"),
+                Text(if(pages.size==2) tr("2 Seiten · A4","2 pages · A4") else tr("1 Seite · A4","1 page · A4"),
                     fontWeight=FontWeight.Bold,color=accent)
-                Text(when(selected) {
+                Text(if(included!=null) included.joinToString("  ") else when(selected) {
                     Workbook.QUICK -> tr("a–z, Umlaute, Zahlen, Mathe und drei Varianten für s.","a–z, umlauts, numbers, math and three samples of s.")
                     Workbook.FULL -> tr("Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.","Lowercase and uppercase letters, umlauts, numbers and punctuation.")
                     Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, griechische Buchstaben und Operatoren.","Numbers, brackets, roots, Greek letters and operators.")
@@ -170,7 +174,8 @@ fun Sheets(download: (Workbook)->Unit,collect: ()->Unit) {
                 }
             }
         }
-        Action(tr("Vorlage speichern","Save template"),true,icon=Icons.Outlined.FileDownload) {download(selected)}
+        if(missing.isNotEmpty()) Toggle(tr("Nur fehlende Zeichen","Missing characters only"),focused) { focused=it }
+        Action(tr("Vorlage speichern","Save template"),true,icon=Icons.Outlined.FileDownload) {download(selected,included)}
         Action(tr("Ausgefüllte Vorlage importieren","Import completed template"),icon=Icons.Outlined.UploadFile,onClick=collect)
         Detail(tr("Verwende dunkle Tinte und lass die vier Eckmarken frei.",
             "Use dark ink and leave the four corner marks clear."))

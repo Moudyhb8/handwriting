@@ -86,6 +86,7 @@ class LunaFlow(private val client:RemoteAiSolver) {
                 ensureActive()
                 if(candidate !in source.candidates || !validLabel(label)) throw AiRemoteException("no_samples")
                 val tile=candidate.tile
+                if (!tile.plausibleFor(label)) throw AiRemoteException("no_samples")
                 next=next.learn(label,tile.sample(label))
                 if(letters && label.length>1) {
                     tile.isolated(label).forEachIndexed { index,(letter,piece) ->

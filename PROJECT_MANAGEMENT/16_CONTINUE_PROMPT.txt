@@ -1,0 +1,1 @@
+Öffne HANDWRITING_MASTER.md und folge der Lesereihenfolge. Prüfe Git und die letzte Übergabe. Bearbeite die nächste ausführbare Aufgabe, prüfe sie am echten Code und aktualisiere Nachweise und Projektstand.

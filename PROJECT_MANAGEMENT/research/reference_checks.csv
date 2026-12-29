@@ -1,0 +1,101 @@
+id,category,license_label,hash_ok,size_ok,page_exists,unique_id
+H001,Deutsche Mitschriften,MIT,True,True,True,True
+H002,Deutsche Mitschriften,MIT,True,True,True,True
+H003,Deutsche Mitschriften,MIT,True,True,True,True
+H004,Deutsche Mitschriften,MIT,True,True,True,True
+H005,Deutsche Mitschriften,MIT,True,True,True,True
+H006,Deutsche Mitschriften,MIT,True,True,True,True
+H007,Deutsche Mitschriften,MIT,True,True,True,True
+H008,Deutsche Mitschriften,MIT,True,True,True,True
+H009,Deutsche Mitschriften,MIT,True,True,True,True
+H010,Deutsche Mitschriften,MIT,True,True,True,True
+H011,Deutsche Mitschriften,MIT,True,True,True,True
+H012,Deutsche Mitschriften,MIT,True,True,True,True
+H013,Deutsche Mitschriften,MIT,True,True,True,True
+H014,Deutsche Mitschriften,MIT,True,True,True,True
+H015,Deutsche Mitschriften,MIT,True,True,True,True
+H016,Deutsche Mitschriften,MIT,True,True,True,True
+H017,Deutsche Mitschriften,MIT,True,True,True,True
+H018,Deutsche Mitschriften,MIT,True,True,True,True
+H019,Deutsche Mitschriften,MIT,True,True,True,True
+H020,Deutsche Mitschriften,MIT,True,True,True,True
+H021,Englische Mitschriften,CC BY 4.0,True,True,True,True
+H022,Englische Mitschriften,CC BY 4.0,True,True,True,True
+H023,Englische Mitschriften,MIT,True,True,True,True
+H024,Englische Mitschriften,MIT,True,True,True,True
+H025,Englische Mitschriften,MIT,True,True,True,True
+H026,Englische Mitschriften,MIT,True,True,True,True
+H027,Englische Mitschriften,MIT,True,True,True,True
+H028,Englische Mitschriften,MIT,True,True,True,True
+H029,Englische Mitschriften,MIT,True,True,True,True
+H030,Englische Mitschriften,CC BY-SA 4.0,True,True,True,True
+H031,Mathematik,CC BY 4.0,True,True,True,True
+H032,Mathematik,CC BY 4.0,True,True,True,True
+H033,Mathematik,CC BY 4.0,True,True,True,True
+H034,Mathematik,CC BY 4.0,True,True,True,True
+H035,Mathematik,CC BY 4.0,True,True,True,True
+H036,Mathematik,CC BY 4.0,True,True,True,True
+H037,Mathematik,CC BY 4.0,True,True,True,True
+H038,Mathematik,CC BY 4.0,True,True,True,True
+H039,Mathematik,CC BY 4.0,True,True,True,True
+H040,Mathematik,CC BY 4.0,True,True,True,True
+H041,Mathematik,CC BY 4.0,True,True,True,True
+H042,Mathematik,CC BY 4.0,True,True,True,True
+H043,Mathematik,CC BY 4.0,True,True,True,True
+H044,Mathematik,CC BY 4.0,True,True,True,True
+H045,Mathematik,CC BY 4.0,True,True,True,True
+H046,Mathematik,CC BY 4.0,True,True,True,True
+H047,Mathematik,CC BY 4.0,True,True,True,True
+H048,Mathematik,CC BY 4.0,True,True,True,True
+H049,Mathematik,MIT,True,True,True,True
+H050,Mathematik,MIT,True,True,True,True
+H051,Übungslösungen,MIT,True,True,True,True
+H052,Übungslösungen,MIT,True,True,True,True
+H053,Übungslösungen,MIT,True,True,True,True
+H054,Übungslösungen,MIT,True,True,True,True
+H055,Übungslösungen,MIT,True,True,True,True
+H056,Übungslösungen,MIT,True,True,True,True
+H057,Übungslösungen,MIT,True,True,True,True
+H058,Übungslösungen,MIT,True,True,True,True
+H059,Übungslösungen,MIT,True,True,True,True
+H060,Übungslösungen,MIT,True,True,True,True
+H061,Übungslösungen,MIT,True,True,True,True
+H062,Übungslösungen,MIT,True,True,True,True
+H063,Übungslösungen,MIT,True,True,True,True
+H064,Übungslösungen,MIT,True,True,True,True
+H065,Übungslösungen,MIT,True,True,True,True
+H066,Übungslösungen,MIT,True,True,True,True
+H067,Übungslösungen,MIT,True,True,True,True
+H068,Übungslösungen,MIT,True,True,True,True
+H069,Übungslösungen,MIT,True,True,True,True
+H070,Übungslösungen,MIT,True,True,True,True
+H071,Handschriftliche Tabellen,CC BY 4.0,True,True,True,True
+H072,Handschriftliche Tabellen,CC BY 4.0,True,True,True,True
+H073,Handschriftliche Tabellen,MIT,True,True,True,True
+H074,Handschriftliche Tabellen,MIT,True,True,True,True
+H075,Handschriftliche Tabellen,MIT,True,True,True,True
+H076,Handschriftliche Tabellen,MIT,True,True,True,True
+H077,Handschriftliche Tabellen,MIT,True,True,True,True
+H078,Handschriftliche Tabellen,MIT,True,True,True,True
+H079,Handschriftliche Tabellen,MIT,True,True,True,True
+H080,Handschriftliche Tabellen,MIT,True,True,True,True
+H081,Formeln und Diagramme,CC BY-SA 4.0,True,True,True,True
+H082,Formeln und Diagramme,CC BY-SA 4.0,True,True,True,True
+H083,Formeln und Diagramme,CC BY-SA 4.0,True,True,True,True
+H084,Formeln und Diagramme,CC BY-SA 4.0,True,True,True,True
+H085,Formeln und Diagramme,MIT,True,True,True,True
+H086,Formeln und Diagramme,MIT,True,True,True,True
+H087,Formeln und Diagramme,MIT,True,True,True,True
+H088,Formeln und Diagramme,MIT,True,True,True,True
+H089,Formeln und Diagramme,CC BY 4.0,True,True,True,True
+H090,Formeln und Diagramme,MIT,True,True,True,True
+H091,Schreibstile,CC BY 4.0,True,True,True,True
+H092,Schreibstile,CC BY-SA 4.0,True,True,True,True
+H093,Schreibstile,MIT,True,True,True,True
+H094,Schreibstile,MIT,True,True,True,True
+H095,Schreibstile,MIT,True,True,True,True
+H096,Schreibstile,MIT,True,True,True,True
+H097,Schreibstile,MIT,True,True,True,True
+H098,Schreibstile,MIT,True,True,True,True
+H099,Schreibstile,MIT,True,True,True,True
+H100,Schreibstile,MIT,True,True,True,True

@@ -5,7 +5,7 @@ import kotlin.math.min
 const val MAX_FORM_LENGTH=24
 const val MAX_FORMS=300
 
-fun validLabel(text:String) = (text.length==1 && text[0] in "0123456789:.,?!„“”") || text.length in 1..MAX_FORM_LENGTH &&
+fun validLabel(text:String) = (text.length==1 && (text[0] in "0123456789:.,?!„“”" || text[0] in MATH_SYMBOLS)) || text.length in 1..MAX_FORM_LENGTH &&
     text.all { it.isLetter() && it in 'A'..'ɏ' }
 
 fun HandwritingProfile.learn(text:String, sample:Glyph, part:Boolean=false, replace:Boolean=false):HandwritingProfile {

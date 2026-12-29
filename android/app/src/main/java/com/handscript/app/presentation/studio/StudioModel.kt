@@ -473,7 +473,7 @@ class StudioModel @Inject constructor(
         done()
     }
 
-    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK) = task(UiMessage("PDF","PDF")) {
+    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) = task(UiMessage("PDF","PDF")) {
         if (paper!=null) {
             val d=requireNotNull(draft.value)
             require(preview.value?.first==layoutKey(d) && preview.value?.second===paper)
@@ -483,7 +483,7 @@ class StudioModel @Inject constructor(
         val result=withContext(Dispatchers.IO) {
             if (paper==null) {
                 val temp=File.createTempFile("sheet_",".pdf",directory)
-                try { temp.outputStream().use { CompactSheet.write(it,book) }; temp }
+                try { temp.outputStream().use { CompactSheet.write(it,book,included) }; temp }
                 catch (e: Exception) { temp.delete(); throw e }
             } else PaperPainter(paper,app).export(directory,::progress)
         }

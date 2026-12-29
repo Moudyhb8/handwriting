@@ -82,11 +82,17 @@ fun Account(model: AccountModel, back: () -> Unit) {
         mode == Mode.RESET -> tr("Passwort vergessen", "Reset password")
         else -> tr("Anmelden", "Sign in")
     }
-    Dialog(back, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    val navigateBack: () -> Unit = {
+        if (session == null && mode != Mode.LOGIN && !model.busy) {
+            mode = Mode.LOGIN
+            model.message = ""
+        } else back()
+    }
+    Dialog(navigateBack, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()
                 .verticalScroll(rememberScrollState()).padding(24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                RoundButton(Icons.Outlined.ChevronLeft, tr("Zurück", "Back"), back)
+                RoundButton(Icons.Outlined.ChevronLeft, tr("Zurück", "Back"), navigateBack)
                 Heading(title)
                 Detail(if(com.handscript.app.BuildConfig.HW_LUNA) tr(
                     "Nur Luna braucht ein Online-Konto. Nach deiner Freigabe gehen Aufgaben oder Schriftausschnitte über Supabase an OpenAI.",

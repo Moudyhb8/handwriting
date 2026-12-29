@@ -1,0 +1,19 @@
+com.handscript.app.PositionTest:.....
+com.handscript.app.CompactTest:.
+com.handscript.app.ProfilePdfTest:.
+com.handscript.app.NotesTest:.
+Error in confirmMathSymbolFromNotes(com.handscript.app.NotesTest):
+java.util.NoSuchElementException: List is empty.
+	at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:616)
+	at com.handscript.app.NotesTest.confirmMathSymbolFromNotes(NotesTest.kt:31)
+
+
+Time: 12.236
+There was 1 failure:
+1) confirmMathSymbolFromNotes(com.handscript.app.NotesTest)
+java.util.NoSuchElementException: List is empty.
+	at kotlin.collections.CollectionsKt___CollectionsKt.single(_Collections.kt:616)
+	at com.handscript.app.NotesTest.confirmMathSymbolFromNotes(NotesTest.kt:31)
+
+FAILURES!!!
+Tests run: 9,  Failures: 1

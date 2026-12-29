@@ -206,7 +206,7 @@ internal fun LunaReview(vm:StudioModel,sample:SampleReview,done:()->Unit) {
                     val tile=candidate.tile
                     val id=r.id
                     val text=labels[id] ?: r.label
-                    val valid=validLabel(text) && (text.length!=1 || tile.plausibleLetter())
+                    val valid=validLabel(text) && tile.plausibleFor(text)
                     HorizontalDivider()
                     Detail(tr("Seite ","Page ")+tile.page+" · "+id+" · "+when {
                         !r.usable -> tr("Ungeeignet oder unleserlich","Unusable or unreadable")

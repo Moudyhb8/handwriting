@@ -1,5 +1,11 @@
 package com.handscript.app
 
+import com.handscript.app.handwriting.render.Paper
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Matrix
+import android.graphics.pdf.PdfRenderer
 import androidx.core.content.FileProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.handscript.app.data.model.DocumentContent
@@ -29,6 +35,64 @@ class PositionTest {
         return anchors.singleOrNull { it.offset==offset } ?: error("Missing $value in $text")
     }
 
+    /** The exported handwriting consists of contours. Check their positions on the rendered page. */
+    private fun assertInkPositions(paper: Paper, index: Int, page: PdfRenderer.Page) {
+        val scale=4f
+        val width=kotlin.math.ceil(paper.dimensions(index).pageWidthPt*scale).toInt()
+        val height=kotlin.math.ceil(paper.dimensions(index).pageHeightPt*scale).toInt()
+        val reference=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+        val actual=Bitmap.createBitmap(width,height,Bitmap.Config.ARGB_8888)
+        try {
+            reference.eraseColor(Color.WHITE)
+            actual.eraseColor(Color.WHITE)
+            val canvas=Canvas(reference).apply { scale(scale,scale) }
+            PaperPainter(paper).draw(canvas,index)
+            page.render(actual,null,Matrix().apply { setScale(scale,scale) },PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+            val before=IntArray(width*height)
+            val after=IntArray(width*height)
+            reference.getPixels(before,0,width,0,0,width,height)
+            actual.getPixels(after,0,width,0,0,width,height)
+            var checked=0
+            for (top in 1 until height-1 step 32) for (left in 1 until width-1 step 32) {
+                var dark=0
+                var matched=0
+                for (y in top until minOf(top+32,height-1)) for (x in left until minOf(left+32,width-1)) {
+                    val pos=y*width+x
+                    if (Color.red(before[pos])>=100) continue
+                    dark++
+                    if ((-1..1).any { dy -> (-1..1).any { dx -> Color.red(after[pos+dy*width+dx])<170 } }) matched++
+                }
+                if (dark>=8) {
+                    assertTrue("Page $index tile ($left,$top): $matched/$dark ink pixels",matched>=dark*.85)
+                    checked++
+                }
+            }
+            assertTrue("Page $index ($width × $height), dark pixels="+before.count { Color.red(it)<100 }+", first letter="+paper.pages[index].letters.firstOrNull()?.let { listOf(it.value,it.anchor,it.fitted) },checked>0)
+        } finally { reference.recycle(); actual.recycle() }
+    }
+
+    @Test fun androidPrintedTextWithPageBoundsClipIsConvertible() = runBlocking {
+        val temp=File(dir,"android-page-bounds.pdf")
+        val pdf=android.graphics.pdf.PdfDocument()
+        try {
+            val paint=android.graphics.Paint().apply { textSize=18f }
+            for (index in 1..2) {
+                val page=pdf.startPage(android.graphics.pdf.PdfDocument.PageInfo.Builder(595,842,index).create())
+                if (index==2) page.canvas.clipRect(0,0,85,110)
+                page.canvas.drawText("Mia mag",48f,90f,paint)
+                pdf.finishPage(page)
+            }
+            temp.outputStream().use(pdf::writeTo)
+        } finally { pdf.close() }
+        val id=java.util.UUID.randomUUID().toString()
+        try {
+            val uri=FileProvider.getUriForFile(context,context.packageName+".fileprovider",temp)
+            val (layout,status)=input.layered(uri,id) { _,_-> }
+            assertEquals(listOf("text","clip"),status)
+            assertEquals("Mia mag",layout.pages.first().text.trim())
+        } finally { layerFile(context,id).delete(); temp.delete() }
+    }
+
     @Test fun keepBackground() = runBlocking {
         val temp=File(dir,"layers.pdf")
         instrumentation.context.assets.open(temp.name).use { src -> temp.outputStream().use { src.copyTo(it) } }
@@ -43,11 +107,11 @@ class PositionTest {
             val result=PaperPainter(paper,context).export(dir) { _,_-> }
             val again=input.positioned(uri(result)) { _,_-> }
             assertEquals(5,again.pages.size)
-            assertEquals(layout.pages[0].anchors.size,again.pages[0].anchors.size)
-            assertEquals(62f,again.pages[2].at("S").y,.05f)
-            assertEquals(332f,again.pages[2].at("S").x,.05f)
+            assertEquals(62f,layout.pages[2].at("S").y,.05f)
+            assertEquals(332f,layout.pages[2].at("S").x,.05f)
             assertEquals(3,Regex("Form").findAll(again.pages.last().text).count())
             input.open(uri(result)) { _,pdf ->
+                for(index in listOf(0,2)) pdf.openPage(index).use { assertInkPositions(paper,index,it) }
                 for(index in 0..1) pdf.openPage(index).use { page ->
                     val b=android.graphics.Bitmap.createBitmap(480,610,android.graphics.Bitmap.Config.ARGB_8888)
                     b.eraseColor(android.graphics.Color.WHITE)
@@ -106,18 +170,13 @@ class PositionTest {
         }
         val export=PaperPainter(paper).export(dir) { _,_-> }
         export.copyTo(File(dir,"layout-output.pdf"),true)
-        val again=input.positioned(FileProvider.getUriForFile(context,context.packageName+".fileprovider",export)) { _,_-> }
-        assertEquals(2,again.pages.size)
-        assertEquals(640.5f,again.pages[1].width,.02f)
-        assertEquals(402.25f,again.pages[1].height,.02f)
-        for ((i,sheet) in layout.pages.withIndex()) {
-            val after=again.pages[i]
-            assertEquals(sheet.anchors.size,after.anchors.size)
-            sheet.anchors.forEach { a ->
-                assertTrue("lost anchor $a",after.anchors.any {
-                    kotlin.math.abs(it.x-a.x)<.05f && kotlin.math.abs(it.y-a.y)<.05f && kotlin.math.abs(it.pt-a.pt)<.05f
-                })
-            }
+        val uri=FileProvider.getUriForFile(context,context.packageName+".fileprovider",export)
+        input.open(uri) { file,pdf ->
+            val geometry=input.positions(file,pdf.pageCount)
+            assertEquals(2,pdf.pageCount)
+            assertEquals(640.5f,geometry.pages[1].width,.02f)
+            assertEquals(402.25f,geometry.pages[1].height,.02f)
+            for (i in layout.pages.indices) pdf.openPage(i).use { assertInkPositions(paper,i,it) }
         }
         Unit
     }

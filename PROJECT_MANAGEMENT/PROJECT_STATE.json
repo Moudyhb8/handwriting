@@ -1,0 +1,57 @@
+{
+  "project": "HANDWRITING",
+  "current_phase": "V04_HANDWRITING_ENGINE",
+  "current_task": "V04-022",
+  "current_subtask": "Fehlende Annahme mathematischer Einzelzeichen im freien Notizenimport untersuchen.",
+  "status": "IN_PROGRESS",
+  "last_completed_task": "AUDIT-005",
+  "last_verified_task": "AUDIT-005",
+  "last_successful_command": "7 Android-Tests, inklusive PositionTest, CompactTest und ProfilePdfTest",
+  "last_failed_command": "Frühere PositionTest-Annahmen über selektierbaren Exporttext korrigiert. Wiederholung bestanden.",
+  "last_test_results": [
+    "Cloud-Debug-Build erfolgreich, 203 JVM-Tests",
+    "7 Android-Tests erfolgreich",
+    "1→8 echte Zeichen, beide PDFs im Flugmodus gespeichert"
+  ],
+  "open_problems": [
+    "Live-Sprachvergleich V3 offen",
+    "Play-Berechtigungen und Pilot offen"
+  ],
+  "blocked_tasks": [
+    "V03-041"
+  ],
+  "pending_user_actions": [
+    "Isolierten V3-Bereitstellungsweg wählen",
+    "Betreiberangaben und Play-Kontotyp"
+  ],
+  "next_action": "Gültige Einzelzeichen, Zuschneideprüfung und Wiederverwendung für mathematische Notizen abgleichen.",
+  "next_command": "Get-Content android/app/src/main/java/com/handscript/app/handwriting/model/PersonalForms.kt",
+  "important_files": [
+    "HANDWRITING_MASTER.md",
+    "PROJECT_MANAGEMENT/reports/INITIAL_PRODUCT_AUDIT.md",
+    "HANDWRITING_FORTSCHRITT.md",
+    "Ergebnis_V3/Testbericht_V3.md"
+  ],
+  "remaining_authorized_budget_usd": 0.1,
+  "branch": "ai_mode",
+  "last_known_commit": "de03a3e8eb4ffdb3d16165a3d9215286fe5e9e39",
+  "modified_files": [
+    "android/app/src/androidTest/java/com/handscript/app/CompactTest.kt",
+    "android/app/src/androidTest/java/com/handscript/app/PositionTest.kt",
+    "android/app/src/main/java/com/handscript/app/document/sample/CompactSheet.kt",
+    "android/app/src/main/java/com/handscript/app/document/sample/PageLayers.kt",
+    "android/app/src/main/java/com/handscript/app/presentation/studio/Account.kt",
+    "android/app/src/main/java/com/handscript/app/presentation/studio/Home.kt",
+    "android/app/src/main/java/com/handscript/app/presentation/studio/Studio.kt",
+    "android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt",
+    "AGENTS.md",
+    "HANDWRITING_MASTER.md",
+    "PROJECT_MANAGEMENT/"
+  ],
+  "working_tree_summary": "11 Einträge in git status --short. Details in modified_files.",
+  "last_updated": "2026-12-29T14:16:36+01:00",
+  "progress": {
+    "verified": 11,
+    "total": 671
+  }
+}

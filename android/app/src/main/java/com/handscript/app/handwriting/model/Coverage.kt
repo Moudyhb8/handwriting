@@ -10,11 +10,13 @@ val Glyph?.origin:Origin get()=when {
 val Glyph.usableSample:Boolean get()=origin==Origin.SAMPLE && quality=="OK" &&
     width>0 && height>0 && (maskPng!=null || strokes.any { it.points.size>=2 })
 
+const val MATH_SYMBOLS="()[]+-=×÷/√²³π±·{}<>≤≥≠≈∞∑∫∆^∂θ°αβγ%"
+
 data class Coverage(val real:Set<Char>) {
     val lower="abcdefghijklmnopqrstuvwxyzäöüß".filter { it in real }
     val upper="ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ".filter { it in real }
     val numbers="0123456789".filter { it in real }
-    val operators="()[]+-=×÷/√²³π±·{}<>≤≥≠≈∞∑∫∆^∂θ°αβγ%".filter { it in real }
+    val operators=MATH_SYMBOLS.filter { it in real }
     val letters=lower.length+upper.length
     val math=operators.length>=2 && numbers.length+operators.length>=8
     val text=letters>=8

@@ -16,6 +16,30 @@ import org.junit.Test
 import org.junit.Assert.*
 
 class NotesTest {
+    @Test fun confirmMathSymbolFromNotes() {
+        val width=40
+        val height=12
+        // Locate and crop the operator in a whole page, including a notebook rule.
+        val page=Bitmap.createBitmap(220,120,Bitmap.Config.ARGB_8888)
+        val tile=try {
+            page.eraseColor(Color.WHITE)
+            val canvas=Canvas(page)
+            val pen=Paint().apply { color=Color.BLACK }
+            canvas.drawRect(0f,92f,220f,94f,pen)
+            canvas.drawRect(50f,50f,90f,53f,pen)
+            canvas.drawRect(50f,56f,90f,59f,pen)
+            Notebook.lines(page,1).single()
+        } finally { page.recycle() }
+        assertFalse(tile.plausibleFor("m"))
+        assertTrue(tile.plausibleFor("="))
+        assertTrue(validLabel("√") && validLabel("π") && !validLabel("√2") && !validLabel("2=2"))
+        val profile=HandwritingProfile.create("Math").learn("=",tile.sample("="))
+        assertEquals(setOf('='),profile.coverage().real)
+        assertFalse(profile.coverage().text)
+        assertNotNull(profile.variantsFor('=').single().maskPng)
+        assertFalse(NoteLine(1,width,height,ByteArray(width*height)).plausibleFor("="))
+    }
+
     private val context=InstrumentationRegistry.getInstrumentation().targetContext
     private val dir=File(context.cacheDir,"exports").apply { mkdirs() }
     private fun uri(file:File)=FileProvider.getUriForFile(context,context.packageName+".fileprovider",file)

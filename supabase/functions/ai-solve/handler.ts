@@ -31,7 +31,7 @@ function payload(data:Input) {
     task=homeworkPrompt(data.language,data.pages.map(p=>p.text).join(" "))
     for(const page of data.pages){text({page:page.number,text:page.text});if(page.image) image(page.image)}
   }else{
-    task=boundary+"\n"+"Transcribe each isolated handwriting crop exactly once by id. Return one Latin word (up to 24 letters), single letter, digit or punctuation. Preserve case and accents. Repeated labels are separate real variants. Mark unclear readings uncertain. Set usable=false and empty label on illegible, unsuitable or signature-like crops. Never infer identity, invent strokes or complete missing text."
+    task=boundary+"\n"+"Transcribe each isolated handwriting crop exactly once by id. Return one Latin word (up to 24 letters), single letter, digit, punctuation or standalone math symbol (e.g. √, π, =). Preserve case and accents. Repeated labels are separate real variants. Mark unclear readings uncertain. Set usable=false and empty label on illegible, unsuitable or signature-like crops. Never infer identity, invent strokes or complete missing text."
     for(const crop of data.crops){text({crop:crop.id});image(crop.image)}
   }
   return {model:"gpt-6-luna",service_tier:"default",store:false,tools:[],instructions:task,

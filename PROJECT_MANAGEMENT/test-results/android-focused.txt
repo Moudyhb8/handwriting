@@ -1,0 +1,6 @@
+com.handscript.app.CompactTest:..
+com.handscript.app.HomeworkTest:.
+
+Time: 8.003
+
+OK (3 tests)

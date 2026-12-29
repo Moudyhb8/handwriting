@@ -61,7 +61,7 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     val cuts=remember(line,range,words.size) { line.regions(range,words.size.takeIf { it>0 }) }
     val samples=remember(line,cuts) { cuts.mapNotNull { line.crop(it) } }
     val ready=valid && samples.size==words.size && words.zip(samples).all { (word,tile) ->
-        word.length!=1 || tile.plausibleLetter()
+        tile.plausibleFor(word)
     }
     val pieces=remember(samples,words) {
         if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label).mapIndexed { i,(letter,cut) ->
@@ -120,8 +120,8 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                 }
                 OutlinedTextField(text,{text=it.take(250)},Modifier.fillMaxWidth(),
                     label={ Text(tr("Was steht im Ausschnitt?","Text in selection")) },
-                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Ziffern und Satzzeichen einzeln auswählen.",
-                        "Separate words with spaces. Select digits and punctuation individually."))})
+                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Ziffern, Mathe- und Satzzeichen einzeln auswählen.",
+                        "Separate words with spaces. Select digits, math symbols and punctuation individually."))})
             }
         }
         if(!ready && text.isNotBlank()) Detail(tr("Aufteilung unklar. Wähle ein Wort mit dem Regler aus. Bis zu 24 lateinische Buchstaben je Wort.",
@@ -224,7 +224,7 @@ private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, back:()
                                 },singleLine=true,modifier=Modifier.fillMaxWidth(),
                                     placeholder={ Text((index+1).toString(),style=MaterialTheme.typography.labelSmall) },
                                     keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(
-                                        autoCorrectEnabled=false, keyboardType=androidx.compose.ui.text.input.KeyboardType.Ascii))
+                                        autoCorrectEnabled=false, keyboardType=androidx.compose.ui.text.input.KeyboardType.Text))
                             }
                         }
                     }

@@ -39,6 +39,27 @@ class CompactTest {
         }
     }
 
+    @Test fun focusedWorkbookKeepsSlotIdentity() = runBlocking {
+        val known=CompactSheet.alphabet.toSet()-setOf('n','Q')
+        val missing=CompactSheet.missingFor(Workbook.FULL,known)
+        assertEquals(setOf('n','Q'),missing)
+        assertEquals(listOf(1),CompactSheet.pagesFor(Workbook.FULL,setOf('Q')))
+        // A remaining symbol must be offered even after all frequent letters are known.
+        assertEquals(setOf('€'),CompactSheet.missingFor(Workbook.FULL,CompactSheet.alphabet.toSet()-'€'))
+        assertTrue(CompactSheet.missingFor(Workbook.QUICK,CompactSheet.sets.first().toSet()).isEmpty())
+        val file=File(dir,"focused-roundtrip.pdf")
+        file.outputStream().use { out ->
+            CompactSheet.write(out,Workbook.FULL,missing) { canvas,page ->
+                val pen=Paint(Paint.ANTI_ALIAS_FLAG).apply { textSize=32f; textAlign=Paint.Align.CENTER }
+                for(cell in CompactSheet.cells(page).filter { it.char in missing })
+                    canvas.drawText(cell.char.toString(),cell.x+cell.w/2f,cell.y+cell.baseline,pen)
+            }
+        }
+        val fields=input.samples(uri(file)) { _,_-> }
+        assertEquals(missing,fields.filter { it.quality==Quality.OK }.map { it.char }.toSet())
+        assertTrue(fields.filter { it.char !in missing }.all { it.quality==Quality.EMPTY })
+    }
+
     private suspend fun compareExports(profile: HandwritingProfile) {
         val s="s".repeat(32)
         val free=DocumentContent(body=s,renderVersion=2,sizePt=20f,naturalness=.8f)

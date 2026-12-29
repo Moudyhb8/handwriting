@@ -75,7 +75,8 @@ export function normalize(input:Input,raw:unknown,runId:string) {
     if(!out.safe) throw new Unsafe()
     const ids=new Set(input.crops.map(c=>c.id))
     for(const c of out.labels){
-      if(!ids.delete(c.id) || !/^(?:[A-Za-zÀ-ÖØ-öø-ɏ]{1,24}|[0-9:.,?!„“”])?$/.test(c.label)) throw Error()
+      const mathSymbol=c.label.length===1 && "()[]+-=×÷/√²³π±·{}<>≤≥≠≈∞∑∫∆^∂θ°αβγ%".includes(c.label)
+      if(!ids.delete(c.id) || (!mathSymbol && !/^(?:[A-Za-zÀ-ÖØ-öø-ɏ]{1,24}|[0-9:.,?!„“”])?$/.test(c.label))) throw Error()
       if(!c.label) {c.usable=false;c.uncertain=true}
     }
     if(ids.size) throw Error()

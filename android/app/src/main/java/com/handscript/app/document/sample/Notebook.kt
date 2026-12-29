@@ -115,6 +115,17 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
             ink<width*height*.95f && regions().size==1
     }
 
+    /** Letter proportions exclude wide radicals and horizontal operators. Use the
+     * wider limits only when the user confirms a single mathematical symbol. */
+    fun plausibleFor(label:String):Boolean {
+        if (label.length!=1) return validLabel(label)
+        if (label[0] !in MATH_SYMBOLS) return plausibleLetter()
+        val flat=label[0] in "-=≈"
+        if (width<2 || height<(if(flat) 4 else 8) || width>height*(if(flat) 12 else 3)) return false
+        val ink=alpha.count { (it.toInt() and 255)>70 }
+        return ink>=12 && (label=="-" || ink<width*height*.95f) && regions().size==1
+    }
+
     fun sample(label:String):Glyph {
         require(validLabel(label))
         val g=Ink(alpha,0,0,width,height,Quality.OK).glyph(label.first())
