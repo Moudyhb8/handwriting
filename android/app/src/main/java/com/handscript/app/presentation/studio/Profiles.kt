@@ -34,25 +34,35 @@ fun progressLabel(c:Coverage,requiresText:Boolean=false):String = when {
 }
 
 @Composable
+private fun MissingLetters(c:Coverage,needsText:Boolean) {
+    if(c.fits(needsText)) return
+    if(!needsText && c.letters==0 && (c.operators.isNotEmpty() || c.numbers.isNotEmpty())) {
+        Detail(tr("Für Mathe brauchst du acht verschiedene Zeichen, davon zwei Rechenzeichen.",
+            "For math, add eight different characters including two math symbols."))
+        return
+    }
+    LinearProgressIndicator(progress={c.letters/8f},modifier=Modifier.fillMaxWidth())
+    val examples=c.suggestedLetters().take(c.missingLetterCount).toList().joinToString("  ")
+    Detail(tr("Schreibe zum Beispiel  $examples","Try writing  $examples"))
+}
+
+@Composable
 fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,
              nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit,profileFile:()->Unit) {
     val needsText by vm.needsText.collectAsState()
     val c=remember(p) { p?.coverage() }
     var choose by rememberSaveable(p?.id,p?.revision,expanded) { mutableStateOf(expanded || p==null) }
     var details by rememberSaveable(p?.id) { mutableStateOf(false) }
-    var name by remember(p?.id,p?.revision) { mutableStateOf(p?.name.orEmpty()) }
-    var remove by remember { mutableStateOf(false) }
-    var manage by remember { mutableStateOf(false) }
+    var name by rememberSaveable(p?.id,p?.revision) { mutableStateOf(p?.name.orEmpty()) }
+    var remove by remember(p?.id) { mutableStateOf(false) }
+    var manage by rememberSaveable(p?.id) { mutableStateOf(false) }
     if (remove && p!=null) Confirm(tr("Schrift mit allen Varianten löschen? Die Texte bleiben erhalten.",
         "Delete all variants? Your documents keep their text."),{remove=false}) {
         vm.removeProfile(p.id)
         remove=false
     }
     PageColumn {
-        Heading(if(c?.fits(needsText)==true) tr("Meine Handschrift","My handwriting")
-            else tr("Meine Handschrift einrichten","Set up my handwriting"),28)
-        if(p==null) Detail(tr("Aus deiner Schriftprobe übernimmt die App die Formen deiner Zeichen.",
-            "The app uses your sample to see how you write each character."))
+        if(p==null) Heading(tr("Meine Handschrift einrichten","Set up my handwriting"),28)
         if(nextStep!=null) Detail(nextStep)
         if(p!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -60,7 +70,9 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 RoundButton(Icons.Outlined.MoreHoriz,tr("Profil verwalten","Manage profile")) {manage=!manage}
             }
             if(profiles.size>1) Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                profiles.forEach { item -> FilterChip(item.id==p.id,{vm.select(item.id)},{Text(item.name)}) }
+                profiles.forEach { item ->
+                    FilterChip(item.id==p.id,{vm.select(item.id)},{Text(item.name)},Modifier.heightIn(min=48.dp))
+                }
             }
             if(manage) {
                 OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},singleLine=true,modifier=Modifier.fillMaxWidth())
@@ -72,39 +84,38 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 }
             }
             if(c!=null) {
-                SectionTitle(progressLabel(c,needsText))
-                if(!c.fits(needsText)) {
-                    Detail(if(needsText || c.letters>0 || (c.numbers.isEmpty() && c.operators.isEmpty()))
-                        tr("Ergänze weitere Buchstaben, bis du acht verschiedene hast.",
-                            "Add more letters until you have eight different ones.")
-                    else tr("Für Rechnungen brauchst du acht verschiedene Zeichen, darunter zwei Mathe-Symbole.",
-                        "For math, add eight different characters including two math symbols."))
-                } else {
+                Detail(progressLabel(c,needsText))
+                if(!c.fits(needsText)) MissingLetters(c,needsText)
+                else if(!choose) {
                     TestLine(p)
                     if(nextStep==null) Action(tr("Getippte PDF wählen","Choose typed PDF"),true,
                         icon=Icons.Outlined.PictureAsPdf,onClick=typed)
                 }
             }
         }
-        p?.let { ReportButton(vm,it.cloudRunId,true) }
-        if(vm.waitingRun.isNotEmpty()) ReportButton(vm,vm.waitingRun)
         if(choose || p==null) {
+            Detail(tr("Nur eigene Handschrift verwenden. Unterschriften und Angaben zu anderen Personen weglassen.",
+                "Use your own handwriting. Leave out signatures and other people’s details."))
             Group {
                 Option(Icons.Outlined.GridView,tr("Vorlage verwenden","Use a template"),
-                    tr("Felder ausfüllen und die PDF importieren.",
-                        "Fill in the boxes and import the completed PDF."),onClick=template)
+                    tr("Empfohlen zum Start. Fülle die Felder in einer PDF aus.",
+                        "Best for getting started. Fill in the boxes on a PDF."),onClick=template)
                 Rule()
                 Option(Icons.Outlined.HistoryEdu,tr("Eigene Notizen importieren","Import my notes"),
-                    if(com.handscript.app.BuildConfig.HW_LUNA) tr("Lokal prüfen oder ausgewählte Ausschnitte mit Luna zuordnen.",
-                        "Review locally or use Luna to label selected samples.") else tr("Bis zu sechs handgeschriebene PDF-Seiten Zeile für Zeile prüfen.",
-                        "Review up to six PDF pages of handwritten notes line by line."),onClick=notes)
-                Rule()
-                Option(Icons.Outlined.FileOpen,tr("Schriftprofil importieren","Import writing profile"),
-                    tr("Gespeicherte Formen aus einer JSON-Datei als neue Schrift verwenden.",
-                        "Use saved shapes from a JSON file as a new profile."),onClick=profileFile)
+                    tr("Prüfe deine Schrift in einer PDF mit bis zu sechs Seiten.",
+                        "Review handwriting in a PDF of up to six pages."),onClick=notes)
             }
+            TextButton(onClick=profileFile) {
+                Icon(Icons.Outlined.FileOpen,null,Modifier.size(20.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(tr("Schriftprofil importieren","Import writing profile"))
+            }
+            if(p!=null && c?.fits(needsText)==true && nextStep==null)
+                TextButton({choose=false}) { Text(tr("Zurück zum Profil","Back to profile")) }
         } else Action(tr("Schriftprobe ergänzen","Add handwriting sample"),
             primary=nextStep!=null || c?.fits(needsText)!=true,icon=Icons.Outlined.Add) { choose=true }
+        p?.let { ReportButton(vm,it.cloudRunId,true) }
+        if(vm.waitingRun.isNotEmpty()) ReportButton(vm,vm.waitingRun)
         if(p!=null) {
             TextButton({details=!details}) {
                 Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details"))
@@ -162,7 +173,7 @@ fun TestLine(p:HandwritingProfile) {
 fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
     val items by vm.review.collectAsState()
     val p=remember(items) { vm.imported() }
-    var editing by remember { mutableIntStateOf(-1) }
+    var editing by rememberSaveable { mutableIntStateOf(-1) }
     if (editing in items.indices) CropDialog(items[editing],{ editing=-1 }) { updated ->
         vm.review.value=items.toMutableList().apply { set(editing,updated) }
         editing=-1
@@ -176,12 +187,22 @@ fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
     }
     var details by rememberSaveable { mutableStateOf(false) }
     var separate by rememberSaveable { mutableStateOf(false) }
+    var rename by rememberSaveable { mutableStateOf(false) }
     val suggested=tr("Meine Schrift","My writing")
     val used=profiles.map { it.name }
     var name by rememberSaveable { mutableStateOf(if (suggested !in used) suggested else
         (2..used.size+2).map { "$suggested $it" }.first { it !in used }) }
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+    val reviewOrder=remember(items) {
+        items.indices.sortedBy { when(items[it].quality) {
+            Quality.EDGE,Quality.UNCLEAR -> 0
+            Quality.OK -> 1
+            Quality.EMPTY -> 2
+        } }
+    }
+    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max=620.dp).fillMaxWidth(),
+        contentPadding=PaddingValues(22.dp,14.dp,22.dp,32.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         item {
+          Column(verticalArrangement=Arrangement.spacedBy(10.dp)) {
             val target=if(separate) p else merged
             val c=target.coverage()
             val usable=p.coverage().real.isNotEmpty() && (previous==null || separate || merged.glyphs!=previous.glyphs)
@@ -190,32 +211,44 @@ fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
                 "Adds to “${previous.name}” and keeps your earlier samples."))
             if(!usable) Detail(tr("Keine neuen klaren Zeichen. Prüfe die Ausschnitte oder fülle weitere Felder mit dunkler Tinte aus.",
                 "No new clear characters. Check the crops or fill in more fields with dark ink."))
-            else if(!c.fits(needsText)) Detail(tr("Speichere diese Zeichen. Ergänze danach eine weitere Schriftprobe.",
-                "Save these characters, then add another handwriting sample."))
+            else if(!c.fits(needsText)) {
+                MissingLetters(c,needsText)
+                Detail(tr("Du kannst jetzt speichern und später ergänzen.","You can save now and add more later."))
+            }
             if(c.fits(needsText)) {
                 TestLine(target)
                 if(usable && nextStep!=null) Detail(nextStep)
             }
-            if(previous==null || separate) OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},
-                singleLine=true,modifier=Modifier.fillMaxWidth())
-            Spacer(Modifier.height(12.dp))
+            if(previous!=null) Toggle(tr("Als neues Profil speichern","Save as a separate profile"),separate) { separate=it }
+            if(previous==null || separate) {
+                if(rename) OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},
+                    singleLine=true,isError=name.isBlank(),modifier=Modifier.fillMaxWidth())
+                else TextButton({rename=true}) {
+                    Icon(Icons.Outlined.Edit,null,Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(tr("Profilname","Profile name")+" · "+name)
+                }
+            }
+            val uncertain=items.count { it.quality==Quality.EDGE || it.quality==Quality.UNCLEAR }
+            if(uncertain==1) Detail(tr("Ein Feld ausgelassen. Prüfe es unter Erkennungsdetails.",
+                "One field skipped. Check it in recognition details."))
+            else if(uncertain>1) Detail(tr("$uncertain Felder ausgelassen. Prüfe sie unter Erkennungsdetails.",
+                "$uncertain fields skipped. Check them in recognition details."))
             Action(if(previous!=null && !separate) tr("Schriftprobe ergänzen","Add handwriting sample")
                 else tr("Profil speichern","Save profile"),true,usable && (previous!=null && !separate || name.isNotBlank())) {
                 vm.saveProfile(if(previous!=null && !separate) merged else p.copy(name=name.trim()),done)
             }
-            val uncertain=items.count { it.quality==Quality.EDGE || it.quality==Quality.UNCLEAR }
-            if(uncertain==1) Detail(tr("Ein unsicheres Feld ausgelassen. Prüfe es unter Erkennungsdetails.",
-                "One unclear field was skipped. Check it in recognition details."))
-            else if(uncertain>1) Detail(tr("$uncertain unsichere Felder ausgelassen. Prüfe sie unter Erkennungsdetails.",
-                "$uncertain uncertain fields skipped. Check them in recognition details."))
             TextButton({ details=!details }) { Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details")) }
             if(details) {
                 CoverageInfo(target)
                 Detail(tr("Leere Felder","Empty fields")+" · "+items.count { it.quality==Quality.EMPTY })
-                if(previous!=null) Toggle(tr("Als neues Profil speichern","Save as a separate profile"),separate) { separate=it }
+                Detail(tr("Tippe auf ein Zeichen, um es zuzuschneiden oder auszulassen.",
+                    "Tap a character to crop or skip it."))
             }
+          }
         }
-        if(details) itemsIndexed(items) { index,sample ->
+        if(details) items(reviewOrder,key={it}) { index ->
+            val sample=items[index]
             ListItem(modifier=Modifier.clip(RoundedCornerShape(18.dp)).clickable(enabled=sample.crop!=null,onClickLabel=tr("Zuschneiden","Crop")) { editing=index },headlineContent={Text(sample.char.toString(),style=MaterialTheme.typography.titleLarge)},
                 supportingContent={Text(when(sample.quality) {
                     Quality.OK -> tr("Erkannt","Detected")
@@ -224,7 +257,7 @@ fun Review(vm: StudioModel,nextStep:String?,done: ()->Unit) {
                     Quality.UNCLEAR -> tr("Unklar · erneut schreiben","Unclear · write again")
                 })},
                 trailingContent={
-                    sample.crop?.let { Image(it.asImageBitmap(),sample.char.toString(),Modifier.size(80.dp)) }
+                    sample.crop?.let { Image(it.asImageBitmap(),null,Modifier.size(64.dp).background(Color.White)) }
                 })
         }
     }

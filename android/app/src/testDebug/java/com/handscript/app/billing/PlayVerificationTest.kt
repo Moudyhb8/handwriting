@@ -25,6 +25,9 @@ class PlayVerificationTest {
     private var active: AuthSession? = session()
     private var accountReply = """{"accountId":"$account"}"""
     private var verifiedReply = """{"recorded":true,"acknowledgementPending":false}"""
+    private val free = """{"plan":"free","pages":5,"remaining":4,"profiles":1,"localPdfs":5,"paper":2,"ink":2,"advanced":false,"export":true,"ads":false}"""
+    private val pro = """{"plan":"pro","pages":150,"remaining":149,"profiles":5,"localPdfs":null,"paper":null,"ink":null,"advanced":true,"export":true,"ads":false}"""
+    private var rights = free
     private var status = 200
     private var onVerify: () -> Unit = {}
     private val calls = mutableListOf<JsonObject>()
@@ -38,11 +41,12 @@ class PlayVerificationTest {
             request.header("Authorization") != "Bearer fixture" ||
             request.header("Cache-Control") != "no-store") throw IOException()
         val verify = data["action"] == JsonPrimitive("verify")
-        if (verify) onVerify()
+        val entitlement = data["action"] == JsonPrimitive("entitlement")
+        if (verify || entitlement) onVerify()
         Response.Builder().request(request).protocol(Protocol.HTTP_1_1)
-            .code(if (verify) status else 200).message("fixture")
+            .code(if (verify || entitlement) status else 200).message("fixture")
             .header("Location", "https://redirect.invalid/")
-            .body((if (verify) verifiedReply else accountReply).toResponseBody("application/json".toMediaType()))
+            .body((if (entitlement) rights else if (verify) verifiedReply else accountReply).toResponseBody("application/json".toMediaType()))
             .build()
     }.build()
     private val api = PlayVerification(client, origin, "public-test") { active }
@@ -50,6 +54,44 @@ class PlayVerificationTest {
         token: String = "test/receipt", owner: String? = account, app: String = "com.handscript.app",
         products: List<String> = listOf(product), state: Int = Purchase.PurchaseState.PURCHASED,
     ) = PlayReceipt(app, products, state, owner, token)
+
+    @Test fun serverReturnsMonthlyAndLocalLimitsWithoutAReceiptOrClientPlanFlag() = runBlocking {
+        val basic = requireNotNull(api.entitlement())
+        assertEquals(4, basic.remaining)
+        assertTrue(basic.canCreateProfile(0))
+        assertFalse(basic.canCreateProfile(1))
+        assertTrue(basic.canConvert(4))
+        assertFalse(basic.canConvert(5))
+        assertEquals(2, basic.papers)
+        assertEquals(2, basic.inks)
+        assertFalse(basic.advanced)
+        rights = pro
+        val paid = requireNotNull(api.entitlement())
+        assertTrue(paid.canCreateProfile(4))
+        assertFalse(paid.canCreateProfile(5))
+        assertTrue(paid.canConvert(Int.MAX_VALUE))
+        assertNull(paid.papers)
+        assertNull(paid.inks)
+        assertTrue(paid.advanced)
+        assertEquals(149, paid.remaining)
+        assertEquals(List(2) { buildJsonObject { put("action", "entitlement") } }, calls)
+    }
+
+    @Test fun privilegeMismatchNetworkFailureAndSessionChangeReturnNoRights() = runBlocking {
+        for (invalid in listOf(
+            pro.replace("149", "151"), pro.replace("149", "\"149\""), pro.replace("true", "false"),
+            free.replace("\"paper\":2", "\"paper\":null"), free.replace("free", "pro"), verifiedReply,
+        )) {
+            rights = invalid
+            assertNull(api.entitlement())
+        }
+        rights = pro
+        status = 503
+        assertNull(api.entitlement())
+        status = 200
+        onVerify = { active = session() }
+        assertNull(api.entitlement())
+    }
 
     @Test fun checkoutUsesOnlyTheServerOpaqueAccountId() = runBlocking {
         assertEquals(account, api.forCheckout { it })

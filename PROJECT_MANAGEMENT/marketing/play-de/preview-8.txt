@@ -1,0 +1,16 @@
+Wie sieht eine getippte Seite in deiner Handschrift aus? Mit Handwriting machst du aus einer PDF ein persönliches Lernblatt für Schule, Ausbildung, Studium oder Beruf. Im Beispiel siehst du vor der Einrichtung, wie sich die Schrift verändert.
+
+Deine Schriftprobe
+Fülle die Vorlage in deinem digitalen Notizbuch aus, zum Beispiel mit einem Stift auf dem Tablet. Importiere die ausgefüllte PDF oder eine PDF mit eigenen, gut lesbaren Notizen. Prüfe die Zuordnung der Zeichen. Fehlende Buchstaben kannst du später ergänzen. Die Vorschau weist auf angenäherte Formen hin.
+
+Vom Text zum PDF
+Wähle eine PDF mit markierbarem Text. Behalte das ursprüngliche Layout oder setze den Text auf neues Papier. Passe Tintenfarbe und Variation an. Prüfe Tabellen, Zeilen und Seitenwechsel in der Vorschau. Speichere oder teile die fertige Datei über Android.
+
+Zum Üben
+Öffne ein Aufgabenblatt oder füge bis zu sechs Bilder aus der Kamera oder der Bildauswahl zusammen. Drehe, beschneide und sortiere die Seiten. Einfache Rechnungen, Brüche und bestimmte lineare Gleichungen lassen sich auf dem Gerät lösen. Bei unklaren Aufgaben zeigt die App einen Hinweis.
+
+Lokale Funktionen brauchen kein Konto. Deine Profile und Dokumente speicherst du auf deinem Gerät. Du kannst Dokumente suchen, sortieren, umbenennen, kopieren und erneut exportieren. Die App unterstützt Deutsch und Englisch. Die Sprache der importierten PDF bleibt erhalten.
+
+Verwende nur deine eigene Handschrift und prüfe das Ergebnis. Die App ist eine Lernhilfe. Beachte die Regeln deiner Schule oder Hochschule.
+
+Die Online-Funktionen mit Luna sind in dieser Vorschau noch in Prüfung. Sie erfordern ein bestätigtes Konto. Erst nach deiner Freigabe gehen Aufgabentexte, ausgewählte Seitenbilder oder Schriftausschnitte über Supabase an OpenAI. KI-Antworten können falsch sein. Prüfe sie und melde problematische Ausgaben direkt in der App. Abos sind in dieser Version nicht verfügbar.

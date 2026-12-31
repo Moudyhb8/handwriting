@@ -1,6 +1,30 @@
 # Testmatrix
 
-## Aktuelle Wiederholung
+## Stiftstärke 13
+
+[Stiftprüfung](reports/V04_STIFT_13.md) mit 653 Zeichen, zwei Originalseiten und einem Blatt im Neusatz. [Auswertung der Exporte](test-results/Schrift_13/Breite.txt) und [Vergleich](../release/writing-13/Vergleich.pdf).
+
+## Schriftbild 12
+
+[Messung](reports/V04_SCHRIFTBILD_12.md) mit 59 Buchstaben, sechs Paaren mit und ohne Umlaut, zwölf Startwerten für beide Satzarten, älteren Schätzungen und zwei PDF-Seiten. [Vorher und nachher](../release/writing-12/Vergleich.pdf).
+
+## Kundenansicht 11
+
+[Bedienprüfung](reports/V06_KUNDENANSICHT.md) mit separater Android-Installation, Gastweg, Systemdateidialogen, Profil, Rechenblatt, PDF und großem Text. [Rundgang](screenshots/UI_11/index.html) und [Beispielausgabe](../release/ui-11/Beispiel-Ausgabe.pdf). [Ergebnis](test-results/UI_11/Pruefung.txt) mit 555 JVM-Tests, 96 bestandenen und 14 übersprungenen Android-Tests, 13 bestandenen Wiederholungen mit großer Schrift und 36 statischen Datenschutzprüfungen.
+
+**Kontenserie** Im [Paketabgleich](test-results/accounts/verified.txt) wurden 78 bestandene Android-Ausführungen erfasst. Eine davon umfasste [100 lokale Ein- und Ausgaben](test-results/accounts/corpus.csv). Die [fünf PostgreSQL-Gruppen](test-results/accounts/sql.txt) liefen jeweils mit 16 parallelen Vorgängen.
+
+## Konten 10
+
+- [Android und lokale Dienste](reports/V07_KONTEN.md) mit Registrierung, Link, Passwort, Identität, Löschung, Mehrfachbetätigung, Gast, Kaltstart und Netzabbruch. [Protokoll mit Wiederholungen](test-results/accounts/device.txt).
+- [JVM und Release-Lint](test-results/accounts/results.json), [Permissions und Datenschutz](test-results/accounts/privacy.txt), [lokale Webansichten](test-results/accounts/browser.txt), [Messung der Bedienflächen](test-results/accounts/account-touch.csv).
+- [Vergleich von Schriftvorschlägen](reports/V04_KONTROLLSEITEN.md) und [je neun Aufgaben in DE und EN](reports/V05_FACHBLAETTER.md). Persönlicher Schreibpilot, echte Modellantworten und externer Mailweg bleiben getrennt.
+
+## 30.12.2026 · Vorschau 8
+
+[Verbindlicher Prüfüberblick](reports/CONTINUATION_02.md) · [Einzelbelege](test-results/continuation/aufgaben.csv) · [Geräte und Benutzerführung](reports/V06_VOLLSTAENDIG.md) · [Tests der APK](../release/cloud-preview/TESTBERICHT.md). 280 Debug, 271 Release, 50 Android nach Wiederholung, 100 PDF-Eingaben. Die Backend-Läufe mit 192 und 207 Fällen überschneiden sich.
+
+## Frühere Wiederholung
 
 - [262 JVM-Tests im Debug-Build, 255 im Release und 42 Android-Fälle](reports/V10_QUALITAET.md), [100 PDF-Eingaben](test-results/corpus-final.txt), [183 Backend-Tests](test-results/deno-verified.txt) und [2 zusätzliche Funktionstests](test-results/v3-gate.txt).
 - [V3-Einzelversuch](reports/V03_ABNAHME.md), [persönliche Rechenblätter](reports/V05_EINGABE.md), [APK-Update und TalkBack-Fokus](reports/RC01_UPDATE.md). Die Ergebnisse der früheren Läufe bleiben als Verlauf aufgeführt. Die gemeinsam genutzten Protokolldateien zeigen den jeweils letzten Lauf.
@@ -37,3 +61,11 @@
 - V4/V10 · [33 Android-Prüfungen](test-results/android-qa.txt), je 249 JVM-Fälle, [Höhenmessung](comparisons/v4/heights.csv), wieder 100/100 identische Aufgabenblätter und [neue Lösungen](reports/V05_EINGABE.md).
 - V6/V10 · [35 Android-Fälle](test-results/android-qa.txt) inklusive Profilbeschriftung und Kontrast. [Vorschau](test-results/preview-cpu.csv) dreimal pixelgleich beim Öffnen, [Kontrolle der APK](reports/V09_DATENSCHUTZ.md) und 38 Fachfälle als [Prüfkatalog](reports/V05_FACHFAELLE.md).
 - V6 · [Korrektur](reports/V06_STUDIO.md) im Emulator bestätigt. Kopie 37/32, Original 37/31. Erneut je 254 JVM-Tests und [37 Android-Tests](test-results/android-qa.txt) bestanden. Die zwei separat wiederholten Dialogtests sind in der Gesamtzahl 37 enthalten.
+
+## 30.12.2026 · Erste Wiederholung
+
+[50 Android-Prüfungen](test-results/continuation/android-audit.txt) inklusive sieben Datenschutzfälle und Kontexterkennung. [V4-Vergleich](comparisons/continuation/revised/tests.txt), [V3 aus gespeicherter Antwort](test-results/continuation/v35-replay.txt), [lokale Fachaufgaben](test-results/continuation/v35-subjects.txt). Weitere Abnahme des optimierten Pakets läuft.
+
+## Optimierte Preview 8
+
+[280 Debug-Tests](test-results/continuation/debug-tests.txt), [271 Release-Tests](test-results/continuation/release-tests.txt), [50 Android-Fälle](test-results/continuation/android-final.txt). Während des Mehrnutzerstarts traten [drei Zeitüberschreitungen](test-results/continuation/android-timeouts.txt) in PositionTest auf. Der vollständige Lauf bestand beim erneuten Versuch ohne geänderte Zeitgrenzen. [100/100 identische PDF-Eingänge im Flugmodus](test-results/continuation/corpus-final.csv) und [separate DE/EN-Fälle](test-results/continuation/android-structured.txt). Der [Export](test-results/continuation/Wasserkreislauf.pdf) der sauberen Installation hat zwei Seiten in ihren ursprünglichen Formaten.

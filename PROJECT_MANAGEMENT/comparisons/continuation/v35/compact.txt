@@ -1,0 +1,16 @@
+a)  12 min + 6 min + 24 min + 8 min = 50 min
+Abschnitt	Beginn	Dauer	Ende
+Fußweg zur Haltestelle	07:38	12 min	07:50
+Warten auf den Bus	07:50	6 min	07:56
+Busfahrt	07:56	24 min	08:20
+Fußweg zur Schule	08:20	8 min	08:28
+     Mira kommt um 08:28 Uhr an.
+b)  24 min = 24/60 h = 0,4 h
+     v = s/t
+     v = 12 km / 0,4 h = 30 km/h
+     Der Bus fährt im Durchschnitt 30 km/h.
+c)  Der Bus startet neun Minuten später. Dazu kommt der Fußweg von acht Minuten.
+     07:56 + 9 min + 24 min + 8 min = 08:37
+     08:37 - 08:35 = 2 min
+     Mira kommt um 08:37 Uhr in der Schule an und ist damit 2 Minuten zu spät.
+KI-Lernhilfe

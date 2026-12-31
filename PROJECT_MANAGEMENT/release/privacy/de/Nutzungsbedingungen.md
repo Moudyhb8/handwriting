@@ -8,4 +8,10 @@
 4. Schütze Zugangsdaten und sichere benötigte Dateien vor dem Löschen. Die Kontolöschung entfernt keine separat exportierten Dateien. Näheres steht in der [Datenschutzerklärung](Datenschutz.md).
 5. Vor einer kostenpflichtigen Freigabe müssen Preise, Laufzeiten, Kündigung, Widerruf, Leistungsänderungen und gesetzliche Verbraucherrechte gesondert geprüft und ergänzt werden. Dieser Entwurf begründet kein Kaufangebot.
 
+## Lernhilfe und Grenzen
+
+Luna nutzt nach deiner Freigabe Supabase und OpenAI. Die Antwort kann unvollständig, unsicher oder falsch sein. Beachte Hinweise auf offene Teilaufgaben. Verlasse dich bei Entscheidungen mit hohen Folgen nicht auf eine KI-Ausgabe. Prüfe vor dem Teilen, ob dein Dokument Angaben über andere Personen enthält. Umgehe keine Sperren oder Kontingente. Eine neue Freigabe nach einem Fehler kann erneut auf das Kontingent angerechnet werden.
+
+Du kannst die Online-Nutzung jederzeit beenden und die Kontolöschung anfordern. Gesetzliche Rechte bleiben unberührt. Für Minderjährige sind die Bedingungen der Nutzung einschließlich erforderlicher Erlaubnisse vor dem Start noch festzulegen.
+
 [Anbieter und Hilfe](Hilfe.md) · [Konto löschen](Loeschung.md)

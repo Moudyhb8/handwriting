@@ -20,7 +20,7 @@ internal object WorksheetLanguage {
     private val english = setOf(
         "worksheet", "sheet", "practice", "exercise", "exercises", "task", "tasks", "question", "questions",
         "homework", "math", "maths", "mathematics", "calculate", "evaluate", "solve", "find", "complete",
-        "determine", "describe", "draw", "simplify", "subtract", "add", "multiply", "divide", "compute",
+        "determine", "identify", "adjective", "german", "describe", "draw", "simplify", "subtract", "add", "multiply", "divide", "compute",
         "work", "out", "compare", "explain", "round", "write", "fill", "how", "much", "many", "what",
         "which", "who", "are", "is", "does", "they", "there", "the", "and", "for", "each", "together",
         "altogether", "unit", "price", "total", "cost", "costs", "speed", "distance", "travel", "travels",

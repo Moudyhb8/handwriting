@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.handscript.app.BuildConfig
+import com.handscript.app.i18n.AppLanguage
 import com.handscript.app.presentation.studio.tr
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
@@ -34,15 +35,20 @@ class AuthSession(
     val email: String,
     val expiresAtEpochSec: Long,
     val recovery: Boolean = false,
+    val displayName: String = "",
+    val language: String = "",
+    val google: Boolean = false,
+    val linkedGoogle: Boolean = false,
 )
 
 sealed interface AuthResult {
     data class Success(val session: AuthSession) : AuthResult
-    data class Error(val message: String) : AuthResult
+    data class Error(val message: String, val expired: Boolean = false) : AuthResult
     data class Notice(val message: String) : AuthResult
 }
 
-private class Rejected(val status: Int) : Exception()
+private class Rejected(val status: Int, val reason: String? = null) : Exception()
+private const val MAX_AUTH_BYTES = 256L * 1024
 private fun JsonObject.field(key: String) = get(key)?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
 private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_PADDING or Base64.NO_WRAP or Base64.URL_SAFE)
 
@@ -61,18 +67,23 @@ class AuthRepository internal constructor(
     private val lock = Mutex()
     private val current = MutableStateFlow<AuthSession?>(null)
     val session = current.asStateFlow()
+    internal val waiting = MutableStateFlow<PendingLink?>(null)
+    private val restoreUnavailable = MutableStateFlow(false)
+    val canRetryRestore = restoreUnavailable.asStateFlow()
     private val callback = context.packageName + ".auth://callback/"
     private val badLink get() = AuthResult.Error(tr("Link ungültig oder abgelaufen. Auf diesem Gerät einen neuen Link anfordern.",
         "Invalid or expired link. Request another link on this device."))
-    private val expired get() = AuthResult.Error(tr("Sitzung abgelaufen. Bitte erneut anmelden.", "Session expired. Sign in again."))
+    private val expired get() = AuthResult.Error(tr("Sitzung abgelaufen. Bitte erneut anmelden.", "Session expired. Sign in again."), expired = true)
 
     fun isConfigured() = origin.startsWith("https://") && publicKey.isNotBlank()
     fun currentSession() = current.value?.takeIf { it.expiresAtEpochSec > now() && !it.recovery }
     fun accepts(uri: Uri) = uri.isHierarchical && uri.scheme == context.packageName + ".auth" &&
-        uri.encodedAuthority == "callback" && uri.encodedPath in listOf("/confirm", "/reset")
+        uri.encodedAuthority == "callback" && uri.encodedPath in listOf("/confirm", "/reset", "/email")
 
     private fun save(value: AuthSession? = null, pending: PendingLink? = null) {
         vault.write(StoredAuth(value, pending))
+        restoreUnavailable.value = false
+        waiting.value = pending
         current.value = value
     }
 
@@ -84,7 +95,19 @@ class AuthRepository internal constructor(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Rejected) {
-                AuthResult.Error(if (e.status == 429) tr("Zu viele Anfragen. Bitte später versuchen.", "Try again later.") else message)
+                AuthResult.Error(when {
+                    e.status == 429 || e.reason == "over_email_send_rate_limit" -> tr("Zu viele Anfragen. Bitte später versuchen.", "Too many requests. Please try again later.")
+                    e.reason == "same_password" -> tr("Wähle ein anderes Passwort als bisher.", "Choose a different password.")
+                    e.reason == "weak_password" -> tr("Wähle ein längeres, stärkeres Passwort.", "Choose a longer, stronger password.")
+                    e.reason == "email_not_confirmed" -> tr("Öffne den Bestätigungslink oder fordere einen neuen an.",
+                        "Open the confirmation link or request a new one.")
+                    e.reason == "email_address_not_authorized" -> tr("Der Mailversand ist für diese Adresse noch nicht eingerichtet.",
+                        "Email delivery is not configured for this address yet.")
+                    e.status in 500..599 -> tr("Kontodienst vorübergehend nicht verfügbar.", "Account service temporarily unavailable.")
+                    else -> message
+                })
+            } catch (_: java.io.InterruptedIOException) {
+                AuthResult.Error(tr("Zeitüberschreitung. Prüfe die Verbindung.", "Request timed out. Check your connection."))
             } catch (_: IOException) {
                 AuthResult.Error(tr("Dienst nicht erreichbar. Verbindung prüfen und erneut versuchen.",
                     "Service unavailable. Check your connection and try again."))
@@ -102,30 +125,62 @@ class AuthRepository internal constructor(
         request.method(method, if (method == "GET") null else
             (body?.toString() ?: "{}").toRequestBody("application/json".toMediaType()))
         return http.newCall(request.build()).execute().use { response ->
-            if (!response.isSuccessful) throw Rejected(response.code)
-            val text = response.body?.string().orEmpty()
+            if (!response.isSuccessful || (edge && response.code != 200)) {
+                // Only interpret stable protocol codes. Never show provider messages or request contents.
+                val reason = if (!edge && response.code in 400..499) runCatching {
+                    val raw = response.peekBody(4096).string()
+                    Json.parseToJsonElement(raw).jsonObject.field("error_code")
+                }.getOrNull() else null
+                throw Rejected(response.code, reason)
+            }
+            val text = response.body?.let {
+                // Bound bytes after decompression, including responses without Content-Length.
+                val source = it.source()
+                require(!source.request(MAX_AUTH_BYTES + 1))
+                source.readUtf8()
+            }.orEmpty()
             Json.parseToJsonElement(text.ifBlank { "{}" }).jsonObject
         }
     }
 
     private fun parse(data: JsonObject, recovery: Boolean = false): AuthSession {
         val user = data.getValue("user").jsonObject
+        require(user.field("email_confirmed_at") != null)
         return AuthSession(requireNotNull(data.field("access_token")), requireNotNull(data.field("refresh_token")),
             requireNotNull(user.field("id")), requireNotNull(user.field("email")),
-            now() + data.getValue("expires_in").jsonPrimitive.long.also { require(it > 0) }, recovery)
+            now() + data.getValue("expires_in").jsonPrimitive.long.also { require(it in 1..604800L) }, recovery)
+            .withUser(user)
     }
 
-    private fun verify(s: AuthSession) {
-        val user = call("user", token = s.accessToken, method = "GET")
-        if (user.field("id") != s.userId) throw Rejected(401)
+    private fun AuthSession.withUser(user: JsonObject): AuthSession {
+        if (user.field("id") != userId || user["is_anonymous"] == JsonPrimitive(true) ||
+            user.field("email_confirmed_at") == null) throw Rejected(401)
+        val meta = user["user_metadata"] as? JsonObject
+        val app = user["app_metadata"] as? JsonObject
+        val provider = app?.field("provider")
+        return AuthSession(accessToken, refreshToken, userId, user.field("email") ?: email, expiresAtEpochSec,
+            recovery, (meta?.get("display_name") as? JsonPrimitive)?.contentOrNull.orEmpty().take(60),
+            (meta?.get("language") as? JsonPrimitive)?.contentOrNull.orEmpty(),
+            if (provider == null) google else provider == "google",
+            (app?.get("providers") as? JsonArray)?.contains(JsonPrimitive("google")) ?: linkedGoogle)
     }
+
+    private fun verify(s: AuthSession) = s.withUser(call("user", token = s.accessToken, method = "GET"))
 
     private fun fresh(stored: AuthSession): AuthSession {
+        // Password recovery is a one-off privilege, never keep it alive via token rotation.
+        if (stored.recovery) {
+            if (stored.expiresAtEpochSec <= now()) {
+                save()
+                throw Rejected(401)
+            }
+            return stored
+        }
         if (stored.expiresAtEpochSec > now() + 60) return stored
         val data = call("token?grant_type=refresh_token", buildJsonObject { put("refresh_token", stored.refreshToken) })
         val updated = parse(data, stored.recovery)
         require(updated.userId == stored.userId)
-        save(updated)
+        save(updated, validRecord().pending)
         return updated
     }
 
@@ -136,31 +191,72 @@ class AuthRepository internal constructor(
         } catch (_: IOException) { /* independent of the encrypted store */ }
         if (!isConfigured()) return AuthResult.Notice("")
         return operation(expired.message) {
-            val stored = try { vault.read().session } catch (_: Exception) {
+            val record = try { validRecord().also { waiting.value = it.pending } } catch (_: Exception) {
                 save()
                 return@operation expired
-            } ?: return@operation AuthResult.Notice("")
+            }
+            val stored = record.session
+            val pending = record.pending
+            if (stored == null && pending?.exchanged == null) {
+                restoreUnavailable.value = false
+                return@operation AuthResult.Notice("")
+            }
             try {
-                val s = fresh(stored)
-                verify(s)
-                current.value = s
+                if (pending?.exchanged != null) return@operation finishLink(record, pending)
+                val s = verify(fresh(requireNotNull(stored)))
+                save(s, waiting.value)
                 AuthResult.Success(s)
             } catch (e: Rejected) {
-                if (e.status in listOf(400, 401, 403)) save()
+                if (e.status in listOf(400, 401, 403)) { save(); return@operation expired }
+                restoreUnavailable.value = true
+                throw e
+            } catch (e: IOException) {
+                restoreUnavailable.value = true
                 throw e
             }
         }
     }
 
-    suspend fun signIn(email: String, password: String) =
-        operation(tr("Anmeldung fehlgeschlagen. E-Mail, Bestätigung und Passwort prüfen.", "Check email, confirmation and password.")) {
-            val s = parse(call("token?grant_type=password", buildJsonObject {
-                put("email", email.trim())
-                put("password", password)
-            }))
+    // The mutex serializes rotation with logout. An in-flight job must keep the original owner.
+    suspend fun forRequest(owner: String): AuthSession? = withContext(Dispatchers.IO) {
+        lock.withLock {
+            val s = current.value?.takeIf { it.userId == owner && !it.recovery } ?: return@withLock null
+            try { fresh(s) } catch (e: Rejected) {
+                if (e.status in listOf(400, 401, 403)) { save(); null } else throw IOException()
+            }
+        }
+    }
+
+    suspend fun rejectSession(rejected: AuthSession) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            if (current.value?.accessToken == rejected.accessToken) save()
+        }
+    }
+
+    private fun passwordGrant(email: String, password: String) =
+        parse(call("token?grant_type=password", buildJsonObject {
+            put("email", email.trim())
+            put("password", password)
+        }))
+
+    private val credentials get() = tr(
+        "Anmeldung nicht möglich. Prüfe E-Mail, Passwort und Bestätigung. Bei gesperrtem Zugang wende dich an den Support.",
+        "Can't sign in. Check your email, password and confirmation. Contact support if your account is locked.")
+
+    suspend fun signIn(email: String, password: String) = operation(credentials) {
+        val s = passwordGrant(email, password)
+        require(s.email.equals(email.trim(), ignoreCase = true))
+        save(s)
+        AuthResult.Success(s)
+    }
+
+    suspend fun signInGoogle(activity: Context) = GoogleLogin.request(activity) { token, nonce ->
+        operation(credentials) {
+            val s = parse(call("token?grant_type=id_token", googleGrant(token, nonce)))
             save(s)
             AuthResult.Success(s)
         }
+    }
 
     suspend fun register(email: String, password: String, displayName: String) =
         sendLink(email, password, displayName)
@@ -168,6 +264,7 @@ class AuthRepository internal constructor(
 
     private suspend fun sendLink(email: String, password: String?, displayName: String) =
         operation(tr("Anfrage fehlgeschlagen. E-Mail und Passwort prüfen.", "Request failed. Check email and password.")) {
+            require(email.trim().length in 3..254 && (password == null || password.length >= 8))
             val path = if (password == null) "reset" else "confirm"
             val endpoint = if (password == null) "recover" else "signup"
             val verifier = encode(ByteArray(48).also { SecureRandom().nextBytes(it) })
@@ -178,57 +275,216 @@ class AuthRepository internal constructor(
                 put("code_challenge_method", "s256")
                 if (password != null) {
                     put("password", password)
-                    if (displayName.isNotBlank()) putJsonObject("data") { put("display_name", displayName.take(60)) }
+                    putJsonObject("data") {
+                        put("language", AppLanguage.current)
+                        if (displayName.isNotBlank()) put("display_name", displayName.trim().take(60))
+                    }
                 }
             })
             if (password != null && reply.field("access_token") != null) {
                 val s = parse(reply)
+                require(s.email.equals(email.trim(), ignoreCase = true))
                 save(s)
                 AuthResult.Success(s)
             } else {
-                save(pending = PendingLink(path, verifier, now()))
+                save(pending = PendingLink(path, verifier, now(), email.trim()))
                 AuthResult.Notice(tr("Wenn die Anfrage möglich ist, erhältst du eine E-Mail. Öffne den neuesten Link auf diesem Gerät.",
                     "If eligible, you will receive an email. Open the latest link on this device."))
             }
         }
 
+    private fun validRecord(): StoredAuth {
+        val record = vault.read()
+        val link = record.pending ?: return record
+        if (now() - link.created in 0L..3600L) return record
+        restoreUnavailable.value = false
+        val cleaned = StoredAuth(record.session)
+        vault.write(cleaned)
+        waiting.value = null
+        return cleaned
+    }
+
     suspend fun complete(uri: Uri) = operation(badLink.message) {
+        if (accepts(uri) && uri.encodedPath == "/email" && uri.getQueryParameter("code") == null &&
+            validRecord().pending?.path == "email" && uri.fragment?.startsWith("message=") == true) {
+            return@operation AuthResult.Notice(tr("Prüfe auch das zweite Postfach.", "Check the other inbox too."))
+        }
         if (!accepts(uri) || uri.fragment != null || uri.queryParameterNames != setOf("code")) return@operation badLink
         val code = uri.getQueryParameters("code").singleOrNull()?.takeIf { it.length in 1..2048 } ?: return@operation badLink
-        val pending = vault.read().pending ?: return@operation badLink
-        if (uri.encodedPath != "/" + pending.path || now() - pending.created !in 0L..3600L) return@operation badLink
+        val record = validRecord()
+        val pending = record.pending ?: return@operation badLink
+        if (pending.exchanged != null || uri.encodedPath != "/" + pending.path) return@operation badLink
         val s = parse(call("token?grant_type=pkce", buildJsonObject {
             put("auth_code", code)
             put("code_verifier", pending.verifier)
         }), pending.path == "reset")
-        verify(s)
-        save(s)
-        AuthResult.Success(s)
+        if (!matches(pending, s)) return@operation badLink
+        // The authorization code has been consumed. Keep the unverified grant encrypted and
+        // strictly outside currentSession, so a failed /user request can resume after a restart.
+        val next = PendingLink(pending.path, "", pending.created, pending.email, pending.owner, s)
+        save(record.session, next)
+        try {
+            finishLink(record, next)
+        } catch (e: IOException) {
+            restoreUnavailable.value = true
+            throw e
+        }
+    }
+
+    private fun matches(pending: PendingLink, session: AuthSession) =
+        pending.email.isNotBlank() && session.email.equals(pending.email, ignoreCase = true) &&
+            session.recovery == (pending.path == "reset") &&
+            (pending.owner == null || pending.owner == session.userId)
+
+    private fun finishLink(record: StoredAuth, pending: PendingLink): AuthResult {
+        val candidate = requireNotNull(pending.exchanged)
+        if (candidate.expiresAtEpochSec <= now() || !matches(pending, candidate)) {
+            save(record.session)
+            return badLink
+        }
+        val checked = try { verify(candidate) } catch (e: Rejected) {
+            if (e.status !in listOf(400, 401, 403)) {
+                restoreUnavailable.value = true
+                throw e
+            }
+            save(record.session)
+            return badLink
+        }
+        if (!matches(pending, checked)) {
+            save(record.session)
+            return badLink
+        }
+        save(checked)
+        return AuthResult.Success(checked)
     }
 
     suspend fun changePassword(password: String) =
         operation(tr("Passwort nicht geändert. Neuen Link anfordern oder stärkeres Passwort wählen.", "Request a new link or choose a stronger password.")) {
-            val s = fresh(current.value?.takeIf { it.recovery } ?: return@operation badLink)
+            require(password.length >= 8)
+            val recovery = current.value?.takeIf { it.recovery } ?: return@operation badLink
+            if (recovery.expiresAtEpochSec <= now()) {
+                save()
+                return@operation badLink
+            }
+            val s = fresh(recovery)
             val user = call("user", buildJsonObject { put("password", password) }, s.accessToken, "PUT")
             require(user.field("id") == s.userId)
-            val updated = AuthSession(s.accessToken, s.refreshToken, s.userId, s.email, s.expiresAtEpochSec)
+            val updated = AuthSession(s.accessToken, s.refreshToken, s.userId, s.email, s.expiresAtEpochSec).withUser(user)
             save(updated)
             AuthResult.Notice(tr("Passwort geändert.", "Password updated."))
         }
 
     suspend fun signOut() = operation(tr("Abmeldung fehlgeschlagen.", "Sign-out failed.")) {
-        val previous = current.value ?: vault.read().session
+        val previous = current.value ?: runCatching { vault.read().session }.getOrNull()
         save()
         val remote = previous == null || runCatching { call("logout?scope=local", token = previous.accessToken) }.isSuccess
         AuthResult.Notice(if (remote) tr("Abgemeldet.", "Signed out.") else
             tr("Lokal abgemeldet. Server nicht bestätigt.", "Signed out locally. Server did not confirm."))
-    }
+    }.also { if (it is AuthResult.Notice) GoogleLogin.clear(context) }
 
     suspend fun deleteAccount() = operation(tr("Löschung nicht bestätigt. Bitte später erneut prüfen.", "Deletion not confirmed. Check again later.")) {
         val s = fresh(current.value?.takeUnless { it.recovery } ?: return@operation expired)
+        deleteVerified(s)
+    }.also { if (it is AuthResult.Notice) GoogleLogin.clear(context) }
+
+    private fun deleteVerified(s: AuthSession): AuthResult {
         val reply = call("delete-account", token = s.accessToken, edge = true)
         require(reply["deleted"] == JsonPrimitive(true))
         save()
-        AuthResult.Notice(tr("Konto gelöscht. Lokale Dokumente bleiben erhalten.", "Account deleted. Local documents retained."))
+        return AuthResult.Notice(tr("Konto gelöscht. Lokale Dokumente bleiben erhalten.", "Account deleted. Local documents retained."))
+    }
+
+    suspend fun cancelLink() = operation(badLink.message) {
+        val record = validRecord()
+        require(record.session == null)
+        save()
+        AuthResult.Notice("")
+    }
+
+    suspend fun resendConfirmation(address: String? = null) = operation(badLink.message) {
+        val record = validRecord()
+        val link = record.pending
+        if (record.session != null || current.value != null) return@operation badLink
+        val email = address?.trim() ?: link?.takeIf { it.path == "confirm" }?.email ?: return@operation badLink
+        require(email.length in 3..254)
+        if (link?.path == "confirm" && email.equals(link.email, true) && now() - link.created < 60) throw Rejected(429)
+        // GoTrue otherwise returns an implicit fragment instead of a PKCE code.
+        val verifier = encode(ByteArray(48).also { SecureRandom().nextBytes(it) })
+        val challenge = encode(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
+        call("resend?redirect_to=" + Uri.encode(callback + "confirm"), buildJsonObject {
+            put("type", "signup")
+            put("email", email)
+            put("code_challenge", challenge)
+            put("code_challenge_method", "s256")
+        })
+        save(pending = PendingLink("confirm", verifier, now(), email))
+        AuthResult.Notice(tr("Prüfe dein Postfach oder melde dich nach der Bestätigung an.",
+            "Check your inbox or sign in after confirmation."))
+    }
+
+    suspend fun signOutOthers() = operation(tr("Andere Sitzungen konnten nicht beendet werden.",
+        "Couldn't end the other sessions.")) {
+        val s = fresh(current.value?.takeUnless { it.recovery } ?: return@operation expired)
+        call("logout?scope=others", token = s.accessToken)
+        AuthResult.Notice(tr("Andere Sitzungen abgemeldet. Bereits ausgestellte Zugänge können bis zum Ablauf gültig bleiben.",
+            "Other sessions signed out. Existing access tokens may work until they expire."))
+    }
+
+    suspend fun updateProfile(name: String, language: String) =
+        operation(tr("Profil nicht gespeichert.", "Profile wasn't saved.")) {
+            require(name.length <= 60 && language in setOf("de","en"))
+            val s = fresh(current.value?.takeUnless { it.recovery } ?: return@operation expired)
+            val user = call("user", buildJsonObject {
+                putJsonObject("data") { put("display_name", name.trim()); put("language", language) }
+            }, s.accessToken, "PUT")
+            save(s.withUser(user), waiting.value)
+            AuthResult.Notice(tr("Profil gespeichert.", "Profile saved."))
+        }
+
+    enum class Change { EMAIL, PASSWORD, DELETE }
+
+    suspend fun change(action: Change, password: String, value: String = "", activity: Context? = null): AuthResult {
+        val before = current.value?.takeUnless { it.recovery } ?: return expired
+        suspend fun apply(grant: () -> AuthSession) = operation(when(action) {
+            Change.DELETE -> tr("Löschung nicht bestätigt. Anmeldung prüfen und erneut versuchen.",
+                "Deletion not confirmed. Check your sign-in and try again.")
+            else -> tr("Änderung fehlgeschlagen. Prüfe deine Eingaben.", "Update failed. Check your details.")
+        }) {
+            if (current.value !== before) return@operation expired
+            if (action == Change.PASSWORD) require(value.length >= 8 && (activity != null || password != value))
+            if (action == Change.EMAIL) require(value.trim().length in 3..254 && !value.trim().equals(before.email, true))
+            val s = grant()
+            if (s.userId != before.userId) {
+                runCatching { call("logout?scope=local", token = s.accessToken) }
+                return@operation AuthResult.Error(credentials)
+            }
+            save(s)
+            runCatching { call("logout?scope=local", token = before.accessToken) }
+            when(action) {
+                Change.DELETE -> deleteVerified(s)
+                Change.PASSWORD -> {
+                    val user = call("user", buildJsonObject { put("password", value) }, s.accessToken, "PUT")
+                    save(s.withUser(user))
+                    AuthResult.Notice(tr("Passwort geändert.", "Password updated."))
+                }
+                Change.EMAIL -> {
+                    val verifier = encode(ByteArray(48).also { SecureRandom().nextBytes(it) })
+                    val challenge = encode(MessageDigest.getInstance("SHA-256").digest(verifier.toByteArray()))
+                    val user = call("user?redirect_to=" + Uri.encode(callback + "email"), buildJsonObject {
+                        put("email", value.trim())
+                        put("code_challenge", challenge)
+                        put("code_challenge_method", "s256")
+                    }, s.accessToken, "PUT")
+                    save(s.withUser(user), PendingLink("email", verifier, now(), value.trim(), s.userId))
+                    AuthResult.Notice(tr("Bestätige die Änderung in beiden Postfächern.",
+                        "Confirm the change in both inboxes."))
+                }
+            }
+        }
+        val result = if (activity != null) GoogleLogin.request(activity) { token, nonce ->
+            apply { parse(call("token?grant_type=id_token", googleGrant(token, nonce))) }
+        } else apply { passwordGrant(before.email, password) }
+        if (action == Change.DELETE && result is AuthResult.Notice) GoogleLogin.clear(context)
+        return result
     }
 }

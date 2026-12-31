@@ -1,0 +1,25 @@
+30.12.2026 · Erste Preview 8 vor dem erneuten Klartextsatz
+Offline rehearsal 1.0.0 (8), min 26 target 36, com.handscript.app
+Unsigned AAB. APK test signature verified, zipalign -P 16 passed. No Play signing.
+APK permissions android.permission.ACCESS_NETWORK_STATE, android.permission.INTERNET, com.handscript.app.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+R8 mapping matches the one embedded in the bundle. EST JcaJceUtils$1 and $2 removed.
+1 DEX files identical. Project origin present. Native payloads identical.
+ELF and archive checks {'arm64-v8a': 3, 'armeabi-v7a': 3, 'x86': 3, 'x86_64': 3}
+No live requests, no purchase, no 16 KiB runtime claim.
+Same verified test signing certificate for 7 and 8.
+app-release.aab 30804278 bytes SHA256 bf88deb7d74c4a942ef33f9efd31a99efc492c93e343b530692bd3594e43e964
+universal-test.apk 51302038 bytes SHA256 c89088a5e32f2856dadab73791ff0fe1d25a617530f2360b98d0e2567c5d9fdc
+mapping.txt 53164894 bytes SHA256 cffd4baf0b414528b7b35a1c0ebdbf67dcd2aba9ea0b8ff5f2ee8eed6dce7cd3
+Handwriting01 API 37 user 10. install -r APK from AAB. SHA-256 verified on device.
+7 b9b4810a246237eea9a9ff492c3e4b4934bd4d08feb38d2eed6393de8caf471e
+8 c89088a5e32f2856dadab73791ff0fe1d25a617530f2360b98d0e2567c5d9fdc
+
+Preview APK SHA256 c89088a5e32f2856dadab73791ff0fe1d25a617530f2360b98d0e2567c5d9fdc
+PASS private release configuration, no cleartext
+PASS both compiled backup resources referenced
+PASS nine legacy exclusions
+PASS nine cloud and nine transfer exclusions
+PASS private FileProvider
+PASS two private cache shares
+PASS private isolated service
+PASS no broad file, media, camera or billing permission

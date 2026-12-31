@@ -1,0 +1,46 @@
+﻿HANDWRITING · Auth Night Shift · Release-Audit
+2026-12-30T02:17:41+01:00
+Momentaufnahme aus C:\hw-auth02\android in C:\hw-auth02\release-audit
+Gradle :app:testReleaseUnitTest :app:bundleRelease :app:assembleRelease
+HW_AUTH=true, HW_LUNA=true, HW_GOOGLE=false. URL, Supabase-Key und Google-Web-ID leer.
+Gradle offline, ein Worker. Keine Signierung oder Veröffentlichung.
+Erstlauf 270/271. Einem V05-Katalogtest fehlte in der getrennten Arbeitskopie PROJECT_MANAGEMENT/verification/v05_subjects/catalog.tsv. Katalog separat kopiert und vollständigen Lauf wiederholt. Tests und App dafür unverändert.
+Quellstand Android (Build-Skripte, Regeln und aktive Source-Sets inkl. JVM-Tests): 20a116f702c50dcd806a7e83858492e65cc6a127bc2a5e742b852f90634a6763
+Geprüfter Quellstand deckt sich zum Prüfzeitpunkt mit der Integrationskopie.
+PASS BuildConfig für Release ohne Prüfdaten
+PASS Release JVM 32 Klassen, {'tests': 271, 'errors': 0, 'failures': 0, 'skipped': 0}
+JVM-Prüfklassen: AnchorTest (2), AnswerSheetV3Test (5), CompactAnswersTest (7), EstimateTest (5), HybridWorksheetTest (1), LanguageTest (7), LibraryTest (3), LocalCorrectionTest (3), NightWritingTest (16), PdfOnlyTest (8), PersonalWritingTest (4), PreviewResultTest (2), SampleLayoutTest (18), SkeletonTest (4), StructuredCalculationsTest (9), StudioTest (15), SubjectCalculationsTest (9), WorksheetLayoutTest (3), WorksheetTest (11), WritingTest (3), MockAiSolverTest (2), SolutionDocumentValidatorTest (3), ModelRequestTest (2), DocumentContentTest (3), GlyphNormalizerTest (3), HandwritingEngineTest (4), HandwritingLayoutQualityTest (3), ProfileSerializationTest (1), LatexMathParserTest (6), MathCorpusTest (103), MathLayoutEngineTest (3), MathVerifierTest (3)
+PASS Zusammenführung · Paket, Version, min/target 26/36, Callback-Filter, kein Backup/Debug/Test/Cleartext oder lokaler Trust-Anchor
+PASS Zusammenführung · nur Netz-, Netzstatus- und interne Receiver-Berechtigung
+PASS Zusammenführung · nur MainActivity ohne Berechtigung exportiert
+PASS AAB · Paket, Version, min/target 26/36, Callback-Filter, kein Backup/Debug/Test/Cleartext oder lokaler Trust-Anchor
+PASS AAB · nur Netz-, Netzstatus- und interne Receiver-Berechtigung
+PASS AAB · nur MainActivity ohne Berechtigung exportiert
+APK app\build\outputs\apk\release\app-release-unsigned.apk · 51270399 Bytes · SHA-256 c0f86ead2c5203cdd5d5de6964522dd428b620944d6f9ae83d158973540e8e1e
+PASS APK · 573 ZIP-Einträge auf CRC, Pfad, Eindeutigkeit, Inhalt, Größe, ELF-Bibliotheken und Dateitypen geprüft
+PASS APK · Preview · 0 Treffer
+PASS APK · Google-Login-SDK · 0 Treffer
+PASS APK · Dienstziel · 0 Treffer
+PASS APK · Zugangsdaten · 0 Treffer
+PASS APK · TLS-Testzertifikat · 0 Treffer
+PASS APK · Signaturdatei oder Schlüsselmaterial · 0 Treffer
+AAB app\build\outputs\bundle\release\app-release.aab · 30861185 Bytes · SHA-256 1922b7ae5b7eb5d1b89b931ffe9fe6f629a477520d682454b88f4e16c14c8d43
+PASS AAB · 580 ZIP-Einträge auf CRC, Pfad, Eindeutigkeit, Inhalt, Größe, ELF-Bibliotheken und Dateitypen geprüft
+PASS AAB · Preview · 0 Treffer
+PASS AAB · Google-Login-SDK · 0 Treffer
+PASS AAB · Dienstziel · 0 Treffer
+PASS AAB · Zugangsdaten · 0 Treffer
+PASS AAB · TLS-Testzertifikat · 0 Treffer
+PASS AAB · Signaturdatei oder Schlüsselmaterial · 0 Treffer
+PASS Die DEX-Datei ist in beiden Paketen identisch
+PASS 12 native Bibliotheken beider Pakete identisch, ARM64-OCR enthalten
+Vorlauf · Entfernen sämtlicher Nullbytes hatte in allen vier ML-Kit-OCR-Bibliotheken benachbarte Zeichenfolgen verkettet und je eine Dateiwarnung erzeugt. Erneut auf Originalbytes und ausschließlich zusammenhängende UTF-16LE-Sequenzen geprüft.
+PASS APK-Paket per aapt2 · com.handscript.app, Version 1.0.0 (6)
+PASS APK-Manifest per aapt2 · Release-Links, keine TLS-Sonderregel der Vorschau
+PASS APK-Manifest · kein Backup/Debug/Test/Cleartext
+PASS R8-Zuordnung ohne Testklassen, Simulation und Google-ID-Adapterklassen des SDKs
+PASS Bundletool · validate und dump manifest über die lokale Android-Gradle-Toolchain
+Umfang · Statische Musterprüfung der entpackten Inhalte und Namen inkl. UTF-16LE-Marker, JWT, API-Schlüssel, privater Schlüssel, Testzertifikat in PEM und DER sowie Testhelfer. Kein mathematischer Ausschluss beliebig verschleierter Daten.
+Dies ist eine unsignierte lokale Build-Prüfung mit dem Projektversionscode 6. Keine Abnahme von Produktion, Upload, Google-Play-Signatur oder echtem Versand. Für ein Update von Preview 8 ist ein höherer Versionscode erforderlich.
+PASS Zusätzliche Gegenprobe · Alle vier OCR-Bibliotheken stimmen bytegenau per SHA-256 mit den vier Originalbibliotheken in text-recognition-bundled-common-17.0.0.aar im lokalen Gradle-Cache überein.
+PASS Separater Google-SDK-Debugbuild mit identischem Account.kt und AuthRepository.kt einschließlich linkedGoogle. HW_AUTH=true, HW_GOOGLE=true, keine Client-ID. JUnit 2026-12-30T01:19:05 · GoogleLoginTest 9/9 mit Testdoubles. Gleiche Suite wie google-login.txt, keine echte Autorisierung.

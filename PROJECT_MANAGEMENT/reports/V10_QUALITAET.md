@@ -1,5 +1,7 @@
 # V10 · Lokale Qualitätsprüfung
 
+[Fortsetzung vom 30.12.2026](V10_FORTSETZUNG.md) · 52 verbleibende Lint-Meldungen, 50 Android-Prüfungen und zusätzliche lokale Prüfungen mit simulierten Modellantworten. Frühere Messreihen bleiben zur Einordnung erhalten.
+
 ## Wiederholung mit denselben hundert PDFs
 
 Im Flugmodus auf Handwriting01, Android API 37, Gast 10. Das Instrumentierungsverfahren OfflineCorpusTest erzeugt pro Lauf 100 kleine, einseitige PDFs mit markierbarem Text, 50 deutschen und 50 englischen Aufgaben. Es variiert Lage, Größe, Hoch- und Querformat, Sprache, Zahlen und Rechenart. Jedes Blatt durchläuft PdfInput.positioned, den lokalen Solver mit der extrahierten Textebene, preparePaper mit einem synthetischen Testprofil, PaperPainter.export und die Prüfung auf genau eine lesbare Ausgabeseite durch PdfRenderer. Das Instrumentierungsargument lautet `-e corpus 100 -e class com.handscript.app.OfflineCorpusTest`. Während dieses Tests wird weder eine KI noch die Bild-OCR aufgerufen. Er ersetzt keine manuelle Prüfung von 100 Handschriften oder fachlichen KI-Ergebnissen.

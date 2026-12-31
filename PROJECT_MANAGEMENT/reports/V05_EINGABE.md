@@ -1,5 +1,7 @@
 # V5 · Aufgaben aus Bildern
 
+[Fortsetzung vom 30.12.2026](V03_V05_FORTSETZUNG.md) · 26 von 38 Referenzfällen sind jetzt im begrenzten lokalen Rechner gelöst. Die [deutsche](../comparisons/continuation/v35/subjects-de.pdf) und [englische Android-PDF](../comparisons/continuation/v35/subjects-en.pdf) enthalten je 13 überprüfte Lösungen und eine offene Diagrammaufgabe.
+
 ## Ausprobiert am 29. Dezember 2026
 
 Handwriting01, Android API 37, isolierter Nutzer 10 im Flugmodus. Der Android Photo Picker gab zwei lokal erstellte verlustfreie Bildschirmgrafiken frei. Die zweite Seite wurde nach vorn sortiert. Nach „Blatt einlesen“ erkannte die lokale OCR 25 + 12 und 48 − 17. Die App speicherte über das Android-Speichermenü [eine Seite](../comparisons/v5/Aufgaben-Fotos.pdf). Die unabhängig [in PyMuPDF gerenderte PDF](../comparisons/v5/Aufgaben-Fotos.png) zeigt 37 und 31 in korrekter Zuordnung. Gegenprobe durch Subtraktion und Addition. Das Gastprofil enthielt 22 von 54 verwendeten Zeichen. Die übrigen Zeichen sind Annäherungen. Es ist kein persönlicher Handschriftenvergleich.

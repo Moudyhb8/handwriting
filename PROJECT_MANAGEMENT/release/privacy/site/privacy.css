@@ -1,0 +1,30 @@
+* {box-sizing:border-box}
+:root {color-scheme:light dark; --text:#19273e; --muted:#f2f6fb; --line:#c8d4e2; --link:#084ba6; --bg:#fff}
+@media (prefers-color-scheme: dark) {
+  :root {--text:#e5edf8; --muted:#19283b; --line:#405472; --link:#9fcaff; --bg:#0e1726}
+}
+body {font:1.04rem/1.6 system-ui,sans-serif; margin:auto; max-width:52rem; color:var(--text); background:var(--bg); padding:1.4rem clamp(1rem,5vw,3rem) 4rem; overflow-wrap:anywhere}
+header,nav {display:flex; align-items:center; flex-wrap:wrap; gap:.3rem 1rem}
+header {justify-content:space-between; letter-spacing:.03em}
+header a,nav a,footer a {display:inline-flex; align-items:center; min-height:44px}
+nav {border-bottom:1px solid var(--line); padding-bottom:.8rem}
+nav a {font-size:.93rem}
+a {color:var(--link); text-underline-offset:.2em}
+a:focus-visible {outline:3px solid currentColor; outline-offset:.2rem}
+a[aria-current] {font-weight:750; text-decoration-thickness:.16rem}
+.notice {font-size:.95rem; padding:.7rem 1rem; border-radius:.6rem; background:var(--muted)}
+h1 {font-size:clamp(1.7rem,5.3vw,2.4rem); line-height:1.16; letter-spacing:-.03em; margin:2rem 0 1.3rem}
+h2 {font-size:1.3rem; line-height:1.28; margin-top:1.8rem}
+ul,ol {padding-left:1.4rem}
+li {margin:.8rem 0}
+table {border-collapse:collapse; width:100%; table-layout:fixed; font-size:.94rem}
+th,td {padding:.6rem; text-align:left; vertical-align:top; border:1px solid var(--line)}
+th, tr:nth-child(odd) {background:var(--muted)}
+@media(max-width:36rem) {
+  table, tr, td, th {display:block}
+  tr {margin-bottom:1rem}
+  td:first-child {font-weight:bold}
+  td,th {border-top:none}
+  tr {border-top:1px solid var(--line)}
+}
+@media print {footer,nav,header a {display:none} body {padding:0;max-width:none}}

@@ -1,0 +1,8 @@
+Bestätige deine E-Mail-Adresse
+
+Öffne den Link auf dem Android-Gerät, auf dem du dein HANDWRITING-Konto erstellt hast. Danach kannst du in der App weitermachen.
+
+Adresse bestätigen
+{{ .ConfirmationURL }}
+
+Du hast dich nicht registriert? Ignoriere diese Nachricht und öffne den Link nicht.

@@ -1,0 +1,9 @@
+Preview APK SHA256 7f82cf514b7dbf5f9751b6f5b34a7cb18aaf661d1c307335a5db58706ff1a4fa
+PASS private release configuration, no cleartext
+PASS both compiled backup resources referenced
+PASS nine legacy exclusions
+PASS nine cloud and nine transfer exclusions
+PASS private FileProvider
+PASS two private cache shares
+PASS private isolated service
+PASS no broad file, media, camera or billing permission

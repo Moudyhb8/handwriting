@@ -7,18 +7,26 @@ import android.util.Base64
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.ArrowBack
+import androidx.compose.material.icons.outlined.ExpandLess
+import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.*
 import androidx.compose.ui.unit.dp
 import com.handscript.app.BuildConfig
 import com.handscript.app.document.sample.*
 import com.handscript.app.handwriting.model.*
 
 @Composable
-internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry:(Uri)->Unit) {
+internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:(Uri?)->Unit, retry:(Uri)->Unit) {
     if(plan!=null) key(plan) {
         Consent(plan,vm::cancel) {
             vm.cancel()
@@ -29,6 +37,7 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry
     val reported by vm.luna.reported.collectAsState()
     val source by vm.retryCloud.collectAsState()
     fun close() {
+        if (vm.retryCloud.value != null && vm.pendingSheet.value == vm.retryCloud.value) vm.forgetSheet()
         vm.discardWorksheet(vm.retryCloud.value)
         vm.luna.failure.value=null
         vm.retryCloud.value=null
@@ -38,9 +47,10 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:()->Unit, retry
         AlertDialog(onDismissRequest=::close,
             title={Text(if(reported) tr("Meldung erhalten","Report received") else "Luna")},
             text={Text(if(reported) tr("Danke. Deine Meldung wurde zur Prüfung gespeichert.",
-                "Thank you. Your report was saved for review.") else cloudMessage(failure))},
+                "Thank you. Your report was saved for review.") else cloudMessage(failure),
+                Modifier.verticalScroll(rememberScrollState()))},
             confirmButton={
-                if(failure=="unauthorized") TextButton({close();login()}) { Text(tr("Zum Konto","Open account")) }
+                if(failure=="unauthorized") TextButton({val uri=vm.retryCloud.value;vm.retryCloud.value=null;close();login(uri)}) { Text(tr("Zum Konto","Open account")) }
                 else source?.takeIf { failure in listOf("network","timeout","incomplete","provider_unavailable","invalid_output") }?.let { uri ->
                     TextButton({vm.retryCloud.value=null;close();retry(uri)}) { Text(tr("Erneut prüfen","Review again")) }
                 }
@@ -54,10 +64,10 @@ private fun cloudMessage(code:String?)=when(code) {
         "This request was already accepted. The duplicate won’t be charged again.")
     "unauthorized"->tr("Für Luna mit einem bestätigten Konto anmelden. Für Meldungen das ursprüngliche Konto verwenden.",
         "Sign in with a confirmed account for Luna. Use the original account for reports.")
-    "not_configured"->tr("In dieser App ist noch kein Supabase-Projekt für Luna eingerichtet.",
-        "No Supabase project has been configured for Luna in this app.")
-    "missing_secret"->tr("Der OpenAI-Schlüssel fehlt auf dem Server. Bitte den Betreiber informieren.",
-        "The server is missing its OpenAI key. Please contact the operator.")
+    "not_configured"->tr("Luna ist in dieser Version nicht verfügbar. Du kannst offline weiterarbeiten.",
+        "Luna isn’t available in this version. You can keep working offline.")
+    "missing_secret","provider_key"->tr("Luna kann gerade keine Anfragen bearbeiten. Bitte kontaktiere den Support.",
+        "Luna can’t handle requests right now. Please contact support.")
     "image_failed"->tr("Bildvorschau fehlgeschlagen. Wähle eine andere Seite oder Probe.",
         "Could not preview the image. Choose a different page or sample.")
     "network"->tr("Verbindung fehlgeschlagen. Prüfe deinen Internetzugang.","Connection failed. Check your internet access.")
@@ -74,8 +84,6 @@ private fun cloudMessage(code:String?)=when(code) {
         "Could not process the handwriting sample. Check available storage and select fewer samples.")
     "no_samples"->tr("Keine neue brauchbare Probe. Wähle weitere gut lesbare Ausschnitte.",
         "No new usable samples. Choose more clearly written samples.")
-    "provider_key"->tr("OpenAI hat den Serverzugang abgelehnt. Bitte den Betreiber informieren.",
-        "OpenAI rejected the server credentials. Please contact the operator.")
     "provider_unavailable"->tr("Luna ist derzeit nicht verfügbar. Bitte später erneut versuchen.",
         "Luna is currently unavailable. Try again later.")
     "unknown_run"->tr("Diese Ausgabe ist für dein Konto nicht verfügbar.","This output is unavailable for your account.")
@@ -100,57 +108,81 @@ private fun UploadImage(data:String,page:Boolean,onFailure:()->Unit) {
 }
 
 @Composable
+private fun AnswerOptions(mode:AnswerMode,choose:(AnswerMode)->Unit) {
+    val options=listOf(
+        AnswerMode.RESULT to tr("Nur Ergebnis","Result only"),
+        AnswerMode.WORKING to tr("Mit Lösungsweg","Show working"),
+        AnswerMode.DETAILED to tr("Ausführlich erklärt","Explain in detail")
+    )
+    var open by remember { mutableStateOf(false) }
+    val current=options.first { it.first==mode }.second
+    val state=if(open) tr("Ausgeklappt","Expanded") else tr("Eingeklappt","Collapsed")
+    TextButton({open=!open},Modifier.fillMaxWidth().semantics { stateDescription=state }) {
+        Text(tr("Antwort","Answer")+" · "+current,Modifier.weight(1f))
+        Icon(if(open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,null)
+    }
+    if(open) Column(Modifier.selectableGroup()) {
+        for ((option,label) in options) {
+            Row(Modifier.fillMaxWidth().heightIn(min=48.dp)
+                .selectable(mode==option,role=Role.RadioButton) { choose(option);open=false },
+                verticalAlignment=Alignment.CenterVertically) {
+                RadioButton(mode==option,null,Modifier.size(48.dp))
+                Text(label)
+            }
+        }
+        Detail(tr("Geforderte Begründungen bleiben erhalten.","Required explanations are kept."))
+    }
+}
+
+@Composable
 private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
     val sheet=plan.worksheet
     var selected by remember { mutableStateOf(sheet?.suggested.orEmpty()) }
     var pages by remember { mutableStateOf(sheet?.pages?.map { it.number }?.toSet().orEmpty()) }
     var mode by remember { mutableStateOf(AnswerMode.WORKING) }
     fun select(id:Int,on:Boolean) { selected=if(on) selected+id else selected-id }
-    AlertDialog(onDismissRequest=cancel,title={Text(tr("An OpenAI senden?","Send to OpenAI?"))},text={
-        Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-            Text(if(sheet!=null) tr("Luna erhält den Text der ausgewählten Seiten und die markierten vollständigen Seitenbilder. Scans ohne Text benötigen das Bild.",
-                "Luna receives the text of selected pages and the selected full page images. Scans without text require the image.")
-            else tr("Luna erhält nur die markierten Bilder zur Zeichenzuordnung. Die Formen bleiben lokal im Profil.",
-                "Luna receives only the selected images for labeling. Your profile uses the local shapes."))
-            Text(tr("Über Supabase mit Sprachvorgabe und Seiten- oder Bildnummer. Supabase prüft dein Konto und zählt Anfragen. Keine Namen, Unterschriften oder fremden Daten senden. Nach dem Senden kann Abbrechen die Übertragung nicht rückgängig machen.",
-                "Sent via Supabase with a language hint and page or image numbers. Supabase checks your account and counts requests. Exclude names, signatures and other people's data. Cancelling cannot undo a transfer."))
-            if (sheet != null) {
-                Text(tr("Antwortmodus","Answer mode"),style=MaterialTheme.typography.titleSmall)
-                for ((option,label) in listOf(
-                    AnswerMode.RESULT to tr("Nur Ergebnis","Result only"),
-                    AnswerMode.WORKING to tr("Mit Lösungsweg","Show working"),
-                    AnswerMode.DETAILED to tr("Ausführlich erklärt","Explain in detail")
-                )) {
-                    Row(Modifier.fillMaxWidth().clickable { mode=option },
-                        verticalAlignment=androidx.compose.ui.Alignment.CenterVertically) {
-                        RadioButton(mode==option,{mode=option})
-                        Text(label)
-                    }
-                }
-                Text(tr("Die Auswahl wird mitgesendet. Geforderte Begründungen bleiben erhalten.",
-                    "Your choice is sent with the worksheet. Required explanations are kept."))
-            }
-            sheet?.pages?.forEach { p ->
+    WorksheetDialog(tr("An OpenAI senden?","Send to OpenAI?"),cancel,confirm={
+        Button({ plan.accepted.complete(Selection(selected,pages,mode)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
+            Text(tr("Jetzt senden","Send now"))
+        }
+    }) {
+        Text(if(sheet!=null) tr("OpenAI erhält den Text der gewählten Seiten, die markierten ganzen Seitenbilder und deinen Antwortwunsch.",
+            "OpenAI receives the text of selected pages, checked full-page images and your answer preference.")
+        else tr("OpenAI erhält die markierten Ausschnitte zur Zuordnung. Dein Schriftprofil bleibt auf dem Gerät.",
+            "OpenAI receives the selected samples for labeling. Your handwriting profile stays on your device."))
+        Detail(tr("Supabase prüft dein Konto, zählt Anfragen und leitet die Auswahl mit Sprache und Seiten- oder Bildnummern weiter.",
+            "Supabase checks your account, counts requests and forwards your selection with language and page or image numbers."))
+        Text(tr("Keine Namen, Unterschriften oder fremden Daten senden. Der Versand lässt sich nicht rückgängig machen.",
+            "Exclude names, signatures and other people’s data. Sending cannot be undone."),
+            style=MaterialTheme.typography.bodyMedium)
+        if(sheet!=null) {
+            AnswerOptions(mode) { mode=it }
+            val count=pages.count { it in selected }
+            Text(tr("Seiten · ${pages.size} von ${sheet.pages.size}   Bilder · $count",
+                "Pages · ${pages.size} of ${sheet.pages.size}   Images · $count"),
+                Modifier.semantics { liveRegion=LiveRegionMode.Polite },style=MaterialTheme.typography.titleSmall)
+            sheet.pages.forEach { p ->
                 HorizontalDivider()
                 Toggle(tr("Seite ","Page ")+p.number,p.number in pages) { pages=if(it) pages+p.number else pages-p.number }
                 if(p.number !in pages) return@forEach
                 if(p.text.isNotBlank()) {
-                    Text(p.text)
                     Toggle(tr("Seitenbild mitsenden","Include page image"),p.number in selected) { select(p.number,it) }
-                } else Text(tr("Seitenbild erforderlich","Page image required"))
+                } else Detail(tr("Ohne erkannten Text ist das Seitenbild nötig.","A page image is required when no text was detected."))
                 if(p.number in selected) p.image?.let { UploadImage(it,true,onFailure) }
+                if(p.text.isNotBlank()) Text(p.text,style=MaterialTheme.typography.bodyMedium)
             }
+        } else {
+            Text(tr("Ausschnitte · ${selected.size} von ${plan.crops.size}",
+                "Samples · ${selected.size} of ${plan.crops.size}"),
+                Modifier.semantics { liveRegion=LiveRegionMode.Polite },style=MaterialTheme.typography.titleSmall)
             plan.crops.forEach { item ->
                 HorizontalDivider()
                 UploadImage(item.crop.image,false,onFailure)
-                Toggle(tr("Seite ","Page ")+item.part.page+" · "+item.crop.id,item.crop.id in selected) { select(item.crop.id,it) }
+                Toggle(tr("Seite ${item.part.page} · Ausschnitt ${item.crop.id}",
+                    "Page ${item.part.page} · Sample ${item.crop.id}"),item.crop.id in selected) { select(item.crop.id,it) }
             }
         }
-    },confirmButton={
-        TextButton({ plan.accepted.complete(Selection(selected,pages,mode)) },enabled=if(sheet==null) selected.isNotEmpty() else pages.isNotEmpty()) {
-            Text(tr("Jetzt senden","Send now"))
-        }
-    },dismissButton={TextButton(cancel) { Text(tr("Abbrechen","Cancel")) }})
+    }
 }
 
 @Composable
@@ -164,22 +196,30 @@ internal fun ReportButton(vm:StudioModel,run:String,profile:Boolean=false) {
     val reasons=listOf("harm" to tr("Gefährlich","Harmful"),"offensive" to tr("Anstößig","Offensive"),
         "privacy" to tr("Datenschutz","Privacy"),"misleading" to tr("Irreführend","Misleading"),"other" to tr("Sonstiges","Other"))
     var reason by remember { mutableStateOf("") }
-    AlertDialog(onDismissRequest={open=false},title={Text(tr("KI-Ausgabe melden","Report AI output"))},text={
-        Column(Modifier.verticalScroll(rememberScrollState())) {
-            Text(tr("Der Betreiber erhält über Supabase die Kategorie und die deinem Konto zugeordnete Vorgangs-ID. Dokument, Bilder und Antwort werden nicht mitgesendet.",
-                "The operator receives the category and the run ID linked to your account via Supabase. No document, images or response are attached."))
+    WorksheetDialog(tr("KI-Ausgabe melden","Report AI output"),cancel={ open=false },confirm={
+        Button({open=false;vm.reportAi(run,reason)},enabled=reason.isNotEmpty()) {
+            Text(tr("Meldung senden","Send report"))
+        }
+    }) {
+        Detail(tr("Der Betreiber erhält über Supabase den Grund und die Vorgangsnummer zu deinem Konto. Dokument, Bilder und Antwort werden nicht mitgesendet.",
+            "Supabase sends the operator the reason and the run ID linked to your account. No document, images or response are attached."))
+        Column(Modifier.selectableGroup()) {
             reasons.forEach { (id,label) ->
-                FilterChip(reason==id,{reason=id},{Text(label)})
+                Row(Modifier.fillMaxWidth().heightIn(min=48.dp)
+                    .selectable(reason==id,role=Role.RadioButton) { reason=id },
+                    verticalAlignment=Alignment.CenterVertically) {
+                    RadioButton(reason==id,null,Modifier.size(48.dp))
+                    Text(label)
+                }
             }
         }
-    },confirmButton={TextButton({open=false;vm.reportAi(run,reason)},enabled=reason.isNotEmpty()) {
-        Text(tr("Meldung senden","Send report"))
-    }},dismissButton={TextButton({open=false}) { Text(tr("Abbrechen","Cancel")) }})
+    }
 }
 
 @Composable
 internal fun LunaReview(vm:StudioModel,sample:SampleReview,done:()->Unit) {
     val preview by vm.luna.preview.collectAsState()
+    val matcher=remember(sample) { NoteMatch(sample.base) }
     val labels=remember(sample) { mutableStateMapOf<Int,String>() }
     val accepted=remember(sample) { mutableStateMapOf<Int,Boolean>() }
     val letters=remember(sample) { mutableStateMapOf<Int,Boolean>() }
@@ -187,49 +227,62 @@ internal fun LunaReview(vm:StudioModel,sample:SampleReview,done:()->Unit) {
         if(preview!=null) vm.luna.preview.value=null else vm.luna.discard()
     }
     BackHandler { back() }
+    var index by remember(sample) { mutableIntStateOf(0) }
     val items=sample.candidates.mapNotNull { c ->
         val id=c.reading.id
         val label=labels[id] ?: c.reading.label
-        if(accepted[id]==true && validLabel(label)) Approved(c,label,letters[id]==true) else null
+        if(c.reading.usable && accepted[id]==true && validLabel(label)) Approved(c,label,letters[id]==true) else null
     }
-    key(preview!=null) {
+    key(preview!=null,index) {
         PageColumn {
             SectionTitle(if(preview==null) tr("Zuordnungen prüfen","Review labels") else tr("Schriftvorschau","Writing preview"))
-            ReportButton(vm,sample.run,true)
             val p=preview
             if(p!=null) {
                 var name by remember(p) { mutableStateOf(p.name) }
-                OutlinedTextField(name,{name=it.take(60)},label={Text(tr("Profilname","Profile name"))},singleLine=true)
+                var details by remember { mutableStateOf(false) }
                 TestLine(p)
-                CoverageInfo(p)
+                OutlinedTextField(name,{name=it.take(60)},Modifier.fillMaxWidth(),
+                    label={Text(tr("Profilname","Profile name"))},singleLine=true)
                 val evidence=remember(p) { p.coverage() }
-                if(!evidence.text) Detail(tr("Für Fließtext brauchst du acht verschiedene Buchstaben. Ergänze bei Bedarf eine Vorlage mit einzelnen Buchstaben.",
-                    "You need eight distinct letters for text. Add a template with separate letters if needed."))
-                Detail(tr("Nur bestätigte Proben werden übernommen. Geschätzte Formen bleiben getrennt.",
-                    "Only confirmed samples will be added. Estimated shapes stay separate."))
+                if(!evidence.text) Detail(tr("Für Texte brauchst du acht verschiedene Buchstaben. Du kannst nach dem Speichern weitere hinzufügen.",
+                    "Text needs eight different letters. You can add more after saving."))
                 Action(tr("Profil speichern","Save profile"),true,name.isNotBlank()) { vm.saveProfile(p.copy(name=name.trim())) { vm.luna.discard();done() } }
                 Action(tr("Zuordnungen ändern","Edit labels")) { back() }
+                TextButton({details=!details}) {
+                    Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details"))
+                }
+                if(details) CoverageInfo(p)
             } else {
-                Detail(tr("Prüfe jede KI-Zuordnung. Gleiche Zeichen können mehrere Varianten haben. Unmarkierte Proben werden übersprungen.",
-                    "Check each AI label. A character can have several variants. Unchecked samples will be skipped."))
-                sample.candidates.forEach { candidate ->
+                Detail(tr("Prüfe den Vorschlag der KI. Nur bestätigte Ausschnitte werden übernommen.",
+                    "Check the AI suggestion. Only confirmed samples will be added."))
+                if(sample.candidates.size>1) Row(Modifier.fillMaxWidth(),
+                    horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                    IconButton({index--},enabled=index>0) {
+                        Icon(Icons.AutoMirrored.Outlined.ArrowBack,tr("Vorheriger Ausschnitt","Previous sample"))
+                    }
+                    Text(tr("Ausschnitt ${index+1} von ${sample.candidates.size}",
+                        "Sample ${index+1} of ${sample.candidates.size}"),
+                        Modifier.weight(1f).semantics { liveRegion=LiveRegionMode.Polite })
+                }
+                sample.candidates.getOrNull(index)?.let { candidate ->
                     val r=candidate.reading
                     val tile=candidate.tile
                     val id=r.id
                     val text=labels[id] ?: r.label
                     val valid=validLabel(text) && tile.plausibleFor(text)
-                    HorizontalDivider()
-                    Detail(tr("Seite ","Page ")+tile.page+" · "+id+" · "+when {
-                        !r.usable -> tr("Ungeeignet oder unleserlich","Unusable or unreadable")
-                        r.uncertain -> tr("Unsicher","Uncertain")
-                        else -> tr("Vorgeschlagene Variante","Suggested variant")
-                    })
+                    Detail(tr("Seite ${tile.page}","Page ${tile.page}"))
                     Image(remember(tile) { tile.preview().asImageBitmap() },tr("Schriftprobe","Sample"),
                         Modifier.fillMaxWidth().height(80.dp).background(Color.White))
+                    if(!r.usable) {
+                        Detail(tr("Nicht lesbar. Dieser Ausschnitt wird übersprungen.","Unreadable. This sample will be skipped."))
+                        return@let
+                    }
+                    if(r.uncertain) Text(tr("Unsichere Zuordnung. Prüfe jeden Buchstaben.",
+                        "Uncertain match. Check each letter."),color=scheme.error)
                     OutlinedTextField(text,{ labels[id]=it.take(24);accepted[id]=false;letters[id]=false },
-                        label={Text(tr("Zeichen oder Wort","Character or word"))},singleLine=true,isError=!valid)
+                        Modifier.fillMaxWidth(),label={Text(tr("Zeichen oder Wort","Character or word"))},singleLine=true,isError=!valid)
                     if(valid) {
-                        val parts=remember(text,tile) { tile.isolated(text).filter { it.second.plausibleLetter() } }
+                        val parts=remember(text,tile,matcher) { tile.reviewedLetters(text,matcher) }
                         if(text.length>1 && parts.isNotEmpty()) {
                             Row(Modifier.horizontalScroll(rememberScrollState())) {
                                 parts.forEach { (letter,part) ->
@@ -240,15 +293,26 @@ internal fun LunaReview(vm:StudioModel,sample:SampleReview,done:()->Unit) {
                                     }
                                 }
                             }
-                            Toggle(tr("Getrennte Buchstaben lernen · ","Learn separate letters · ")+parts.joinToString(" ") { it.first.toString() },
+                            Toggle(tr("Getrennte Buchstaben lernen · ","Learn separate letters · ")+parts.joinToString(" ") { it.label },
                                 letters[id]==true) { letters[id]=it;accepted[id]=false }
                         }
                         Toggle(tr("Zuordnung bestätigen","Confirm label"),accepted[id]==true) { accepted[id]=it }
                     } else Detail(tr("Ein einzelnes Zeichen oder ein lesbares Wort eingeben.","Enter a single character or a legible word."))
                 }
-                Action(tr("Vorschau","Preview")+" · "+items.size,true,items.isNotEmpty()) { vm.previewNotes(items) }
-                Action(tr("Verwerfen","Discard")) { back() }
+                if(index<sample.candidates.lastIndex) {
+                    val checked=accepted[sample.candidates[index].reading.id]==true
+                    Action(if(checked) tr("Weiter","Next") else tr("Überspringen","Skip"),primary=checked) { index++ }
+                }
+                if(items.isNotEmpty()) Action(tr("Vorschau","Preview")+" · "+items.size,
+                    primary=index==sample.candidates.lastIndex) { vm.previewNotes(items) }
+                else if(index==sample.candidates.lastIndex) Detail(if(sample.candidates.any { it.reading.usable })
+                    tr("Bestätige mindestens eine Zuordnung für die Vorschau.",
+                        "Confirm at least one label to preview your handwriting.")
+                    else tr("Verwirf diese Auswahl und wähle besser lesbare Ausschnitte.",
+                        "Discard this selection and choose clearer samples."))
+                TextButton({ back() }) { Text(tr("Verwerfen","Discard")) }
             }
+            ReportButton(vm,sample.run,true)
         }
     }
 }

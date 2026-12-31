@@ -1,10 +1,30 @@
-# HANDWRITING · Ergebnisse vom 29. Dezember 2026
+# HANDWRITING · Ergebnisse vom 30. Dezember 2026
+
+## Konten 10 im Hauptprojekt
+
+[Lokale Android-Testversion](../release/accounts-10/INSTALLATION.md) · [44 Ansichten DE und EN](screenshots/ACCOUNTS/index.html) · [Kontobericht](reports/V07_KONTEN.md) · [Fachblatt Deutsch](comparisons/accounts/extras-de.pdf) · [Fachblatt Englisch](comparisons/accounts/extras-en.pdf) · [Schrifterkennung](reports/V04_KONTROLLSEITEN.md)
+
+Der Kontenstand dient dem isolierten Test auf Auth02. [78 bestandene Android-Testausführungen](test-results/accounts/verified.txt) umfassen die [Serie von 100 lokalen PDF-Umwandlungen](test-results/accounts/corpus.json). SMTP, Produktionswechsel, Nutzerpilot und Play bleiben offen. Die weiter unten genannten Artefakte gehören zur früheren Vorschau 8.
+
+## Frühere Vorschau 8
+
+[Android-Vorschau 8 installieren](../release/cloud-preview/INSTALLATION.md) · [Komplettes Testpaket](../release/HANDWRITING-Preview-1.0.0-8.zip) · [APK](../release/cloud-preview/HANDWRITING-Preview.apk) · [118 Aufnahmen](screenshots/FULL_APP_AUDIT/index.html) · [Abschlussbericht](reports/CONTINUATION_02.md) · [Betreiberaufgaben](MOUDY_TODO.md)
+
+| Öffnen | Herkunft und Aussage |
+|---|---|
+| [Persönliche Lösung](comparisons/continuation/v35/compact.pdf) · [Gegenüberstellung](comparisons/continuation/v35/Vergleich.pdf) | Dieselbe V3-Antwort und dieselbe Profilrevision, im Android-Test mit 18 statt 23 Zeilen neu gesetzt. |
+| [Vergleich der Formen](comparisons/continuation/Schriftvergleich.pdf) · [Messwerte](reports/V04_FORTSETZUNG.md) | Je zehn n, e, 2, Z und 0, Wörter, Zeiten, Tabelle und Formeln. |
+| [Neue Aufgaben DE](comparisons/continuation/v35/subjects-de.pdf) · [EN](comparisons/continuation/v35/subjects-en.pdf) | Pro Sprache 13 eng definierte Aufgaben gelöst und eine wegen des fehlenden Diagramms offengelassen. |
+| [Wasserkreislauf](test-results/continuation/Wasserkreislauf.pdf) · [Blauer Neusatz](test-results/continuation/Wasser-EN.pdf) · [Lokale Lösung](test-results/continuation/hausaufgaben_loesung.pdf) | Mit der tatsächlich installierten optimierten APK und einem synthetischen Testprofil gespeichert. |
+| [274 Karten](test-results/continuation/aufgaben.csv) · [Projektstand](02_CURRENT_STATUS.md) | 462 von 671 Karten abgenommen. Die Testversion ist für interne Prüfungen bestimmt. |
+
+## Vorheriger Stand vom 29. Dezember 2026
 
 ## Schrift und PDF-Ausgabe
 
 | Öffnen | Herkunft und Aussage |
 |---|---|
-| [Aktuelle Lösung in der persönlichen Schrift](../Ergebnis_V3/Hausaufgaben_Loesung_V3_Neusatz.pdf) | Ein echter V3-Aufruf, erneuter Android-Satz aus derselben Antwort. [Bericht](../Ergebnis_V3/Testbericht_V3.md) · [Kosten](../Ergebnis_V3/Kostenanalyse.md) |
+| [Frühere Lösung in der persönlichen Schrift](../Ergebnis_V3/Hausaufgaben_Loesung_V3_Neusatz.pdf) | Ein echter V3-Aufruf, erneuter Android-Satz aus derselben Antwort. [Bericht](../Ergebnis_V3/Testbericht_V3.md) · [Kosten](../Ergebnis_V3/Kostenanalyse.md) |
 | [Vergleich V2 und V3 nach Korrektur](../Ergebnis_V3/Vergleich_V2_V3_Neusatz.pdf) | Beide Seiten bei gleicher Vergrößerung. Die [Erstfassung](../Ergebnis_V3/Vergleich_V2_V3.pdf) bleibt zum Vergleich erhalten. |
 | [Mathematik DE](comparisons/personal/personal-de-answers.pdf) und [EN](comparisons/personal/personal-en-answers.pdf) | Lokaler Solver und Android-Export mit dem gespeicherten persönlichen Profil. Teilweise angenäherte Zeichen. |
 | [Vergleich der persönlichen Schrift](comparisons/Vergleich-V4.pdf) | Android-Renderer, dieselbe Notizprobe, 86 manuell zugeordnete Formen und derselbe Seed. Je zehn n, Zweien und Nullen. [Auswertung](reports/V04_VERGLEICH.md) |

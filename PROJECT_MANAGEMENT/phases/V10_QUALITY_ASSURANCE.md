@@ -4,7 +4,7 @@
 
 ## V10-001 · Abnahme · V10 – UMFASSENDE QUALITÄTSSICHERUNG
 
-P2 · TESTING · Teststatus: 262 Debug- und 255 Release-JVM-Tests, 42 Android-Tests, 100 digitale PDFs, 183 lokale Backend- und zwei gesonderte Funktionstests.
+P2 · TESTING · Teststatus: Letzte Test-APK 78 Android-Testausführungen einschließlich 100 PDF-Fälle und erneuter Eröffnung. 282 Debug- und 273 Release-Tests, 36 statische Prüfungen, Release-Lint und isolierte Serverreihen.
 
 Ziel: V10 – UMFASSENDE QUALITÄTSSICHERUNG
 
@@ -13,9 +13,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V10 – UMFASSENDE QUALITÄTSSICHERUNG: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10 – UMFASSENDE QUALITÄTSSICHERUNG“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: Pilotteilnehmer und physische Geräte fehlen.
-- Nächster Schritt: Messungen und Nutzerpilot auf finaler Version ergänzen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Freiwilliger Pilot, echte Modellantworten, Geräteabnahme, Mobilfunk und Play-Testkäufe fehlen.
+- Nächster Schritt: Neue unabhängige Schriftproben im erlaubten Bestand prüfen. Die externe Abnahme getrennt führen.
 
 ## V10-002 · 30 unterschiedliche freiwillige Testpersonen
 
@@ -64,7 +64,7 @@ Abnahme: 100 unterschiedliche PDF-Dokumente: mit reproduzierbarem Nachweis gegen
 
 ## V10-005 · 50 deutsche KI-Aufgaben
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: 50 deutsche Handlerfälle mit synthetischen Modellausgaben. Bestehende Android-Klassen je Variante mit 50 richtigen und 50 falschen Zahlen geprüft.
 
 Ziel: V10 – UMFASSENDE QUALITÄTSSICHERUNG
 
@@ -73,13 +73,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: 50 deutsche KI-Aufgaben: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10 – UMFASSENDE QUALITÄTSSICHERUNG“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Simulierte Werte belegen keine 50 echten KI-Lösungen.
+- Nächster Schritt: Nach separater Kostenfreigabe 50 deutsche Aufgaben unabhängig fachlich begutachten.
 
 ## V10-006 · 50 englische KI-Aufgaben
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: 50 englische Handlerfälle mit synthetischen Modellausgaben. Bestehende Android-Klassen je Variante mit 50 richtigen und 50 falschen Zahlen geprüft.
 
 Ziel: V10 – UMFASSENDE QUALITÄTSSICHERUNG
 
@@ -88,9 +88,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: 50 englische KI-Aufgaben: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10 – UMFASSENDE QUALITÄTSSICHERUNG“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Simulierte Werte belegen keine 50 echten KI-Lösungen.
+- Nächster Schritt: Nach separater Kostenfreigabe 50 englische Aufgaben unabhängig fachlich begutachten.
 
 ## V10-007 · 10 unterschiedliche Android-Gerätekonfigurationen
 
@@ -139,7 +139,7 @@ Abnahme: 20 Abonnement-Szenarien: mit reproduzierbarem Nachweis gegen die Vorgab
 
 ## V10-010 · Abnahme · V10.1 TESTARTEN
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: Deterministische Prüfungen von Android-Satz, privatem Speicher, Abrechnung und konkurrierenden Datenbankverbindungen.
 
 Ziel: V10.1 TESTARTEN
 
@@ -148,9 +148,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V10.1 TESTARTEN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.1 TESTARTEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Keine vollständige Abnahme mit TalkBack, realem Play-Abo und physischen Geräten.
+- Nächster Schritt: Die offenen Testarten mit realen Hilfsmitteln und isoliertem Lizenztest ausführen.
 
 ## V10-011 · Unit Tests
 
@@ -259,7 +259,7 @@ Abnahme: PDF-Vergleiche: mit reproduzierbarem Nachweis gegen die Vorgaben in „
 
 ## V10-018 · Datenbankmigrationstests
 
-P2 · VERIFIED · Teststatus: Zehn Konfigurationen, vier UI- und neun isolierte Offline-Tests zusätzlich zu 27 Android-Tests.
+P2 · VERIFIED · Teststatus: Neun lokale Migrationen und sechs isolierte Datenbankreihen. Fünf Durchläufe zu je 16 parallelen Vorgängen einschließlich Bereinigung.
 
 Ziel: V10.1 TESTARTEN
 
@@ -268,13 +268,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Datenbankmigrationstests: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.1 TESTARTEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
+- Nachweis: test-results/accounts/sql.txt
 - Offen: Debug auf API 37. Speichermangel injiziert. 30 Seiten als Export. Keine produktive Installation.
 - Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
 
 ## V10-019 · Authentifizierungstests
 
-P2 · VERIFIED · Teststatus: Debug und Release Unit Tests, Update im Flugmodus, Android-PDFs, Auth, 50 Fehlerszenarien und 51 Play-Adaptertests mit lokalem Transport.
+P2 · VERIFIED · Teststatus: Android- und Mailtests DE/EN, Passwortverwaltung, Kaltstarts, Sitzungstrennung, Wiederaufnahme und Löschkaskaden. Labor mit synthetischen Konten.
 
 Ziel: V10.1 TESTARTEN
 
@@ -283,7 +283,7 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Authentifizierungstests: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.1 TESTARTEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
+- Nachweis: reports/V07_KONTEN.md
 - Offen: Kauf und Auth isoliert. Update und App-Messungen am Debug-Build. Kein Play-Testtrack.
 - Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
 
@@ -319,7 +319,7 @@ Abnahme: Lokalisierungstests: mit reproduzierbarem Nachweis gegen die Vorgaben i
 
 ## V10-022 · Speicherverbrauchsmessungen
 
-P2 · VERIFIED · Teststatus: OfflineCorpusTest mit 100 unterschiedlichen PDFs, gemessenen Laufzeiten und zehn PSS-Werten.
+P2 · VERIFIED · Teststatus: Im letzten 100-PDF-Durchlauf zehn PSS-Messpunkte. Größter Messwert 203585 KiB im Emulator.
 
 Ziel: V10.1 TESTARTEN
 
@@ -328,7 +328,7 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Speicherverbrauchsmessungen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.1 TESTARTEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
+- Nachweis: test-results/accounts/corpus.json
 - Offen: Fünf Rechenmuster, synthetisches Profil, ein Emulator.
 - Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
 
@@ -349,7 +349,7 @@ Abnahme: Laufzeitmessungen: mit reproduzierbarem Nachweis gegen die Vorgaben in 
 
 ## V10-024 · Barrierefreiheit
 
-P2 · TESTING · Teststatus: Zehn UI-Konfigurationen, Kontrast, Profilbeschriftung und TalkBack-Fokus bis zum Speichern geprüft.
+P2 · TESTING · Teststatus: StudioAccessibilityTest prüft 48-dp-Profilziel, Rolle, Beschreibung und Kontrast ausgewählter Farben in Hell und Dunkel auf Android.
 
 Ziel: V10.1 TESTARTEN
 
@@ -358,9 +358,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Barrierefreiheit: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.1 TESTARTEN“ prüfen.
 
-- Nachweis: reports/RC01_UPDATE.md
-- Offen: Bisher nur technische Stichproben.
-- Nächster Schritt: Vollständigen Ablauf in beiden Sprachen mit Nutzerfeedback prüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Kein Nachweis vollständiger Screenreader-Bedienung aller Bildschirme.
+- Nächster Schritt: TalkBack und externe Tastatur für Dateiauswahl, Editor, Fehler und Export prüfen.
 
 ## V10-025 · Update-Tests
 
@@ -409,7 +409,7 @@ Abnahme: Wiederherstellung nach Prozessende: mit reproduzierbarem Nachweis gegen
 
 ## V10-028 · Abnahme · V10.2 FEHLERSZENARIEN
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: 50 lokale Fehlerfälle, verzögerte Streams, ungültige Antworten, Abbruch, Speicher- und Sitzungsfälle sowie fehlerhafte Zahlen geprüft.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -418,9 +418,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V10.2 FEHLERSZENARIEN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Mehrfachbetätigung und stockende TLS-Verbindung lokal geprüft. Mobilfunkwechsel und echte Play-Testkäufe fehlen.
+- Nächster Schritt: Reale Wechsel zwischen WLAN und Mobilfunk sowie freigegebene Testkäufe nachholen.
 
 ## V10-029 · Kein Internet
 
@@ -439,7 +439,7 @@ Abnahme: Kein Internet: mit reproduzierbarem Nachweis gegen die Vorgaben in „V
 
 ## V10-030 · Langsames Internet
 
-P2 · TESTING · Teststatus: Verzögerte Modellantwort, zwölf simulierte Duplikate, ein Aufruf. Android-Zustand gegen doppelten Start abgesichert.
+P2 · VERIFIED · Teststatus: Android-Übertragung beim TLS-Aufbau 2,78 Sekunden einschließlich Bedienung angehalten. Abbruch ohne Auftrag. Genau eine simulierte Ausführung nach expliziter Wiederholung.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -448,9 +448,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Langsames Internet: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Messung über reales langsames Netz und Android-Mehrfachtipp mit Konto weiterhin offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Loopback mit blockierter Verbindung. Schwankender Mobilfunk und Providerlatenz nicht geprüft.
+- Nächster Schritt: Bei Änderung am Auftragstransport stall.py wiederholen.
 
 ## V10-031 · Internetabbruch
 
@@ -619,7 +619,7 @@ Abnahme: Leere PDF: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2
 
 ## V10-042 · Unleserliche Handschrift
 
-P2 · TESTING · Teststatus: Checkbox, große Schrift, Profilrevision und lokale Wiederherstellung geprüft.
+P2 · TESTING · Teststatus: Unabhängige Probe mit 46 Feldern, eine richtige eindeutige Erkennung, 45 offene Felder und keine eindeutige Fehlzuordnung.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -628,9 +628,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Unleserliche Handschrift: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: Weitere Tests mit echter Nutzereingabe, TalkBack und aktivem Vorgang ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Die niedrige Abdeckung verhindert eine allgemeine Lesbarkeitsfreigabe. Unabhängige Nutzerproben fehlen.
+- Nächster Schritt: Schwer lesbare reale Freiwilligenproben samt manueller Korrektur und Fehlzuordnungen prüfen.
 
 ## V10-043 · Unvollständige Schriftprobe
 
@@ -724,7 +724,7 @@ Abnahme: Prozessende: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10
 
 ## V10-049 · Wenig Speicherplatz
 
-P2 · VERIFIED · Teststatus: Zehn Konfigurationen, vier UI- und neun isolierte Offline-Tests zusätzlich zu 27 Android-Tests.
+P2 · VERIFIED · Teststatus: Cache vor dem PDF-Import überprüft. ENOSPC während der Verarbeitung, anderes EIO und Freigabe der temporären Dateien am Emulator geprüft.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -733,7 +733,7 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wenig Speicherplatz: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
+- Nachweis: reports/V10_LINT.md
 - Offen: Debug auf API 37. Speichermangel injiziert. 30 Seiten als Export. Keine produktive Installation.
 - Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
 
@@ -754,7 +754,7 @@ Abnahme: Fehlende Dateiberechtigung: mit reproduzierbarem Nachweis gegen die Vor
 
 ## V10-051 · Mehrfaches Tippen
 
-P2 · TESTING · Teststatus: Verzögerte Modellantwort, zwölf simulierte Duplikate, ein Aufruf. Android-Zustand gegen doppelten Start abgesichert.
+P2 · VERIFIED · Teststatus: Doppelte Compose-Aktivierung beim Auftrag und beim Melden. In beiden Sprachen ein Auftrag und eine Meldung in PostgreSQL.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -763,13 +763,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Mehrfaches Tippen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Messung über reales langsames Netz und Android-Mehrfachtipp mit Konto weiterhin offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Nur synthetischer Test am lokalen Dienst.
+- Nächster Schritt: Bei geänderter Oberfläche reports.py wiederholen.
 
 ## V10-052 · Gleichzeitige Anfragen
 
-P2 · TESTING · Teststatus: Gleichzeitige Wiederholungen in Deno und eingereihte PGlite-Reservierungen.
+P2 · VERIFIED · Teststatus: PostgreSQL 17.11, 16 tatsächlich wartende Sitzungen. Eine Reservierung, 15 Duplikate, ein Abschluss und zwei belegte Slots bei 16 Konten.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -778,13 +778,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Gleichzeitige Anfragen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Mehrere PostgreSQL-Verbindungen fehlen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Abgenommen in isolierter Datenbank. Aktive Produktion bleibt davon getrennt.
+- Nächster Schritt: Bei jeder Änderung der Reservierungs- oder Abschlussfunktion den isolierten Test erneut ausführen.
 
 ## V10-053 · Falsche KI-Antwort
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · VERIFIED · Teststatus: Pro Variante 100 falsche arithmetische Antworten mit vorgetäuschter Bestätigung verworfen. 100 korrekte Gegenproben anerkannt.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -793,9 +793,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Falsche KI-Antwort: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Geprüft sind eindeutig zuordenbare lokale Zahlenaufgaben. Falscher Freitext bleibt ohne lokale Bestätigung sichtbar.
+- Nächster Schritt: Bei jedem neuen lokalen Aufgabentyp korrekte und falsche Referenzpaare prüfen. Freitext fachlich abnehmen.
 
 ## V10-054 · Unvollständiges JSON
 
@@ -844,7 +844,7 @@ Abnahme: Timeout: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 F
 
 ## V10-057 · Abgebrochenes Abonnement
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: Simulierte ausstehende und abgebrochene Käufe, Widerruf sowie Kündigung mit verbleibender Bezahlzeit über den Play-Adapter geprüft.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -853,13 +853,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abgebrochenes Abonnement: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Kein bestätigter Abbruch in der echten Android-Kaufoberfläche.
+- Nächster Schritt: Mit isoliertem Play-Lizenztest Kauf abbrechen, Zugriff und erneuten Kaufversuch prüfen.
 
 ## V10-058 · Abgelaufenes Abonnement
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: Ablauf in der Vergangenheit und exakt zum Prüfzeitpunkt sowie Kündigung bis zum Ablauf mit simuliertem Google-Status geprüft.
 
 Ziel: V10.2 FEHLERSZENARIEN
 
@@ -868,13 +868,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abgelaufenes Abonnement: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.2 FEHLERSZENARIEN“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Kein realer Play-Lizenztest und keine aktive Abgleichfunktion.
+- Nächster Schritt: Im freigegebenen Testtrack Ablauf und anschließende erneute Statusprüfung kontrollieren.
 
 ## V10-059 · Abnahme · V10.3 PERFORMANCE
 
-P2 · TESTING · Teststatus: Lokale Testabdeckung mit 50 deutschen und 50 englischen Blättern sowie Backend-Simulation.
+P2 · TESTING · Teststatus: Historische Zeitreihen für Start, Vorschau, Import und Export, CPU und Speicher. Optimiertes Test-AAB und APK-Größen protokolliert.
 
 Ziel: V10.3 PERFORMANCE
 
@@ -883,9 +883,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V10.3 PERFORMANCE: mit reproduzierbarem Nachweis gegen die Vorgaben in „V10.3 PERFORMANCE“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: KI-Fachtest, Nutzerabnahme, reale Endgeräte, TalkBack und Testkäufe ausstehend.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V10_FORTSETZUNG.md
+- Offen: Akkumessung am physischen Gerät fehlt. Emulatorwerte ersetzen keine thermische Dauerprüfung.
+- Nächster Schritt: Wiederholte PDF-Sätze mit standardisierter Last und Energieerfassung auf physischem Gerät messen.
 
 ## V10-060 · App-Startzeit
 

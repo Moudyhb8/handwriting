@@ -1,5 +1,7 @@
 # V7 · Auth, Versand und Backend
 
+**Nachtrag vom 30.12.2026** · [Produktionsmigration und neue Nachweise](V07_DEPLOYMENT.md). Die Prüfung mit echten parallelen PostgreSQL-Verbindungen und die Zeitabläufe über vier, fünfzehn und fünfundachtzig Sekunden wurden inzwischen lokal ausgeführt. Die Aussagen zu diesen noch fehlenden Prüfungen im historischen Bericht beziehen sich auf den 29.12.
+
 Lokaler Prüflauf vom 29.12.2026 auf `ai_mode`. [Protokoll](../test-results/backend-v07.txt). Der [frühere Produktionsbericht](../../SUPABASE_PRODUCTION_STATUS.md) dokumentiert zwei angewandte Migrationen und zwei Funktionen im Projekt rxdujzuesgdrbpaaztwu. In diesem Lauf blieb das Projekt unberührt. Der aktuelle Stand bei Supabase ist ungeprüft. Keine E-Mail, Modellanfrage, Buchung, Migration oder Bereitstellung im Produktivsystem. Die in diesem Bericht beschriebenen Funktionsänderungen liegen nur im Arbeitsbaum.
 
 ## V7.1 · Konten

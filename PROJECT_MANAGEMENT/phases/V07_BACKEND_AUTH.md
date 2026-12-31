@@ -4,7 +4,7 @@
 
 ## V07-001 · Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: 192 Deno-Tests, sieben Löschfälle, vier Wellen mit 16 PostgreSQL-Verbindungen, zwölf Mailvorlagen.
 
 Ziel: V7 – REGISTRIERUNG, SMTP UND BACKEND
 
@@ -13,13 +13,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7 – REGISTRIERUNG, SMTP UND BACKEND“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Lesender Abgleich am 30.12. ergab zwei aktive v1-Funktionen und sieben ausstehende Migrationen. Absender und Freigabe offen.
+- Nächster Schritt: Freigaben des Deploymentplans prüfen und zuerst isolierte Probe ausführen.
 
 ## V07-002 · Abnahme · V7.1 AUTHENTIFIZIERUNG
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · VERIFIED · Teststatus: Android DE und EN mit lokaler Auth, Mailpit und Postgres. Wiederaufnahme, Passwortwechsel, Reset und Entfernen anderer Sitzungen geprüft.
 
 Ziel: V7.1 AUTHENTIFIZIERUNG
 
@@ -28,9 +28,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V7.1 AUTHENTIFIZIERUNG: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.1 AUTHENTIFIZIERUNG“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Produktive Zustellung und Bereitstellung separat unter V07-017 und V07-028.
+- Nächster Schritt: Bei Änderungen Geräteprüfung am Testserver wiederholen.
 
 ## V07-003 · Registrierung per E-Mail
 
@@ -244,7 +244,7 @@ Abnahme: Android Deep Links: mit reproduzierbarem Nachweis gegen die Vorgaben in
 
 ## V07-017 · Abnahme · V7.2 SMTP
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Alle zwölf Vorlagen geprüft, SMTP-Optionen und Supabase-Stundenlimits anhand offizieller Dokumentation verglichen.
 
 Ziel: V7.2 SMTP
 
@@ -253,13 +253,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V7.2 SMTP: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.2 SMTP“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Eigener SMTP-Host und bestätigter Absender fehlen.
+- Nächster Schritt: Nach Domainfreigabe den Testdienst konfigurieren und die Zustellung prüfen.
 
 ## V07-018 · Zustellbarkeit
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Sechs Aktionsmails der App in DE und EN mit Betreff, Links und beiden Textformaten geprüft. Vier Sicherheitsmitteilungen auf separatem lokalen Auth-Dienst. Ausgefallenes SMTP geprüft.
 
 Ziel: V7.2 SMTP
 
@@ -268,9 +268,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Zustellbarkeit: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.2 SMTP“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Zustellbarkeit an externe Postfächer und Absenderdomain offen.
+- Nächster Schritt: Mit verifiziertem Absender und erlaubten Testadressen extern messen.
 
 ## V07-019 · Kosten
 
@@ -319,7 +319,7 @@ Abnahme: Versandlimits: mit reproduzierbarem Nachweis gegen die Vorgaben in „V
 
 ## V07-022 · Datenschutz
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Resend-Auftragsverarbeitung, SES-Datenschutz, Empfänger, Linkinhalte und Tracking im SMTP-Vergleich berücksichtigt.
 
 Ziel: V7.2 SMTP
 
@@ -328,13 +328,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Datenschutz: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.2 SMTP“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Region, Vertrag, Speicherfristen und Löschwege des tatsächlichen Versenders offen.
+- Nächster Schritt: Gewählten Dienst und Vertragsbedingungen freigeben, Tracking und Löschwege prüfen.
 
 ## V07-023 · Domainverifizierung
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Verifizierungswege und DNS-Prüfpunkte zweier SMTP-Anbieter dokumentiert.
 
 Ziel: V7.2 SMTP
 
@@ -343,9 +343,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Domainverifizierung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.2 SMTP“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Keine bestätigte Absenderdomain oder DNS-Freigabe.
+- Nächster Schritt: Zugewiesene Werte übernehmen und Absenderstatus mit Testnachricht kontrollieren.
 
 ## V07-024 · Registrierung
 
@@ -409,7 +409,7 @@ Abnahme: Sicherheitsrelevante Benachrichtigungen: mit reproduzierbarem Nachweis 
 
 ## V07-028 · Abnahme · V7.3 BACKEND-STABILITÄT
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Laufzeitgrenzen, Abrechnung, parallele Zugriffe, RLS, Löschen und Anwendungsprotokolle lokal geprüft.
 
 Ziel: V7.3 BACKEND-STABILITÄT
 
@@ -418,9 +418,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V7.3 BACKEND-STABILITÄT: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.3 BACKEND-STABILITÄT“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Betriebsprotokolle, tatsächliches Gateway und regulärer Release-Pfad noch offen.
+- Nächster Schritt: Isolierten Bestand nach V07_DEPLOYMENT.md abnehmen.
 
 ## V07-029 · Sichere Benutzertrennung
 
@@ -544,7 +544,7 @@ Abnahme: Rate Limits: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.
 
 ## V07-037 · Parallelitätslimits
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · VERIFIED · Teststatus: PostgreSQL 17.11, vier Wellen mit je 16 wartenden echten Verbindungen. Zwei globale Slots, ein Auftrag je Konto, jeweils nur eine Buchung bei Wiederholung.
 
 Ziel: V7.3 BACKEND-STABILITÄT
 
@@ -553,9 +553,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Parallelitätslimits: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.3 BACKEND-STABILITÄT“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Lastverhalten des Cloud-Projekts ist nicht gemessen.
+- Nächster Schritt: Bei einer Änderung der SQL-Sperren concurrent_v7.py erneut ausführen.
 
 ## V07-038 · Kostenreservierungen
 
@@ -649,7 +649,7 @@ Abnahme: Fehlerhafte Modellantworten: mit reproduzierbarem Nachweis gegen die Vo
 
 ## V07-044 · Zeitüberschreitungen
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · VERIFIED · Teststatus: Echte Wartezeiten 4014, 15012 und 85013 ms. Drei HTTP-504-Antworten, gestoppte Streams und keine doppelte Abrechnung.
 
 Ziel: V7.3 BACKEND-STABILITÄT
 
@@ -658,9 +658,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Zeitüberschreitungen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.3 BACKEND-STABILITÄT“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Simulierte Gegenstellen, keine Messung der Produktionslatenz.
+- Nächster Schritt: Nach Änderungen an Fristen deadlines_v7.ts wiederholen.
 
 ## V07-045 · Konsistente Kontolöschung
 
@@ -679,7 +679,7 @@ Abnahme: Konsistente Kontolöschung: mit reproduzierbarem Nachweis gegen die Vor
 
 ## V07-046 · Datenschutzfreundliche Protokollierung
 
-P0 · TESTING · Teststatus: Grenzen im Bericht festgehalten.
+P0 · TESTING · Teststatus: Fehler in Auth, Reservierung, Modell, Abrechnung und Löschdienst erzeugten keine Konsolenausgabe und keine privaten Fehlerdetails.
 
 Ziel: V7.3 BACKEND-STABILITÄT
 
@@ -688,6 +688,6 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Datenschutzfreundliche Protokollierung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V7.3 BACKEND-STABILITÄT“ prüfen.
 
-- Nachweis: reports/V07_BACKEND.md
-- Offen: Isoliertes externes Ziel, SMTP-Nachweis, Last- und Betriebsprüfung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Infrastrukturprotokolle, Exportziele und Fristen des Anbieters sind offen.
+- Nächster Schritt: Freigegebene synthetische Marker in den tatsächlichen Gateway- und Anbieterprotokollen kontrollieren.

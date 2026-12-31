@@ -150,6 +150,30 @@ class OfflineFlowTest {
         assertTrue(fields.drop(1).all { it.quality==Quality.EMPTY })
     }
 
+    @Test fun lateStorageFailure() = runBlocking {
+        val document=fixture("turned.pdf")
+        fun staged()=context.cacheDir.listFiles()!!.filter { it.name.startsWith("hw_in_") }.toSet()
+        val original=staged()
+        val low=PdfInput(context) { folder ->
+            assertEquals(context.cacheDir,folder)
+            assertEquals(original,staged())
+            PDF_WORKSPACE_BYTES-1
+        }
+        assertTrue(runCatching { low.open(document) { _,_ -> Unit } }.exceptionOrNull() is InsufficientSpace)
+        for (error in listOf(android.system.OsConstants.ENOSPC,android.system.OsConstants.EIO)) {
+            val failure=java.io.IOException(android.system.ErrnoException("write",error))
+            val caught=runCatching {
+                PdfInput(context) { PDF_WORKSPACE_BYTES }.open<Unit>(document) { _,_ -> throw failure }
+            }.exceptionOrNull()
+            if(error==android.system.OsConstants.ENOSPC) {
+                assertTrue(caught is InsufficientSpace)
+                assertSame(failure,caught?.cause)
+            } else assertSame(failure,caught)
+            assertEquals(original,staged())
+        }
+        Unit
+    }
+
     @Test fun rejectedImports() = runBlocking {
         assertTrue(runCatching {
             PdfInput(context) { 0L }.text(fixture("turned.pdf")) { _,_-> }

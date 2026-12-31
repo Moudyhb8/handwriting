@@ -35,9 +35,9 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
             val y=(p.y/g.height.coerceAtLeast(1f)).coerceIn(0f,1f)
             val waist=sin(Math.PI*y).toFloat()
             val middle=sin(Math.PI*x).toFloat()
-            val bend = axis*.073f*waist + entry*.09f*(.5f-y)*middle +
-                shoulder*.075f*x*x*y + foot*.08f*(2*x-1)*waist
-            val lift = arch*.105f*middle*(1f-y)+shoulder*.055f*sin(2*Math.PI*x).toFloat()*waist
+            val bend = axis*.051f*waist + entry*.064f*(.5f-y)*middle +
+                shoulder*.048f*x*x*y + foot*.053f*(2*x-1)*waist
+            val lift = arch*.057f*middle*(1f-y)+shoulder*.038f*sin(2*Math.PI*x).toFloat()*waist
             p.copy(x=p.x+g.width*bend.coerceIn(-.11f,.11f),
                 y=p.y+g.height*lift.coerceIn(-.09f,.09f))
         }) }
@@ -76,7 +76,7 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
         val pace=amount*(.6f*sin(phase)+.4f*sin(hand))
         val lean=amount*(.65f*cos(phase)+.35f*cos(hand))
         return Pose(width=1f+pace*widthRange,height=1f+lean*.025f,
-            shift=if(baselineMotion) pace*.034f else 0f,
+            shift=if(baselineMotion) pace*.020f else 0f,
             shear=lean*.04f,spacing=if(spacingMotion) pace*.022f else 0f)
     }
 

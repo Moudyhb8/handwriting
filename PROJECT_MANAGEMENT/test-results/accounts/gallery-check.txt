@@ -1,0 +1,2 @@
+Gallery 320px, decoded 44 original screenshots, no horizontal overflow, original opens OK
+Gallery 1220px, decoded 44 original screenshots, no horizontal overflow, original opens OK

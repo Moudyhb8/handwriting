@@ -1,0 +1,26 @@
+[
+  {
+    "image": "light.png",
+    "sha256": "de7d128c3d0f787811bc07cefb99189c3d69ba4f7eb2d02349644a69ee971c1d",
+    "night": "no",
+    "bluePixels": 106471,
+    "background": [
+      250,
+      250,
+      250
+    ],
+    "pdfActionAfterStart": true
+  },
+  {
+    "image": "dark.png",
+    "sha256": "350057da1146e15ac08f31f57942b7d224e0d388eef480c5db713ba1db717dfa",
+    "night": "yes",
+    "bluePixels": 101027,
+    "background": [
+      48,
+      48,
+      48
+    ],
+    "pdfActionAfterStart": true
+  }
+]

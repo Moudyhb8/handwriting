@@ -11,6 +11,12 @@
 | Geräte- oder andere IDs, Diagnosedaten, sonstige Leistungsdaten und Interaktionen | ML Kit dokumentiert unter anderem Installationskennungen, Geräte- und Versionsdaten, Konfiguration, Latenz, Ereignisse und Fehler für Diagnose und Analyse | Gegen eingebundene Version und Netzwerk-Build prüfen. Kein pauschales Opt-out angeben |
 | Lokale Inhalte | Lokaler Name, gespeicherte Schriftprofile, Dokumente, reine Offline-Lösungen und Exportziele | Für die lokale Speicherung allein keine Erhebung außerhalb des Geräts. Spätere Online-Auswahl und vom Nutzer veranlasstes Teilen getrennt prüfen |
 
+## Weitere Daten und Varianten
+
+Für die KI-Funktion die zufällige Wiederholungskennung, ihren kontogebundenen Prüfwert und den Antwortmodus als mögliche App-Aktivität erfassen. Bei Kontozugriff und Dienstanfragen können IP-Adresse, Verbindungszeit und technische Protokolle anfallen. Die Zweckbindung einschließlich etwaiger Ableitung eines ungefähren Standorts mit allen Anbietern prüfen. Keine Standortbestimmung aus einer IP-Adresse unterstellen.
+
+Das aktuelle Release bindet den Play-Billing-Client nur im Debug-Quellensatz ein. Die vorbereitete Kaufprüfung erhält bei späterer Aktivierung den Kaufnachweis und prüft diesen bei Google. Vorgesehen sind unter anderem Prüfwert, pseudonyme Konto-Zuordnung, Produkt, Basisplan, Laufzeit, Status und Budget je Umgebung. Vor Aktivierung „Kaufverlauf“, Konto-IDs, Nutzungsdaten, mögliche Benachrichtigungen und Löschwege erneut bewerten. Eine Zahlungs- oder Kartennummer ist im eigenen Protokoll nicht vorgesehen. Bei optionalem Sammeln prüfen, ob eine echte Wahl besteht. Eine optionale Kontofunktion bedeutet keine frei abschaltbare SDK-Erfassung.
+
 ## Offene Antworten
 
 - Erhebung bei Online-Nutzung bejahen. Übertragungen an weisungsgebundene Dienstleister können von der Play-Angabe „geteilt“ ausgenommen sein. Rollen, Verträge und eigene Zwecke jedes Empfängers einschließlich SDK- und Mailanbieter einzeln belegen. Keine pauschale Verneinung.

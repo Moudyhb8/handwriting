@@ -1,0 +1,342 @@
+2026-12-30 16:57:23 com.handscript.app.authpreview SHA256 ee0cb3bf4359851da1c392cceb252749b4d589864242ed8b8aadc179d4a1a537 installed
+2026-12-30 16:57:23 com.handscript.app.authpreview.test SHA256 5a0e710433df7d88d4b799173d02f9d314d8e36d85e3cc3222c58eb9b94e9adf installed
+2026-12-30 16:57:26 AuthTest OK (21 tests) 2.6s
+2026-12-30 16:57:28 PrivacyStorageTest OK (7 tests) 1.5s
+2026-12-30 16:57:35 PreviewAccountsTest OK (2 tests) 6.4s
+2026-12-30 16:57:38 PreviewIsolationTest OK (1 test) 3.2s
+2026-12-30 16:57:43 Empty test app on Auth02
+2026-12-30 16:57:43 Language de
+2026-12-30 16:57:55 PreviewJourneyTest#registration OK (1 test) 11.9s
+2026-12-30 16:58:03 PreviewJourneyTest#settings OK (1 test) 7.7s
+2026-12-30 16:58:23 PreviewJourneyTest#resetAndDelete OK (1 test) 19.1s
+2026-12-30 16:58:37 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 13.9s
+2026-12-30 16:58:44 PreviewJourneyTest#offline OK (1 test) 6.8s
+2026-12-30 16:58:53 Empty test app on Auth02
+2026-12-30 16:58:53 Language en
+2026-12-30 16:59:07 PreviewJourneyTest#registration OK (1 test) 13.2s
+2026-12-30 16:59:17 PreviewJourneyTest#settings OK (1 test) 9.4s
+2026-12-30 16:59:42 PreviewJourneyTest#resetAndDelete OK (1 test) 24.7s
+2026-12-30 17:00:01 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 18.9s
+2026-12-30 17:00:09 PreviewJourneyTest#offline OK (1 test) 7.7s
+2026-12-30 17:00:12 Empty test app on Auth02
+2026-12-30 17:00:12 Language de
+2026-12-30 17:00:15 PreviewRestartTest#begin OK (1 test) 2.8s
+2026-12-30 17:00:19 PreviewRestartTest#resend OK (1 test) 3.8s
+2026-12-30 17:00:29 PreviewRestartTest#coldConfirmation OK (1 test) 8.8s
+2026-12-30 17:00:36 PreviewRestartTest#coldRecovery OK (1 test) 6.6s
+2026-12-30 17:00:41 PreviewRestartTest#finish OK (1 test) 4.1s
+2026-12-30 17:00:41 Empty test app on Auth02
+2026-12-30 17:00:42 Language de
+2026-12-30 17:01:06 PreviewJourneyTest#guest OK (1 test) 23.4s
+2026-12-30 17:03:32 com.handscript.app.authpreview SHA256 bfc2d80a0f33338cfacce8910453a3010ae7f69f1226ac1e0f997cf6662e1105 installed
+2026-12-30 17:03:33 com.handscript.app.authpreview.test SHA256 b7a972710bbf5e34880a2efb47faed633ecf2fe0b395d4e2246964aac67f4234 installed
+2026-12-30 17:03:36 AuthTest OK (23 tests) 2.4s
+2026-12-30 17:03:38 PrivacyStorageTest OK (7 tests) 1.6s
+2026-12-30 17:03:44 PreviewAccountsTest OK (2 tests) 6.4s
+2026-12-30 17:03:48 PreviewIsolationTest OK (1 test) 3.2s
+2026-12-30 17:03:49 Isolated report check de
+2026-12-30 17:04:04 PreviewJourneyTest#reportFromSolution FAILED 15.5s
+2026-12-30 17:05:09 com.handscript.app.authpreview SHA256 bfc2d80a0f33338cfacce8910453a3010ae7f69f1226ac1e0f997cf6662e1105 installed
+2026-12-30 17:05:10 com.handscript.app.authpreview.test SHA256 f2c13c19817e2286da20cff590d63b89b13c3f6501ff622c16574c9532b4a84e installed
+2026-12-30 17:05:11 Isolated report check de
+2026-12-30 17:05:13 PreviewJourneyTest#reportFromSolution FAILED 1.3s
+2026-12-30 17:05:47 com.handscript.app.authpreview SHA256 bfc2d80a0f33338cfacce8910453a3010ae7f69f1226ac1e0f997cf6662e1105 installed
+2026-12-30 17:05:48 com.handscript.app.authpreview.test SHA256 84f68b475bbe9d75a2ebe5e0a2eb6e444446d58ecbcb7d99f19cbc4bee944a88 installed
+2026-12-30 17:05:49 Isolated report check de
+2026-12-30 17:06:06 PreviewJourneyTest#reportFromSolution OK (1 test) 17.0s
+2026-12-30 17:06:07 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:06:11 PreviewJourneyTest#removeReportFixture OK (1 test) 3.8s
+2026-12-30 17:06:11 Local run and matching report removed by test account deletion
+2026-12-30 17:06:13 Isolated report check en
+2026-12-30 17:06:29 PreviewJourneyTest#reportFromSolution OK (1 test) 16.1s
+2026-12-30 17:06:30 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:06:33 PreviewJourneyTest#removeReportFixture OK (1 test) 3.6s
+2026-12-30 17:06:34 Local run and matching report removed by test account deletion
+2026-12-30 17:06:44 before H096 {'reference': 'H023', 'evaluation': 'H096', 'n': 58, 'correct': 4, 'wrong': 0, 'precision': 1.0, 'recall': 0.0755, 'top1': 0.5862, 'top3': 0.6552, 'unknown': 0.931, 'false_fraction': 0.0, 'manual_confirmations': 58, 'suggestions_correct': 29, 'keypresses_if_correct_choice_used': 29, 'available': 53, 'profile_us': 136603, 'rank_us': 157660, 'profile_labels': 18, 'evaluation_labels': 20, 'shared_labels': 15, 'reviewed': 58, 'coverage': 0.75}
+2026-12-30 17:06:46 before H024 {'reference': 'H023', 'evaluation': 'H024', 'n': 46, 'correct': 1, 'wrong': 0, 'precision': 1.0, 'recall': 0.0256, 'top1': 0.3043, 'top3': 0.4565, 'unknown': 0.9783, 'false_fraction': 0.0, 'manual_confirmations': 46, 'suggestions_correct': 16, 'keypresses_if_correct_choice_used': 30, 'available': 39, 'profile_us': 112585, 'rank_us': 114631, 'profile_labels': 18, 'evaluation_labels': 16, 'shared_labels': 12, 'reviewed': 46, 'coverage': 0.75}
+2026-12-30 17:06:50 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 3.4s
+2026-12-30 17:10:06 com.handscript.app.authpreview SHA256 455298c77316419296941f99fa78be1eda2b1c55100a425eba9f639fde78ba8b installed
+2026-12-30 17:10:07 com.handscript.app.authpreview.test SHA256 9ffe6c3ab2cb50eede642fddfefac2ce0a4820190baa9c2a0621c5def106b9c4 installed
+2026-12-30 17:10:09 IndependentNotesTest#unsampledBinsDifferFromRealWhiteSpace OK (1 test) 1.7s
+2026-12-30 17:10:10 IndependentNotesTest#joinedMiddleKeepsTrueOffsets OK (1 test) 1.3s
+2026-12-30 17:10:15 trial H096 {'reference': 'H023', 'evaluation': 'H096', 'n': 58, 'correct': 4, 'wrong': 0, 'precision': 1.0, 'recall': 0.0755, 'top1': 0.5862, 'top3': 0.6552, 'unknown': 0.931, 'false_fraction': 0.0, 'manual_confirmations': 58, 'suggestions_correct': 30, 'keypresses_if_correct_choice_used': 28, 'available': 53, 'profile_us': 96607, 'rank_us': 146843, 'profile_labels': 18, 'evaluation_labels': 20, 'shared_labels': 15, 'reviewed': 58, 'coverage': 0.75}
+2026-12-30 17:10:18 trial H024 {'reference': 'H023', 'evaluation': 'H024', 'n': 46, 'correct': 1, 'wrong': 0, 'precision': 1.0, 'recall': 0.0256, 'top1': 0.3043, 'top3': 0.4565, 'unknown': 0.9783, 'false_fraction': 0.0, 'manual_confirmations': 46, 'suggestions_correct': 16, 'keypresses_if_correct_choice_used': 30, 'available': 39, 'profile_us': 134862, 'rank_us': 191396, 'profile_labels': 18, 'evaluation_labels': 16, 'shared_labels': 12, 'reviewed': 46, 'coverage': 0.75}
+2026-12-30 17:10:22 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 3.8s
+2026-12-30 17:12:09 com.handscript.app.authpreview SHA256 8e845433a838e3ae3141cda9b305d27bad3b336ec8940e11928b50e9bd9bd169 installed
+2026-12-30 17:12:10 com.handscript.app.authpreview.test SHA256 c03494b2627b3e751c8e61216fc478a329aa9c7791d1de036d656f65778be3c2 installed
+2026-12-30 17:12:12 OfflineFlowTest#lateStorageFailure OK (1 test) 1.6s
+2026-12-30 17:12:13 OfflineFlowTest#rejectedImports OK (1 test) 1.4s
+2026-12-30 17:12:15 IndependentNotesTest#unsampledBinsDifferFromRealWhiteSpace OK (1 test) 1.3s
+2026-12-30 17:12:16 IndependentNotesTest#joinedMiddleKeepsTrueOffsets OK (1 test) 1.4s
+2026-12-30 17:12:23 after H096 {'reference': 'H023', 'evaluation': 'H096', 'n': 58, 'correct': 4, 'wrong': 0, 'precision': 1.0, 'recall': 0.0755, 'top1': 0.5862, 'top3': 0.6552, 'unknown': 0.931, 'false_fraction': 0.0, 'manual_confirmations': 58, 'suggestions_correct': 33, 'keypresses_if_correct_choice_used': 25, 'available': 53, 'profile_us': 84065, 'rank_us': 140437, 'profile_labels': 18, 'evaluation_labels': 20, 'shared_labels': 15, 'reviewed': 58, 'coverage': 0.75}
+2026-12-30 17:12:26 after H024 {'reference': 'H023', 'evaluation': 'H024', 'n': 46, 'correct': 1, 'wrong': 0, 'precision': 1.0, 'recall': 0.0256, 'top1': 0.3043, 'top3': 0.4565, 'unknown': 0.9783, 'false_fraction': 0.0, 'manual_confirmations': 46, 'suggestions_correct': 17, 'keypresses_if_correct_choice_used': 29, 'available': 39, 'profile_us': 100266, 'rank_us': 146628, 'profile_labels': 18, 'evaluation_labels': 16, 'shared_labels': 12, 'reviewed': 46, 'coverage': 0.75}
+2026-12-30 17:12:31 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 5.2s
+2026-12-30 17:12:56 after H025 {'reference': 'H023', 'evaluation': 'H025', 'n': 51, 'correct': 1, 'wrong': 1, 'precision': 0.5, 'recall': 0.0286, 'top1': 0.2745, 'top3': 0.4118, 'unknown': 0.9608, 'false_fraction': 0.0196, 'manual_confirmations': 51, 'suggestions_correct': 19, 'keypresses_if_correct_choice_used': 32, 'available': 35, 'profile_us': 125796, 'rank_us': 231198, 'profile_labels': 18, 'evaluation_labels': 18, 'shared_labels': 11, 'reviewed': 51, 'coverage': 0.6111}
+2026-12-30 17:13:00 AuthTest OK (23 tests) 3.6s
+2026-12-30 17:13:04 PrivacyStorageTest OK (7 tests) 2.9s
+2026-12-30 17:13:12 PreviewAccountsTest OK (2 tests) 7.7s
+2026-12-30 17:13:18 PreviewIsolationTest OK (1 test) 5.7s
+2026-12-30 17:13:28 NoteSuggestionsTest OK (2 tests) 9.9s
+2026-12-30 17:13:47 NotesTest OK (9 tests) 18.3s
+2026-12-30 17:13:47 Empty test app on Auth02
+2026-12-30 17:13:48 Language de
+2026-12-30 17:14:08 PreviewJourneyTest#registration OK (1 test) 19.2s
+2026-12-30 17:14:22 PreviewJourneyTest#settings OK (1 test) 13.5s
+2026-12-30 17:14:42 PreviewJourneyTest#resetAndDelete OK (1 test) 19.6s
+2026-12-30 17:14:56 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 13.6s
+2026-12-30 17:15:03 PreviewJourneyTest#offline OK (1 test) 6.7s
+2026-12-30 17:15:04 Empty test app on Auth02
+2026-12-30 17:15:05 Language en
+2026-12-30 17:15:16 PreviewJourneyTest#registration OK (1 test) 11.2s
+2026-12-30 17:15:24 PreviewJourneyTest#settings OK (1 test) 7.2s
+2026-12-30 17:15:42 PreviewJourneyTest#resetAndDelete OK (1 test) 17.7s
+2026-12-30 17:15:55 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 13.2s
+2026-12-30 17:16:02 PreviewJourneyTest#offline OK (1 test) 6.9s
+2026-12-30 17:16:04 Empty test app on Auth02
+2026-12-30 17:16:04 Language de
+2026-12-30 17:16:06 PreviewRestartTest#begin OK (1 test) 1.6s
+2026-12-30 17:16:08 PreviewRestartTest#resend FAILED 1.6s
+2026-12-30 17:16:56 PreviewRestartTest#resend OK (1 test) 1.6s
+2026-12-30 17:17:01 PreviewRestartTest#coldConfirmation OK (1 test) 5.1s
+2026-12-30 17:17:06 PreviewRestartTest#coldRecovery OK (1 test) 5.0s
+2026-12-30 17:17:09 PreviewRestartTest#finish OK (1 test) 2.3s
+2026-12-30 17:19:11 com.handscript.app.authpreview SHA256 e72dd1552a6d7bda3a9d6143074a8147f5c85e3cdf9c3521b478016e0ff584b0 installed
+2026-12-30 17:19:12 com.handscript.app.authpreview.test SHA256 3c2914d55cf737b01a5c8b022b706a0d590c66a1f0bb5bced851b8b8b197faf5 installed
+2026-12-30 17:19:12 Empty test app on Auth02
+2026-12-30 17:19:12 Language de
+2026-12-30 17:19:17 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 4.2s
+2026-12-30 17:19:23 PreviewJourneyTest#suggestedLetterNeedsConfirmation OK (1 test) 5.5s
+2026-12-30 17:20:15 com.handscript.app.authpreview SHA256 61fd883a852c6d5f777799f0e5cff55834e5dc4b0dbc0d2e1c2ab9f70688dcff installed
+2026-12-30 17:20:17 com.handscript.app.authpreview.test SHA256 39bd873b9231355e0b28ae9d5902037052cf3e1508018069941a2a70596ce842 installed
+2026-12-30 17:20:17 Empty test app on Auth02
+2026-12-30 17:20:18 Language de
+2026-12-30 17:20:25 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 7.0s
+2026-12-30 17:20:50 Empty test app on Auth02
+2026-12-30 17:20:51 Language de
+2026-12-30 17:20:56 AuthTest OK (23 tests) 4.3s
+2026-12-30 17:20:58 PrivacyStorageTest OK (7 tests) 2.3s
+2026-12-30 17:21:06 PreviewAccountsTest OK (2 tests) 7.6s
+2026-12-30 17:21:11 PreviewIsolationTest OK (1 test) 4.0s
+2026-12-30 17:21:17 NoteSuggestionsTest OK (2 tests) 6.7s
+2026-12-30 17:21:31 NotesTest OK (9 tests) 12.5s
+2026-12-30 17:21:32 IndependentNotesTest#unsampledBinsDifferFromRealWhiteSpace OK (1 test) 1.5s
+2026-12-30 17:21:34 IndependentNotesTest#joinedMiddleKeepsTrueOffsets OK (1 test) 1.6s
+2026-12-30 17:21:36 OfflineFlowTest#lateStorageFailure OK (1 test) 1.5s
+2026-12-30 17:21:38 OfflineFlowTest#rejectedImports OK (1 test) 1.7s
+2026-12-30 17:21:40 OfflineFlowTest#typed OK (1 test) 2.1s
+2026-12-30 17:21:46 PreviewJourneyTest#suggestedLetterNeedsConfirmation OK (1 test) 5.1s
+2026-12-30 17:21:46 Empty test app on Auth02
+2026-12-30 17:21:46 Language de
+2026-12-30 17:21:59 PreviewJourneyTest#registration OK (1 test) 12.8s
+2026-12-30 17:22:08 PreviewJourneyTest#settings OK (1 test) 8.3s
+2026-12-30 17:22:35 PreviewJourneyTest#resetAndDelete OK (1 test) 26.1s
+2026-12-30 17:22:56 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 20.8s
+2026-12-30 17:23:09 PreviewJourneyTest#offline OK (1 test) 12.2s
+2026-12-30 17:23:12 Empty test app on Auth02
+2026-12-30 17:23:13 Language en
+2026-12-30 17:23:29 PreviewJourneyTest#registration OK (1 test) 15.7s
+2026-12-30 17:23:36 PreviewJourneyTest#settings OK (1 test) 7.4s
+2026-12-30 17:23:55 PreviewJourneyTest#resetAndDelete OK (1 test) 18.8s
+2026-12-30 17:24:11 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 15.2s
+2026-12-30 17:24:20 PreviewJourneyTest#offline OK (1 test) 8.9s
+2026-12-30 17:24:22 Empty test app on Auth02
+2026-12-30 17:24:23 Language de
+2026-12-30 17:24:26 PreviewRestartTest#begin OK (1 test) 2.3s
+2026-12-30 17:24:31 PreviewRestartTest#resend OK (1 test) 1.8s
+2026-12-30 17:24:36 PreviewRestartTest#coldConfirmation OK (1 test) 5.3s
+2026-12-30 17:24:41 PreviewRestartTest#coldRecovery OK (1 test) 4.9s
+2026-12-30 17:24:44 PreviewRestartTest#finish OK (1 test) 2.3s
+2026-12-30 17:24:44 Empty test app on Auth02
+2026-12-30 17:24:45 Language de
+2026-12-30 17:25:00 PreviewJourneyTest#guest OK (1 test) 15.3s
+2026-12-30 17:25:01 Empty test app on Auth02
+2026-12-30 17:25:01 Language en
+2026-12-30 17:25:16 PreviewJourneyTest#guest OK (1 test) 14.1s
+2026-12-30 17:25:17 Isolated report check de
+2026-12-30 17:25:34 PreviewJourneyTest#reportFromSolution OK (1 test) 16.9s
+2026-12-30 17:25:35 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:25:39 PreviewJourneyTest#removeReportFixture OK (1 test) 4.0s
+2026-12-30 17:25:39 Local run and matching report removed by test account deletion
+2026-12-30 17:25:41 Isolated report check en
+2026-12-30 17:25:55 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2026-12-30 17:25:58 PreviewJourneyTest#reportFromSolution OK (1 test) 17.7s
+2026-12-30 17:25:59 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:26:03 PreviewJourneyTest#removeReportFixture OK (1 test) 3.6s
+2026-12-30 17:26:04 Local run and matching report removed by test account deletion
+2026-12-30 17:26:20 com.handscript.app.authpreview.test SHA256 d1028cdb106d90d8db71232233126a259a7921fdac42922439494640fb7291ef installed
+2026-12-30 17:26:22 Starting synthetic stalled connection test
+2026-12-30 17:27:30 PreviewJourneyTest#removeReportFixture OK (1 test) 5.8s
+2026-12-30 17:27:32 Starting synthetic stalled connection test
+2026-12-30 17:28:04 Stall test failed
+2026-12-30 17:28:23 PreviewJourneyTest#removeReportFixture FAILED 3.8s
+2026-12-30 17:28:35 com.handscript.app.authpreview.test SHA256 181b1310f0b236f32eaa67e349446cbdf53ad6f051e92202719e53a3e5163ab3 installed
+2026-12-30 17:28:40 PreviewJourneyTest#removeReportFixture FAILED 4.5s
+2026-12-30 17:29:06 com.handscript.app.authpreview.test SHA256 4fb8d0935ee421dd2b8856b4bd14d04fe38456b94faf42cfd44759b4b31c468e installed
+2026-12-30 17:29:10 PreviewJourneyTest#removeReportFixture OK (1 test) 4.4s
+2026-12-30 17:29:12 Starting synthetic stalled connection test
+2026-12-30 17:29:29 Stall duration 2.74s including UI cancellation, no extra run or report
+2026-12-30 17:29:35 PreviewJourneyTest#stalledHandshakeAndRetry OK (1 test) One simulated run after explicit retry
+2026-12-30 17:29:40 PreviewJourneyTest#removeReportFixture OK (1 test) 4.6s
+2026-12-30 17:29:41 Stall test fixture removed
+2026-12-30 17:29:52 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2026-12-30 17:29:58 StudioAccessibilityTest OK (2 tests) 4.9s
+2026-12-30 17:30:45 Lower edge taps on welcome and forgot password OK de 320dpi
+2026-12-30 17:31:03 Lower edge taps on welcome and forgot password OK en 420dpi
+2026-12-30 17:31:50 Lower edge taps on welcome and forgot password OK de 320dpi
+2026-12-30 17:32:03 Example at 420dpi OK after tap in last visible pixel row
+2026-12-30 17:33:35 com.handscript.app.authpreview SHA256 14d69ee85370bca3bfd0a562ce2aaf60e84cc10dc46c16dcd01ba54b1d85c07e installed
+2026-12-30 17:33:36 com.handscript.app.authpreview.test SHA256 4fb8d0935ee421dd2b8856b4bd14d04fe38456b94faf42cfd44759b4b31c468e installed
+2026-12-30 17:33:53 Lower edge taps on welcome and forgot password OK de 320dpi
+2026-12-30 17:34:05 Example at 420dpi OK after tap in last visible pixel row
+2026-12-30 17:34:17 Missing confirmation action after scrolling at 420dpi OK
+2026-12-30 17:34:27 Lower edge taps on welcome and forgot password OK en 420dpi
+2026-12-30 17:34:28 Empty test app on Auth02
+2026-12-30 17:34:28 Language de
+2026-12-30 17:34:33 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 4.8s
+2026-12-30 17:34:43 Empty test app on Auth02
+2026-12-30 17:34:43 Language de
+2026-12-30 17:34:46 AuthTest OK (23 tests) 2.5s
+2026-12-30 17:34:48 PrivacyStorageTest OK (7 tests) 1.9s
+2026-12-30 17:34:54 PreviewAccountsTest OK (2 tests) 6.4s
+2026-12-30 17:34:58 PreviewIsolationTest OK (1 test) 3.6s
+2026-12-30 17:35:05 NoteSuggestionsTest OK (2 tests) 6.6s
+2026-12-30 17:35:18 NotesTest OK (9 tests) 12.6s
+2026-12-30 17:35:20 IndependentNotesTest#unsampledBinsDifferFromRealWhiteSpace OK (1 test) 1.8s
+2026-12-30 17:35:22 IndependentNotesTest#joinedMiddleKeepsTrueOffsets OK (1 test) 1.6s
+2026-12-30 17:35:24 OfflineFlowTest#lateStorageFailure OK (1 test) 1.8s
+2026-12-30 17:35:26 OfflineFlowTest#rejectedImports OK (1 test) 1.9s
+2026-12-30 17:35:29 OfflineFlowTest#typed OK (1 test) 2.5s
+2026-12-30 17:35:38 PreviewJourneyTest#suggestedLetterNeedsConfirmation OK (1 test) 8.3s
+2026-12-30 17:35:46 StudioAccessibilityTest OK (2 tests) 7.1s
+2026-12-30 17:35:47 Empty test app on Auth02
+2026-12-30 17:35:47 Language de
+2026-12-30 17:36:10 PreviewJourneyTest#registration OK (1 test) 22.5s
+2026-12-30 17:36:23 PreviewJourneyTest#settings OK (1 test) 11.9s
+2026-12-30 17:36:51 PreviewJourneyTest#resetAndDelete OK (1 test) 28.2s
+2026-12-30 17:37:15 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 22.8s
+2026-12-30 17:37:25 PreviewJourneyTest#offline OK (1 test) 9.7s
+2026-12-30 17:37:27 Empty test app on Auth02
+2026-12-30 17:37:27 Language en
+2026-12-30 17:37:39 PreviewJourneyTest#registration OK (1 test) 11.8s
+2026-12-30 17:37:48 PreviewJourneyTest#settings OK (1 test) 8.0s
+2026-12-30 17:38:06 PreviewJourneyTest#resetAndDelete OK (1 test) 18.7s
+2026-12-30 17:38:21 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 14.0s
+2026-12-30 17:38:28 PreviewJourneyTest#offline OK (1 test) 7.3s
+2026-12-30 17:38:30 Empty test app on Auth02
+2026-12-30 17:38:30 Language de
+2026-12-30 17:38:32 PreviewRestartTest#begin OK (1 test) 1.7s
+2026-12-30 17:38:37 PreviewRestartTest#resend OK (1 test) 1.6s
+2026-12-30 17:38:43 PreviewRestartTest#coldConfirmation OK (1 test) 5.2s
+2026-12-30 17:38:48 PreviewRestartTest#coldRecovery OK (1 test) 5.4s
+2026-12-30 17:38:51 PreviewRestartTest#finish OK (1 test) 2.4s
+2026-12-30 17:38:51 Empty test app on Auth02
+2026-12-30 17:38:51 Language de
+2026-12-30 17:39:06 PreviewJourneyTest#guest OK (1 test) 14.3s
+2026-12-30 17:39:06 Empty test app on Auth02
+2026-12-30 17:39:07 Language en
+2026-12-30 17:39:20 PreviewJourneyTest#guest OK (1 test) 13.1s
+2026-12-30 17:39:22 Isolated report check de
+2026-12-30 17:39:38 PreviewJourneyTest#reportFromSolution OK (1 test) 16.0s
+2026-12-30 17:39:38 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:39:43 PreviewJourneyTest#removeReportFixture OK (1 test) 4.2s
+2026-12-30 17:39:43 Local run and matching report removed by test account deletion
+2026-12-30 17:39:44 Isolated report check en
+2026-12-30 17:40:00 PreviewJourneyTest#reportFromSolution OK (1 test) 16.0s
+2026-12-30 17:40:01 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:40:05 PreviewJourneyTest#removeReportFixture OK (1 test) 3.8s
+2026-12-30 17:40:05 Local run and matching report removed by test account deletion
+2026-12-30 17:40:06 Starting synthetic stalled connection test
+2026-12-30 17:40:22 Stall duration 2.75s including UI cancellation, no extra run or report
+2026-12-30 17:40:28 PreviewJourneyTest#stalledHandshakeAndRetry OK (1 test) One simulated run after explicit retry
+2026-12-30 17:40:32 PreviewJourneyTest#removeReportFixture OK (1 test) 4.1s
+2026-12-30 17:40:33 Stall test fixture removed
+2026-12-30 17:40:38 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2026-12-30 17:40:44 Settled welcome screenshot de
+2026-12-30 17:40:50 Settled welcome screenshot en
+2026-12-30 17:41:36 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2026-12-30 17:42:42 Mail template repeat after restarting Mailpit
+2026-12-30 17:42:43 Empty test app on Auth02
+2026-12-30 17:42:43 Language de
+2026-12-30 17:42:56 PreviewJourneyTest#registration OK (1 test) 12.6s
+2026-12-30 17:43:04 PreviewJourneyTest#settings OK (1 test) 7.8s
+2026-12-30 17:43:23 PreviewJourneyTest#resetAndDelete OK (1 test) 19.0s
+2026-12-30 17:43:24 Empty test app on Auth02
+2026-12-30 17:43:24 Language en
+2026-12-30 17:43:36 PreviewJourneyTest#registration OK (1 test) 11.5s
+2026-12-30 17:43:43 PreviewJourneyTest#settings OK (1 test) 7.2s
+2026-12-30 17:44:02 PreviewJourneyTest#resetAndDelete OK (1 test) 18.2s
+2026-12-30 17:45:16 Empty test app on Auth02
+2026-12-30 17:45:16 Language de
+2026-12-30 17:45:22 PreviewUpdateTest#before OK (1 test) 6.0s
+2026-12-30 17:45:33 Same-package reinstall with two saved synthetic drafts on Auth02
+2026-12-30 17:46:22 Before: preview and style 125px at 420dpi. Both last-row taps accepted
+2026-12-30 17:47:15 com.handscript.app.authpreview SHA256 a6dd17fc74226808b06378b953ee393ee563835f63c7e90ec60a8a7f204619c8 installed
+2026-12-30 17:47:16 com.handscript.app.authpreview.test SHA256 95743c3876c5e63ed9ee40e9102924f9181480da1709e9d11c01b46d7ffc52a8 installed
+2026-12-30 17:47:36 Updated draft, style and done taps in last pixel row OK de 420dpi
+2026-12-30 17:47:57 Updated draft, style and done taps in last pixel row OK en 420dpi
+2026-12-30 17:48:14 PreviewJourneyTest#removeReportFixture OK (1 test) 10.3s
+2026-12-30 17:48:14 Empty test app on Auth02
+2026-12-30 17:48:15 Language de
+2026-12-30 17:48:23 ContinuationWorksheetTest#renderExtendedSubjects OK (1 test) 7.9s
+2026-12-30 17:48:25 Empty test app on Auth02
+2026-12-30 17:48:26 Language de
+2026-12-30 17:48:31 AuthTest OK (23 tests) 4.2s
+2026-12-30 17:48:34 PrivacyStorageTest OK (7 tests) 3.3s
+2026-12-30 17:48:42 PreviewAccountsTest OK (2 tests) 7.5s
+2026-12-30 17:48:47 PreviewIsolationTest OK (1 test) 4.4s
+2026-12-30 17:48:55 NoteSuggestionsTest OK (2 tests) 8.2s
+2026-12-30 17:49:13 NotesTest OK (9 tests) 17.2s
+2026-12-30 17:49:15 IndependentNotesTest#unsampledBinsDifferFromRealWhiteSpace OK (1 test) 2.0s
+2026-12-30 17:49:17 IndependentNotesTest#joinedMiddleKeepsTrueOffsets OK (1 test) 1.6s
+2026-12-30 17:49:19 OfflineFlowTest#lateStorageFailure OK (1 test) 1.5s
+2026-12-30 17:49:22 OfflineFlowTest#rejectedImports OK (1 test) 2.8s
+2026-12-30 17:49:26 OfflineFlowTest#typed OK (1 test) 3.2s
+2026-12-30 17:49:34 PreviewJourneyTest#suggestedLetterNeedsConfirmation OK (1 test) 8.4s
+2026-12-30 17:49:39 StudioAccessibilityTest OK (2 tests) 4.9s
+2026-12-30 17:49:40 Empty test app on Auth02
+2026-12-30 17:49:40 Language de
+2026-12-30 17:49:53 PreviewJourneyTest#registration OK (1 test) 12.6s
+2026-12-30 17:50:01 PreviewJourneyTest#settings OK (1 test) 7.7s
+2026-12-30 17:50:20 PreviewJourneyTest#resetAndDelete OK (1 test) 18.8s
+2026-12-30 17:50:35 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 14.3s
+2026-12-30 17:50:44 PreviewJourneyTest#offline OK (1 test) 8.2s
+2026-12-30 17:50:45 Empty test app on Auth02
+2026-12-30 17:50:46 Language en
+2026-12-30 17:50:58 PreviewJourneyTest#registration OK (1 test) 11.9s
+2026-12-30 17:51:06 PreviewJourneyTest#settings OK (1 test) 7.4s
+2026-12-30 17:51:25 PreviewJourneyTest#resetAndDelete OK (1 test) 18.6s
+2026-12-30 17:51:38 PreviewJourneyTest#missingConfirmationAndSessionSettings OK (1 test) 13.6s
+2026-12-30 17:51:46 PreviewJourneyTest#offline OK (1 test) 7.2s
+2026-12-30 17:51:48 Empty test app on Auth02
+2026-12-30 17:51:48 Language de
+2026-12-30 17:51:50 PreviewRestartTest#begin OK (1 test) 1.6s
+2026-12-30 17:51:55 PreviewRestartTest#resend OK (1 test) 1.6s
+2026-12-30 17:52:00 PreviewRestartTest#coldConfirmation OK (1 test) 5.2s
+2026-12-30 17:52:06 PreviewRestartTest#coldRecovery OK (1 test) 5.3s
+2026-12-30 17:52:08 PreviewRestartTest#finish OK (1 test) 2.4s
+2026-12-30 17:52:09 Empty test app on Auth02
+2026-12-30 17:52:09 Language de
+2026-12-30 17:52:24 PreviewJourneyTest#guest OK (1 test) 14.5s
+2026-12-30 17:52:24 Empty test app on Auth02
+2026-12-30 17:52:25 Language en
+2026-12-30 17:52:39 PreviewJourneyTest#guest OK (1 test) 13.5s
+2026-12-30 17:52:40 Isolated report check de
+2026-12-30 17:52:56 PreviewJourneyTest#reportFromSolution OK (1 test) 16.4s
+2026-12-30 17:52:57 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:53:03 PreviewJourneyTest#removeReportFixture OK (1 test) 6.4s
+2026-12-30 17:53:04 Local run and matching report removed by test account deletion
+2026-12-30 17:53:05 Isolated report check en
+2026-12-30 17:53:21 PreviewJourneyTest#reportFromSolution OK (1 test) 15.9s
+2026-12-30 17:53:22 Delta local simulated runs, reports, matching category (1, 1, 1)
+2026-12-30 17:53:26 PreviewJourneyTest#removeReportFixture OK (1 test) 3.9s
+2026-12-30 17:53:26 Local run and matching report removed by test account deletion
+2026-12-30 17:53:27 Starting synthetic stalled connection test
+2026-12-30 17:53:43 Stall duration 2.78s including UI cancellation, no extra run or report
+2026-12-30 17:53:49 PreviewJourneyTest#stalledHandshakeAndRetry OK (1 test) One simulated run after explicit retry
+2026-12-30 17:53:56 PreviewJourneyTest#removeReportFixture OK (1 test) 6.3s
+2026-12-30 17:53:56 Stall test fixture removed
+2026-12-30 17:54:02 Settled welcome screenshot de
+2026-12-30 17:54:07 Settled welcome screenshot en
+2026-12-30 17:54:10 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2026-12-30 17:55:23 OfflineCorpusTest#digitalWorksheets OK (1 test) 100 synthetic PDF inputs and 100 re-opened exports
+2026-12-30 17:56:00 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}

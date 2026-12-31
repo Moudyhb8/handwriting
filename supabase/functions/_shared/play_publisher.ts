@@ -1,6 +1,8 @@
 // Server-only credential source for the fixed Publisher request in play_subscription.ts.
 // No user-supplied host, scope, JWT subject, key URL or refresh token is accepted.
 import { z } from "npm:zod@4.1.12"
+import { readBoundedJson as playJson } from "./bounded_json.ts"
+export { playJson }
 
 const oauthUrl = "https://oauth2.googleapis.com/token"
 const scope = "https://www.googleapis.com/auth/androidpublisher"
@@ -17,40 +19,6 @@ const bearer = z.object({
   access_token: z.string().min(1).max(8192).regex(/^[\x21-\x7e]+$/),
   expires_in: z.number().int().min(60).max(3600),
 })
-
-// Cancel streaming bodies on abort as well as bounding their total size.
-export async function playJson(
-  source: Request | Response,
-  bytes: number,
-  signal: AbortSignal,
-): Promise<unknown> {
-  signal.throwIfAborted()
-  if (
-    source.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json" ||
-    !source.body || Number(source.headers.get("content-length")) > bytes
-  ) throw Error()
-  const reader = source.body.getReader()
-  const stop = () => {
-    void reader.cancel().catch(() => {})
-  }
-  signal.addEventListener("abort", stop, { once: true })
-  const decoder = new TextDecoder("utf-8", { fatal: true })
-  let length = 0, json = ""
-  try {
-    while (true) {
-      const { done, value } = await reader.read()
-      signal.throwIfAborted()
-      if (done) break
-      length += value.byteLength
-      if (length > bytes) throw Error()
-      json += decoder.decode(value, { stream: true })
-    }
-    return JSON.parse(json + decoder.decode())
-  } finally {
-    signal.removeEventListener("abort", stop)
-    stop()
-  }
-}
 
 function base64Url(input: Uint8Array) {
   return btoa(String.fromCharCode(...input)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "")

@@ -1,0 +1,6 @@
+confirmation de OK subject, HTML, plaintext, single local verify URL
+confirmation en OK subject, HTML, plaintext, single local verify URL
+email_change de OK subject, HTML, plaintext, single local verify URL
+email_change en OK subject, HTML, plaintext, single local verify URL
+recovery de OK subject, HTML, plaintext, single local verify URL
+recovery en OK subject, HTML, plaintext, single local verify URL

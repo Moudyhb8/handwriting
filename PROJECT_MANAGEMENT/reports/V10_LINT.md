@@ -3,21 +3,42 @@
 <!-- lint-start -->
 ## Letzter ausgewerteter XML-Stand
 
-**0 Fehler, 59 Warnungen.** P1 umfasst 3 Hinweise, P2 umfasst 2 und P3 umfasst 54. Alle 55 Einträge mit Quellzeile stimmen mit dem Arbeitsbaum überein.
+**0 Fehler, 53 Warnungen.** P1 umfasst 3 Hinweise, P2 umfasst 0 und P3 umfasst 50. Alle 50 Einträge mit Quellzeile stimmen mit dem Arbeitsbaum überein.
 
 | Priorität | Regel | Aktuell |
 |---|---|---:|
 | P1 | TrustAllX509TrustManager | 3 |
 | P2 | MutableCollectionMutableState | 0 |
-| P2 | UsableSpace | 2 |
+| P2 | UsableSpace | 0 |
 | P3 | GradleDependency | 12 |
-| P3 | ObsoleteSdkInt | 1 |
+| P3 | ObsoleteSdkInt | 0 |
 | P3 | UnusedAttribute | 1 |
-| P3 | UnusedResources | 6 |
-| P3 | UseKtx | 34 |
+| P3 | UnusedResources | 0 |
+| P3 | UseKtx | 37 |
 
-XML-Prüfsumme (SHA-256) `a30bd301af699040c04476e0fd1a3a01e83c0dd1b878a116ab75f9e6b4aa0cd2`. Ein entfallener Hinweis belegt allein keine erfolgreiche Geräteabnahme.
+XML-Prüfsumme (SHA-256) `1f6cb171ca2c44d371029d7ae41d05c89ad19f02047d06ad496ee62ae099d3fc`. Ein entfallener Hinweis belegt allein keine erfolgreiche Geräteabnahme.
 <!-- lint-end -->
+
+Der [Abgleich des Kontenstands](../test-results/accounts/lint.json) ordnet die drei TLS-Hinweise der transitiven Bibliothek bcpkix-jdk15to18 1.72 zu. Der Prüfer fand keine direkten EST-Verweise in PDFBox und keine auffällige TLS-Konfiguration im untersuchten App-Quelltext. Vor Auslieferung die Klassen im endgültigen optimierten Paket abgleichen. Für den Kontenbuild wurde kein Play-Bundle gebaut.
+
+Die Speicherprüfung im PDF-Import erfolgt vor der Anlage der temporären Datei. Ein späteres ENOSPC wird als Speichermangel gemeldet. Die Geräteprüfung simulierte ENOSPC und EIO getrennt und prüfte die Entfernung der temporären Datei. Die zwei früheren Speicherhinweise sind entfallen. Gegenüber dem 52er-Stand enthält der aktuelle Stand drei weitere KTX-Empfehlungen.
+
+## Historische Befunde vor Kontenbuild 10
+
+## Bewertung für die Freigabe
+
+[Alle 59 Meldungen mit Einzelbewertung](../test-results/continuation/lint-klassifikation.csv) · 51 technische Verbesserungen einschließlich sieben erledigter Meldungen, drei begründet akzeptierte Hinweise, drei externe Bibliothekshinweise, zwei relevante Warnungen zur Speicherprüfung. Im geprüften optimierten Paket blieb kein als kritisch bewerteter Befund. Diese Einordnung gilt für die untersuchte Fassung. Die P1-Verweise betreffen Klassen, deren Entfernung mit R8 belegt wurde.
+
+## Auswertung am 30.12.2026
+
+Der [Einzelnachweis](../test-results/continuation/v10-lint.tsv) enthält sämtliche 59 früheren Befunde. Die ersten 52 Einträge stammen aus dem aktuellen XML, sieben weitere dokumentieren die erledigten Meldungen. Der [Abgleich](../verification/continuation/v10_lint.py) vergleicht die Kategorien mit dem Bericht im früheren Git-Stand 570713d und prüft die tatsächlichen Ressourcenänderungen. Die frühere XML-Datei liegt nicht als Zweitkopie vor. Die Nummern in der Tabelle folgen dem aktuellen XML. Die beiden Speicherhinweise und die beiden identischen Client-Hinweise sind jeweils getrennt gezählt.
+
+- **P1** umfasst drei Meldungen zur transitiven Abhängigkeit bcpkix-jdk15to18-1.72.jar. Zwei betreffen die Clientprüfung, eine die Serverprüfung. Der [optimierte Testlauf](../test-results/continuation/cloud-preview.txt) für Versionscode 8 belegt die Entfernung der beiden EST-Klassen und den Abgleich des Mappings mit dem eingebetteten Mapping. Der lokale Lint-Prüfer fand keine direkten EST-Verweise in PDFBox und keine eigene TLS-Konfiguration der geprüften App-Quellen. Der Beleg gilt für das protokollierte optimierte Artefakt. Vor Freigabe am tatsächlichen Kandidaten und nach jedem Bibliothekswechsel wiederholen. Keine Lint-Unterdrückung.
+- **P2** umfasst zweimal dieselbe Stelle in [Import.kt](../../android/app/src/main/java/com/handscript/app/document/sample/Import.kt), Zeile 31, Spalte 89. Die Vorprüfung vergleicht frei gemeldeten Platz auf der Cache-Partition mit 48 MiB. Bei einer maximalen Importkopie von 32 MiB wären rechnerisch 16 MiB übrig, wenn sonst nichts schreibt. Diese Prüfung reserviert keinen Platz. Bei schon vollem Speicher kann die Erzeugung der temporären Datei vor der Prüfung scheitern. Gleichzeitig schreibende Prozesse und spätere Zwischendateien können die Reserve aufbrauchen. Die Alternative aus der XML-Meldung bezieht freigebbaren Cache ein. Eine bloße Abfrage würde ebenfalls keine Kapazität für den anschließenden Kopiervorgang sichern. Die zurückhaltende Ablehnung ist nachvollziehbar, solange die App keinen zusätzlichen Platz anfordert. Ein echter Schreibfehler bleibt separat zu testen. Das Anliegen bleibt offen.
+- **P3** umfasst 47 Einträge. 34 KTX-Vorschläge betreffen API-Schreibweisen. Insbesondere die zwei geprüften commit-Rückgabewerte im Sitzungsspeicher sind zu erhalten. Zwölf Versionsvorschläge einschließlich einer Instrumentierungsabhängigkeit erfordern ein eigenes Kompatibilitäts- und Migrationsfenster. Der Eintrag für localeConfig ist für die Android-Sprachwahl ab API 33 beabsichtigt.
+- **Sieben Befunde entfallen.** Sechs ungenutzte Namen wurden jeweils in beiden Sprachdateien entfernt. Der eine Ordnerhinweis entfiel durch Verschieben beider adaptiver Startsymbole nach mipmap-anydpi. Das Prüfskript bestätigt identische XML-Zeilen. Die [erste Zwischenfassung](../test-results/continuation/final-android.txt) scheiterte beim Verknüpfen der beiden Symbole. Der [anschließende Android-Build](../test-results/continuation/android-refreshed.txt) und [Release-Lint](../test-results/continuation/acceptance-final.txt) bestanden.
+
+Die [Android-Suite](../test-results/continuation/android-audit.txt) umfasst alle sieben WorksheetImagesTest- und sieben PrivacyStorageTest-Fälle. Kontrolliert wurden knapper Platz vor Kamera und Kopie, ein abgelehntes Zwischen-PDF, Aufräumen, Beibehaltung der ausgewählten Bilder, Freigabegrenzen und die getrennte Ablage von Sitzungen. Die speziell für PDF-Import vorhandene Nullplatz-Injektion in OfflineFlowTest.rejectedImports ist aus dem bloßen Klassennamen des Einzellaufs nicht eindeutig belegt. Für die spätere Geräteprüfung den ausgehenden Speicher zwischen Erzeugung und Kopieren simulieren und die sichtbare Fehlermeldung samt temporären Dateien prüfen.
 
 ## Ausgangslauf vor den Korrekturen
 

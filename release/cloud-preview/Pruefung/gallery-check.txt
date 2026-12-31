@@ -1,0 +1,5 @@
+FULL_APP_AUDIT · width 320, 118 entries, DE/EN, comparison, lightbox, keyboard and tasks OK
+FULL_APP_AUDIT · width 1280, 118 entries, DE/EN, comparison, lightbox, keyboard and tasks OK
+Galerie · width 320, 118 entries, DE/EN, comparison, lightbox, keyboard and tasks OK
+Galerie · width 1280, 118 entries, DE/EN, comparison, lightbox, keyboard and tasks OK
+All links and both local galleries verified in Edge offline.

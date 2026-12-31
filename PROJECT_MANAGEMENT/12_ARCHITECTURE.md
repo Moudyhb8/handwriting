@@ -1,5 +1,11 @@
 # Architektur
 
+## Kontenstand 10
+
+Die Wiederaufnahme einer Bestätigung verwendet PendingLink.exchanged im verschlüsselten SessionVault. Bei Netzverlust nach dem einmaligen Codeaustausch wird der Verifier entfernt. Die zurückgestellte Sitzung darf erst nach erneuter Serverprüfung der Adresse, des Kontos und der zeitlichen Gültigkeit als Sitzung dienen. Für einen abgelaufenen Wiederherstellungszugang ist ein neuer Link erforderlich. Die Laborvariante benutzt [eigene Gradle-Einstellungen](verification/accounts/accounts.gradle) und hat eine separate Kennung. [Nachweise](reports/V07_KONTEN.md).
+
+ReadingExercises ergänzt den lokalen Solver um vollständige Satzmuster. NoteMatch rekonstruiert unbelegte Rasterzellen nur für den Vergleich. Originalmasken und Profilformat bleiben erhalten.
+
 | Nutzeraktion | Datenweg und Grenze |
 |---|---|
 | Vorlage speichern und wieder einlesen | Studio → Sheets → CompactSheet → Android-Dateiauswahl. Nach dem Ausfüllen liest PdfInput anhand der Positionsmarken die Zellmasken und bewertet ihre Qualität. |

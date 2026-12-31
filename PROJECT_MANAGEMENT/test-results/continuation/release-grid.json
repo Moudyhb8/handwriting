@@ -1,0 +1,226 @@
+{
+  "before": {
+    "size": "Physical size: 1080x2400",
+    "density": "Physical density: 420",
+    "font": "1.0",
+    "dark": "custom_bedtime",
+    "locale": "en"
+  },
+  "after": {
+    "size": "Physical size: 1080x2400",
+    "density": "Physical density: 420",
+    "font": "1.0",
+    "dark": "custom_bedtime",
+    "locale": "en"
+  },
+  "records": [
+    {
+      "name": "EN-60-small",
+      "sha256": "1604a0ab87f2c754f3d9a934f6c38ec61957b1613e7c87d150bb627718bdc8e9",
+      "primaryVisible": true,
+      "primaryBounds": [
+        246,
+        271,
+        541,
+        316
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-60-small",
+      "sha256": "7d1b830e665de99dbd3ab18e15ae6247ca814f98b2751c376c861e587bc63fc3",
+      "primaryVisible": true,
+      "primaryBounds": [
+        227,
+        271,
+        561,
+        316
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-61-dark",
+      "sha256": "7f453a7c5224fad9c94b62b9328ef77c58efbd011c54cbba4719c6fe3309cc55",
+      "primaryVisible": true,
+      "primaryBounds": [
+        407,
+        1039,
+        753,
+        1092
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-68-dark-library",
+      "sha256": "7387b55ce49c90e53c656814422e0951f3f08301d88dba9f59048a4c2b5ea18a"
+    },
+    {
+      "name": "DE-61-dark",
+      "sha256": "314c6643c90826e0a18947251d8f7e0f0fe6d06e0ef6d9705bfe721f60ff7967",
+      "primaryVisible": true,
+      "primaryBounds": [
+        383,
+        1039,
+        776,
+        1092
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-68-dark-library",
+      "sha256": "0dce0784b586616b9923d20e2915874f3c98f467a23c89d903ca359cfed73a2b"
+    },
+    {
+      "name": "EN-62-tablet",
+      "sha256": "d3bc9f35297854f3cfc57d371fc075bef9b27cb0a9eb7c06f9f4d1cf3031a62f",
+      "primaryVisible": true,
+      "primaryBounds": [
+        1086,
+        352,
+        1350,
+        392
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-63-tablet-library",
+      "sha256": "9c57a96cc2a2dcc847be8562fb98c907d0938cef642a08c2dda6438b2ba26aee"
+    },
+    {
+      "name": "EN-64-tablet-example",
+      "sha256": "2728a99555a2051e828eb3d2a896cd6711e994113d7ad055b2c54ff7502c6b4b"
+    },
+    {
+      "name": "EN-65-tablet-preview",
+      "sha256": "9e7cc74945fd6d0bc73b4b3b1f264c767c372c6daebb84a308e26692f6e8c632"
+    },
+    {
+      "name": "DE-62-tablet",
+      "sha256": "fe4ae11f04232d15234a16640fd3122482ca153d90984bdf62e61fe1a66d08b8",
+      "primaryVisible": true,
+      "primaryBounds": [
+        1068,
+        352,
+        1368,
+        392
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-63-tablet-library",
+      "sha256": "c7c4eac2634dd13e6d4cddde73f9e196d890535723b506f163c00f7fee1c591a"
+    },
+    {
+      "name": "DE-64-tablet-example",
+      "sha256": "3e05791bbb3a95be46490cdf23610cd7f216632cc4c9b738ef430383e9eaea06"
+    },
+    {
+      "name": "DE-65-tablet-preview",
+      "sha256": "f3b6b3820cd08793fbccd4ceafca2f9f1323fc465414a96f2a289bf009050957"
+    },
+    {
+      "name": "EN-66-font140",
+      "sha256": "57c4e95aa4fd23915a93acb2341f90a38f3a7ffc1456c662e4a07005ff0c9f1a",
+      "primaryVisible": true,
+      "primaryBounds": [
+        348,
+        306,
+        811,
+        377
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-69-font140-library",
+      "sha256": "8101fda855489f79c72ddf9c9f3b907b9c38b13f74575a0141c1bc6c82e08f8a"
+    },
+    {
+      "name": "DE-66-font140",
+      "sha256": "c96d5d8d1cc99f48003ed42693fa419777f9f62e4054d1e16a61a37ba00bffd6",
+      "primaryVisible": true,
+      "primaryBounds": [
+        318,
+        306,
+        842,
+        377
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-69-font140-library",
+      "sha256": "d8139c0d82f899b48315bda10c119bedb7046a54bce52a7938f04e7ea43a8ed0"
+    },
+    {
+      "name": "EN-67-small140",
+      "sha256": "525de05dc4c6606add4ed9815ed3b6c5e7903ab84198b9d9c0e65df778fa8397",
+      "primaryVisible": true,
+      "primaryBounds": [
+        196,
+        263,
+        591,
+        324
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-67-small140",
+      "sha256": "47aa29d02be9521295968a57088afe4f379c525308693e479b758acfa8d3f07b",
+      "primaryVisible": true,
+      "primaryBounds": [
+        170,
+        263,
+        618,
+        324
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-70-phone916",
+      "sha256": "9d006c84ed47ae490ef139b551e745e55ecc2f64da051595ca1cb60e07e6accd",
+      "primaryVisible": true,
+      "primaryBounds": [
+        407,
+        1039,
+        753,
+        1092
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "EN-71-phone916-library",
+      "sha256": "d2efb4d43d3c2e5cee5b4c9f6a42fc1cfbf74f2a7a69e0a2442eca6d391e122b"
+    },
+    {
+      "name": "EN-72-phone916-example",
+      "sha256": "ed2740ca82a4f5cb34566fd56c5dbbbbc3a41a6136bb1244139b6c7dd16f8e03"
+    },
+    {
+      "name": "EN-73-phone916-preview",
+      "sha256": "c9dd979d36fa0a553aa4a17f31ab6342b5ea167d39a44db0ee047ffdec403d98"
+    },
+    {
+      "name": "DE-70-phone916",
+      "sha256": "954e716054335307d1459317a50218bf40f288b9fb25727f36b7d239abec4fe5",
+      "primaryVisible": true,
+      "primaryBounds": [
+        383,
+        1039,
+        776,
+        1092
+      ],
+      "profileVisible": true
+    },
+    {
+      "name": "DE-71-phone916-library",
+      "sha256": "5586ad27a88688871d96dcecfe5effd541063547eaafed02c14170bbfe11e27d"
+    },
+    {
+      "name": "DE-72-phone916-example",
+      "sha256": "d675b1a8d58b1d630a17d1b2e8846c459f17a545442fc25052bdd049a89ec4e4"
+    },
+    {
+      "name": "DE-73-phone916-preview",
+      "sha256": "801774057f62aed21de40ea3a082936842afbddc972260aea8e9c771ebdf5241"
+    }
+  ]
+}

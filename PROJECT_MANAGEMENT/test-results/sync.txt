@@ -3,6 +3,6 @@ test_invalid_state_does_not_replace_views (__main__.RecoveryTest.test_invalid_st
 test_resume_from_clean_and_dirty_tree (__main__.RecoveryTest.test_resume_from_clean_and_dirty_tree) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 2.624s
+Ran 3 tests in 3.095s
 
 OK

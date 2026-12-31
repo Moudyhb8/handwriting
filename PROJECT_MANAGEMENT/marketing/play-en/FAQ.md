@@ -23,3 +23,13 @@ Documents are local. Export important PDFs before changing phones. Signing in do
 ## How should I describe a problem?
 
 Include your app version, Android version and the steps that led to the problem. Keep passwords, other people's documents and signatures out of your report.
+
+## Do I need an account or a subscription?
+
+You can convert PDFs and practise basic maths locally without an account. Subscriptions are unavailable in preview 1.0.0 (8).
+
+## What happens when I use Luna?
+
+Online features are still being tested. You need a confirmed account. Before sending, review the exercise text, page images or handwriting samples that would go to OpenAI through Supabase. Check the answers and report problematic output in the app.
+
+[Help](../../release/privacy/site/en/support.html) · [Privacy](../../release/privacy/site/en/privacy.html) · [Delete your account](../../release/privacy/site/en/deletion.html)

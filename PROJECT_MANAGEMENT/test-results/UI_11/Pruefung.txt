@@ -1,0 +1,13 @@
+HANDWRITING · UI 11 · 31.12.2026
+API 37 · Medium_Phone · Flugmodus · getrennte Testdaten
+Gradle erfolgreich · Signatur v2 · zipalign 16 KiB · 36 statische Datenschutzprüfungen erfolgreich
+
+testDebugUnitTest {'tests': 282, 'failures': 0, 'errors': 0, 'skipped': 0}
+testReleaseUnitTest {'tests': 273, 'failures': 0, 'errors': 0, 'skipped': 0}
+lint-results-debug.xml {'Warning': 41} {'UnusedAttribute': 1, 'TrustAllX509TrustManager': 3, 'UseKtx': 37}
+lint-results-release.xml {'Warning': 41} {'UnusedAttribute': 1, 'TrustAllX509TrustManager': 3, 'UseKtx': 37}
+raw.csv · Android · 110 gestartet, 96 bestanden, 14 übersprungen, 0 Fehler
+large.csv · Android · 13 gestartet, 13 bestanden, 0 übersprungen, 0 Fehler
+DE · 1080 × 2160 · 440 dpi · 100 % · raw.csv
+EN · 720 × 1280 · 360 dpi · 200 % · large.csv
+Release SHA-256 5a4c6a9b4faeca0b7aaa7124752c5cdb77db397fba206ee74a86ed79e59e5056

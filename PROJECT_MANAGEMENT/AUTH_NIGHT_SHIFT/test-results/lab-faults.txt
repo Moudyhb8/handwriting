@@ -1,0 +1,10 @@
+PASS security notification password_changed de
+PASS security notification email_changed de
+PASS security notification password_changed en
+PASS security notification email_changed en
+PASS rapid resend returned 429
+PASS resend with fresh PKCE challenge, no credentials in fragment
+PASS duplicate registration does not grant a session or change owner
+PASS banned local account denied
+PASS expired signup link rejected after local GoTrue OTP expiry, login remains blocked
+PASS SMTP connection refused, account creation rolled back and login denied

@@ -28,7 +28,6 @@ import com.handscript.app.handwriting.model.*
 import com.handscript.app.handwriting.render.*
 import kotlinx.coroutines.flow.MutableStateFlow
 
-import androidx.core.content.IntentCompat
 import com.handscript.app.presentation.navigation.Routes
 
 @Composable
@@ -89,13 +88,29 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     val template=rememberLauncherForActivityResult(CreateDocument("application/pdf")) { uri ->
-        vm.finishSave(uri)
+        val sheetState=nav.currentBackStackEntry?.takeIf { it.destination.route=="sheets" }?.savedStateHandle
+        vm.finishSave(uri) { sheetState?.set("templateReady",true) }
     }
-    val collect=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.SAMPLE) } }
-    val notebook=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.NOTES) } }
-    val typed=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.POSITIONED) } }
-    val lunaPicker=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK,true) } }
-    val homework=rememberLauncherForActivityResult(OpenDocument()) { it?.let { read(it,PdfMode.HOMEWORK) } }
+    fun selected(uri: Uri?, mode: PdfMode, cloud: Boolean=false) {
+        if (uri == null) return
+        if (context.isExternalDocument(uri)) read(uri,mode,cloud)
+        else vm.notice.value=UiMessage("Wähle die PDF über die Dateiauswahl.","Choose the PDF in the file picker.")
+    }
+    val collect=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.SAMPLE) }
+    val notebook=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.NOTES) }
+    val typed=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.POSITIONED) }
+    var showAccount by rememberSaveable { mutableStateOf(false) }
+    val pendingSheet by vm.pendingSheet.collectAsState()
+    fun reviewSheet(uri: Uri) {
+        if (account.auth.currentSession() == null) {
+            vm.rememberSheet(uri)
+            showAccount = true
+        } else read(uri, PdfMode.HOMEWORK, true)
+    }
+    val lunaPicker=rememberLauncherForActivityResult(OpenDocument()) { uri ->
+        if (uri != null && context.isExternalDocument(uri)) reviewSheet(uri)
+    }
+    val homework=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.HOMEWORK) }
     val retry by vm.retryHomework.collectAsState()
     retry?.let { source ->
         if(work==null) AlertDialog(onDismissRequest={vm.retryHomework.value=null; vm.discardWorksheet(source)},
@@ -165,11 +180,26 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     var screen by rememberSaveable { mutableStateOf(
         if (vm.resumeSetup || prefs.getBoolean("entered",false) || profile!=null || intent?.action==Intent.ACTION_SEND) "app" else "welcome"
     ) }
-    var showAccount by rememberSaveable { mutableStateOf(false) }
-    if (showAccount) Account(account) { showAccount=false }
+    if (showAccount) Account(account) {
+        showAccount=false
+        if (account.auth.currentSession() == null) vm.forgetSheet()
+    }
+    val authenticated by account.auth.session.collectAsState()
+    LaunchedEffect(authenticated?.userId) { vm.luna.discard() }
+    LaunchedEffect(authenticated, account.busy, pendingSheet, account.success, work == null) {
+        if (vm.retryCloud.value != null || vm.luna.failure.value != null) return@LaunchedEffect
+        if (pendingSheet != null && account.auth.currentSession() != null && !account.busy && work == null) {
+            showAccount = false
+            screen = "app"
+            read(requireNotNull(pendingSheet), PdfMode.HOMEWORK, true)
+        } else if (pendingSheet != null && !account.busy && authenticated == null) showAccount = true
+        else if (screen == "welcome" && authenticated != null && authenticated?.recovery == false && account.success > 0) {
+            prefs.edit().putBoolean("entered",true).apply()
+            screen = "app"
+        }
+    }
     var worksheetCloud by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var sharedImages by rememberSaveable { mutableStateOf<List<Uri>>(arrayListOf()) }
-    LaunchedEffect(Unit) { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { WorksheetImages(context).expire() } }
     worksheetCloud?.let { cloud ->
         WorksheetPicker(cloud,sharedImages,{
             worksheetCloud=null
@@ -177,7 +207,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         },{
             if (cloud) lunaPicker.launch(arrayOf("application/pdf"))
             else homework.launch(arrayOf("application/pdf"))
-        }) { read(it,PdfMode.HOMEWORK,cloud) }
+        }) { if (cloud) reviewSheet(it) else read(it,PdfMode.HOMEWORK) }
     }
     LaunchedEffect(intent,work,screen,worksheetCloud) {
         val i=intent ?: return@LaunchedEffect
@@ -195,15 +225,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             }
         }
         if (sharing && i.type?.startsWith("image/")==true) {
-            val sources=runCatching {
-                val streams=if(i.action==Intent.ACTION_SEND_MULTIPLE)
-                    IntentCompat.getParcelableArrayListExtra(i,Intent.EXTRA_STREAM,Uri::class.java).orEmpty()
-                else listOfNotNull(IntentCompat.getParcelableExtra(i,Intent.EXTRA_STREAM,Uri::class.java))
-                streams.ifEmpty {
-                    i.clipData?.let { data -> List(minOf(7,data.itemCount)) { data.getItemAt(it).uri } }.orEmpty().filterNotNull()
-                }
-            }.getOrNull()
-            if (sources.isNullOrEmpty() || sources.size>WorksheetImages.MAX_PAGES) {
+            val sources=context.sharedDocuments(i,WorksheetImages.MAX_PAGES)
+            if (sources.isEmpty()) {
                 vm.notice.value=UiMessage("Teile ein bis sechs Bilder.","Share one to six images.")
             } else {
                 sharedImages=ArrayList(sources)
@@ -212,15 +235,16 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         } else if (i.action==Intent.ACTION_SEND) {
             when(i.type) {
                 "application/pdf" -> {
-                    val uri=IntentCompat.getParcelableExtra(i,Intent.EXTRA_STREAM,Uri::class.java) ?: i.clipData?.getItemAt(0)?.uri
-                    if (uri?.scheme=="content" && uri.authority!=context.packageName+".fileprovider") read(uri,PdfMode.POSITIONED)
+                    val uri=context.sharedDocuments(i,1).singleOrNull()
+                    if (uri!=null) read(uri,PdfMode.POSITIONED)
+                    else vm.notice.value=UiMessage("Teile eine lesbare PDF.","Share a readable PDF.")
                 }
                 else -> vm.notice.value=UiMessage("Bitte eine getippte PDF teilen.","Share a typed PDF.")
             }
         }
     }
     val disclosure by vm.luna.disclosure.collectAsState()
-    LunaDialogs(vm,disclosure,{showAccount=true}) { source -> read(source,PdfMode.HOMEWORK,true) }
+    LunaDialogs(vm,disclosure,{ uri -> uri?.let(vm::rememberSheet); showAccount=true }) { source -> read(source,PdfMode.HOMEWORK,true) }
     if(disclosure==null) work?.let { w ->
         val copying=w.label==writingFile
         AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label.text)},text={
@@ -241,7 +265,6 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     fun chooseLunaWorksheet() {
         when {
             !account.auth.isConfigured() -> vm.luna.failure.value="not_configured"
-            account.auth.currentSession()==null -> showAccount=true
             else -> worksheetCloud=true
         }
     }
@@ -250,11 +273,11 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         if (route!=null && route!=Routes.Home) screen="app"
     }
     when(screen) {
-        "welcome" -> { Welcome({screen="first"},{enter("")}); return }
+        "welcome" -> { Welcome({enter("")},if(account.auth.isConfigured()) ({showAccount=true}) else null); return }
         "first","personal" -> {
-            fun leave() {screen=if(screen=="first") "welcome" else "app"}
+            fun leave() {screen="app"}
             BackHandler { leave() }
-            Personal(name,screen=="first",::leave,::enter,if(account.auth.isConfigured()) ({showAccount=true}) else null)
+            Personal(name,::leave,::enter,if(account.auth.isConfigured()) ({showAccount=true}) else null)
             return
         }
     }
@@ -265,8 +288,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             "Your PDF is waiting. The preview opens automatically when your handwriting is ready.")
         creating && route=="review" -> tr("Nach dem Speichern wählst du die getippte PDF mit deinem Text.",
             "After saving, choose the typed PDF with your text.")
-        creating -> tr("Sobald deine Schrift bereit ist, wählst du die getippte PDF mit deinem Text.",
-            "Once your handwriting is ready, choose the typed PDF with your text.")
+        creating && route==Routes.Handwriting -> tr("Wähle eine Schriftprobe. Danach öffnest du die getippte PDF.",
+            "Choose a handwriting sample. Then open the typed PDF.")
         else -> null
     }
     Scaffold(snackbarHost={ SnackbarHost(snackbar) },topBar={
@@ -282,14 +305,16 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                     "studio-editor" -> tr("Vorschau","Preview")
                     "sheets" -> tr("Vorlagen","Templates")
                     else -> "Handwriting"
-                },fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
+                },Modifier.weight(1f).semantics { heading() },fontSize=17.sp,lineHeight=22.sp,
+                    textAlign=androidx.compose.ui.text.style.TextAlign.Center,fontWeight=FontWeight.SemiBold)
                 Spacer(Modifier.size(48.dp))
             }
         }
     }) { padding ->
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
-                Home(vm,profile,vm.readyProfile()!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},{go("library")},::create,::chooseLunaWorksheet) {
+                val ready=vm.readyProfile()
+                Home(vm,ready ?: profile,ready!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},{go("library")},::create,::chooseLunaWorksheet) {
                     worksheetCloud=false
                 }
             }
@@ -298,7 +323,9 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                 LibraryScreen(vm) { go("studio-editor") }
             }
             composable("sheets") {
-                Sheets(profile,{book,included -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book,included=included)},::collectSheet)
+                val saved=it.savedStateHandle
+                val ready by saved.getStateFlow("templateReady",false).collectAsState()
+                Sheets(profile,ready,{ saved["templateReady"]=false },{book,included -> vm.publish(null,choose={template.launch(book.exportName(com.handscript.app.i18n.AppLanguage.german)+".pdf")},book=book,included=included)},::collectSheet)
             }
             composable(Routes.Handwriting) {
                 BackHandler { back() }

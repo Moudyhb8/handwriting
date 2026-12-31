@@ -1,0 +1,25 @@
+{
+  "apk": "a6dd17fc74226808b06378b953ee393ee563835f63c7e90ec60a8a7f204619c8",
+  "pdfs": 100,
+  "languages": {
+    "de": 50,
+    "en": 50
+  },
+  "maxPssKiB": 203585,
+  "importMs": {
+    "median": 658.5,
+    "p95": 729
+  },
+  "previewMs": {
+    "median": 10.0,
+    "p95": 20
+  },
+  "exportMs": {
+    "median": 7.0,
+    "p95": 11
+  },
+  "totalMs": {
+    "median": 675.5,
+    "p95": 750
+  }
+}

@@ -12,6 +12,11 @@ plugins {
 val lunaEnabled = providers.gradleProperty("HW_LUNA").orNull == "true"
 val ocrEnabled = lunaEnabled || providers.gradleProperty("HW_OCR").orNull == "true"
 val authEnabled = lunaEnabled || providers.gradleProperty("HW_AUTH").orNull == "true"
+val googleSdk = authEnabled && providers.gradleProperty("HW_GOOGLE").orNull == "true"
+val googleWebClientId = if (googleSdk) providers.gradleProperty("HW_GOOGLE_WEB_CLIENT_ID").orNull.orEmpty() else ""
+require(googleWebClientId.isEmpty() || googleWebClientId.matches(
+    Regex("[0-9]+-[a-zA-Z0-9_-]+[.]apps[.]googleusercontent[.]com")
+)) { "Use the public Google OAuth web client ID" }
 val authUrl = if (authEnabled) providers.gradleProperty("SUPABASE_URL").orNull.orEmpty().trimEnd('/') else ""
 val publicKey = if (authEnabled) providers.gradleProperty("SUPABASE_ANON_KEY").orNull.orEmpty() else ""
 require(authUrl.isEmpty() || authUrl.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?"))) {
@@ -41,6 +46,7 @@ android {
         buildConfigField("boolean","HW_LUNA",lunaEnabled.toString())
         buildConfigField("String", "SUPABASE_URL", "\"$authUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$publicKey\"")
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"$googleWebClientId\"")
         buildConfigField("String", "REVENUECAT_API_KEY", "\"\"")
         buildConfigField("boolean", "USE_MOCK_AI", "false")
 
@@ -52,6 +58,12 @@ android {
     sourceSets["debug"].java.srcDir("src/mock/java")
     sourceSets.maybeCreate("testRelease").java.srcDir("src/mock/java")
     sourceSets["main"].java.srcDir(if (ocrEnabled) "src/ocr/java" else "src/noOcr/java")
+    sourceSets["main"].java.srcDir(if (googleSdk) "src/google/java" else "src/noGoogle/java")
+    if (googleSdk) {
+        sourceSets["main"].res.srcDir("src/google/res")
+        sourceSets["main"].assets.srcDir("src/google/assets")
+        sourceSets["test"].java.srcDir("src/googleTest/java")
+    }
     if (ocrEnabled) sourceSets["androidTest"].java.srcDir("src/ocrTest/java")
     if (authEnabled) {
         sourceSets["release"].manifest.srcFile("src/network/AndroidManifest.xml")
@@ -111,6 +123,12 @@ android {
 }
 
 dependencies {
+    if (googleSdk) {
+        implementation("androidx.credentials:credentials:1.6.0")
+        implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+        // 1.2.1 has Kotlin 2.4 metadata, beyond this project's Kotlin 2.1 compiler.
+        implementation("com.google.android.libraries.identity.googleid:googleid:1.2.0")
+    }
     if (ocrEnabled) implementation("com.google.mlkit:text-recognition:16.0.1")
     val composeBom = platform("androidx.compose:compose-bom:2025.02.00")
     implementation(composeBom)

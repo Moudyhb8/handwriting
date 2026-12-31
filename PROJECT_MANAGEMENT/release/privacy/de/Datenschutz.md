@@ -18,11 +18,17 @@ Google ML Kit erkennt Text auf dem Gerät. Google beschreibt für gebündelte Fu
 
 ## Optionales Online-Konto und KI
 
-Für Luna brauchst du ein bestätigtes Konto. Supabase verarbeitet E-Mail-Adresse, gegebenenfalls gesonderte Kontoangaben, Anmeldedaten, Bestätigungen, Wiederherstellung und Sitzungen. Der Versanddienst erhält die für Kontomails nötigen Angaben. Die Sitzung wird auf dem Gerät mit dem Android Keystore geschützt. Beim Netzwerkzugriff fallen technische Verbindungsdaten an.
+Für Luna brauchst du ein bestätigtes Konto. Supabase verarbeitet E-Mail-Adresse, gegebenenfalls gesonderte Kontoangaben, Anmeldedaten, Bestätigungen, Wiederherstellung und Sitzungen. Der Versanddienst erhält die für Kontomails nötigen Angaben. Der Android Keystore schützt die lokal gespeicherte Sitzung. Wenn nach Öffnen des Links die Verbindung abbricht, kann die App die Bestätigung mit einem verschlüsselten Zwischenergebnis fortsetzen. Sie prüft die Identität erneut und verwirft ausstehende Bestätigungen nach einer Stunde bei der nächsten Sitzungs- oder Linkprüfung. Beim Netzwerkzugriff fallen technische Verbindungsdaten an.
 
 Vor dem Senden kannst du die Auswahl prüfen. Für Aufgaben erhält Supabase den freigegebenen Seitentext, ausgewählte vollständige Seitenbilder nach deinen Anpassungen, Nummern, Sprachhinweis und gegebenenfalls Antwortmodus. Bei der Schriftanalyse sind es die gewählten Ausschnitte mit Nummern und Sprachhinweis. Die Funktion leitet das Aufgaben- oder Schriftmaterial mit Arbeitsanweisungen an OpenAI weiter. Das Original-PDF, das gespeicherte Profil und die Anmeldedaten sind keine vorgesehenen Modell-Eingaben. In einem Seitenbild können Randnotizen und Namen sichtbar sein. Verwende nur eigene Schrift und lasse sensible Angaben, Daten Dritter und Unterschriften weg. Deine Auswahl kannst du vor der Übertragung abbrechen. Danach kann die App die Übertragung nicht rückgängig machen.
 
 Die KI erstellt Lernlösungen oder schlägt Zuordnungen zu deinen tatsächlichen Schriftformen vor. Sie kann Fehler machen. Prüfe beides vor der Verwendung. Über „KI-Lösung melden“ oder „KI-Zuordnung melden“ sendest du dem Betreiber die Vorgangskennung und eine Kategorie zur Überprüfung. Die Meldung enthält keine Kopie des Blatts oder der Antwort.
+
+## Anfragen, Zugriff und Kosten
+
+Supabase erhält außerdem eine zufällige Anfragekennung für den Modellaufruf. Der aktuelle Entwurf speichert einen Prüfwert der Kennung je Konto. Eine bewusst neu freigegebene Anfrage kann erneut auf dein Kontingent angerechnet werden. Beim nächsten Sitzungsabruf oder Linkversuch entfernt die App abgelaufene Bestätigungsdaten, die älter als eine Stunde sind. Abmelden entfernt die lokale Sitzung. Die Bestätigung der Abmeldung beim Server kann bei einem Verbindungsfehler ausbleiben.
+
+Bei Verbindungen verarbeiten die Dienste technische Daten wie IP-Adresse und Zeitpunkt. Offen sind deren genaue Protokollierung, berechtigte Mitarbeiter, Verarbeitungsorte und Fristen. Die normale Release-Variante bietet derzeit keinen Kauf an. Vor Aktivierung eines Tarifes müssen die Verarbeitung des Kaufnachweises durch Google Play und Supabase sowie die Fristen für Kaufzuordnung und Freischaltung ergänzt werden.
 
 ## Speicherung und Löschung
 

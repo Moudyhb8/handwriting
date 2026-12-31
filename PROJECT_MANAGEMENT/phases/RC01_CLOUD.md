@@ -4,7 +4,7 @@
 
 ## RC01-001 · Abnahme · RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
-P0 · BLOCKED · Teststatus: Live-V3-Vergleich, lokale Kauf- und Signaturprüfungen, Updateprobe mit zwei optimierten APKs und PDF-Vergleich.
+P0 · BLOCKED · Teststatus: Optimierte Vorschau 8 aus AAB lokal installiert und als Update mit Dokumenten geprüft. 118 Aufnahmen, drei neue Release-Exporte und geprüfte SHA-256-Listen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -13,13 +13,13 @@ Abhängigkeiten: V03-041 und Play-/Backend-Abnahme
 
 Abnahme: Abnahme · RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_UPDATE.md
-- Offen: Play-Einrichtung, Upload-Signatur, Serverabnahme und vollständige Testkäufe fehlen.
-- Nächster Schritt: Play-Eintrag, Upload-Zertifikat und Testprodukte einrichten. Serverseitige Migrationen und Funktionsstand vor der Verteilung abgleichen. Danach Kaufprüfung und Upgrade über den Testtrack, anschließend Pilot mit Einwilligung.
+- Nachweis: reports/CONTINUATION_02.md
+- Offen: Serverabnahme und SMTP, Play-Konfiguration, Testkäufe, 16-KiB-Laufzeit und Upload-Signatur fehlen.
+- Nächster Schritt: Betreiberentscheidungen mit MOUDY_TODO abgleichen. Nur freigegebene Betriebs- und Paketprüfungen durchführen.
 
 ## RC01-002 · Release-Build
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Optimierter Release mit OCR, HW_LUNA und eigener Preview-Konfiguration gebaut.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -28,13 +28,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Release-Build: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/preview-final.txt
+- Offen: Separater lokaler Kandidat.
+- Nächster Schritt: Finale Play-Konfiguration erneut bauen.
 
 ## RC01-003 · R8
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: R8-Durchlauf samt Zuordnung und Prüfung auf entfernte EST-Klassen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -43,13 +43,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: R8: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Gilt für den geprüften Paketstand.
+- Nächster Schritt: Zuordnung pro späterem Build aufbewahren.
 
 ## RC01-004 · ProGuard-Regeln
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: 47 von 47 App-Serializern mit unverändertem Namen im Mapping. Die optimierte App importiert Vorlagen, Notizen, PDF und Bilder und öffnet gespeicherte Dokumente nach dem Update.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -58,13 +58,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: ProGuard-Regeln: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/proguard.txt
+- Offen: Laufzeitprüfung der Regeln auf den abgedeckten lokalen Wegen.
+- Nächster Schritt: Bei Änderungen an Reflexion oder Serialisierung wiederholen.
 
 ## RC01-005 · Release-Manifest
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Paket, Zielfassung, Backupressourcen, Dienst, Provider und Netzwerk am kompilierten Manifest kontrolliert.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -73,13 +73,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Release-Manifest: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/check_apk-privacy.txt
+- Offen: Keine Betriebsfreigabe.
+- Nächster Schritt: Vor der Auslieferung das signierte Paket erneut auslesen.
 
 ## RC01-006 · Berechtigungen
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Internet, Netzwerkstatus und interne Empfängerberechtigung. Kein pauschales Speicher-, Kamera- oder Kaufrecht.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -88,9 +88,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Berechtigungen: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Ändert sich bei Aktivierung des Play-Clients.
+- Nächster Schritt: Bei Billing-Einbindung erneut auslesen.
 
 ## RC01-007 · Signierungsvoraussetzungen
 
@@ -109,7 +109,7 @@ Abnahme: Signierungsvoraussetzungen: mit reproduzierbarem Nachweis gegen die Vor
 
 ## RC01-008 · AAB-Validierung
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Unsigniertes AAB mit bundletool validiert, Zuordnung und Inhalt mit Universal-APK abgeglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -118,13 +118,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: AAB-Validierung: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Upload-Signatur separat offen.
+- Nächster Schritt: Nach Signierung erneut validieren.
 
 ## RC01-009 · APK-Validierung
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Testsignatur und zipalign -P 16 sowie DEX und native Inhalte geprüft.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -133,13 +133,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: APK-Validierung: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Keine Play-Signatur.
+- Nächster Schritt: Auf dem späteren Play-Paket wiederholen.
 
 ## RC01-010 · Versionsnummer
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Manifest und Ausgaben der Vorschau tragen 1.0.0.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -148,13 +148,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Versionsnummer: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Name der Vorschau.
+- Nächster Schritt: Mit der endgültigen Play-Version abgleichen.
 
 ## RC01-011 · Versionscode
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · TESTING · Teststatus: Isolierter Code 8 nach 7, reguläres Gradle weiterhin 6.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -163,13 +163,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Versionscode: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Freier Code in Play unbestätigt.
+- Nächster Schritt: Nach Console-Zugang Code abgleichen und setzen.
 
 ## RC01-012 · Ziel-API
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Ziel-API 36 und Minimum 26 im tatsächlichen Build geprüft.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -178,13 +178,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Ziel-API: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Play-Regeln zum späteren Upload erneut prüfen.
+- Nächster Schritt: Vor Veröffentlichung abgleichen.
 
 ## RC01-013 · Native Bibliotheken
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Je drei native Bibliotheken für vier Architekturen im Paket und in der APK verglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -193,13 +193,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Native Bibliotheken: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Keine Ausführung auf jeder ABI.
+- Nächster Schritt: Auf physischen ARM-Geräten wiederholen.
 
 ## RC01-014 · 16-KB-Kompatibilität, soweit relevant
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · TESTING · Teststatus: Statisch im Kontenbuild ZIP-Ausrichtung und alle zwölf nativen Bibliotheken geprüft. Nur Laufzeit mit 4096 Byte vorhanden.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -208,13 +208,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: 16-KB-Kompatibilität, soweit relevant: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Kein 16-KiB-System im installierten SDK. Die Play-Ausgabe ist separat zu prüfen.
+- Nächster Schritt: Auf geeignetem 16-KiB-System installieren, OCR und PDF prüfen.
 
 ## RC01-015 · Supabase-Konfiguration
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · TESTING · Teststatus: Konfigurierter Projektursprung und Live-Inventar abgeglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -223,13 +223,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Supabase-Konfiguration: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: reports/V07_DEPLOYMENT.md
+- Offen: Zwei aktive Funktionen v1 und fünf ausstehende Migrationen.
+- Nächster Schritt: Nur mit expliziter Freigabe den gestuften Abgleich durchführen.
 
 ## RC01-016 · KI-Funktionen
 
-P0 · TESTING · Teststatus: Eine echte V3-Antwort und erneuter Android-Satz aus derselben Antwort.
+P0 · TESTING · Teststatus: Vorhandene echte Antwort mit aktuellem Renderer gesetzt, weitere Fälle simuliert.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -238,9 +238,9 @@ Abhängigkeiten: Isolierter Serverstand
 
 Abnahme: KI-Funktionen: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: ../Ergebnis_V3/Testbericht_V3.md
-- Offen: Einzelversuch abgeschlossen, Produktionsfunktion weiter v1. Keine produktive Cloud-Abnahme.
-- Nächster Schritt: Serverstand mit Migrationen, Kostenlimit und beiden Aktionen im freigegebenen Ziel abnehmen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Keine frische Modellabnahme des Releasepfads.
+- Nächster Schritt: Nach Freigaben beide echten Aktionen im Kandidaten prüfen.
 
 ## RC01-017 · Authentifizierung
 
@@ -289,7 +289,7 @@ Abnahme: Datenschutz: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1
 
 ## RC01-020 · Deutsch und Englisch
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · TESTING · Teststatus: Kontoabläufe, Meldungen, lokale Testmails, Hilfeseiten und Fachaufgaben DE und EN inklusive Android-Export geprüft.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -298,13 +298,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Deutsch und Englisch: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: reports/V07_KONTEN.md
+- Offen: Anbieterfehler, echter Mailanbieter und Play-Oberfläche sprachlich nicht abgenommen.
+- Nächster Schritt: Live-Zustände beider Sprachen nach Freigabe prüfen.
 
 ## RC01-021 · Installierbarer Test-APK
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: APK aus dem geprüften Bundle im Flugmodus frisch installiert. Hash am Gerät verglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -313,13 +313,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Installierbarer Test-APK: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/fresh.txt
+- Offen: Testzertifikat.
+- Nächster Schritt: Verteilung nur nach Freigabe.
 
 ## RC01-022 · Release-AAB
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Unsigniertes Release-AAB der Vorschau erzeugt und validiert, 30.805.022 Byte.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -328,13 +328,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Release-AAB: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Technische Ausgabe. Play-Signatur bleibt offen.
+- Nächster Schritt: Endgültiges Bundle mit gewähltem Upload-Zertifikat neu erzeugen.
 
 ## RC01-023 · R8-Mapping
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: 53.170.231 Byte R8-Mapping lokal vorhanden, eingebettete Fassung identisch.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -343,13 +343,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: R8-Mapping: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: test-results/continuation/cloud-preview.txt
+- Offen: Nur im internen Ordner.
+- Nächster Schritt: Zuordnung beim jeweiligen Entwicklerbuild aufbewahren.
 
 ## RC01-024 · Prüfsummen
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: 161 lokale Dateien und alle 160 Nutzdateien des ZIP per SHA-256 abgeglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -358,13 +358,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Prüfsummen: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: ../release/cloud-preview/SHA256SUMS.txt
+- Offen: Internes Mapping absichtlich nur lokal.
+- Nächster Schritt: Beim nächsten Paket neu erzeugen.
 
 ## RC01-025 · Testbericht
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Testbericht mit Paketdaten, Installationsbelegen, PDF-Ausgaben und offenen Voraussetzungen abgeglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -373,13 +373,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Testbericht: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: ../release/cloud-preview/TESTBERICHT.md
+- Offen: Gilt nur für Version 8.
+- Nächster Schritt: Für den späteren Cloud-Kandidaten aktualisieren.
 
 ## RC01-026 · Bekannten Problemen
 
-P0 · TESTING · Teststatus: Lokaler R8-Build, bundletool validate, APK aus AAB, Neuinstallation im Flugmodus und DE/EN-Beispiel-PDFs. Siehe Einzelbefunde.
+P0 · VERIFIED · Teststatus: Erkennung, Darstellung, Geräte-, Server- und Freigabegrenzen im Paket dokumentiert.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -388,13 +388,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Bekannten Problemen: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: reports/RC01_PROBELAUF.md
-- Offen: Testcode 6, Testsignatur, 4-KiB-Laufzeit, keine echte Cloud- oder Play-Prüfung.
-- Nächster Schritt: Nach Freigabe am echten Cloud-Kandidaten nachprüfen.
+- Nachweis: ../release/cloud-preview/EINSCHRAENKUNGEN.md
+- Offen: Offene Fehler bleiben als Prüfkarten bestehen.
+- Nächster Schritt: Nach jeder Abnahme nachführen.
 
 ## RC01-027 · Screenshot-Galerie
 
-P0 · TESTING · Teststatus: 12 synthetische Tests des Paketprüfers.
+P0 · VERIFIED · Teststatus: Beide lokalen Galerien in Edge offline mit DE und EN, Vergleich, Tastatur und zwei Breiten geprüft.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -403,13 +403,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Screenshot-Galerie: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: release/preflight/README.md
-- Offen: Kein reales Cloud-Paket. Vorprüfung der Werkzeuge.
-- Nächster Schritt: Nur nach Erfüllung der Freigabekriterien am echten Kandidaten prüfen.
+- Nachweis: test-results/continuation/gallery-check.txt
+- Offen: 118 Bilder einschließlich zwei Vergleichen aus 7.
+- Nächster Schritt: Nach Änderungen am Paket neu aufnehmen.
 
 ## RC01-028 · Installationsanleitung
 
-P0 · TESTING · Teststatus: 12 synthetische Tests des Paketprüfers.
+P0 · VERIFIED · Teststatus: Anleitung mit Hashprüfung, isoliertem Testgerät und reproduzierbaren Beispieldateien, Neuinstallation belegt.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -418,9 +418,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Installationsanleitung: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: release/preflight/README.md
-- Offen: Kein reales Cloud-Paket. Vorprüfung der Werkzeuge.
-- Nächster Schritt: Nur nach Erfüllung der Freigabekriterien am echten Kandidaten prüfen.
+- Nachweis: ../release/cloud-preview/INSTALLATION.md
+- Offen: Keine Installation über privaten Bestandsdaten.
+- Nächster Schritt: Nach Signaturwechsel aktualisieren.
 
 ## RC01-029 · Pilotplan
 
@@ -439,7 +439,7 @@ Abnahme: Pilotplan: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 C
 
 ## RC01-030 · Google-Play-Checkliste
 
-P0 · TESTING · Teststatus: 12 synthetische Tests des Paketprüfers.
+P0 · VERIFIED · Teststatus: Checkliste mit konkreten Paketnachweisen, Betreiberpunkten und offenen Freigaben abgeglichen.
 
 Ziel: RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE
 
@@ -448,6 +448,6 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Google-Play-Checkliste: mit reproduzierbarem Nachweis gegen die Vorgaben in „RC1 CLOUD – ERSTER VOLLSTÄNDIGER RELEASE CANDIDATE“ prüfen.
 
-- Nachweis: release/preflight/README.md
-- Offen: Kein reales Cloud-Paket. Vorprüfung der Werkzeuge.
-- Nächster Schritt: Nur nach Erfüllung der Freigabekriterien am echten Kandidaten prüfen.
+- Nachweis: 09_RELEASE_CHECKLIST.md
+- Offen: Checkliste ist keine abgeschlossene Play-Abnahme.
+- Nächster Schritt: Offene Punkte am echten Kandidaten bestätigen.

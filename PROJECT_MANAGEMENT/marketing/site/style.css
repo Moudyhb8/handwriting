@@ -45,8 +45,10 @@ h3{font-size:1.15rem;font-weight:650;line-height:1.3;margin:18px 0 8px;letter-sp
 .stage:before{content:"";position:absolute;inset:5% 0;background-color:#e0e3ff;background-image:radial-gradient(#9399d56b .9px, transparent 1px);background-size:15px 15px;border-radius:42px}
 .phone,.screens img{border:6px solid #18192a;background:#18192a;border-radius:32px;overflow:hidden}
 .phone{z-index:1;width:44%;box-shadow:0 20px 46px #14153529,0 6px 15px #14153517;transform:translateX(26%) rotate(5deg)}
-.note{position:absolute;z-index:2;bottom:13%;left:5%;width:43%;height:43%;overflow:hidden;transform:rotate(-8deg);box-shadow:0 15px 26px #14153526,0 2px 6px #14153512;border-radius:5px}
-.note img{width:220%;max-width:none;transform:translate(-3%,-2%)}
+.note{position:absolute;z-index:2;bottom:10%;left:5%;width:43%;aspect-ratio:836/1152;overflow:hidden;transform:rotate(-6deg);box-shadow:0 15px 26px #14153526,0 2px 6px #14153512;border-radius:9% / 6.6%}
+.note img{width:129.19%;max-width:none;transform:translate(-11.3%,-24.68%)}
+html[lang=en] .note{aspect-ratio:836/1098}
+html[lang=en] .note img{transform:translate(-11.3%,-25.77%)}
 .steps,.gallery,.questions{padding-block:78px}
 .steps,.questions{border-top:1px solid var(--line)}
 ol{display:grid;grid-template-columns:repeat(3,1fr);gap:5%;padding:0;margin:42px 0 0;list-style-type:none}

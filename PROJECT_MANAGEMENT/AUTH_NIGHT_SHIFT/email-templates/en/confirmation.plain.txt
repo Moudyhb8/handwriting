@@ -1,0 +1,8 @@
+Confirm your email address
+
+Open the link on the Android device where you signed up for HANDWRITING. You can then pick up where you left off in the app.
+
+Confirm address
+{{ .ConfirmationURL }}
+
+Didn’t sign up? Ignore this message and leave the link unopened.

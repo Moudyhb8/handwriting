@@ -1,0 +1,401 @@
+{
+  "V03-001": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Gespeicherte deutsche Live-Antwort erneut gesetzt und nachgerechnet, 24 simulierte Handlerfälle, sieben lokale Satztests.",
+    "issues": "Keine englische Live-Lösung oder reale Abnahme aller Textsorten.",
+    "next": "Mit freigegebenen Antworten die Operatoren und beide Sprachen anhand der Kriterien vergleichen.",
+    "status": "TESTING"
+  },
+  "V03-002": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Sprachvergleich des echten Busblatts. Der Aufforderungssatz vor der Zeitdifferenz entfällt im Satz.",
+    "issues": "Andere Schreibaufträge und englische freie Antworten noch ohne Sprachprüfung.",
+    "next": "Prosa aus deutsch- und englischsprachigen Aufgaben fachlich bewerten.",
+    "status": "TESTING"
+  },
+  "V03-003": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Seitenbilder identisch groß gerendert. V2 18 Zeilen, V3 vorher 23, nach Formelkorrektur 23, kompakt 18. Alle Ergebnisse geprüft.",
+    "issues": "Belegt am gespeicherten Testblatt, keine Zusage für die Länge anderer Aufgaben.",
+    "next": "Zeilenhöhe, Tabellenwerte und Satzlänge bei Änderungen erneut vergleichen.",
+    "status": "VERIFIED"
+  },
+  "V03-004": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Vier wiederholende Ankündigungen und die zweite Nennung der Dauer entfallen neben den jeweils passenden Rechnungen. Negativfälle für ungleiche Werte und Begründungen.",
+    "issues": "Die Kürzung ist auf passende Rechenmuster im Standardmodus beschränkt.",
+    "next": "Neue Kürzungsregeln nur mit Gegenbeispiel und PDF-Kontrolle ergänzen.",
+    "status": "VERIFIED"
+  },
+  "V03-005": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Keine Vorrede im gespeicherten Busblatt. AnswerSheetV3Test und CompactAnswersTest erkennen ausgewählte Floskeln in DE und EN.",
+    "issues": "Der Hinweis verhindert nicht jede freie Modellfloskel.",
+    "next": "Weitere authentische Antworten auf unnötige Anreden prüfen.",
+    "status": "TESTING"
+  },
+  "V03-006": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Der gespeicherte Satz enthält keine wortgleiche ganze Frage. Lokale Prüfung erkennt eine wiederholte Operatorfrage.",
+    "issues": "Sinngleiche Umformulierungen oder lange Einleitungen bleiben möglich.",
+    "next": "Mit unabhängigen freien Antworten und geforderten Zitaten gegenprüfen.",
+    "status": "TESTING"
+  },
+  "V03-009": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Einheitliche PDF mit Aufgabenzeichen, Tabelle und Kennzeichnung. Test markiert Markdown-Titel und dekorative Zeichen.",
+    "issues": "Keine Live-Abnahme bei stark gegliederten Textaufgaben.",
+    "next": "Geforderte Gliederung und zusätzliche Hervorhebungen anhand echter Texte trennen.",
+    "status": "TESTING"
+  },
+  "V03-010": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Die alleinstehende Zeile für die Gesamtdauer entfällt. Lange Sätze werden lokal zur Prüfung markiert.",
+    "issues": "Wortzahlheuristik misst keine Verständlichkeit.",
+    "next": "Kurze und mittellange Antworten anhand weiterer Altersstufen lesen.",
+    "status": "TESTING"
+  },
+  "V03-011": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Busblatt mit 13 Prüfindikatoren, zusätzlich Kontrollen der lokal unterstützten Rechnungen und Einheiten.",
+    "issues": "Freie fachliche Antworten mehrerer Fächer fehlen.",
+    "next": "Fachliche Richtigkeit weiterer KI-Antworten unabhängig bewerten.",
+    "status": "TESTING"
+  },
+  "V03-012": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Explizite Klassenangaben in DE und EN beeinflussen den lokalen Satzlängenhinweis. Mehrdeutige Angaben erhalten keine Stufe.",
+    "issues": "Keine zuverlässige Erkennung des Niveaus bei fehlender Klassenangabe.",
+    "next": "Mehrere bekannte Stufen auf Formulierung, Wortwahl und Verfahren prüfen.",
+    "status": "TESTING"
+  },
+  "V03-013": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "CompactAnswersTest erkennt alle zwölf Operatoren in DE und EN, kombiniert Arbeitsaufträge und ignoriert zitierte Gegenbeispiele.",
+    "issues": "Geprüft sind explizite Operatoren. Die inhaltliche Befolgung wird separat bewertet.",
+    "next": "Bei Ergänzung weiterer Verben Zitate und Mehrfachaufträge erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V03-015": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Semikolon in Prosa erkannt, SQL-Zeichen bleiben erhalten. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf freie Texte mit fachlich notwendiger Interpunktion prüfen.",
+    "status": "TESTING"
+  },
+  "V03-016": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Abgesetzter Doppelbindestrich als Prüffall, SQL-Literal unverändert. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf zusammengeschriebene Striche und Kommandooptionen prüfen.",
+    "status": "TESTING"
+  },
+  "V03-017": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Langer Gedankenstrich in Prosa markiert, Minuszeichen in Rechenwegen erhalten. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf übliche Zeichensetzung in wörtlicher Rede prüfen.",
+    "status": "TESTING"
+  },
+  "V03-018": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Deutsche Vorreden und englische künstliche Schlussfloskeln als Prüfkandidaten. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf mehrteilige natürliche Argumentationen prüfen.",
+    "status": "TESTING"
+  },
+  "V03-019": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Unerbetene Zusammenfassung markiert, explizite Zusammenfassungsaufgabe ausgenommen. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf geforderte und ungeforderte Schlussabsätze prüfen.",
+    "status": "TESTING"
+  },
+  "V03-020": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Drei Klammergruppen im Prosafall erkannt, mathematische Klammern bewahrt. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf Quellenangaben und fachlich notwendige Einschübe prüfen.",
+    "status": "TESTING"
+  },
+  "V03-021": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Dekorativer Stern und dekorative Überschrift markieren die Formulierung zur Prüfung. Kein entsprechender Störfall im echten Busblatt.",
+    "issues": "Die lokale Warnung ersetzt keine Abnahme weiterer realer Modelltexte.",
+    "next": "Weitere Antworten auf freie Texte mit benötigten Sonderzeichen prüfen.",
+    "status": "TESTING"
+  },
+  "V03-022": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Nenne / Name im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit knapper Faktennennung in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-023": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Berechne / Calculate durch Handler und lokale Operatorerkennung. Deutsches Live-Blatt mit Umrechnung, Einsetzung und nachgerechneten Zeiten in der Android-PDF.",
+    "issues": "Live-Beleg für die deutsche Rechenaufgabe. Englisch im Solver und im simulierten Handler geprüft.",
+    "next": "Bei Änderungen dieselbe gespeicherte Antwort und zusätzlich englische Rechenblätter prüfen.",
+    "status": "VERIFIED"
+  },
+  "V03-024": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Bestimme / Determine im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit eindeutigem Verfahren und Ergebnis in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-025": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Erkläre / Explain im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit erläutertem Zusammenhang in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-026": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Begründe / Justify im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit belegter Schlussfolgerung in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-027": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Beschreibe / Describe im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit sachlicher Beschreibung in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-028": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Vergleiche / Compare im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit zwei belegten Vergleichsseiten in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-029": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Diskutiere / Discuss im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit abgewogenen Argumenten in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-030": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Analysiere / Analyse im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit Materialbezug in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-031": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Beweise / Prove im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit allgemeingültigem Beweis in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-032": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Skizziere / Sketch im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit korrekter Skala und Beschriftung in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-033": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Fasse zusammen / Summarise im simulierten Handler und in der lokalen Operatorerkennung geprüft.",
+    "issues": "Noch keine fachlich abgenommene echte Modellausgabe für diesen Operator.",
+    "next": "Eine unabhängige Antwort mit sinnvoller Verdichtung in DE und EN bewerten.",
+    "status": "TESTING"
+  },
+  "V03-037": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Historische Ausgabetokens 943 bei V2, 936 bei V3. Fünf Zeilen im Android-Satz eingespart.",
+    "issues": "Eine lokale Kürzung ändert den Anbieter-Verbrauch nicht. Zwei abweichende Anfragen belegen keine allgemeine Einsparung.",
+    "next": "Bei nächster freigegebener Messung Ausgabetokens und Vollständigkeit gemeinsam vergleichen.",
+    "status": "TESTING"
+  },
+  "V03-038": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Konstante Anfänge und bedingte Fachblöcke im simulierten Handler geprüft. Im historischen Live-Lauf null gelesene Cachetokens.",
+    "issues": "Kein gemessener Cachevorteil.",
+    "next": "Bei regulär erlaubten Folgeläufen Cache-Angaben erfassen. Keine eigens dafür kostenpflichtige Wiederholung.",
+    "status": "TESTING"
+  },
+  "V05-001": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Bisherige OCR-, Foto-, Picker-, Mehrseiten- und Teilen-Prüfungen mit neuem Text-PDF-Import und zwei lokalen Android-Lösungen abgeglichen.",
+    "issues": "Physische Kamera, echte Bildinterpretation und Abnahme der Zusatzmodi offen.",
+    "next": "Unbekannte reale Scans und gedrehte Aufnahmen auf einem physischen Android-Gerät prüfen.",
+    "status": "TESTING"
+  },
+  "V05-020": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "38 Referenzfälle, 26 erwartete lokale Lösungen und zwölf kontrolliert offene Fälle. Zwei Android-Blätter mit jeweils 13 Lösungen und einer offenen Aufgabe.",
+    "issues": "Eng umrissene lokale Aufgabenformen und eingeschränkter Formelsatz. Allgemeine Fachantworten und Bildsemantik fehlen.",
+    "next": "Weitere Eingabeformen, Einheiten und reale Bildaufgaben anhand fachlicher Referenzen prüfen.",
+    "status": "TESTING"
+  },
+  "V05-030": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 3, bestimmte Integrale affiner Funktionen. Grenzwerte und Trapezprobe ergeben 12 und 24.",
+    "issues": "Belegt für die getestete Form. Weitere Polynome, unbestimmte Integrale und symbolische Grenzen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 3 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-031": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 4, Steigung quadratischer Funktionen mit 26 und 17. Zusätzlich 63 Parameterpaare gegen zentrale Differenz.",
+    "issues": "Belegt für die getestete Form. Ketten- und Produktregel sowie allgemeine Funktionsklassen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 4 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-032": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 5, 2 × 2 mal Spaltenvektor. Android zeigt (5, 11) und (−4, 14) mit Matrixklammern direkt unter den Zeilenprodukten.",
+    "issues": "Belegt für die getestete Form. Allgemeine Matrixoperationen und größere Dimensionen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 5 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-033": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 6, zweidimensionales Skalarprodukt mit Vorzeichen und Normprobe, 5 und −12.",
+    "issues": "Belegt für die getestete Form. Vektoren höherer Dimension und weitere Operationen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 6 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-035": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 7, ein gleichwahrscheinlicher Zug aus zwei Gruppen, exakt 3/8 und 2/5 mit Bruchstrich.",
+    "issues": "Belegt für die getestete Form. Mehrstufige und bedingte Wahrscheinlichkeiten bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 7 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-036": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 8, Rechteck mit gleicher Einheit, 28 cm² und 45 cm². Gemischte Einheiten bleiben offen.",
+    "issues": "Belegt für die getestete Form. Komplexe Figuren und Umrechnungen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 8 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-037": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 9, mittlere Geschwindigkeit in m/s, 6 und 7 mit Einheiten. Zusätzlich gespeicherte echte Antwort mit 30 km/h.",
+    "issues": "Belegt für die getestete Form. Andere physikalische Größen und frei formulierte Aufgaben bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 9 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-043": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 10, reiner Pixelbedarf ohne Metadaten, 576 und 800 Bytes.",
+    "issues": "Belegt für die getestete Form. Andere Speicherformate und theoretische Informatik bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 10 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-044": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 11, festes Muster einer Summenschleife als Pseudocode, 17 und 15. Zusätzliche Anweisungen bleiben offen.",
+    "issues": "Belegt für die getestete Form. Freier Quellcode und andere Schleifen bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 11 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-051": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Lokale DE/EN-Android-PDFs, Nr. 12, zweidimensionaler Streckenmittelpunkt mit negativen Komponenten, (3, −1) und (−1, 3).",
+    "issues": "Belegt für die getestete Form. Grafische Achsen und Ablesen von Punkten bleiben offen.",
+    "next": "Bei Erweiterung der Eingabeformen Nr. 12 samt Negativfällen und der visuellen Ausgabe erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-038": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "CO₂-Index und Multiplikation der Molekülzahl liefern in DE und EN acht bzw. vierzehn Sauerstoffatome. Falsche Großschreibung abgewiesen.",
+    "issues": "JVM-Fachfall, noch keine separate Android-PDF oder breitere Chemieprüfung.",
+    "next": "Chemische Indizes und Formelzeichen mit weiteren sicheren Zählaufgaben auf Android nachprüfen.",
+    "status": "TESTING"
+  },
+  "V05-039": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Katalog DE und EN, zwei Baumarten ohne Gräser. Beide lokalen Lösungsversuche bleiben nachvollziehbar offen. Der Android-Satz zeigt die simulierte Referenz.",
+    "issues": "Die App verfügt hier über keine lokale Fachanalyse. Eine Sollantwort ist keine KI-Abnahme.",
+    "next": "Freigegebene echte Antworten auf biologischen Sachtext und korrekte Begriffe prüfen.",
+    "status": "TESTING"
+  },
+  "V05-040": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Katalog DE und EN, zeitlicher Abstand zweier fiktiver Jahreszahlen. Beide lokalen Lösungsversuche bleiben nachvollziehbar offen. Der Android-Satz zeigt die simulierte Referenz.",
+    "issues": "Die App verfügt hier über keine lokale Fachanalyse. Eine Sollantwort ist keine KI-Abnahme.",
+    "next": "Freigegebene echte Antworten auf Chronologie und Quellenbindung prüfen.",
+    "status": "TESTING"
+  },
+  "V05-041": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Katalog DE und EN, finites deutsches Verb mit erhaltener Wortform. Beide lokalen Lösungsversuche bleiben nachvollziehbar offen. Der Android-Satz zeigt die simulierte Referenz.",
+    "issues": "Die App verfügt hier über keine lokale Fachanalyse. Eine Sollantwort ist keine KI-Abnahme.",
+    "next": "Freigegebene echte Antworten auf sprachlich korrekte Wortform und Begründung prüfen.",
+    "status": "TESTING"
+  },
+  "V05-042": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Katalog DE und EN, englisches Adjektiv in Originalschreibweise. Beide lokalen Lösungsversuche bleiben nachvollziehbar offen. Der Android-Satz zeigt die simulierte Referenz.",
+    "issues": "Die App verfügt hier über keine lokale Fachanalyse. Eine Sollantwort ist keine KI-Abnahme.",
+    "next": "Freigegebene echte Antworten auf englische Grammatik und passende Sprachstufe prüfen.",
+    "status": "TESTING"
+  },
+  "V05-045": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Geometrische Reihen mit 0 < q < 1 ergeben 8 und 15. Der Fall q = 1 bleibt offen.",
+    "issues": "Lokaler JVM-Nachweis für einen Reihentyp. Keine Abnahme allgemeiner Hochschulaufgaben.",
+    "next": "Konvergenzbegründung und weitere Fachgebiete in unabhängigen Ausgaben prüfen.",
+    "status": "TESTING"
+  },
+  "V05-047": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Zwei SVG-Referenzen mit vier bzw. drei gefüllten Kreisen geprüft. Ohne Bild keine erfundene Lösung.",
+    "issues": "Prüfskript liest SVG-Struktur. Semantisches Bildverständnis der App ist damit offen.",
+    "next": "Eine genehmigte Bildaufgabe samt Bildverlust und uneindeutiger Aufnahme vergleichen.",
+    "status": "TESTING"
+  },
+  "V05-050": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Literachsen der SVG-Referenzen ergeben die Differenzen 3 L und 4 L. Nr. 14 beider Android-Blätter bleibt bewusst offen.",
+    "issues": "Keine Auswertung beliebiger Diagramme oder Ausgabe neuer Zeichnungen durch den lokalen Solver.",
+    "next": "Fachlich belegte Diagrammantworten mit und ohne Skala prüfen und strukturierten Satz getrennt abnehmen.",
+    "status": "TESTING"
+  },
+  "V05-052": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "JVM-Algebra mit ganzzahligem n. Gerader oder ungerader Abstand, Widerspruch bleibt offen.",
+    "issues": "Belegt ist nur eine Familie von Paritätsbeweisen. Keine freie mathematische Beweisabnahme.",
+    "next": "Weitere Beweistypen auf Voraussetzungen und lückenlose Begründung prüfen.",
+    "status": "TESTING"
+  },
+  "V05-053": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Drei Modi auf Android mit je neun synthetischen Modellantworten in DE und EN. Sechs PDFs mit sichtbaren Unterschieden und Pflichtbegründungen.",
+    "issues": "Zusätzliche Modi brauchen die angepasste Edge Function und echte fachliche Abnahmen.",
+    "next": "Nach separater Freigabe den identischen Auftrag in allen drei Modi mit Referenzen abnehmen.",
+    "status": "TESTING"
+  },
+  "V05-054": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Im Android-PDF stehen nur 12 bzw. 0,5 h oder 0.5 h für die einfachen Zahlenaufgaben. Verlangte Begründung und Hinweise bleiben im simulierten Fall sichtbar.",
+    "issues": "Komplexe Antworten bleiben vom Modell abhängig. Kein echter Ergebnismodus im neuen Lauf.",
+    "next": "Anbieterantwort mit Begründungspflicht und einer einfachen Rechenaufgabe überprüfen.",
+    "status": "TESTING"
+  },
+  "V05-055": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Standardmodus ohne optionales Feld im historischen Live-Aufruf. Erneut auf Android anhand der gespeicherten Lösung mit Umrechnung und Zahlenprobe gesetzt.",
+    "issues": "Echte deutschsprachige Rechnung belegt. Andere Fächer separat abnehmen.",
+    "next": "Bei weiteren Anpassungen Formelposition und Lösungsschritte am gespeicherten Blatt gegenprüfen.",
+    "status": "VERIFIED"
+  },
+  "V05-056": {
+    "evidence": "reports/V03_V05_FORTSETZUNG.md",
+    "test": "Simulierte DE/EN-Antworten im Android-PDF. Die Erklärung zur Umrechnung bleibt im Detailmodus sichtbar. Die Wahl ist lokal gespeichert.",
+    "issues": "Kein Beleg für die Qualität einer neu erzeugten ausführlichen Erklärung.",
+    "next": "Vor Freigabe Vollständigkeit und Angemessenheit einer echten ausführlichen Lösung prüfen.",
+    "status": "TESTING"
+  }
+}

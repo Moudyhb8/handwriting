@@ -1,5 +1,7 @@
 # V8 · Google Play im Backend prüfen
 
+**Nachtrag vom 30.12.2026** · [Produkte und neue Tarifprüfung](V08_PRODUKTE.md). Die bisher offene Auslieferung, die exklusive Bestätigungssperre, die serverseitigen Seitenrechte und die Verarbeitung der Echtzeitmeldungen sind inzwischen lokal umgesetzt. Beide Umgebungen starten deaktiviert. Die nachfolgenden Ausführungen dokumentieren den vorherigen Stand.
+
 Stand 29.12.2026 · V08-027 lokal umgesetzt und geprüft, V08-025, V08-026, V08-028 bis V08-037 teilweise abgedeckt. Es gibt noch keine Play-Einrichtung. Die Funktion ist nicht bereitgestellt. Kein Angebot wurde aktiviert und kein Kauf, keine externe API-Anfrage, keine Servermigration und keine Schlüsselkonfiguration wurden ausgeführt.
 
 ## Ablauf

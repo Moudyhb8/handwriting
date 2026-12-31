@@ -1,0 +1,17 @@
+// Separate local preview. Do not change the app ID, signing or code of a Play build.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.layout.buildDirectory.set(project.file('build/ui13'))
+        project.pluginManager.withPlugin('com.android.application') {
+            project.androidComponents.finalizeDsl { dsl ->
+                assert project.findProperty("HW_OCR") == "true"
+                assert ["HW_AUTH", "HW_LUNA", "HW_GOOGLE"].every { project.findProperty(it) != "true" }
+                dsl.defaultConfig.versionCode = 13
+                dsl.defaultConfig.versionName = '1.0.2'
+                dsl.buildTypes.debug.applicationIdSuffix = ".ui11.qa"
+                dsl.buildTypes.release.applicationIdSuffix = ".ui11"
+                dsl.buildTypes.release.signingConfig = dsl.signingConfigs.debug
+            }
+        }
+    }
+}

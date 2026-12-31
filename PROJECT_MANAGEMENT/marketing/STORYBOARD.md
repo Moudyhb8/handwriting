@@ -15,9 +15,10 @@
 
 | Verwendbarer Bildbeleg | Deutsch | Englisch |
 |---|---|---|
-| Eingebauter Vergleich | [DE](../test-results/device-grid/01-DE-1080x2400-420-1.0-no-sample.png) | [EN](../test-results/device-grid/02-EN-1080x2400-420-1.0-no-sample.png) |
-| Übersicht mit getippter PDF | [DE](../test-results/device-grid/01-DE-1080x2400-420-1.0-no.png) | [EN](../test-results/device-grid/02-EN-1080x2400-420-1.0-no.png) |
-| Archiv mit Zugang zum Beispiel | [DE](../test-results/device-grid/01-DE-1080x2400-420-1.0-no-library.png) | [EN](../test-results/device-grid/02-EN-1080x2400-420-1.0-no-library.png) |
+| Eingebauter Vergleich | [DE](../screenshots/FULL_APP_AUDIT/DE-21-example.png) | [EN](../screenshots/FULL_APP_AUDIT/EN-21-example.png) |
+| Übersicht mit getippter PDF | [DE](../screenshots/FULL_APP_AUDIT/DE-10-start.png) | [EN](../screenshots/FULL_APP_AUDIT/EN-10-start.png) |
+| Archiv mit Zugang zum Beispiel | [DE](../screenshots/FULL_APP_AUDIT/DE-20-library.png) | [EN](../screenshots/FULL_APP_AUDIT/EN-20-library.png) |
+| Vorschau und PDF-Export | [DE](../screenshots/FULL_APP_AUDIT/DE-40-preview.png) | [EN](../screenshots/FULL_APP_AUDIT/EN-40-preview.png) |
 
 **Vor dem Dreh.** Pro Sprache denselben abgenommenen Android-Build verwenden. Für die Szenen ab Sekunde sieben eine zur Vorführung freigegebene Probe und einen eigenen kurzen Text vorbereiten. Den Import und Export frisch aufzeichnen. Die gespeicherte Datei im zweiten Viewer bei gleicher Vergrößerung prüfen. Das [Arbeitsblatt aus zwei Testbildern](../comparisons/v5/Aufgaben-Fotos.pdf) gehört zum Aufgabenmodus und bleibt aus dieser Vorführung heraus.
 

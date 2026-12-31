@@ -1,5 +1,7 @@
 # Externe Voraussetzungen
 
+Stand nach [Konten 10](reports/V07_KONTEN.md). E-Mail-Bestätigung und Passwortabläufe sind über das lokale Testpostfach möglich. Externer Absender, Versanddienst, Domainfreigabe, Rückleitung und Freigabe der sieben ausstehenden Migrationen sowie der geänderten Funktionen bleiben offen. Google-Login erfordert getrennte Konfiguration. Die lokale App kann ohne Online-Konto verwendet werden.
+
 | Verantwortlich | Benötigt | Was davon abhängt |
 |---|---|---|
 | Projektinhaber | Freigabe von Serverversion, Migrationen und Kostenlimits für die spätere Auslieferung | Aktueller Android-Client und Kaufprüfung in der Zielumgebung. |
@@ -13,3 +15,11 @@
 ## Abgeschlossener Sprachvergleich
 
 Die Erlaubnis für eine separate, auf das Testkonto begrenzte Funktion wurde für genau eine Modellantwort genutzt. Die Funktion ist entfernt. Die Produktionsfunktion blieb unverändert. [Belege](../Ergebnis_V3/Testbericht_V3.md) · [Kostenansatz](11_COST_ANALYSIS.md). Keine erneute Anfrage aus dem rechnerischen Rest ableiten. Laut Rückmeldung sind Play-Produkte, bestätigtes Upload-Zertifikat und freiwillige Pilotgruppe noch nicht eingerichtet.
+
+## Freigaben vom 30.12.2026
+
+Der [Betreiberleitfaden](MOUDY_TODO.md) trennt persönliche Entscheidungen von technischen Arbeiten. Der [lesende Abgleich](reports/V07_DEPLOYMENT.md) bestätigte den alten Produktivstand. [Kaufkonfiguration](reports/V08_PRODUKTE.md) und [Datenschutzentwürfe](release/privacy/DATENFLUSS.md) sind lokal vorbereitet.
+
+### Vor der Verteilung
+
+Die [13 Betreiberentscheidungen](MOUDY_TODO.md) trennen bestätigte Lücken von fehlenden Nachweisen. Die interne Vorschau benötigt keine neue Betriebsfreigabe zur lokalen Prüfung. Für Produktivmigration, neue Modellkosten, Kaufprüfung oder Veröffentlichung liegt in dieser Sitzung keine Freigabe vor.

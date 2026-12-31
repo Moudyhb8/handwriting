@@ -12,10 +12,12 @@ import kotlin.math.*
 internal object OpticalInk {
     /** A zero with a torn outline can read as a different digit. Check for
      * enclosed paper before choosing between available samples. */
-    internal fun hasCounter(ink: Ink): Boolean {
+    internal fun hasCounter(ink: Ink): Boolean = counterArea(ink) >= max(4,ink.width*ink.height/20)
+
+    private fun counterArea(ink: Ink): Int {
         val w = ink.width
         val h = ink.height
-        if (w<3 || h<3 || ink.alpha.size>180000) return false
+        if (w<3 || h<3 || ink.alpha.size>180000) return 0
         val outside = BooleanArray(ink.alpha.size)
         val queue = IntArray(ink.alpha.size)
         var head = 0
@@ -35,7 +37,7 @@ internal object OpticalInk {
             if (p>=w) visit(p-w)
             if (p+w<w*h) visit(p+w)
         }
-        return ink.alpha.indices.count { !outside[it] && (ink.alpha[it].toInt() and 255)<92 } >= max(4,w*h/20)
+        return ink.alpha.indices.count { !outside[it] && (ink.alpha[it].toInt() and 255)<92 }
     }
 
     // Tiny flecks on scanned crops otherwise become full pen taps and enlarge
@@ -372,7 +374,12 @@ internal object OpticalInk {
             // Reject extreme weight variants only when there is a sound alternative.
             val sane=group.filter { g -> tiles[g.variantId]?.let { if(personal) it.weight in target*.35f..target*2.55f else it.weight in target*.48f..target*1.9f } ?: true }
             val usable=sane.ifEmpty { group }
-            val preferred=if (personal && usable.size>1 && usable.first().char=='0') {
+            val preferred=if(personal && usable.size>1 && usable.first().char=='e') {
+                // A tiny clogged eye disappears after the centre line acquires pen width.
+                usable.filter { g -> tiles[g.variantId]?.ink?.let { ink ->
+                    counterArea(ink)>=max(5,ink.width*ink.height/36)
+                } != false }.ifEmpty { usable }
+            } else if (personal && usable.size>1 && usable.first().char=='0') {
                 usable.filter { g -> tiles[g.variantId]?.ink?.let(::hasCounter) != false }.ifEmpty { usable }
             } else usable
             preferred.map(::centerline)

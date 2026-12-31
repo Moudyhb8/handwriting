@@ -1,0 +1,252 @@
+Szene;Beschriftung;Breite_dp;Hoehe_dp;oben_px;unten_px
+de start;Meine Dokumente;48.0;48.0;100;226
+de start;Mein Profil;48.0;48.0;100;226
+de start;My writing;367.2;203.8;415;950
+de start;Getippte PDF wählen;367.2;56.0;992;1139
+de start;Hausaufgaben mit Luna lösen;367.2;56.0;1309;1456
+de start;Lokal rechnen;367.2;56.0;1594;1741
+de start;Lösungen;367.2;67.8;2028;2206
+de start;Optionen für Lösungen;48.0;48.0;2055;2181
+de start;Der Wasserkreislauf;367.2;57.9;2248;2400
+de start;Optionen für Der Wasserkreislauf;48.0;47.6;2275;2400
+de scrolled start;Papiervorschau, Seite 1;367.2;164.2;0;431
+de scrolled start;Getippte PDF wählen;367.2;56.0;473;620
+de scrolled start;Hausaufgaben mit Luna lösen;367.2;56.0;790;937
+de scrolled start;Lokal rechnen;367.2;56.0;1075;1222
+de scrolled start;Lösungen;367.2;67.8;1509;1687
+de scrolled start;Optionen für Lösungen;48.0;48.0;1536;1662
+de scrolled start;Der Wasserkreislauf;367.2;67.8;1729;1907
+de scrolled start;Optionen für Der Wasserkreislauf;48.0;48.0;1756;1882
+de scrolled start;Lösungen;367.2;67.8;1949;2127
+de scrolled start;Optionen für Lösungen;48.0;48.0;1976;2102
+de scrolled start;Alle Dokumente (6);367.2;48.0;2170;2296
+de docs;Dokument suchen;371.0;64.0;241;409
+de docs;Neueste zuerst;149.3;48.0;442;568
+de docs;Lösungen;371.0;67.8;599;777
+de docs;Optionen für Lösungen;48.0;48.0;626;752
+de docs;Der Wasserkreislauf;371.0;67.8;809;987
+de docs;Optionen für Der Wasserkreislauf;48.0;48.0;836;962
+de docs;Lösungen;371.0;67.8;1019;1197
+de docs;Optionen für Lösungen;48.0;48.0;1046;1172
+de docs;Lösungen;371.0;67.8;1229;1407
+de docs;Optionen für Lösungen;48.0;48.0;1256;1382
+de docs;Kopie von Der Wasserkreislauf;371.0;67.8;1439;1617
+de docs;Optionen für Kopie von Der Wasserkreislauf;48.0;48.0;1466;1592
+de docs;Der Wasserkreislauf;371.0;67.8;1649;1827
+de docs;Optionen für Der Wasserkreislauf;48.0;48.0;1676;1802
+de docs;Beispiel ansehen;128.0;48.0;1860;1986
+de docs;Zurück;48.0;48.0;76;202
+de preview;Details anzeigen;125.0;48.0;1892;2018
+de preview;Stil ändern;89.9;47.6;2096;2221
+de preview;Teilen;48.0;48.0;2096;2222
+de preview;PDF speichern;387.0;56.0;2221;2368
+de preview;Zurück;48.0;48.0;76;202
+de style top;Fertig;60.2;47.6;128;253
+de style top;Originalformat;120.4;48.0;347;473
+de style top;Neues Papier;113.9;48.0;347;473
+de style top;Schwarz;98.7;48.0;799;925
+de style top;Blau;73.1;48.0;799;925
+de style top;Grün;75.8;48.0;799;925
+de style top;Rot;67.0;48.0;799;925
+de style top;Einrichten;85.7;48.0;1005;1131
+de style top;My writing;96.0;48.0;1162;1288
+de style top;Jeden Buchstaben variieren;335.2;48.0;1544;1670
+de style top;Natürliche Bewegung;335.2;48.0;1923;2049
+de style top;Strichstärke ausgleichen;335.2;48.0;2081;2207
+de style top;Jeden Buchstaben neigen;335.2;48.0;2239;2365
+de style 1;Fertig;60.2;47.6;128;253
+de style 1;Schwarz;98.7;48.0;341;467
+de style 1;Blau;73.1;48.0;341;467
+de style 1;Grün;75.8;48.0;341;467
+de style 1;Rot;67.0;48.0;341;467
+de style 1;Einrichten;85.7;48.0;547;673
+de style 1;My writing;96.0;48.0;704;830
+de style 1;Jeden Buchstaben variieren;335.2;48.0;1086;1212
+de style 1;Natürliche Bewegung;335.2;48.0;1465;1591
+de style 1;Strichstärke ausgleichen;335.2;48.0;1623;1749
+de style 1;Jeden Buchstaben neigen;335.2;48.0;1781;1907
+de style 1;Varianten neu mischen;194.7;14.9;2361;2400
+de style 2;Fertig;60.2;47.6;128;253
+de style 2;android.view.View;85.7;16.4;190;233
+de style 2;My writing;96.0;48.0;264;390
+de style 2;Jeden Buchstaben variieren;335.2;48.0;646;772
+de style 2;Natürliche Bewegung;335.2;48.0;1025;1151
+de style 2;Strichstärke ausgleichen;335.2;48.0;1183;1309
+de style 2;Jeden Buchstaben neigen;335.2;48.0;1341;1467
+de style 2;Varianten neu mischen;194.7;48.0;1921;2047
+de style 2;android.view.View;80.4;54.9;2256;2400
+de style 2;android.view.View;80.8;54.9;2256;2400
+de style 2;android.view.View;80.8;54.9;2256;2400
+de style 2;android.view.View;80.8;54.9;2256;2400
+de style 3;Fertig;60.2;47.6;128;253
+de style 3;Natürliche Bewegung;335.2;48.0;317;443
+de style 3;Strichstärke ausgleichen;335.2;48.0;475;601
+de style 3;Jeden Buchstaben neigen;335.2;48.0;633;759
+de style 3;Varianten neu mischen;194.7;48.0;1213;1339
+de style 3;Blanko;80.4;94.5;1548;1796
+de style 3;Liniert;80.8;94.5;1548;1796
+de style 3;Kariert;80.8;94.5;1548;1796
+de style 3;Punkte;80.8;94.5;1548;1796
+de style 3;A4;48.8;48.0;2246;2372
+de style 3;US-Briefformat;124.6;48.0;2246;2372
+de style 3;Seitenzahlen;110.5;48.0;2246;2372
+de local;PDF wählen;272.0;48.0;1171;1297
+de local;Bilder auswählen;272.0;48.0;1313;1439
+de local;Foto aufnehmen;272.0;48.0;1455;1581
+de local;Abbrechen;90.7;48.0;1644;1770
+de solved top;Details anzeigen;125.0;48.0;2020;2146
+de solved top;Stil ändern;89.9;47.6;2096;2221
+de solved top;Teilen;48.0;48.0;2096;2222
+de solved top;PDF speichern;387.0;56.0;2221;2368
+de solved top;Zurück;48.0;48.0;76;202
+de solved scrolled;Details anzeigen;125.0;48.0;1938;2064
+de solved scrolled;Stil ändern;89.9;47.6;2096;2221
+de solved scrolled;Teilen;48.0;48.0;2096;2222
+de solved scrolled;PDF speichern;387.0;56.0;2221;2368
+de solved scrolled;Zurück;48.0;48.0;76;202
+de details;Details ausblenden;140.6;48.0;1469;1595
+de details;Aufgabe 1 korrigieren;156.6;48.0;1827;1953
+de details;android.view.View;66.7;17.1;2113;2158
+de details;Stil ändern;89.9;47.6;2096;2221
+de details;Teilen;48.0;48.0;2096;2222
+de details;PDF speichern;387.0;56.0;2221;2368
+de details;Zurück;48.0;48.0;76;202
+en start;My documents;48.0;48.0;100;226
+en start;My profile;48.0;48.0;100;226
+en start;My writing;367.2;203.8;415;950
+en start;Choose typed PDF;367.2;56.0;992;1139
+en start;Solve with Luna;367.2;56.0;1309;1456
+en start;Solve offline;367.2;56.0;1594;1741
+en start;Lösungen;367.2;67.8;2028;2206
+en start;Options for Lösungen;48.0;48.0;2055;2181
+en start;Lösungen;367.2;57.9;2248;2400
+en start;Options for Lösungen;48.0;47.6;2275;2400
+en scrolled start;Paper preview, page 1;367.2;164.2;0;431
+en scrolled start;Choose typed PDF;367.2;56.0;473;620
+en scrolled start;Solve with Luna;367.2;56.0;790;937
+en scrolled start;Solve offline;367.2;56.0;1075;1222
+en scrolled start;Lösungen;367.2;67.8;1509;1687
+en scrolled start;Options for Lösungen;48.0;48.0;1536;1662
+en scrolled start;Lösungen;367.2;67.8;1729;1907
+en scrolled start;Options for Lösungen;48.0;48.0;1756;1882
+en scrolled start;Der Wasserkreislauf;367.2;67.8;1949;2127
+en scrolled start;Options for Der Wasserkreislauf;48.0;48.0;1976;2102
+en scrolled start;All documents (7);367.2;48.0;2170;2296
+en docs;Search documents;371.0;64.0;241;409
+en docs;Newest first;131.0;48.0;442;568
+en docs;Lösungen;371.0;67.8;599;777
+en docs;Options for Lösungen;48.0;48.0;626;752
+en docs;Lösungen;371.0;67.8;809;987
+en docs;Options for Lösungen;48.0;48.0;836;962
+en docs;Der Wasserkreislauf;371.0;67.8;1019;1197
+en docs;Options for Der Wasserkreislauf;48.0;48.0;1046;1172
+en docs;Lösungen;371.0;67.8;1229;1407
+en docs;Options for Lösungen;48.0;48.0;1256;1382
+en docs;Lösungen;371.0;67.8;1439;1617
+en docs;Options for Lösungen;48.0;48.0;1466;1592
+en docs;Kopie von Der Wasserkreislauf;371.0;67.8;1649;1827
+en docs;Options for Kopie von Der Wasserkreislauf;48.0;48.0;1676;1802
+en docs;Der Wasserkreislauf;371.0;67.8;1859;2037
+en docs;Options for Der Wasserkreislauf;48.0;48.0;1886;2012
+en docs;View example;109.0;48.0;2070;2196
+en docs;Back;48.0;48.0;76;202
+en preview;Show details;102.5;48.0;1892;2018
+en preview;Change style;103.6;47.6;2096;2221
+en preview;Share;48.0;48.0;2096;2222
+en preview;Save PDF;387.0;56.0;2221;2368
+en preview;Back;48.0;48.0;76;202
+en style top;Done;57.9;47.6;128;253
+en style top;Original format;123.8;48.0;347;473
+en style top;New paper;97.5;48.0;347;473
+en style top;Black;80.0;48.0;799;925
+en style top;Blue;73.1;48.0;799;925
+en style top;Green;82.7;48.0;799;925
+en style top;Red;69.7;48.0;799;925
+en style top;Set up;63.2;48.0;1005;1131
+en style top;My writing;96.0;48.0;1162;1288
+en style top;Vary each letter;335.2;48.0;1544;1670
+en style top;Natural movement;335.2;48.0;1923;2049
+en style top;Balance stroke weight;335.2;48.0;2081;2207
+en style top;Tilt each letter;335.2;48.0;2239;2365
+en style 1;Done;57.9;47.6;128;253
+en style 1;Black;80.0;48.0;319;445
+en style 1;Blue;73.1;48.0;319;445
+en style 1;Green;82.7;48.0;319;445
+en style 1;Red;69.7;48.0;319;445
+en style 1;Set up;63.2;48.0;525;651
+en style 1;My writing;96.0;48.0;682;808
+en style 1;Vary each letter;335.2;48.0;1064;1190
+en style 1;Natural movement;335.2;48.0;1443;1569
+en style 1;Balance stroke weight;335.2;48.0;1601;1727
+en style 1;Tilt each letter;335.2;48.0;1759;1885
+en style 1;Shuffle variants;150.1;44.6;2283;2400
+en style 2;Done;57.9;47.6;128;253
+en style 2;My writing;96.0;48.0;221;347
+en style 2;Vary each letter;335.2;48.0;603;729
+en style 2;Natural movement;335.2;48.0;982;1108
+en style 2;Balance stroke weight;335.2;48.0;1140;1266
+en style 2;Tilt each letter;335.2;48.0;1298;1424
+en style 2;Shuffle variants;150.1;48.0;1822;1948
+en style 2;Blank;80.4;92.6;2157;2400
+en style 2;Lined;80.8;92.6;2157;2400
+en style 2;Grid;80.8;92.6;2157;2400
+en style 2;Dots;80.8;92.6;2157;2400
+en style 3;Done;57.9;47.6;128;253
+en style 3;Natural movement;335.2;48.0;429;555
+en style 3;Balance stroke weight;335.2;48.0;587;713
+en style 3;Tilt each letter;335.2;48.0;745;871
+en style 3;Shuffle variants;150.1;48.0;1269;1395
+en style 3;Blank;80.4;94.5;1604;1852
+en style 3;Lined;80.8;94.5;1604;1852
+en style 3;Grid;80.8;94.5;1604;1852
+en style 3;Dots;80.8;94.5;1604;1852
+en style 3;A4;48.8;37.3;2302;2400
+en style 3;US Letter;88.8;37.3;2302;2400
+en style 3;Page numbers;120.4;37.3;2302;2400
+en local;Choose PDF;272.0;48.0;1171;1297
+en local;Choose images;272.0;48.0;1313;1439
+en local;Take photo;272.0;48.0;1455;1581
+en local;Cancel;66.3;48.0;1644;1770
+en solved top;Show details;102.5;29.0;2020;2096
+en solved top;Change style;103.6;47.6;2096;2221
+en solved top;Share;48.0;48.0;2096;2222
+en solved top;Save PDF;387.0;56.0;2221;2368
+en solved top;Back;48.0;48.0;76;202
+en solved scrolled;Show details;102.5;48.0;1938;2064
+en solved scrolled;Change style;103.6;47.6;2096;2221
+en solved scrolled;Share;48.0;48.0;2096;2222
+en solved scrolled;Save PDF;387.0;56.0;2221;2368
+en solved scrolled;Back;48.0;48.0;76;202
+en details;Hide details;96.8;48.0;1512;1638
+en details;Correct exercise 1;135.6;48.0;1870;1996
+en details;android.view.View;32.0;0.8;2156;2158
+en details;Change style;103.6;47.6;2096;2221
+en details;Share;48.0;48.0;2096;2222
+en details;Save PDF;387.0;56.0;2221;2368
+en details;Back;48.0;48.0;76;202
+en details end;Hide details;96.8;48.0;1294;1420
+en details end;Correct exercise 1;135.6;48.0;1652;1778
+en details end;Correct exercise 2;135.6;48.0;1938;2064
+en details end;Change style;103.6;47.6;2096;2221
+en details end;Share;48.0;48.0;2096;2222
+en details end;Save PDF;387.0;56.0;2221;2368
+en details end;Back;48.0;48.0;76;202
+en style end;Done;57.9;47.6;128;253
+en style end;Natural movement;335.2;48.0;291;417
+en style end;Balance stroke weight;335.2;48.0;449;575
+en style end;Tilt each letter;335.2;48.0;607;733
+en style end;Shuffle variants;150.1;48.0;1131;1257
+en style end;Blank;80.4;94.5;1466;1714
+en style end;Lined;80.8;94.5;1466;1714
+en style end;Grid;80.8;94.5;1466;1714
+en style end;Dots;80.8;94.5;1466;1714
+en style end;A4;48.8;48.0;2164;2290
+en style end;US Letter;88.8;48.0;2164;2290
+en style end;Page numbers;120.4;48.0;2164;2290
+de details end;Details ausblenden;140.6;48.0;1294;1420
+de details end;Aufgabe 1 korrigieren;156.6;48.0;1652;1778
+de details end;Aufgabe 2 korrigieren;156.6;48.0;1938;2064
+de details end;Stil ändern;89.9;47.6;2096;2221
+de details end;Teilen;48.0;48.0;2096;2222
+de details end;PDF speichern;387.0;56.0;2221;2368
+de details end;Zurück;48.0;48.0;76;202

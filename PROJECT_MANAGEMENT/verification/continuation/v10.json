@@ -1,0 +1,100 @@
+{
+  "V10-001": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "280 Debug-, 271 Release-JVM- und 50 Android-Prüfungen sowie 207 gesonderte lokale Deno-Fälle. 52 Lint-Warnungen aus fünf Regeln.",
+    "issues": "30 Freiwillige, 50 echte Modellaufgaben je Sprache, physische Geräte und Testkäufe fehlen.",
+    "next": "Nach den lokalen Prüfungen Pilot, echte Antwortqualität und physischen Gerätebetrieb getrennt dokumentieren.",
+    "status": "TESTING"
+  },
+  "V10-005": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "50 deutsche Handlerfälle mit synthetischen Modellausgaben. Bestehende Android-Klassen je Variante mit 50 richtigen und 50 falschen Zahlen geprüft.",
+    "issues": "Simulierte Werte belegen keine 50 echten KI-Lösungen.",
+    "next": "Nach separater Kostenfreigabe 50 deutsche Aufgaben unabhängig fachlich begutachten.",
+    "status": "TESTING"
+  },
+  "V10-006": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "50 englische Handlerfälle mit synthetischen Modellausgaben. Bestehende Android-Klassen je Variante mit 50 richtigen und 50 falschen Zahlen geprüft.",
+    "issues": "Simulierte Werte belegen keine 50 echten KI-Lösungen.",
+    "next": "Nach separater Kostenfreigabe 50 englische Aufgaben unabhängig fachlich begutachten.",
+    "status": "TESTING"
+  },
+  "V10-010": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Deterministische Prüfungen von Android-Satz, privatem Speicher, Abrechnung und konkurrierenden Datenbankverbindungen.",
+    "issues": "Keine vollständige Abnahme mit TalkBack, realem Play-Abo und physischen Geräten.",
+    "next": "Die offenen Testarten mit realen Hilfsmitteln und isoliertem Lizenztest ausführen.",
+    "status": "TESTING"
+  },
+  "V10-024": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "StudioAccessibilityTest prüft 48-dp-Profilziel, Rolle, Beschreibung und Kontrast ausgewählter Farben in Hell und Dunkel auf Android.",
+    "issues": "Kein Nachweis vollständiger Screenreader-Bedienung aller Bildschirme.",
+    "next": "TalkBack und externe Tastatur für Dateiauswahl, Editor, Fehler und Export prüfen.",
+    "status": "TESTING"
+  },
+  "V10-028": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "50 lokale Fehlerfälle, verzögerte Streams, ungültige Antworten, Abbruch, Speicher- und Sitzungsfälle sowie fehlerhafte Zahlen geprüft.",
+    "issues": "Doppeltippen im Kontofluss, reale Netzbedingungen und Play-Testkäufe fehlen.",
+    "next": "Fehlerfälle im isolierten Android-Konto und bei bestätigtem Testkauf ergänzen.",
+    "status": "TESTING"
+  },
+  "V10-030": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Zwei schrittweise gelieferte synthetische Antworten und zwei unterbrochene Streams in DE und EN mit je einer Abrechnung. Echte Timeout-Timer aus V7.",
+    "issues": "Verzögerte Datenströme bilden kein langsames Mobilnetz auf Android nach.",
+    "next": "Mit gedrosseltem Testnetz Ladezustand, Abbruch und Wiederholung am Gerät prüfen.",
+    "status": "TESTING"
+  },
+  "V10-042": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Unabhängige Probe mit 46 Feldern, eine richtige eindeutige Erkennung, 45 offene Felder und keine eindeutige Fehlzuordnung.",
+    "issues": "Die niedrige Abdeckung verhindert eine allgemeine Lesbarkeitsfreigabe. Unabhängige Nutzerproben fehlen.",
+    "next": "Schwer lesbare reale Freiwilligenproben samt manueller Korrektur und Fehlzuordnungen prüfen.",
+    "status": "TESTING"
+  },
+  "V10-051": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "StudioModel sperrt parallelen Arbeitsstart per compareAndSet. Datenbanktest lehnt 15 Wiederholungen ab.",
+    "issues": "Die SQL-Sperre simuliert keine schnellen Mehrfachtipps im Android-Kontofluss.",
+    "next": "Während eines laufenden Auftrags mehrere Taps auslösen und genau einen Auftrag bis zum Abschluss nachweisen.",
+    "status": "TESTING"
+  },
+  "V10-052": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "PostgreSQL 17.11, 16 tatsächlich wartende Sitzungen. Eine Reservierung, 15 Duplikate, ein Abschluss und zwei belegte Slots bei 16 Konten.",
+    "issues": "Abgenommen in isolierter Datenbank. Aktive Produktion bleibt davon getrennt.",
+    "next": "Bei jeder Änderung der Reservierungs- oder Abschlussfunktion den isolierten Test erneut ausführen.",
+    "status": "VERIFIED"
+  },
+  "V10-053": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Pro Variante 100 falsche arithmetische Antworten mit vorgetäuschter Bestätigung verworfen. 100 korrekte Gegenproben anerkannt.",
+    "issues": "Geprüft sind eindeutig zuordenbare lokale Zahlenaufgaben. Falscher Freitext bleibt ohne lokale Bestätigung sichtbar.",
+    "next": "Bei jedem neuen lokalen Aufgabentyp korrekte und falsche Referenzpaare prüfen. Freitext fachlich abnehmen.",
+    "status": "VERIFIED"
+  },
+  "V10-057": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Simulierte ausstehende und abgebrochene Käufe, Widerruf sowie Kündigung mit verbleibender Bezahlzeit über den Play-Adapter geprüft.",
+    "issues": "Kein bestätigter Abbruch in der echten Android-Kaufoberfläche.",
+    "next": "Mit isoliertem Play-Lizenztest Kauf abbrechen, Zugriff und erneuten Kaufversuch prüfen.",
+    "status": "TESTING"
+  },
+  "V10-058": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Ablauf in der Vergangenheit und exakt zum Prüfzeitpunkt sowie Kündigung bis zum Ablauf mit simuliertem Google-Status geprüft.",
+    "issues": "Kein realer Play-Lizenztest und keine aktive Abgleichfunktion.",
+    "next": "Im freigegebenen Testtrack Ablauf und anschließende erneute Statusprüfung kontrollieren.",
+    "status": "TESTING"
+  },
+  "V10-059": {
+    "evidence": "reports/V10_FORTSETZUNG.md",
+    "test": "Historische Zeitreihen für Start, Vorschau, Import und Export, CPU und Speicher. Optimiertes Test-AAB und APK-Größen protokolliert.",
+    "issues": "Akkumessung am physischen Gerät fehlt. Emulatorwerte ersetzen keine thermische Dauerprüfung.",
+    "next": "Wiederholte PDF-Sätze mit standardisierter Last und Energieerfassung auf physischem Gerät messen.",
+    "status": "TESTING"
+  }
+}

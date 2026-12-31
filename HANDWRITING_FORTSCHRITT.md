@@ -1,3 +1,43 @@
+# HANDWRITING · Stiftstärke 13
+
+## 31. Dezember 2026 · Feinere Schrift
+
+[V04-203](PROJECT_MANAGEMENT/reports/V04_STIFT_13.md) · [Vergleich](release/writing-13/Vergleich.pdf) · [Wasserkreislauf](release/writing-13/Wasserkreislauf.pdf) · [Installation](release/writing-13/INSTALLATION.md)
+
+Die Stiftstärke der Probe ist um rund 43 Prozent reduziert. Alle 653 Zeichen behalten ihre Position und Größe. 567 JVM-Tests und 36 statische Datenschutzprüfungen bestanden. 97 Android-Tests bestanden, 14 übersprungen. Update auf 1.0.2 und Beispielansicht auf dem Galaxy A51 bestätigt.
+
+## 31. Dezember 2026 · Zeilen und Wortabstände
+
+[V04-202](PROJECT_MANAGEMENT/reports/V04_SCHRIFTBILD_12.md) · [Vergleich](release/writing-12/Vergleich.pdf) · [Wasserkreislauf](release/writing-12/Wasserkreislauf.pdf) · [Installation](release/writing-12/INSTALLATION.md)
+
+Ergänzte Buchstaben und Umlaute richten sich an der gemeinsamen Schreiblinie aus. Die sichtbaren Striche bestimmen die Abstände. 563 JVM-Tests und 36 statische Datenschutzprüfungen bestanden. 97 Android-Tests bestanden, 14 übersprungen. Update auf 1.0.1 und Beispielansicht auf dem Galaxy A51 bestätigt.
+
+## 31. Dezember 2026 · Von der Schriftprobe zur PDF
+
+[Installation mit Beispielen](release/ui-11/INSTALLATION.md) · [Rundgang](PROJECT_MANAGEMENT/screenshots/UI_11/index.html) · [Kundenansicht und Quellen](PROJECT_MANAGEMENT/reports/V06_KUNDENANSICHT.md) · [Prüfung](PROJECT_MANAGEMENT/test-results/UI_11/Pruefung.txt)
+
+V06-062 lokal geprüft. Die Startseite zeigt den nächsten Schritt je nach Schriftprofil. Einstieg, Vorlage, Aufgaben, Vorschau, Konto und Bibliothek sind vereinfacht. Der erneute Export nach dem Update der separaten Test-App war bytegleich. Profil und beide Dokumente blieben erhalten. 555 JVM-Tests und 36 statische Datenschutzprüfungen erfolgreich. Android im Emulator mit 96 bestandenen und 14 übersprungenen Tests. Alle 13 Wiederholungen mit 200 Prozent Schrift bestanden. Keine externe Freigabe und kein Verbrauch.
+
+## 30. Dezember 2026 · Konten 10 und lokale Folgetests
+
+[Ergebnisse](PROJECT_MANAGEMENT/ERGEBNISSE.md) · [Galerie](PROJECT_MANAGEMENT/screenshots/ACCOUNTS/index.html) · [Installation](release/accounts-10/INSTALLATION.md) · [Technische Abnahme](PROJECT_MANAGEMENT/reports/V07_KONTEN.md)
+
+Im Hauptprojekt wurde die Anmeldung per E-Mail bis zur Kontolöschung mit echten lokalen Auth-Diensten und dem Testpostfach geprüft. Bestätigungslink nach Verlust anfordern, Kontoprüfung nach Abbruch wiederaufnehmen und andere Sitzungen abmelden sind integriert. Die Änderungen an der Bildmarke, am Beispiel und am unteren Kontolink wurden bei 320 und 420 dpi geprüft. Die produktive Umgebung ist unverändert. [Sieben ausstehende Migrationen und zwei Funktionen auf Version 1](PROJECT_MANAGEMENT/reports/V07_DEPLOYMENT.md). Für den externen Versand fehlt ein freigegebener Mailanbieter.
+
+Nach den Kontowegen folgten [zusätzliche lokale Fachaufgaben](PROJECT_MANAGEMENT/reports/V05_FACHBLAETTER.md), korrigierte Nummern für kurze Antworten und Tests für knappen Speicher und Netzabbruch. [Schriftvorschläge](PROJECT_MANAGEMENT/reports/V04_KONTROLLSEITEN.md) treffen häufiger in der Auswahlliste, die manuelle Kontrolle bleibt erforderlich. Für Android liefen die Tests ausschließlich auf Auth02 mit synthetischen Konten, die Schriftauswertung nutzte gesondert vorhandene lokale Ausschnitte. Die letzte Serie umfasste [78 erfolgreiche Android-Ausführungen](PROJECT_MANAGEMENT/test-results/accounts/verified.txt) einschließlich [100 synthetischer PDFs](PROJECT_MANAGEMENT/test-results/accounts/corpus.json). Bei [Play-Benachrichtigungen](PROJECT_MANAGEMENT/reports/V08_RTDN.md) schützt die noch nicht produktive Bereinigung laufende Prüfungen. Keine neuen Modellkosten und keine Veröffentlichung. Weitere Schritte stehen in der [Übergabe](PROJECT_MANAGEMENT/14_SESSION_HANDOVER.md).
+
+## 30. Dezember 2026 · Preview 8 und Prüfung der 274 offenen Testkarten
+
+[Ergebnisse](PROJECT_MANAGEMENT/ERGEBNISSE.md) · [Abschlussbericht](PROJECT_MANAGEMENT/reports/CONTINUATION_02.md) · [Installierbare Vorschau](release/cloud-preview/INSTALLATION.md) · [Galerie](PROJECT_MANAGEMENT/screenshots/FULL_APP_AUDIT/index.html) · [Betreiberentscheidungen](PROJECT_MANAGEMENT/MOUDY_TODO.md)
+
+Auf dem Branch ai_mode stieg der Stand von 370 auf 462 verifizierte Aufgaben von 671. 182 Karten bleiben in Prüfung, 14 sind blockiert und 13 erfordern Betreiberangaben. Die Aufgabe RC01-001 ist weiterhin blockiert. Die Einzelbelege stehen in der [Prüftabelle](PROJECT_MANAGEMENT/test-results/continuation/aufgaben.csv).
+
+Die [persönliche Lösung](PROJECT_MANAGEMENT/comparisons/continuation/v35/compact.pdf) nutzt die frühere Antwort, Revision 2 und denselben Seed. 18 statt 23 Zeilen im Android-Neusatz. [Schriftformen und unabhängige Kontrollseite](PROJECT_MANAGEMENT/reports/V04_FORTSETZUNG.md) zeigen Fortschritte bei der Auswahl und weiterhin eine geringe automatische Zuordnung. Gemeinsame Wortteile, Kantenverlauf, Varianten, kleine e und geschätzte Z wurden bearbeitet. Der lokale Solver erhielt eng begrenzte Fachfälle in DE und EN. Server, Zahlungslogik, private Dateien, Freigaben und Store-Unterlagen wurden getrennt geprüft.
+
+Die optimierte Vorschau 1.0.0 (8) wurde auf HWPreview08 frisch installiert und auf Handwriting01 im Testnutzer aktualisiert. Der Code 8 gilt nur im getrennten Build. 280 und 271 JVM-Fälle, 50 Android-Tests nach Wiederholung, 100 PDF-Dateien, Lint ohne Fehler mit 52 Warnungen. Drei neue Android-Exporte und 118 Aufnahmen. Testsignatur der APK und unsigniertes AAB. Kein neuer Modellaufruf, keine Freigabe und kein Deployment.
+
+Nächster Einstieg über die [Übergabe](PROJECT_MANAGEMENT/14_SESSION_HANDOVER.md) und `python -B PROJECT_MANAGEMENT/verification/continuation/package_preview.py --verify`.
+
 ## 29. Dezember 2026 · V3, persönliche Schrift und Updateprobe
 
 [Ergebnisse](PROJECT_MANAGEMENT/ERGEBNISSE.md) · [Aktuelle Lösung](Ergebnis_V3/Hausaufgaben_Loesung_V3_Neusatz.pdf) · [V2/V3-Vergleich](Ergebnis_V3/Vergleich_V2_V3_Neusatz.pdf) · [Kosten](Ergebnis_V3/Kostenanalyse.md)
@@ -630,3 +670,7 @@ Fortsetzungsprompt – Lies HANDWRITING_FORTSCHRITT.md, gleiche Arbeitsbaum und 
 ## 29.12.2026 · Ergänzungsvorlage und Android-Druck-PDFs
 
 Im isolierten Handwriting01 wurde ein Profil mit einem Buchstaben über eine individuelle PDF auf acht Buchstaben ergänzt. Die ursprüngliche Glyphe blieb unverändert. Eine Android-Druck-PDF mit einer Schnittmaske über die volle Seite lässt sich jetzt umwandeln. Engere Masken bleiben geschützt. Zwei Exporte wurden unabhängig gerendert. Der Cloud-Debug-Build und die Positions- und Importtests waren erfolgreich. [Produkt-Audit und Exporte](PROJECT_MANAGEMENT/reports/INITIAL_PRODUCT_AUDIT.md) · [Gerätetests](PROJECT_MANAGEMENT/test-results/android-continuation.txt) · [Fortsetzung](PROJECT_MANAGEMENT/14_SESSION_HANDOVER.md)
+
+## 30. Dezember 2026 · Fortsetzung 02, erste Prüfungen
+
+[Android](PROJECT_MANAGEMENT/test-results/continuation/android-audit.txt) mit 50 bestandenen Tests, [Wiederholung V4](PROJECT_MANAGEMENT/comparisons/continuation/revised/metrics.json) und V3-Neusatz im Flugmodus. Die Auswahllisten helfen auf der getrennten Seite deutlich häufiger, die Zahl der Einzelvorschläge sank. Weiter mit unabhängiger Drittseite und Prüfung der installierbaren Preview.

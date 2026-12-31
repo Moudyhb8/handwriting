@@ -1,0 +1,10 @@
+HANDWRITING 1.0.1 · 12 · 31.12.2026
+
+testDebugUnitTest · 286 Tests bestanden
+testReleaseUnitTest · 277 Tests bestanden
+lint-results-debug.xml · 41 Warnungen · 1 UnusedAttribute, 3 TrustAllX509TrustManager, 37 UseKtx
+lint-results-release.xml · 41 Warnungen · 1 UnusedAttribute, 3 TrustAllX509TrustManager, 37 UseKtx
+Android · Medium_Phone API 37 · Flugmodus · 97 bestanden, 14 übersprungen, 0 Fehler
+Schriftprüfung · 8 Buchstaben aus synthetischen Schriftproben · 358 von 653 Zeichen aus der Probe · 2 Originalseiten und 1 Blatt mit 6 Sätzen
+Android-App · Signatur v2 · zipalign 16 KiB · gleiches Zertifikat wie Version 11
+SHA-256 f9772e4c0b680dcca1757024a135feccd0f228b725f75e61c0addae320ba7259

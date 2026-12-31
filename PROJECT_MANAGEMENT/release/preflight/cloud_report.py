@@ -10,9 +10,13 @@ from preflight import ROOT, PACKAGE, require, archive, digest
 
 parser=argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--update', action='store_true', help='Verify the local upgrade rehearsal from 6 to 7.')
-upgrade=parser.parse_args().update
-code=7 if upgrade else 6
-out = ROOT / 'android/app/build' / ('cloud-update' if upgrade else 'cloud-preflight')
+parser.add_argument('--preview',action='store_true',help='Check the separate local preview code 8')
+args=parser.parse_args()
+upgrade=args.update
+preview=args.preview
+require(not (upgrade and preview), 'choose one build')
+code=8 if preview else 7 if upgrade else 6
+out = ROOT / 'android/app/build' / ('cloud-preview' if preview else 'cloud-update' if upgrade else 'cloud-preflight')
 bundle = out / 'outputs/bundle/release/app-release.aab'
 apk = out / 'universal-test.apk'
 mapping = out / 'outputs/mapping/release/mapping.txt'
@@ -47,9 +51,9 @@ def certificate(file):
     require(len(fingerprints)==1, 'expected one verified signing certificate')
     return fingerprints[0]
 signer=certificate(apk)
-if upgrade:
-    previous=out.parent/'cloud-preflight/universal-test.apk'
-    require(digest(previous) in (ROOT/'PROJECT_MANAGEMENT/test-results/cloud-local.txt').read_text('utf8'),
+if upgrade or preview:
+    previous=out.parent/('cloud-update' if preview else 'cloud-preflight')/'universal-test.apk'
+    require(digest(previous) in (ROOT/'PROJECT_MANAGEMENT/test-results'/('cloud-update.txt' if preview else 'cloud-local.txt')).read_text('utf8'),
             'previous test APK mismatch')
     require(certificate(previous)==signer,'different test signing certificates')
 check(sdk/'zipalign.exe','-c','-P','16','4',apk)
@@ -75,10 +79,11 @@ lines=[f'Offline rehearsal 1.0.0 ({code}), min 26 target 36, '+PACKAGE,
        f'{len(files)} DEX files identical. Project origin present. Native payloads identical.',
        'ELF and archive checks '+str(dict(Counter(n.split("/")[1] for n in native))),
        'No live requests, no purchase, no 16 KiB runtime claim.']
+if preview: lines.append('Same verified test signing certificate for 7 and 8.')
 if upgrade: lines.append('Same verified test signing certificate for 6 and 7.')
 for item in (bundle, apk, mapping):
     lines.append(f'{item.name} {item.stat().st_size} bytes SHA256 {digest(item)}')
 output='\n'.join(lines)+'\n'
 print(output)
-report='cloud-update.txt' if upgrade else 'cloud-local.txt'
+report='continuation/cloud-preview.txt' if preview else 'cloud-update.txt' if upgrade else 'cloud-local.txt'
 (ROOT/'PROJECT_MANAGEMENT/test-results'/report).write_text(output,encoding='utf8')

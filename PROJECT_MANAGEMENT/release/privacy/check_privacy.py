@@ -34,7 +34,8 @@ def has(source, *terms):
 
 def excluded(parent):
     domains = {element.get("domain") for element in parent.findall("exclude") if element.get("path") == "."}
-    return {"file", "database", "sharedpref"} <= domains and not parent.findall("include")
+    return {"root","file","database","sharedpref","external","device_root","device_file",
+            "device_database","device_sharedpref"} <= domains and not parent.findall("include")
 
 
 def private_component(application, tag, name):
@@ -53,7 +54,7 @@ def run():
           application.get(NS+"dataExtractionRules") == "@xml/data_extraction_rules" and
           application.get(NS+"fullBackupContent") == "@xml/backup_rules")
     xml = MAIN / "res/xml"
-    check("Legacy backup excludes files, databases, preferences",
+    check("Legacy backup excludes all nine storage domains",
           excluded(ET.parse(xml/"backup_rules.xml").getroot()))
     for section in ("cloud-backup", "device-transfer"):
         check(section+" exclusions", excluded(ET.parse(xml/"data_extraction_rules.xml").find(section)))
@@ -68,14 +69,49 @@ def run():
           and worker.get(NS+"exported") == "false")
     check("PDF limit, header and temp cleanup",
           has(kt("Import"), "32*1024*1024", "%PDF-", "pageCount in 1..50", "finally { file.delete() }"))
-    check("Share grants read access", "FLAG_GRANT_READ_URI_PERMISSION" in kt("StudioModel"))
+    check("Export share grants read access only", "FLAG_GRANT_READ_URI_PERMISSION" in kt("StudioModel")
+          and "FLAG_GRANT_WRITE_URI_PERMISSION" not in kt("StudioModel"))
+    check("External sources, picker targets and all share items validated",
+          has(kt("ExternalFiles"), 'substringAfterLast', 'uri.scheme == "content"', 'provider.isNotBlank()',
+              '!provider.equals("$packageName.fileprovider"', "it is Uri && isExternalDocument(it)",
+              "sources.size in 1..max") and kt("Studio").count("context.sharedDocuments(")==2
+          and kt("StudioModel").count("require(app.isExternalDocument(uri))")==2
+          and "require(context.isExternalDocument(source))" in kt("WorksheetImages"))
     check("Input snapshot bounds, stale cleanup, scoped release",
           has(kt("WorksheetImages"),"MAX_PAGES = 6", "MAX_BYTES = 16L", "require(total <= MAX_BYTES)",
               'source.authority!=context.packageName+".fileprovider"', 'path.first()!="worksheets"',
-              'sheet_[0-9]+[.]pdf', 'it.lastModified() < cutoff')
-          and "discardWorksheet(uri)" in kt("StudioModel") and ".expire()" in kt("Studio"))
+              'sheet_[0-9]+[.]pdf', 'revokeUriPermission')
+          and has(kt("StudioModel"),"discardWorksheet(uri)","clearAbandonedFiles(app.cacheDir)")
+          and has(kt("TemporaryFiles"),"it.lastModified() < cutoff", "pattern.matches(it.name)",
+                  "it.isFile","86_400_000L"))
+    check("Cancelled image, PDF and picker handoffs release unclaimed copies",
+          has(kt("TemporaryFiles"),"pending = it", "accept(result)","pending?.let(discard)")
+          and kt("WorksheetPicker").count("deliverTemporary(")==2 and "deliverTemporary(" in kt("StudioModel"))
+    check("Profile import bounded, private stored revisions and validated identifiers",
+          has(kt("TraceProfile"), "1_048_576", "1..512","budget>=0","validLabel(label)")
+          and has(kt("HandwritingProfileStore"),"context.filesDir", "require(valid.matches(id))",
+                  "require(valid.matches(profileId))","tmp.delete()"))
+    check("PDF worker checks encryption, pages, parse budget and deadline",
+          has(kt("PdfWorker"),"!doc.isEncrypted", "doc.numberOfPages in 1..50", "remaining >= 0",
+              "withTimeoutOrNull(20000)"))
     check("Session uses Keystore and binds data to origin",
           has(kt("SessionVault"), "AndroidKeyStore", "AES/GCM/NoPadding", "updateAAD(origin", "MODE_PRIVATE"))
+    auth = kt("AuthRepository")
+    restore = auth.split("suspend fun restoreSession()", 1)[1].split("suspend fun forRequest", 1)[0]
+    retire = auth.split("fun validRecord()", 1)[1].split("suspend fun complete", 1)[0]
+    finish = auth.split("fun finishLink(", 1)[1].split("suspend fun changePassword", 1)[0]
+    check("No redirects, bounded Auth body, expired verifier retired",
+          has(auth,"followRedirects(false)","followSslRedirects(false)","source.request(MAX_AUTH_BYTES + 1)") and
+          has(restore,"val record = try { validRecord()", "val stored = record.session",
+              "val pending = record.pending", "finishLink(record, pending)") and
+          has(retire, "now() - link.created in 0L..3600L", "StoredAuth(record.session)", "vault.write(cleaned)"))
+    check("Interrupted callback verifies identity and expiry before promoting a session",
+          has(finish, "candidate.expiresAtEpochSec <= now()", "!matches(pending, candidate)",
+              "verify(candidate)", "!matches(pending, checked)", "save(checked)") and
+          finish.index("verify(candidate)") < finish.index("!matches(pending, checked)") < finish.index("save(checked)"))
+    check("Deletion confirmed before local session retirement",
+          auth.index('call("delete-account"') < auth.index('require(reply["deleted"] == JsonPrimitive(true))')
+          < auth.rindex("save()") and has(kt("Account"),"Delete permanently","Endgültig löschen"))
     check("HTTPS backend and client redirect policy",
           'origin.startsWith("https://")' in kt("AuthRepository") and
           has(kt("RemoteAiSolver"), "followRedirects(false)", "followSslRedirects(false)", "bytes.size>4_500_000"))
@@ -91,6 +127,14 @@ def run():
           has(handler,"store:false","tools:[]","max_output_tokens","AbortSignal.timeout"))
     check("Disclosure, label and answer reports", has(kt("LunaUI"),"Report AI label","Report AI solution","vm.reportAi")
           and has(handler,'rpc("flag_ai"', "p_category:data.category"))
+    check("AI disclosure, uncertainty, rejection and manual confirmation",
+          has(kt("LunaUI"),"if(!r.usable)", "c.reading.usable", "r.uncertain","Confirm label","Send now")
+          and "!candidate.reading.usable" in flow and has(kt("Profiles"), "Unterschriften","signatures")
+          and has(kt("Editor"),"KI-Antworten", "ReportButton(vm,it)"))
+    check("Cloud notices linked in both languages",
+          has(kt("Welcome"),'tr("luna-de.txt","luna-en.txt")','PrivacyNotice()')
+          and all(has(read(MAIN/f"assets/luna-{lang}.txt"),"Supabase","OpenAI","ML Kit","24",label)
+                  for lang,label in (("de","Konto löschen"),("en","Delete account"))))
     migrations = ROOT/"supabase/migrations"
     sql = read(migrations/"20261226010000_luna.sql").lower()
     check("Usage, runs and reports reference parent with cascading delete", all(
@@ -99,6 +143,20 @@ def run():
     check("Migration enables RLS for all AI tables", all(
         "alter table public."+table+" enable row level security" in sql
         for table in ("ai_usage","ai_runs","ai_reports","ai_budget","ai_daily_cost")))
+    all_sql = "\n".join(read(p).lower() for p in sorted(migrations.glob("*.sql")))
+    tables = set(re.findall(r"create table public\.(\w+)\s*\(",all_sql))
+    check("RLS enabled for every declared public table",len(tables)>=11 and all(
+        "alter table public."+table+" enable row level security" in all_sql
+        and "alter table public."+table+" disable row level security" not in all_sql for table in tables))
+    check("Auth, profile, reservation and optional Play record cascade chains",
+          all(re.search(r'create table public\.'+table+r'\s*\([^;]*references '+target+r'\(\w+\) on delete cascade',all_sql)
+              for table,target in (("profiles","auth.users"),("account_settings","auth.users"),
+              ("play_accounts","auth.users"),("play_checks","public.play_accounts"),
+              ("play_bindings","public.play_accounts"),("play_delivery","public.play_bindings"))))
+    check("Request hash scoped to account, Android random request IDs",
+          has(all_sql,"ai_runs(owner,request_hash)","reserve_ai_once") and
+          has(kt("RemoteAiSolver"),'header("Idempotency-Key", UUID.randomUUID().toString())',
+              'src.request(250001)'))
     check("Quota guard precedes model call", handler.index('rpc("reserve_ai"') < handler.index("api.openai.com")
           and has(sql,"daily_limit","monthly_limit","parallel_limit","attempts < 20"))
     check("Deletion uses authenticated user",has(read(EDGE/"delete-account/handler.ts"),

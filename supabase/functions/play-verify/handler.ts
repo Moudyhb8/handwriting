@@ -1,8 +1,10 @@
 import { z } from "npm:zod@4.1.12"
 import { verifyAndBind } from "../_shared/play_binding.ts"
+import { acknowledgeDeliveredSubscription } from "../_shared/play_acknowledge.ts"
 import { playJson, publisherCredentials } from "../_shared/play_publisher.ts"
 
 const input = z.discriminatedUnion("action", [
+  z.strictObject({ action: z.literal("entitlement") }),
   z.strictObject({ action: z.literal("account") }),
   z.strictObject({
     action: z.literal("verify"),
@@ -31,6 +33,7 @@ export interface PlayConfig {
   supabaseUrl: string
   serviceRoleKey: string
   environment: string
+  planEnvironment?: string
   serviceAccountJson: string
 }
 
@@ -39,6 +42,7 @@ export function makePlayHandler(config: PlayConfig, send: typeof fetch = fetch) 
   const origin = config.supabaseUrl.replace(/\/$/, "")
   const service = config.serviceRoleKey
   const environment = config.environment
+  const planEnvironment = config.planEnvironment
   const configured = /^https:\/\/[a-z0-9]{20}\.supabase\.co$/.test(origin) &&
     Boolean(service) && !/\s/.test(service) && config.serviceAccountJson.length > 0
   const credentials = configured ? publisherCredentials(config.serviceAccountJson, send) : null
@@ -46,6 +50,7 @@ export function makePlayHandler(config: PlayConfig, send: typeof fetch = fetch) 
   return async function verify(request: Request): Promise<Response> {
     if (request.method !== "POST") return fail(405, "method")
     if (!credentials || (environment !== "license-test" && environment !== "production")) return offline()
+    if (planEnvironment && planEnvironment !== environment) return offline()
     const auth = request.headers.get("authorization") ?? ""
     if (!/^Bearer [^\s]{1,8192}$/i.test(auth)) return fail(401, "unauthorized")
     const signal = AbortSignal.any([request.signal, AbortSignal.timeout(18000)])
@@ -67,7 +72,13 @@ export function makePlayHandler(config: PlayConfig, send: typeof fetch = fetch) 
       const userId = identity.data.id
 
       const rpc = async (
-        name: "play_prepare" | "play_begin" | "play_settle",
+        name:
+          | "play_prepare"
+          | "play_begin"
+          | "play_settle"
+          | "play_deliver"
+          | "play_entitlement"
+          | "play_reserve_ack",
         args: Record<string, unknown>,
       ) => {
         signal.throwIfAborted()
@@ -91,26 +102,70 @@ export function makePlayHandler(config: PlayConfig, send: typeof fetch = fetch) 
         }
         return playJson(response, 65536, signal)
       }
+      if (data.data.action === "entitlement") {
+        if (!planEnvironment) return offline()
+        const cap = z.number().int().nonnegative()
+        const rights = z.strictObject({
+          plan: z.enum(["free", "pro"]),
+          pages: cap.max(150),
+          remaining: cap.max(150),
+          profiles: cap.min(1).max(5),
+          localPdfs: cap.nullable(),
+          paper: cap.nullable(),
+          ink: cap.nullable(),
+          advanced: z.boolean(),
+          export: z.literal(true),
+          ads: z.literal(false),
+        }).safeParse(await rpc("play_entitlement", {}))
+        if (!rights.success || rights.data.remaining > rights.data.pages) return offline()
+        return reply(200, rights.data)
+      }
       const context = await rpc("play_prepare", { p_verify: data.data.action === "verify" })
       if (z.strictObject({ limited: z.literal(true) }).safeParse(context).success) return fail(429, "limit")
       const catalog = ready.safeParse(context)
       if (!catalog.success) return offline()
       if (data.data.action === "account") return reply(200, { accountId: catalog.data.account })
 
-      const result = await verifyAndBind(
-        userId,
-        data.data.purchaseToken,
-        { ...publisher, environment, offers: catalog.data.offers },
-        rpc,
-        signal,
-      )
+      const trusted = {
+        ...publisher,
+        environment: environment as "license-test" | "production",
+        offers: catalog.data.offers,
+      }
+      const token = data.data.purchaseToken
+      const result = await verifyAndBind(userId, token, trusted, rpc, signal)
       signal.throwIfAborted()
       if (result.kind === "blocked") {
         if (result.reason === "invalid_input") return fail(400, "invalid_input")
         if (result.reason === "not_eligible") return fail(409, "verification_required")
         return offline()
       }
-      // A receipt check is not delivery, purchase acknowledgement or an entitlement.
+      // Only a separately enabled plan may deliver rights. No flag from Android can enable this.
+      if (planEnvironment) {
+        const bytes = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))
+        const fingerprint = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("")
+        if (await rpc("play_deliver", { p_fingerprint: fingerprint }) !== true) return offline()
+        if (result.acknowledgementPending) {
+          const outcome = await acknowledgeDeliveredSubscription(
+            userId,
+            token,
+            trusted,
+            rpc,
+            async (key) => {
+              if (key.fingerprint !== fingerprint) return false
+              return await rpc("play_reserve_ack", {
+                p_fingerprint: fingerprint,
+                p_product: key.product,
+                p_base_plan: key.basePlan,
+                p_expires_at: key.expiresAt,
+              }) === true
+            },
+            signal,
+          )
+          if (outcome !== "confirmed") return offline()
+          return reply(200, { recorded: true, acknowledgementPending: false })
+        }
+      }
+      // A check result is never a premium flag. Entitlements require an independent server lookup.
       return reply(200, { recorded: true, acknowledgementPending: result.acknowledgementPending })
     } catch {
       return signal.aborted ? fail(504, "timeout") : offline()

@@ -1,5 +1,5 @@
 Handwriting · Hinweise zum Datenschutz
-Entwicklungsstand vom 29. Dezember 2026
+Entwicklungsstand vom 30. Dezember 2026
 Betreiber und Anschrift [offen]
 Support und Datenschutzkontakt [offen]
 Öffentliche Datenschutzseite und Link zur Kontolöschung [offen]
@@ -21,8 +21,15 @@ Für Luna benötigst du ein bestätigtes Konto. Supabase Auth erhält E-Mail und
 Inhalte für Luna
 Nur nach Freigabe übermittelt die App über HTTPS an die Supabase-Funktion und von dort an OpenAI entweder den angezeigten Text ausgewählter Seiten mit den gewählten vollständigen Seitenbildern oder die markierten Bildausschnitte deiner Schrift. Dazu kommen Seiten- oder Ausschnittnummern und eine Sprachvorgabe aus Aufgabenblatt oder App-Sprache. Ein Seitenbild kann Namen, Zeichnungen oder Randnotizen enthalten. Sende keine vertraulichen Angaben, fremden Daten oder Unterschriften. Die Original-PDF und dein gespeichertes Profil gehören nicht zur Anfrage. Die Antworten dienen der Lernhilfe und Zuordnung. Prüfe sie vor der Verwendung. Abbrechen kann bereits übermittelte Inhalte nicht zurückholen.
 
+Die App überträgt außerdem den gewählten Antwortmodus und eine zufällige Anfragekennung an Supabase. Damit eine wiederholte Übermittlung erkannt wird, speichert der aktuelle Serverentwurf einen Prüfwert der Kennung. Verbindungsdaten wie die IP-Adresse können bei Dienstleistern anfallen.
+
 Nutzung und Meldungen
 Supabase speichert zur Begrenzung von Anfragen die Kontokennung, Zeitangaben, Zähler, Aktionsart und Vorgangsnummer, auch bei erfolglosen Modellaufrufen. „KI-Lösung melden“ und „KI-Zuordnung melden“ speichern zusätzlich die Kategorie und Zeitpunkte zur Bearbeitung. Die Meldung geht an den Betreiber, ohne Dokument oder Antwort. Die Funktion schreibt Dokument- und Antwortinhalte weder in die vorgesehenen Datenbanktabellen noch in eigene Logs. Pro KI-Vorgang speichert Supabase außerdem einen kontobezogenen Fingerabdruck der Anfrage zur Erkennung von Wiederholungen, den Status, die verfügbaren Tokenzahlen und den reservierten Kostenbetrag. Tagesbeträge ohne Kontokennung bleiben nach einer Kontolöschung für die Budgetkontrolle erhalten. OpenAI erhält die Einstellung store=false. Das garantiert keine sofortige Löschung bei den Anbietern.
+
+OpenAI nennt für Missbrauchsprotokolle üblicherweise bis zu 30 Tage. Ausnahmen sind möglich, auch bei Bildern. Prüfe deshalb jedes Bild vor der Freigabe. Die App hat keinen Zugriff auf die Löschfristen der Anbieter.
+
+Deine Rechte
+Je nach anwendbarem Recht kannst du Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung verlangen, widersprechen, eine Einwilligung für die Zukunft widerrufen oder dich bei der Aufsicht beschweren. Sende dem Support keine Passwörter oder Dokumente. Die lokalen Funktionen bleiben ohne Versand an Luna nutzbar.
 
 Löschung und offene Angaben
 Unter „Mein Profil“ → „Online-Konto“ → „Konto löschen“ kannst du die Kontolöschung anfordern. Bei endgültiger Löschung des Supabase-Nutzers sollen die zugehörigen Vorgänge, Kontingente und Meldungen mitgelöscht werden. Eine weitere automatische Frist ist im Entwurf nicht eingerichtet. Lokale Daten bleiben separat erhalten. Umsetzung, Rechtsgrundlagen, Betroffenenrechte, Speicherorte, Übermittlungen, Verträge, Sicherheitsprotokolle, SDK-Daten, Sicherungen und Löschfristen bei Supabase, OpenAI und weiteren Dienstleistern sind vor Veröffentlichung zu klären.

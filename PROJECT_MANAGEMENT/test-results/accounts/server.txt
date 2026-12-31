@@ -1,0 +1,10 @@
+deno exit 0 192 passed | 0 failed
+typecheck exit 0
+delete exit 0 10 delete-account scenarios passed
+account_sessions exit 0
+rls exit 0
+quota exit 0
+play_binding exit 0
+play_publisher exit 0
+play_access exit 0
+concurrency exit 0

@@ -1,0 +1,10 @@
+﻿> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+w: file:///C:/handwriting/android/app/src/androidTest/java/com/handscript/app/ContourExportTest.kt:20:23 Redundant creation of Json format. Creating instances for each usage can be slow.
+w: file:///C:/handwriting/android/app/src/androidTest/java/com/handscript/app/OfflineCorpusTest.kt:125:13 Redundant creation of Json format. Creating instances for each usage can be slow.
+BUILD SUCCESSFUL in 2m 4s
+128 actionable tasks: 58 executed, 1 from cache, 69 up-to-date

@@ -1,0 +1,3 @@
+Signed debug APK com.handscript.app.authpreview 10. Callback paths, TLS policy, backup and cleartext flags OK.
+ZIP integrity OK. Localhost target present. No private-key header, service secret pattern, OpenAI key, JWT, hosted ref, UI test class or seeded address detected.
+APK SHA-256 61fd883a852c6d5f777799f0e5cff55834e5dc4b0dbc0d2e1c2ab9f70688dcff

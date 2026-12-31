@@ -125,7 +125,15 @@ export async function receivePlayNotification(
     const event = parsePush(body, server.subscription)
     if (!event) return "rejected"
     if (event.body.testNotification) return "test"
-    const token = event.body.subscriptionNotification?.purchaseToken
+    // A refund can concern a past renewal. Only a fresh subscription lookup determines access.
+    const voided = z.object({
+      productType: z.literal(1),
+      orderId: z.string().min(1),
+      refundType: z.union([z.literal(1), z.literal(2)]),
+      purchaseToken: z.string().regex(/^[\x21-\x7e]{1,4096}$/).refine((t) => t !== "." && t !== ".."),
+    }).safeParse(event.body.voidedPurchaseNotification)
+    const token = event.body.subscriptionNotification?.purchaseToken ??
+      (voided.success ? voided.data.purchaseToken : undefined)
     if (!token) return "unsupported"
     const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token)))
     const fingerprint = Array.from(hash, (n) => n.toString(16).padStart(2, "0")).join("")

@@ -18,11 +18,17 @@ Google ML Kit recognises text on the device. For bundled features Google describ
 
 ## Optional account and AI
 
-Luna requires a confirmed account. Supabase handles email, separate account details if provided, credentials, confirmation, recovery and sessions. The email provider receives the information needed to deliver account emails. Android Keystore protects the locally stored session. Network connections also produce technical connection data.
+Luna requires a confirmed account. Supabase handles email, separate account details if provided, credentials, confirmation, recovery and sessions. The email provider receives the information needed to deliver account emails. Android Keystore protects the locally stored session. If the connection drops after you open the link, the app can resume confirmation with an encrypted intermediate response. It checks your identity again and discards pending confirmations more than an hour old at the next session or link check. Network connections also produce technical connection data.
 
 Review the selection before sending. For worksheets Supabase receives approved page text, selected full page images after your adjustments, page numbers, a language hint and, where selected, the answer mode. For handwriting analysis it receives selected samples with crop IDs and a language hint. The function forwards worksheet or sample content with task instructions to OpenAI. The original PDF file, stored profile and credentials are excluded from the intended model request. Pages may show names or margin notes. Use only your own handwriting and leave out sensitive information, other people's data and signatures. You can cancel before sending. Once sent, the app cannot recall the transfer.
 
 AI creates learning aids or suggests labels for your actual writing shapes. Check both for errors. “Report AI solution” and “Report AI label” send the request ID and a category to the operator for review. Reports do not include a copy of the worksheet or response.
+
+## Requests, access and costs
+
+Supabase also receives a random ID for model requests. The current design stores a hash of this ID per account. A new request you approve separately can count towards your quota again. On the next session restore or link attempt, the app discards expired verification data older than one hour. Signing out clears the local session. Connectivity issues can prevent confirmation by the server.
+
+Services process connection data such as IP addresses and timestamps. Exact logging, authorised staff, locations and retention schedules are pending. The regular release build currently has no purchase option. Before activating plans, add information on how Google Play and Supabase handle proof of purchase, account binding and access periods.
 
 ## Storage and deletion
 

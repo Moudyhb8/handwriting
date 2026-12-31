@@ -19,7 +19,7 @@ Abnahme: Externe Schriftprobe und lokale PDF-Erstellung ohne Schreibfläche veri
 
 ## PRODUCT-002 · Zweisprachiges Produktversprechen und Zielgruppe mit Release abgleichen
 
-P1 · TESTING · Teststatus: Zweisprachige Store-Texte und 20 Browserkonfigurationen lokal geprüft.
+P1 · VERIFIED · Teststatus: Beide Kurztexte und Zielgruppen gegen R8-Testbuild 1.0.0 (8), Beispielansicht, lokale Funktionen und Backend v1 abgeglichen.
 
 Ziel: 2. PRODUKTVISION UND GRUNDREGELN
 
@@ -28,6 +28,6 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Zweisprachiges Produktversprechen und Zielgruppe mit Release abgleichen: mit reproduzierbarem Nachweis gegen die Vorgaben in „2. PRODUKTVISION UND GRUNDREGELN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Release und Betreiberangaben offen.
-- Nächster Schritt: Zielgruppe mit Betreiber bestätigen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Zielgruppenzuordnung ist ein Entwurf. Keine Freigabe von Altersgruppen für Play.
+- Nächster Schritt: Betreiber legt Altersgruppen fest und prüft bei Änderungen den finalen Text.

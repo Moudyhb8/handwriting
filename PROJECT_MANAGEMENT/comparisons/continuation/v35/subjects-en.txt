@@ -1,0 +1,41 @@
+Solutions
+1.  Common denominator 8
+     \[\frac{3}{8}+\frac{1}{8}=\frac{4}{8}\]
+     Reduce by 4
+\[\frac{1}{2}\]
+2.  I    2x + y = 8
+     II   x - y = 1
+     I + II    3x = 9
+     I - 2 · II    3y = 6
+     Both equations check out.
+     Result  x = 3, y = 2
+3.  F(x) = 2x² - 2x
+     F(4) - F(1) = 24 - 0
+     Result  24
+4.  f'(x) = 10x - 3
+     f'(2) = 10 · 2 - 3
+     Result  17
+5.  0 · 4 + (-2) · 2 = -4
+     3 · 4 + 1 · 2 = 14
+\[\begin{pmatrix}-4\\14\end{pmatrix}\]
+6.  -1 · 6 + 2 · (-3)
+     Result  -12
+7.  Total 4 + 6 = 10
+\[P=\frac{4}{10}=\frac{2}{5}\]
+8.  A = a · b
+     A = 9 cm · 5 cm
+     Result  45 cm²
+9.  v = s/t
+     v = 420 m / 60 s
+     Result  7 m/s
+10.  20 · 10 · 4 = 200 · 4
+     Result  800 bytes
+11.  s = 4 + 1 = 5
+     s = 5 + 8 = 13
+     s = 13 + 2 = 15
+12.  x = (6 - 8) / 2,  y = (-4 + 10) / 2
+     Result  (-1, 3)
+13.  Value table for y = 2x + 1
+x	1	2	3
+y	3	5	7
+14.  Check the diagram on page 1.

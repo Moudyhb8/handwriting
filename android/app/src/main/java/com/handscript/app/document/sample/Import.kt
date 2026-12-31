@@ -28,15 +28,32 @@ object TypedText {
         .replace("\u00ad","").trim()
 }
 
-class PdfInput(private val context: Context, private val available: (File)->Long = { it.usableSpace }) {
+class PdfInput(
+    private val context: Context,
+    // Use space already available to this process. Do not evict other cached documents.
+    private val available: (File)->Long = { StatFs(it.absolutePath).availableBytes }
+) {
     suspend fun <T> open(uri: Uri, action: suspend (File,PdfRenderer) -> T): T = withContext(Dispatchers.IO) {
+        try {
+            readDocument(uri,action)
+        } catch (failure:IOException) {
+            // A concurrent write may exhaust space even after the initial check.
+            val cause=failure.cause as? android.system.ErrnoException
+            if (cause?.errno == android.system.OsConstants.ENOSPC)
+                throw InsufficientSpace().apply { initCause(failure) }
+            throw failure
+        }
+    }
+
+    private suspend fun <T> readDocument(uri:Uri,action:suspend (File,PdfRenderer)->T):T {
         require(uri.scheme == "content")
         val resolver = context.contentResolver
         val type=try { resolver.getType(uri) } catch(e:SecurityException) { throw PdfAccessLost(e) }
         require(type?.lowercase() in listOf(null,"application/pdf","application/octet-stream"))
-        val file = File.createTempFile("hw_in_",".pdf",context.cacheDir)
-        try {
-            if (available(file) < PDF_WORKSPACE_BYTES) throw InsufficientSpace()
+        val cache=context.cacheDir
+        if (available(cache) < PDF_WORKSPACE_BYTES) throw InsufficientSpace()
+        val file = File.createTempFile("hw_in_",".pdf",cache)
+        return try {
             val stream=try { resolver.openInputStream(uri) }
                 catch(e:SecurityException) { throw PdfAccessLost(e) }
                 catch(e:FileNotFoundException) { throw PdfAccessLost(e) }

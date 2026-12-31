@@ -1,0 +1,6 @@
+﻿Existing classes: debug
+de PASS 50 verified, 50 rejected, 1 free-text limit reproduced
+en PASS 50 verified, 50 rejected, 1 free-text limit reproduced
+Existing classes: release
+de PASS 50 verified, 50 rejected, 1 free-text limit reproduced
+en PASS 50 verified, 50 rejected, 1 free-text limit reproduced

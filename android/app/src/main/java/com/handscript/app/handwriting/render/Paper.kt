@@ -25,6 +25,9 @@ private fun joinEndpoints(word: MutableList<Letter>, size:Float) {
         val l=word[i]; val r=word[i+1]
         val a=l.glyph ?: continue
         val b=r.glyph ?: continue
+        // An estimated form has no observed entry/exit direction. Extending an
+        // arbitrary endpoint can draw a false crossbar through its neighbour.
+        if (!a.usableSample || !b.usableSample) continue
         if(!a.centreLine || !b.centreLine || l.value.singleOrNull()?.isLowerCase()!=true ||
             r.value.singleOrNull()?.isLowerCase()!=true || a.char in "osvx" || b.char in "xz") continue
         fun ends(g:Glyph)=g.strokes.filter { it.points.size>=2 && kotlin.math.hypot(it.points.first().x-it.points.last().x,it.points.first().y-it.points.last().y)>2f }
@@ -171,6 +174,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     val options=doc.writing
     val rotate=!modern || options.rotating
     val style=NaturalWriting(profile,doc.naturalness)
+    val wordSpace = if (modern && profile.glyphs.values.any { group -> group.any { it.traced } })
+        profile.readableWordGap / 100f else .43f
     val occurrences=mutableMapOf<String,Int>()
     val widths = mutableMapOf<String,Float>()
     val text = Normalizer.normalize(doc.body.replace("\r\n","\n").replace('\r','\n'),Normalizer.Form.NFC)
@@ -204,7 +209,23 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
                 else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing+if(modern) options.tracking/100f else 0f)*size
             val drawn=if(modern && rotate && profile.stylePreferences.enableVariantRotation && value.length==1 && glyph!=null) style.contour(glyph,doc.seed,offset+pos) else glyph
-            val cursive=modern && value.length==1 && value[0].isLowerCase() && valueText.getOrNull(pos+1)?.isLowerCase()==true
+            // The same visible margins as the anchored PDF, including transformed scans.
+            // A fixed subtraction used to let neighbouring lowercase stems overlap.
+            if (modern && drawn != null && value.length == 1 && drawn.char.isLetter() &&
+                drawn.centreLine && drawn.maskPng == null && drawn.strokes.isNotEmpty()) {
+                val edges = drawn.inkEdges(pose)
+                val following = valueText.getOrNull(pos + 1)
+                val gap = when {
+                    drawn.traced -> profile.letterSpacing
+                    following != null && following in ".,;:!?" -> 5f
+                    drawn.char in "TVWFrf" -> 7.5f
+                    else -> 9f
+                } + options.tracking + pose.spacing * 60f
+                val ink = drawn.copy(leftBearing = -edges.left, rightBearing = edges.right - drawn.width + gap)
+                word += Letter(value, 0f, 0f, (edges.width + gap) * size / 100f, ink, pose)
+                pos += value.length
+                continue
+            }
             // Local contour deformation can push a numeral beyond the old mask advance.
             // Reserve room for the visible nib on both sides, particularly next to a colon.
             val digit=drawn?.takeIf { it.char.isDigit() && it.centreLine && it.strokes.isNotEmpty() }
@@ -215,7 +236,6 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             } else drawn
             val stride=when {
                 digit!=null && bounds!=null -> maxOf(advance,(bounds.width+digit.strokeThickness+4f)*size*pose.width/100f)
-                cursive -> advance-size*.10f
                 else -> advance
             }
             word += Letter(value,0f,0f,stride,ink,pose)
@@ -336,13 +356,13 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         for (token in tokens.findAll(paragraph)) {
             if (token.value.first().isWhitespace()) {
                 for (space in token.value) x += if (space=='\t') size*1.6f else size*(if(modern && options.moving)
-                        .43f+style.rhythm(key,0,token.range.first,token.range.first).shift else .43f)
+                        wordSpace+style.rhythm(key,0,token.range.first,token.range.first).shift else wordSpace)
                 continue
             }
             val word = if (token.value.any(Char::isWhitespace)) {
                 val parts=token.value.split(Regex("\\s+"),limit=2)
                 val first=shapeWord(parts.first(),key,paragraphStart+token.range.first,token.range.first).toMutableList()
-                if(first.isNotEmpty()) first[first.lastIndex]=first.last().copy(advance=first.last().advance+size*.43f)
+                if(first.isNotEmpty()) first[first.lastIndex]=first.last().copy(advance=first.last().advance+size*wordSpace)
                 val next=token.range.last+1-parts.last().length
                 first+shapeWord(parts.last(),key,paragraphStart+next,next)
             } else shapeWord(token.value, key, paragraphStart + token.range.first, token.range.first)

@@ -56,7 +56,7 @@ class RemoteAiSolver @Inject constructor(
             require(doc.exercises.all { it.sourcePage in pages.map { page -> page.number } && it.steps.size in 1..12 &&
                 it.table.size<=20 && it.table.all { row->row.size in 1..10 } &&
                 (it.finalResult.isNotBlank() || !it.uncertainty.isNullOrBlank()) })
-            requireNotNull(SolutionDocumentValidator.validate(doc).document)
+            requireNotNull(SolutionDocumentValidator.validate(doc).document).copy(answerMode = mode.wire)
         }
     }
 
@@ -85,7 +85,10 @@ class RemoteAiSolver @Inject constructor(
         catch(_:Exception){throw AiRemoteException("invalid_output")}
 
     private suspend fun post(owner:String,body:JsonObject):String {
-        val session=authRepository.currentSession()?.takeIf { it.userId==owner } ?: throw AiRemoteException("unauthorized")
+        val session = try { authRepository.forRequest(owner) }
+            catch (e: CancellationException) { throw e }
+            catch (_: Exception) { throw AiRemoteException("network") }
+            ?: throw AiRemoteException("unauthorized")
         val bytes=body.toString().encodeToByteArray()
         if(bytes.size>4_500_000) throw AiRemoteException("limit_size")
         val request=Request.Builder().url(BuildConfig.SUPABASE_URL.trimEnd('/')+"/functions/v1/ai-solve")
@@ -93,7 +96,7 @@ class RemoteAiSolver @Inject constructor(
             .header("Authorization","Bearer "+session.accessToken)
             .modelRequestKey(body["action"]?.jsonPrimitive?.content)
             .post(bytes.toRequestBody("application/json".toMediaType())).build()
-        return suspendCancellableCoroutine { continuation ->
+        return try { suspendCancellableCoroutine<String> { continuation ->
             val call=http.newCall(request)
             continuation.invokeOnCancellation { call.cancel() }
             call.enqueue(object: Callback {
@@ -128,6 +131,9 @@ class RemoteAiSolver @Inject constructor(
                     continuation.resume(value)
                 }
             })
+        } } catch (e: AiRemoteException) {
+            if (e.code == "unauthorized") authRepository.rejectSession(session)
+            throw e
         }
     }
 

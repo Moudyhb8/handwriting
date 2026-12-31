@@ -1,0 +1,48 @@
+# Bedienprüfung der Android-Vorschau 8
+
+## Gezielte Nachprüfung der übrigen 125-Pixel-Befunde
+
+Nach einem Update der Testinstallation blieben das synthetische Profil und zwei gespeicherte Dokumente verfügbar. Die zuvor 125 Pixel hohen Aktionen „Stil ändern“ und „Fertig“ messen bei 1080 × 2400 und 420 dpi jeweils 137 Pixel. In [beiden Sprachen](../test-results/accounts/editor-touch.csv) öffnete und schloss ein Tipp in die jeweils letzte sichtbare Pixelzeile den Stilbereich. Die Optionsschaltfläche für das zweite Dokument war auf der ersten Startansicht am Fensterrand teilweise abgeschnitten. Nach dem Scrollen beträgt ihre vollständige Fläche 126 × 126 Pixel. Die Messung des Kontoablaufs und der Startseite ergänzt die frühere Prüfung. Die Bedienung mit TalkBack und einem physischen Gerät bleibt offen.
+
+## Ergänzung für den Kontenstand 10
+
+Die [neue Messung](../test-results/accounts/account-touch.csv) ergänzt den historischen Rundgang. Eine unvollständig sichtbare Bestätigungsaktion bei 420 dpi und die Beispielaktion wurden behoben und am unteren Rand bedient. Details stehen in der [Kontoabnahme](V07_KONTEN.md). Bedienung anderer Fußzeilen und hörbare TalkBack-Ausgabe bleiben gesondert offen.
+
+30.12.2026 · [Galerie mit 118 Android-Aufnahmen](../screenshots/FULL_APP_AUDIT/index.html) · [Bewertung je Bild](../test-results/continuation/ux.csv) · [Messwerte](../test-results/continuation/screens.csv) · [Testpaket](../../release/cloud-preview/TESTBERICHT.md) · [Browserprüfung](../test-results/continuation/gallery-check.txt)
+
+## Reichweite und Nachweis
+
+**AUDIT-003** ist für die beiden Sprachen, das Layout, Offline- und Fehlerzustände im isolierten Geräteaudit belegt. **AUDIT-002** bleibt in Prüfung. Eine gültige Mailbestätigung, die vollständige Cloud-Bearbeitung, ein Bericht zu einer neuen KI-Ausgabe und der echte Kontolöschpfad sind mit den isolierten Gästen nicht Ende zu Ende geprüft. Für die spätere Produktkonfiguration fehlt ferner der Play-Kaufweg.
+
+Die [Neuinstallation](../test-results/continuation/fresh.txt) auf HWPreview08 und die [Aktualisierung](../test-results/continuation/updated.txt) auf Handwriting01 liefen mit API 37. Handwriting01 nutzte für die Paketprüfung den getrennten Nutzer 10. Das neue Gerät HWPreview08 nutzte den leeren Hauptnutzer. Alle Beispielinhalte in der Galerie stammen aus den Tests. Die App-Sprache lässt die gespeicherten Namen und den Inhalt importierter Dokumente unverändert. „My writing“ ist der beim englischen Einrichten gespeicherte Profilname. Die Android-Auswahl blieb in der Systemsprache.
+
+74 Bilder sind dem deutschen und 44 dem englischen Ablauf zugeordnet. 90 stammen aus der finalen Test-APK. Die 26 mit 8a bezeichneten Bilder wurden vor der letzten Korrektur an wiederholten Rechenergebnissen aufgenommen. Zwei Bilder aus 7 zeigen den früheren Start und die frühere Dateiauswahl. Der Filter „Vergleich“ stellt diese beiden Zustände mit den zugehörigen Überarbeitungen nebeneinander. Die [Aufnahmen vom Kaltstart](../test-results/continuation/splash/checks.json) ergänzen die Galerie.
+
+## Befunde und Änderungen
+
+| Prüfweg | Beobachtung |
+|---|---|
+| Start, Gastzugang, Einrichtung | Die lange Liste unterstützter Rechnungen ist vom Start in den Auswahldialog verschoben. Damit bleibt mehr Raum für zuletzt bearbeitete Blätter. Der inaktive Profilbereich hat kein doppeltes Klickziel mehr. Als Gast ließ sich die PDF-Vorlage öffnen und speichern. Die unterschiedlichen Einstiege werden vor der Wahl erklärt. |
+| Notizen | Der Zuschnitt und die Zuordnung einzelner Zeichen sind erreichbar. „Licht und Tinte“ wurde als „Cicht und Tinte“ gelesen. Ein zusammenhängendes „Ti“ ist keine sichere Einzelform. Manuelle Kontrolle ist erforderlich. |
+| Geteilte PDF | [Ohne Zugriff](../screenshots/FULL_APP_AUDIT/DE-22-noaccess.png) war eine neue Dateiwahl möglich. [Mit Zugriff](../screenshots/FULL_APP_AUDIT/DE-23-waiting.png) blieb die PDF während der Ergänzung von 1 auf 8 Buchstaben verfügbar. Anschließend erschien direkt die Vorschau. Die [gespeicherte Datei](../test-results/continuation/Wasserkreislauf.pdf) zeigt zwei unterschiedlich große Seiten. Bei enger Schrift liegen einzelne Wörter zu nah zusammen. |
+| Bibliothek | Zum Beispiel, Sortierauswahl, Suche, Kontextmenü, Umbenennungsdialog, Kopie und Löschbestätigung navigiert. Die Löschung wurde im Bedienlauf abgebrochen. [LibraryDeviceTest und weitere Android-Prüfungen](../test-results/continuation/android-final.txt) ergänzen die Bedienung. Teilen öffnete den Systemdialog ohne Versand. Nach Prozessende war ein gespeichertes Blatt erneut abrufbar. Die Fortsetzung eines noch laufenden Imports ist damit nicht bewiesen. |
+| Englischer Export | [Original](../screenshots/FULL_APP_AUDIT/EN-25-ready.png), [Platzwarnung](../screenshots/FULL_APP_AUDIT/EN-59-style.png), [neues Papier](../screenshots/FULL_APP_AUDIT/EN-39-newpaper.png), [gespeicherte PDF](../test-results/continuation/Wasser-EN.pdf). Die betroffenen Stellen waren rot hervorgehoben, beide Seiten und Abhilfen benannt. Der Neusatz führt die Spalten hintereinander. Die deutsche Vorlage blieb deutsch. |
+| Rechnen | [Deutscher Export](../test-results/continuation/hausaufgaben_loesung.pdf) und [englische Vorschau](../screenshots/FULL_APP_AUDIT/EN-44-answer.png). 23 + 14 = 37 und 12 × 8 = 96 stimmen. Die Bilderauswahl übernahm zwei Testseiten. Reihenfolge geändert, eine Seite entfernt, das Rechenblatt über OCR korrekt gelöst. |
+| Kamera | [Diagnose](../test-results/continuation/camera.txt). Ohne virtuellen Sensor stürzte die externe Android-Kamera ab. Mit Sensor funktionierte die Rückgabe. [Schärfewarnung](../screenshots/FULL_APP_AUDIT/DE-75-capture.png) und [0 von 1](../screenshots/FULL_APP_AUDIT/DE-76-emptyshot.png) für die fast leere Aufnahme. Das Fragezeichen für die Nummer und die technische Meldung zur Textebene sind verbesserungsfähig. Eine lesbare reale Kameraaufnahme fehlt. |
+| Konto und Fehler | Registrierung, Anmeldung, Zurücksetzen und Datenschutz in beiden Sprachen geöffnet. Im Flugmodus ohne Route erschien beim Anmeldeversuch [die Verbindungswarnung](../screenshots/FULL_APP_AUDIT/DE-56-offline.png). Eine ungültige PDF führte zurück zur Dateiwahl. „PDF nicht sicher trennbar“ ist dafür zu allgemein. |
+| Layout | [30 Varianten](../test-results/continuation/release-grid.json), darunter 9∶16, klein, Tablet, Dunkelmodus und Schriftgröße 140 %. Bei kleinem Display und großer Schrift sind die Nebenaktionen nach einmaligem Scrollen erreichbar. Im Detailbereich der Vorschau ist teilweise weiteres Scrollen nötig. |
+| Barrierefreiheit | Der Dienst TalkBack war auf HWPreview08 aktiv. [Startfokus](../screenshots/FULL_APP_AUDIT/DE-77-talkback.png), [Wechsel ins Profil](../screenshots/FULL_APP_AUDIT/DE-78-talkback.png) und [Fokus der PDF-Aktion nach drei Tab-Schritten](../screenshots/FULL_APP_AUDIT/DE-79-focus.png) wurden sichtbar geprüft. Keine akustische Prüfung oder vollständige Gestenabnahme. Die Dienstkonfiguration wurde zurückgesetzt. |
+
+## Einordnung der Einzelbewertungen
+
+Die CSV kombiniert die Beobachtung je Aufnahme mit Hinweisen zur Führung und visuellen Hierarchie des jeweiligen Bereichs. „Schritte“ zählt die beschriebene lokale Aktion vom genannten Einstieg, keine Gesamtzeit und keine gemessenen Interaktionen einer Testperson. Die Helligkeit ist der Median eines verkleinerten Graubildes, kein Kontrastnachweis. Die Oberflächen nutzen überwiegend große blaue Aktionen, gleichartige Karten und klar abgestufte Titel. Lange Beschreibungen und eine knappe Dokumentvorschau stören auf kleinen Geräten am meisten. Systemdialoge folgen der Android-Gestaltung.
+
+Der automatisierte Auszug erfasst insgesamt 611 sichtbare und aktivierte Klickbereiche, mehrfach auf unterschiedlichen Bildern. Bei 14 Bereichen in elf Aufnahmen war eine sichtbare Abmessung kleiner als 48 dp. Darunter sind vier auf vier Pixel beschnittene Optionen am Scrollrand. Die Werte allein belegen keine zu kleinen tatsächlichen Trefferflächen. Eine Prüfung aller Ziele bei vollständig sichtbaren Elementen bleibt offen. Auf den drei TalkBack-Aufnahmen wurde auf paralleles Auslesen des UI-Baums verzichtet.
+
+[UI-Hilfen](../verification/continuation/fresh.py) · [Updategerät](../verification/continuation/audit.py) · [Gerätevarianten](../verification/continuation/release_grid.py) · [Galeriegenerator](../verification/continuation/gallery.py) · [Einzelbewertungen](../verification/continuation/ux.py) · [Offline-Browserprüfung](../verification/continuation/check_gallery.py)
+
+### Zusätzliche Messung nach dem Scrollen
+
+[251 Einzelmessungen in 27 Ansichten](../test-results/continuation/touch.csv) · [Prüflauf](../verification/continuation/touch.py) · [Ladezustand beim erneuten Öffnen](../test-results/continuation/loading-de.png)
+
+Die Nachmessung lief in der installierten finalen Vorschau auf HWPreview08 bei 420 dpi. Die zunächst 29 dp hohe sichtbare Fläche von „Show details“ wuchs nach dem Scrollen auf 48 dp. Bei „Varianten neu mischen“ stieg die sichtbare Höhe von 14,9 auf 48 dp. Die drei englischen Ziele für Format und Seitenzahlen hatten vollständig sichtbar je 48 dp statt 37,3 dp. Die Korrekturaktionen beider Rechnungen maßen im sichtbaren Bereich in beiden Sprachen je 48 dp. Einzelne Fußzeilenziele wurden mit 125 statt 126 Pixeln erfasst. Das entspricht 47,6 dp. Die Differenz von einem Rasterpunkt und die nicht vollständig identifizierbaren Ränder bleiben dokumentiert. Hieraus folgt keine pauschale Abnahme aller Trefferflächen. Während der Erzeugung der Handschrift zeigte die Vorschau einen Fortschrittsbalken. Die Speicheraktion war bis zur Fertigstellung deaktiviert.

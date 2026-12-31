@@ -1,5 +1,31 @@
 # Änderungen
 
+## 31.12.2026 · Stiftstärke 13
+
+[Version 13](../release/writing-13/INSTALLATION.md) zeichnet breitere Schriftzüge feiner. Die Änderung erfolgt beim Zeichnen und erhält die Zeichenpositionen. [Vorher und nachher](../release/writing-13/Vergleich.pdf) · [Prüfung](reports/V04_STIFT_13.md).
+
+## 31.12.2026 · Schriftbild 12
+
+[Version 12](../release/writing-12/INSTALLATION.md) richtet ergänzte Buchstaben, Punkte und Unterlängen im Verhältnis zur Schreiblinie aus. Die Tinte bestimmt die Abstände. [Vergleich](../release/writing-12/Vergleich.pdf) und [Prüfung](reports/V04_SCHRIFTBILD_12.md).
+
+## 31.12.2026 · Kundenansicht 11
+
+[Bedienung](reports/V06_KUNDENANSICHT.md) mit einem passenden Einstieg je Schriftprofil, direktem Vorlagenimport nach erfolgreichem Speichern und weniger gleichzeitig sichtbaren Einstellungen. Die [Testinstallation](../release/ui-11/INSTALLATION.md) verwendet eine eigene App-Kennung. Konto- und Freigabeansichten bleiben im Hauptprojekt. Keine Online-Schaltung.
+
+### Ergänzung nach Geräteabnahme
+
+[Konten 10](reports/V07_KONTEN.md) mit neuer Testsignaturprüfung, 78 bestandenen Android-Ausführungen und 100 lokalen PDF-Exporten. Stilansicht und Kontolink bei 420 dpi korrigiert. Die [Aufräumfunktion für Play-Meldungen](reports/V08_RTDN.md) schützt laufende Prüfungen. Änderung nur in der ausstehenden lokalen Migration. Das Labor ist nach dem letzten erneuten Start und Abgleich abgeschaltet.
+
+## 30.12.2026 · Konten im Hauptprojekt und Folgeschritte
+
+Verlorenen Bestätigungslink erneut anfordern, unterbrochene Bestätigung sicher fortsetzen, befristete Passwortwiederherstellung und Abmeldung anderer Geräte. Bedienflächen, Bildmarke, zweisprachige Hilfe und Datenschutztexte aktualisiert. [Lokale Testversion 10](reports/V07_KONTEN.md).
+
+[Schmale Proben](reports/V04_KONTROLLSEITEN.md) im Vergleichsraster korrigiert, manuelle Wahl erweitert. [Vier weitere lokale Aufgabenformen](reports/V05_FACHBLAETTER.md) und Nummerierung bei Kurzantworten ergänzt. Späten Speichermangel und angehaltene Verbindungen simuliert. Keine Änderung der Produktionsumgebung.
+
+### 30.12.2026 · V07-002 im Hauptprojekt
+
+[Lokale Kontoprüfung](reports/V07_KONTEN.md) umfasst die direkte Neuanforderung von Bestätigungen, die Fortsetzung der Prüfung nach Verbindungsabbruch und das Beenden anderer Sitzungen. Beide Sprachläufe bestanden. Zwei zusätzliche Kontomigrationen ergeben jetzt sieben ausstehende Serveränderungen. Produktionssystem unverändert.
+
 ## 29. Dezember 2026
 
 - Dauerhaften Arbeitsstand mit exakter Auftragskopie, Aufgabenkarten und automatisch erzeugter Übergabe eingerichtet.
@@ -48,3 +74,27 @@
 ## 29.12.2026 · Technische Abnahme
 
 Das separate, lokal optimierte Paket 7 übernahm Profil und Dokument aus Version 6. Beide im Systemdialog gespeicherten Exporte waren bytegleich. Die TAB-Navigation mit TalkBack erreichte Speichern. [Bericht mit Belegen](reports/RC01_UPDATE.md) · [Aktuelle Testzahlen](reports/V10_QUALITAET.md). Keine produktive Kaufprüfung, Signierung für Play, Verteilung oder Personenstudie.
+
+## 30.12.2026 · Fortsetzung 02
+
+Start auf ai_mode, Commit 570713d, sauberer Arbeitsbaum. Gegenüber dem letzten Status wurden die 586 Pfade bereits übernommen. 370 von 671 Karten verifiziert, 274 in Prüfung. Der erste neue Schritt ist die getrennte Prüfung der Handschrift. Keine Modellaufrufe und keine produktiven Änderungen vorgesehen.
+
+### V4 und Android · Messung
+
+NoteMatch und WordEvidence ergänzen die Zuordnung mit normalisierten Kanten, Varianten und bestätigten Wortpositionen. Die UI bietet höchstens drei Optionen. Der bisherige Vergleich stieg von 23 auf 24 richtige eindeutige Treffer, die Kontrollseite H096 von 9 auf 29 richtige Optionen, aber von 7 auf 4 Einzelvorschläge. [Ausgangswerte](comparisons/continuation/baseline/metrics.json) und [Wiederholung](comparisons/continuation/revised/metrics.json). Der Code für e und Z ist in OpticalInk, HandTraces und HandEstimate geändert. [50 Android-Tests](test-results/continuation/android-audit.txt) bestanden. V3 und V5 aus dem Android-Cache geprüft, kein KI-Aufruf.
+
+### V3 bis V9 · Einzelbelege
+
+[Vergleich mit fünf Zeichenreihen](reports/V04_FORTSETZUNG.md) und [kompakte V3-Lösung mit 18 Zeilen](reports/V03_V05_FORTSETZUNG.md). [Migration ohne Produktivänderungen](reports/V07_DEPLOYMENT.md), [Testprodukte](reports/V08_PRODUKTE.md), [Datenflüsse](release/privacy/DATENFLUSS.md). Keine Produktionsänderung, kein Kauf und keine Modellgebühr.
+
+### Preview 8 · Paket und Datenschutz
+
+Finales Testpaket erfolgreich erzeugt und installiert. [Paketprüfung](test-results/continuation/cloud-preview.txt), [Bericht zur Qualität](reports/V10_FORTSETZUNG.md) und [Produktabgleich](reports/V11_VORSCHAU_8.md). Der echte Dateidialog lieferte eine zweiseitige PDF. Drei Zeitüberschreitungen während hoher Last, 50/50 Android-Fälle in der Wiederholung.
+
+### RC01-024 · Geprüfte lokale Übergabe
+
+[118 Aufnahmen](screenshots/FULL_APP_AUDIT/index.html), [Bedienprüfung](reports/V06_VOLLSTAENDIG.md), [Testpaket](../release/cloud-preview/TESTBERICHT.md) und [274 Einzelbewertungen](test-results/continuation/aufgaben.csv). 161 lokale und 160 archivierte Dateien mit SHA-256 abgeglichen. Der isolierte Smartphone-Test mit deutschem und englischem Export prüft das R8-Paket. Die virtuelle Kamera lieferte eine fast leere Aufnahme mit korrektem Warnhinweis. 462 von 671 Karten verifiziert. [RC01-001](reports/CONTINUATION_02.md) bleibt blockiert.
+
+### V06-054 · Berührungsflächen
+
+[Nachmessung](test-results/continuation/touch.csv) in 27 deutschen und englischen Ansichten. Die Beispielziele erreichten nach dem Scrollen 48 dp. Die Gesamtprüfung bleibt wegen einzelner Rasterabweichungen und unvollständiger Abdeckung offen.

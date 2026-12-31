@@ -1,0 +1,36 @@
+PASS Main manifest disables cleartext
+PASS No camera, library or storage permission in main source
+PASS Backup disabled and both exclusion files wired
+PASS Legacy backup excludes all nine storage domains
+PASS cloud-backup exclusions
+PASS device-transfer exclusions
+PASS Provider restricted to two cache subdirectories
+PASS PDF worker isolated and private
+PASS PDF limit, header and temp cleanup
+PASS Export share grants read access only
+PASS External sources, picker targets and all share items validated
+PASS Input snapshot bounds, stale cleanup, scoped release
+PASS Cancelled image, PDF and picker handoffs release unclaimed copies
+PASS Profile import bounded, private stored revisions and validated identifiers
+PASS PDF worker checks encryption, pages, parse budget and deadline
+PASS Session uses Keystore and binds data to origin
+FAIL No redirects, bounded Auth body, expired verifier retired
+PASS Deletion confirmed before local session retirement
+PASS HTTPS backend and client redirect policy
+PASS Both cloud operations await disclosure and filter selections
+PASS Authenticated user owns AI requests
+PASS No external model tools, storage disabled, response bounded
+PASS Disclosure, label and answer reports
+PASS AI disclosure, uncertainty, rejection and manual confirmation
+PASS Cloud notices linked in both languages
+PASS Usage, runs and reports reference parent with cascading delete
+PASS Migration enables RLS for all AI tables
+PASS RLS enabled for every declared public table
+PASS Auth, profile, reservation and optional Play record cascade chains
+PASS Request hash scoped to account, Android random request IDs
+PASS Quota guard precedes model call
+PASS Deletion uses authenticated user
+PASS Prompt boundary and signature filter instructions
+PASS No server secret references in Kotlin or app build script
+PASS No explicit console logging in main Kotlin or runtime edge functions
+35 static checks, 1 failed

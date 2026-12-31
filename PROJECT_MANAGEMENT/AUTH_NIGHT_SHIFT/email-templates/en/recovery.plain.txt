@@ -1,0 +1,8 @@
+Reset your password
+
+Open the link on the Android device where you requested the reset. Then choose a new password in the app.
+
+Choose a new password
+{{ .ConfirmationURL }}
+
+Didn’t request this? Ignore this message. Your password will stay the same.

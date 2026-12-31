@@ -1,6 +1,8 @@
 # V11.4 · 30 Tage für den Android-Start von HANDWRITING
 
-Planungsstand 29. Dezember 2026. **Entwurf für den Betreiber.** Keine Veröffentlichung, Nachricht, bezahlte Anzeige oder Erhebung von Nutzungsdaten wurde ausgelöst. Die Umsetzung kann bis zur Freigabe mit lokalen Entwürfen, Testaufnahmen und einer unveröffentlichten Website fortgesetzt werden. Der Kalender setzt weder einen festen Veröffentlichungstermin noch eine erfolgreiche Play-Prüfung voraus.
+Planungsstand 30. Dezember 2026. **Entwurf für den Betreiber.** Keine Veröffentlichung, Nachricht, bezahlte Anzeige oder Erhebung von Nutzungsdaten wurde ausgelöst. Die Umsetzung kann bis zur Freigabe mit lokalen Entwürfen, Testaufnahmen und einer unveröffentlichten Website fortgesetzt werden. Der Kalender setzt weder einen festen Veröffentlichungstermin noch eine erfolgreiche Play-Prüfung voraus.
+
+Für 1.0.0 (8) die [geprüften Entwürfe und Bildquellen](../reports/V11_VORSCHAU_8.md) verwenden. Der optimierte Testbuild zeigt einen Luna-Einstieg. Die geänderten Antwortmodi sind auf dem produktiven Backend noch nicht abgenommen. Keine Werbung für Abos, Preise oder neue Online-Funktionen. Erst nach Freigabe der tatsächlich angebotenen Variante und der Altersgruppen extern starten.
 
 ## Für wen wir welches Problem zeigen
 

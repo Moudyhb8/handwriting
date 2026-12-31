@@ -1,0 +1,9 @@
+1) Zähle die Sauerstoffatome in 8 Molekülen CO₂.
+2) Berechne die Summe der unendlichen geometrischen Reihe mit erstem Glied 9 und Quotient 1/4. Begründe die Konvergenz.
+3) Beweise für jede ganze Zahl n, dass die Summe von n und n + 9 ungerade ist.
+4) Berechne die Summe der unendlichen geometrischen Reihe mit erstem Glied 9 und Quotient 4/4. Begründe die Konvergenz.
+5) Berechne 31 + 18
+6) Bestimme die Anzahl der Vögel. Erfasst wurden 8 Enten, 4 Igel und 7 Eulen. Nur Eulen und Enten zählen hier als Vögel.
+7) Vergleiche die erfundenen Chronikeinträge „Zoo eröffnet 1927“ und „Park gebaut 1914“. Wie groß ist die Differenz der Jahreszahlen?
+8) Bestimme das finite Verb im Satz „Die roten Züge fahren.“
+9) Bestimme das englische Adjektiv im Satz „The new car moves.“

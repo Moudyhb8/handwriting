@@ -1,0 +1,36 @@
+CLEANUP verified and deleted local fixture accounts: 11
+PASS de signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS de refresh rotated, logout prevented refresh and profile access
+PASS de recovery real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS de recovery session cannot delete, old password denied, new password accepted
+PASS first email change link alone grants no session and preserves old address
+PASS de email_change real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS double email confirmation, same identity, previous email denied
+PASS ACCOUNT_09 generated in local Auth
+PASS en signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en refresh rotated, logout prevented refresh and profile access
+PASS en recovery real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en recovery session cannot delete, old password denied, new password accepted
+PASS first email change link alone grants no session and preserves old address
+PASS en email_change real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS double email confirmation, same identity, previous email denied
+PASS ACCOUNT_12 generated in local Auth
+PASS ACCOUNT_01 generated in local Auth
+PASS ACCOUNT_02 generated in local Auth
+PASS ACCOUNT_03 generated in local Auth
+PASS ACCOUNT_04 generated in local Auth
+PASS ACCOUNT_05 generated in local Auth
+PASS ACCOUNT_06 generated in local Auth
+PASS ACCOUNT_07 generated in local Auth
+PASS ACCOUNT_08 generated in local Auth
+PASS ACCOUNT_10 generated in local Auth
+PASS ACCOUNT_11 generated in local Auth
+PASS local only ACCOUNT_03 portable synthetic handwriting profile and ACCOUNT_04 three readable PDFs
+PASS 12 unique Auth users with 12 profiles and 12 settings rows
+PASS ACCOUNT_05 expired session denied refresh and no profile access
+PASS 02 free, 06 no pages, 07 simulated active, 08 simulated expired, production plan disabled
+PASS two-way RLS owner writes, cross read/write denied, metadata sync, privilege isolation
+PASS local ai-solve denied guest and spent account, simulated response, report owner checked
+PASS six SQL deletion guard cases, stale and future AMR denied even with current iat
+PASS ACCOUNT_10 delete with fresh password, wrong body id ignored, nine cascade checks, login and refresh denied, ACCOUNT_11 unaffected
+PASS suite complete. No outbound provider or SMTP calls.

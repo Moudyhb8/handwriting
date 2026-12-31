@@ -1,0 +1,3 @@
+12-30 01:19:25.872  4765  4765 E AndroidRuntime: Process: com.android.camera2, PID: 4765
+12-30 01:19:25.872  4765  4765 E AndroidRuntime: Caused by: java.lang.ArrayIndexOutOfBoundsException: length=0; index=0
+HWPreview08 reboot with one emulated back camera (imagefile, synthetic). Shutter, confirmation and return to app succeeded. Empty frame. Low sharpness warning, 0/1 solved, p. 1.

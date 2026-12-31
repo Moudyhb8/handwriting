@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Google Play · Data safety for HANDWRITING with Luna</title>
+<link rel="stylesheet" href="../privacy.css">
+</head>
+<body id="top">
+<header><strong>HANDWRITING</strong><a lang="de" hreflang="de" href="../de/data-safety.html">Deutsch</a></header>
+<p class="notice">Local draft · Contact and submission unavailable</p>
+<nav><a href="support.html">Support and provider</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms of use</a><a href="deletion.html">Delete account</a><a href="data-safety.html" aria-current="page">Data safety</a></nav>
+<main><h1>Google Play · Data safety for HANDWRITING with Luna</h1>
+<p><strong>Working draft. No form has been submitted.</strong> Cover all distributed variants and regions of the same package. Reassess the offline edition’s declarations.</p>
+<p>For AI features, assess the random retry ID, its account-linked hash and answer mode as potential app activity. Requests can involve IP addresses, connection times and technical logs. Confirm purposes with providers, including whether anyone derives approximate location. Do not infer location collection from IP transmission alone.</p>
+<p>The current Play Billing client is a debug-only dependency. If enabled later, verification will submit proof of purchase to Google. The design includes a fingerprint, pseudonymous account mapping, product, base plan, entitlement period, status and usage limit per environment. Reassess purchase history, user IDs, usage, notifications and deletion before enabling it. The app protocol does not request payment card numbers. Optional account functionality does not make SDK collection optional.</p>
+<table>
+<tr><th>Candidate Play category</th><th>Actual flow and purpose</th><th>Before release</th></tr>
+<tr><td>Personal information, email, user IDs</td><td>Supabase Auth, registration, login, recovery and security</td><td>Collected for an optional account. Check separate name fields and email provider</td></tr>
+<tr><td>Files and documents, other user-generated content</td><td>Selected page text, exercises, page numbers, language hint and answer mode. Supabase and OpenAI for app functionality</td><td>Optional collection. Review the content even though the original PDF file is excluded</td></tr>
+<tr><td>Photos, other user-generated content</td><td>Approved page images from photos, screenshots and PDFs, plus handwriting crops for AI labelling</td><td>Optional collection, even when cropped</td></tr>
+<tr><td>App activity, interactions and other actions</td><td>Action type, counters, account-linked fingerprint, times, costs, token usage, status, run ID and report category in Supabase</td><td>Online features and voluntary reports, functionality and abuse prevention. Check per-account accounting records</td></tr>
+<tr><td>Device or other IDs, diagnostics, other performance data and interactions</td><td>ML Kit describes installation IDs, device and version details, configuration, latency, events and errors for diagnostics and analytics</td><td>Verify the bundled version and network build. Do not promise an opt-out without evidence</td></tr>
+<tr><td>Local content</td><td>Local name, stored profiles, documents, offline solutions and export destinations</td><td>Local storage alone does not involve off-device collection. Review later online selection and user-directed sharing separately</td></tr>
+</table>
+<h2>Decisions pending</h2>
+<ul>
+<li>Declare collection for online use. Processing by a service provider under the developer’s instructions may qualify for a sharing exception. Verify roles, contracts and independent uses for each recipient, including SDKs and email services. Avoid a blanket answer.</li>
+<li>Include ephemeral processing in the form. Potential provider logs, safety retention and persistent metadata preclude claiming the exception without evidence.</li>
+<li>The app specifies HTTPS for its own requests. Confirm coverage across all transfers after inspecting the final variant, SDKs and services. Do not claim independent security certification.</li>
+<li>Accounts use email and password. Provide <a href="deletion.html" rel="noreferrer">deletion in the app and on the web</a>. The web route is pending. Distinguish local erasure from partial online deletion requests.</li>
+<li>Exclude third-party data, sensitive school information and identifying details from worksheets before sending. Resolve target audience, minors and <a href="privacy.html" rel="noreferrer">public disclosures</a> before submission.</li>
+</ul>
+<p>Sources include <a href="https://support.google.com/googleplay/android-developer/answer/10787469?hl=en" rel="noreferrer">Play definitions</a>, <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noreferrer">ML Kit disclosures</a> and <a href="https://support.google.com/googleplay/android-developer/answer/13327111?hl=en" rel="noreferrer">account deletion requirements</a>.</p>
+</main>
+<footer><a href="#top">Back to top</a></footer>
+</body></html>

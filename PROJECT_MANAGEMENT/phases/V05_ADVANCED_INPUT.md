@@ -4,7 +4,7 @@
 
 ## V05-001 · Abnahme · V5 – BILDERKENNUNG UND KOMPLEXE AUFGABEN
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Bisherige OCR-, Foto-, Picker-, Mehrseiten- und Teilen-Prüfungen mit neuem Text-PDF-Import und zwei lokalen Android-Lösungen abgeglichen.
 
 Ziel: V5 – BILDERKENNUNG UND KOMPLEXE AUFGABEN
 
@@ -13,9 +13,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V5 – BILDERKENNUNG UND KOMPLEXE AUFGABEN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5 – BILDERKENNUNG UND KOMPLEXE AUFGABEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Physische Kamera, echte Bildinterpretation und Abnahme der Zusatzmodi offen.
+- Nächster Schritt: Unbekannte reale Scans und gedrehte Aufnahmen auf einem physischen Android-Gerät prüfen.
 
 ## V05-002 · PDF hochladen
 
@@ -289,7 +289,7 @@ Abnahme: Vorschau vor Übertragung: mit reproduzierbarem Nachweis gegen die Vorg
 
 ## V05-020 · Abnahme · V5.1 KOMPLEXE AUFGABENARTEN
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: 38 Referenzfälle, 26 erwartete lokale Lösungen und zwölf kontrolliert offene Fälle. Zwei Android-Blätter mit jeweils 13 Lösungen und einer offenen Aufgabe.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -298,9 +298,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V5.1 KOMPLEXE AUFGABENARTEN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Eng umrissene lokale Aufgabenformen und eingeschränkter Formelsatz. Allgemeine Fachantworten und Bildsemantik fehlen.
+- Nächster Schritt: Weitere Eingabeformen, Einheiten und reale Bildaufgaben anhand fachlicher Referenzen prüfen.
 
 ## V05-021 · Einfache Mathematik
 
@@ -439,7 +439,7 @@ Abnahme: Wurzeln: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KO
 
 ## V05-030 · Integralrechnung
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 3, bestimmte Integrale affiner Funktionen. Grenzwerte und Trapezprobe ergeben 12 und 24.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -448,13 +448,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Integralrechnung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Weitere Polynome, unbestimmte Integrale und symbolische Grenzen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 3 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-031 · Differentialrechnung
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 4, Steigung quadratischer Funktionen mit 26 und 17. Zusätzlich 63 Parameterpaare gegen zentrale Differenz.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -463,13 +463,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Differentialrechnung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Ketten- und Produktregel sowie allgemeine Funktionsklassen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 4 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-032 · Matrizen
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 5, 2 × 2 mal Spaltenvektor. Android zeigt (5, 11) und (−4, 14) mit Matrixklammern direkt unter den Zeilenprodukten.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -478,13 +478,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Matrizen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Allgemeine Matrixoperationen und größere Dimensionen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 5 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-033 · Vektoren
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 6, zweidimensionales Skalarprodukt mit Vorzeichen und Normprobe, 5 und −12.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -493,9 +493,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Vektoren: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Vektoren höherer Dimension und weitere Operationen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 6 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-034 · Statistik
 
@@ -514,7 +514,7 @@ Abnahme: Statistik: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 
 
 ## V05-035 · Wahrscheinlichkeitsrechnung
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 7, ein gleichwahrscheinlicher Zug aus zwei Gruppen, exakt 3/8 und 2/5 mit Bruchstrich.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -523,13 +523,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wahrscheinlichkeitsrechnung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Mehrstufige und bedingte Wahrscheinlichkeiten bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 7 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-036 · Geometrie
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 8, Rechteck mit gleicher Einheit, 28 cm² und 45 cm². Gemischte Einheiten bleiben offen.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -538,13 +538,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Geometrie: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Komplexe Figuren und Umrechnungen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 8 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-037 · Physik
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 9, mittlere Geschwindigkeit in m/s, 6 und 7 mit Einheiten. Zusätzlich gespeicherte echte Antwort mit 30 km/h.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -553,13 +553,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Physik: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Andere physikalische Größen und frei formulierte Aufgaben bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 9 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-038 · Chemie
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 1, Sauerstoffatome in CO₂. 16 und 18. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -568,13 +568,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Chemie: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Weitere Stoffe und chemische Reaktionen bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-039 · Biologie
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 6, Gruppenzuordnung anhand der ausdrücklichen Zählregel. 15 und 17 Vögel. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -583,13 +583,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Biologie: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Freie biologische Erklärungen bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-040 · Geschichte
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 7, Jahresabstand zweier fiktiver Chronikeinträge. 13 und 12 Jahre. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -598,13 +598,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Geschichte: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Historische Quellenkritik und Einordnung bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-041 · Deutsch
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 8, finites Verb in einem deutschen Hauptsatz. fahren und läuft. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -613,13 +613,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Deutsch: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Unbekannter Wortschatz, Nebensätze und mehrteilige Verben bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-042 · Englisch
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 9, attributives Adjektiv in einem englischen Satz. new und happy. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -628,13 +628,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Englisch: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Unbekannter Wortschatz und komplexere Satzmuster bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-043 · Informatik
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 10, reiner Pixelbedarf ohne Metadaten, 576 und 800 Bytes.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -643,13 +643,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Informatik: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Andere Speicherformate und theoretische Informatik bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 10 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-044 · Programmierung
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 11, festes Muster einer Summenschleife als Pseudocode, 17 und 15. Zusätzliche Anweisungen bleiben offen.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -658,13 +658,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Programmierung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Freier Quellcode und andere Schleifen bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 11 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-045 · Universitätsaufgaben
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 2 und 4, geometrische Reihe. 12 und 10, bei q=1 keine erfundene Summe. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -673,9 +673,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Universitätsaufgaben: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Divergenzbeweis, weitere Reihentypen und allgemeine Hochschulaufgaben bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-046 · Mehrseitige Aufgabenstellungen
 
@@ -694,7 +694,7 @@ Abnahme: Mehrseitige Aufgabenstellungen: mit reproduzierbarem Nachweis gegen die
 
 ## V05-047 · Aufgaben mit Bildern
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Zwei SVG-Referenzen mit vier bzw. drei gefüllten Kreisen geprüft. Ohne Bild keine erfundene Lösung.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -703,9 +703,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Aufgaben mit Bildern: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Prüfskript liest SVG-Struktur. Semantisches Bildverständnis der App ist damit offen.
+- Nächster Schritt: Eine genehmigte Bildaufgabe samt Bildverlust und uneindeutiger Aufnahme vergleichen.
 
 ## V05-048 · Textaufgaben
 
@@ -739,7 +739,7 @@ Abnahme: Tabellen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 K
 
 ## V05-050 · Diagramme
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Literachsen der SVG-Referenzen ergeben die Differenzen 3 L und 4 L. Nr. 14 beider Android-Blätter bleibt bewusst offen.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -748,13 +748,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Diagramme: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Keine Auswertung beliebiger Diagramme oder Ausgabe neuer Zeichnungen durch den lokalen Solver.
+- Nächster Schritt: Fachlich belegte Diagrammantworten mit und ohne Skala prüfen und strukturierten Satz getrennt abnehmen.
 
 ## V05-051 · Koordinatensysteme
 
-P2 · TESTING · Teststatus: 38 zweisprachige Prüffälle aus 19 Richtungen mit 11 negativen Kontrollen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Android-PDFs, Nr. 12, zweidimensionaler Streckenmittelpunkt mit negativen Komponenten, (3, −1) und (−1, 3).
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -763,13 +763,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Koordinatensysteme: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_FACHFAELLE.md
-- Offen: Sollwerte und Prüfmaterial vorhanden. Kein Modell-Ergebnis.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Belegt für die getestete Form. Grafische Achsen und Ablesen von Punkten bleiben offen.
+- Nächster Schritt: Bei Erweiterung der Eingabeformen Nr. 12 samt Negativfällen und der visuellen Ausgabe erneut prüfen.
 
 ## V05-052 · Mathematische Beweise
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · VERIFIED · Teststatus: Android-Export DE und EN, Nr. 3, Summe n und n+k durch Ausklammern mit Rest 0 oder 1. JVM- und Grenzfälle.
 
 Ziel: V5.1 KOMPLEXE AUFGABENARTEN
 
@@ -778,13 +778,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Mathematische Beweise: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.1 KOMPLEXE AUFGABENARTEN“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V05_FACHBLAETTER.md
+- Offen: Für die geprüfte Aufgabenform nachgewiesen. Weitere Beweisfamilien und allgemeine Beweisführung bleiben offen.
+- Nächster Schritt: Bei Erweiterung auch unbekannte Formen und beide PDF-Sprachen prüfen.
 
 ## V05-053 · Abnahme · V5.2 ANTWORTMODI
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Drei Modi auf Android mit je neun synthetischen Modellantworten in DE und EN. Sechs PDFs mit sichtbaren Unterschieden und Pflichtbegründungen.
 
 Ziel: V5.2 ANTWORTMODI
 
@@ -793,13 +793,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V5.2 ANTWORTMODI: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.2 ANTWORTMODI“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Zusätzliche Modi brauchen die angepasste Edge Function und echte fachliche Abnahmen.
+- Nächster Schritt: Nach separater Freigabe den identischen Auftrag in allen drei Modi mit Referenzen abnehmen.
 
 ## V05-054 · Nur Ergebnis
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Im Android-PDF stehen nur 12 bzw. 0,5 h oder 0.5 h für die einfachen Zahlenaufgaben. Verlangte Begründung und Hinweise bleiben im simulierten Fall sichtbar.
 
 Ziel: V5.2 ANTWORTMODI
 
@@ -808,13 +808,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Nur Ergebnis: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.2 ANTWORTMODI“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Komplexe Antworten bleiben vom Modell abhängig. Kein echter Ergebnismodus im neuen Lauf.
+- Nächster Schritt: Anbieterantwort mit Begründungspflicht und einer einfachen Rechenaufgabe überprüfen.
 
 ## V05-055 · Mit Lösungsweg
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · VERIFIED · Teststatus: Standardmodus ohne optionales Feld im historischen Live-Aufruf. Erneut auf Android anhand der gespeicherten Lösung mit Umrechnung und Zahlenprobe gesetzt.
 
 Ziel: V5.2 ANTWORTMODI
 
@@ -823,13 +823,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Mit Lösungsweg: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.2 ANTWORTMODI“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Echte deutschsprachige Rechnung belegt. Andere Fächer separat abnehmen.
+- Nächster Schritt: Bei weiteren Anpassungen Formelposition und Lösungsschritte am gespeicherten Blatt gegenprüfen.
 
 ## V05-056 · Ausführlich erklärt
 
-P2 · TESTING · Teststatus: Lokale Android-, JVM- oder Deno-Prüfung mit isolierten Daten.
+P2 · TESTING · Teststatus: Simulierte DE/EN-Antworten im Android-PDF. Die Erklärung zur Umrechnung bleibt im Detailmodus sichtbar. Die Wahl ist lokal gespeichert.
 
 Ziel: V5.2 ANTWORTMODI
 
@@ -838,6 +838,6 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Ausführlich erklärt: mit reproduzierbarem Nachweis gegen die Vorgaben in „V5.2 ANTWORTMODI“ prüfen.
 
-- Nachweis: reports/V05_EINGABE.md
-- Offen: Fachliche Abnahme mit realen Cloud-Ergebnissen fehlt.
-- Nächster Schritt: In isolierter Umgebung mit fachlicher Soll-Lösung und freigegebenem Budget prüfen.
+- Nachweis: reports/V03_V05_FORTSETZUNG.md
+- Offen: Kein Beleg für die Qualität einer neu erzeugten ausführlichen Erklärung.
+- Nächster Schritt: Vor Freigabe Vollständigkeit und Angemessenheit einer echten ausführlichen Lösung prüfen.

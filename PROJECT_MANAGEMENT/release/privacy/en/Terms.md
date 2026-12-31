@@ -8,4 +8,10 @@
 4. Protect your credentials and save needed files before deletion. Account deletion does not remove separately exported files. See the [privacy policy](Privacy.md).
 5. Before any paid release, review and add pricing, renewal periods, cancellation, withdrawal rights, service changes and statutory consumer rights. This draft is not an offer for purchase.
 
+## Learning support and limits
+
+After you approve a request, Luna uses Supabase and OpenAI. Responses may be incomplete, uncertain or incorrect. Check open exercise parts. Avoid relying on AI output for decisions with serious consequences. Before sharing, check the document for other people's details. Do not circumvent restrictions or quotas. A request you approve again after an error may use quota again.
+
+You may stop online use and request account deletion at any time. Statutory rights remain unaffected. Conditions for use by minors, including any required permissions, must be determined before launch.
+
 [Provider and support](Help.md) · [Delete account](Deletion.md)

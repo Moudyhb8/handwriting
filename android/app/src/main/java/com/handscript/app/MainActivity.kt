@@ -15,6 +15,8 @@ import com.handscript.app.presentation.studio.*
 import com.handscript.app.presentation.theme.HandScriptTheme
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.lifecycle.*
+import kotlinx.coroutines.*
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -45,6 +47,14 @@ class MainActivity : ComponentActivity() {
     }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                while (isActive) {
+                    delay(30_000)
+                    account.refreshIfNeeded()
+                }
+            }
+        }
         enableEdgeToEdge()
         if (savedInstanceState==null) received.value=intent
         setContent {

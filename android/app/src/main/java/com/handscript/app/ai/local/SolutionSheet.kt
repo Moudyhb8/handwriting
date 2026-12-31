@@ -44,12 +44,29 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
             else -> "     Ergebnis  " + item.finalResult
         }
         if (item.finalResult.isBlank()) {
-            lines += label + (if (en) "Check original on page " else "Original prüfen auf Seite ") + page
+            val diagram = !cloud && item.uncertainty == WorksheetMessage.DIAGRAM.text(en)
+            lines += label + when {
+                diagram && en -> "Check the diagram on page $page."
+                diagram -> "Abbildung auf Seite $page prüfen."
+                en -> "Check original on page $page"
+                else -> "Original prüfen auf Seite $page"
+            }
             if (cloud) item.uncertainty?.let { lines += it }
             continue
         }
         val start = lines.size
-        val answer = if (cloud) sheetResult(item.finalResult) else item.finalResult
+        val eligible = cloud && CompactWorking.eligible(item)
+        val compact = eligible && answerMode == "working"
+        val answer = when {
+            !cloud -> item.finalResult
+            compact -> CompactWorking.withoutRepeatedDuration(sheetResult(item.finalResult),
+                item.steps.mapNotNull { it.mathLatex?.let(::sheetFormula) })
+            else -> sheetResult(item.finalResult)
+        }
+        if (eligible && answerMode == "result" && CompactWorking.resultOnly(item)) {
+            lines += label + answer
+            continue
+        }
         val emitted = mutableListOf<String>()
         var lastEquation: String? = null
         fun emit(value:String) {
@@ -69,8 +86,9 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
         for (step in item.steps) {
             val prose=step.explanation
             val equation=step.mathLatex?.let { if(cloud) sheetFormula(it) else "\\[$it\\]" }
-            if (!cloud || (prose!=answer && prose!=step.mathLatex && prose!=equation))
-                emit(prose)
+            val redundant = compact && CompactWorking.duplicateIntro(prose, equation, rule?.value)
+            if (!cloud || (!redundant && prose!=answer && prose!=item.finalResult &&
+                    prose!=step.mathLatex && prose!=equation)) emit(prose)
             if (equation!=null) {
                 if (!formulaShown && rule!=null && equation.startsWith(rule.groupValues[1]+" = ") &&
                     equation.any { it.isDigit() } && equation.contains(rule.groupValues[2])) {
@@ -82,7 +100,13 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
             }
             lastEquation=equation
         }
-        if (lines.size==start && item.table.isNotEmpty()) lines+=label.trimEnd()
+        // Short word answers and standalone formulas also need their exercise id.
+        if (lines.size==start && !cloud && item.table.isEmpty()) {
+            emit(item.finalMathLatex?.let { "\\[$it\\]" } ?: answer)
+            continue
+        }
+        if (lines.size==start && (item.table.isNotEmpty() || cloud && !item.uncertainty.isNullOrBlank()))
+            lines+=label.trimEnd()
         if (cloud && !item.uncertainty.isNullOrBlank()) lines += item.uncertainty
         when {
             item.table.isNotEmpty() -> {
@@ -97,7 +121,9 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
                     }
                 }
                 if (cloud && emitted.lastOrNull()!=answer) emit(answer)
-                if (!cloud) lines += result
+                val sameRow = rows.last().firstOrNull() == "y" &&
+                    item.finalResult == "y = " + rows.last().drop(1).joinToString(", ")
+                if (!cloud && !sameRow) lines += result
             }
             cloud -> {
                 if (!formulaShown && finalFormula!=null) {
@@ -105,9 +131,11 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
                     if(lastEquation!=answer) emit(finalFormula)
                 }
                 val alreadyShown = emitted.lastOrNull()==lastEquation && lastEquation?.substringAfterLast('=')?.trim()==answer
-                if (!alreadyShown) emit(answer)
+                if (!alreadyShown && !CompactWorking.samePlainResult(emitted.lastOrNull(), answer)) emit(answer)
             }
             item.finalMathLatex != null -> lines += "\\[" + item.finalMathLatex + "\\]"
+            !cloud && item.verification?.method == "reverse-trace" &&
+                emitted.lastOrNull()?.substringAfterLast(" = ") == answer -> Unit
             else -> lines += result
         }
     }

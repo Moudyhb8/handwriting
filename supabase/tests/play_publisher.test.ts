@@ -1,5 +1,6 @@
 import assert from "node:assert/strict"
 import { makePlayHandler, type PlayConfig } from "../functions/play-verify/handler.ts"
+import { makePushHandler } from "../functions/play-rtdn/handler.ts"
 
 const origin = "https://abcdefghijklmnopqrst.supabase.co"
 const local = "https://local.invalid"
@@ -67,6 +68,20 @@ function fixture(config: Partial<PlayConfig> = {}) {
     prepare: { account, offers: [offer] } as unknown,
     begin: { ticket, account, ownership: "same_account" } as unknown,
     committed: true,
+    delivery: true,
+    lease: true,
+    rights: {
+      plan: "pro",
+      pages: 150,
+      remaining: 149,
+      profiles: 5,
+      localPdfs: null,
+      paper: null,
+      ink: null,
+      advanced: true,
+      export: true,
+      ads: false,
+    } as unknown,
     authStatus: 200,
     oauthStatus: 200,
     playStatus: 200,
@@ -110,6 +125,9 @@ function fixture(config: Partial<PlayConfig> = {}) {
       if (name === "play_prepare") return Response.json(state.prepare)
       if (name === "play_begin") return Response.json(state.begin)
       if (name === "play_settle") return Response.json(state.committed)
+      if (name === "play_deliver") return Response.json(state.delivery)
+      if (name === "play_reserve_ack") return Response.json(state.lease)
+      if (name === "play_entitlement") return Response.json(state.rights)
       throw Error()
     }
     if (headers.has("apikey")) throw Error()
@@ -125,6 +143,16 @@ function fixture(config: Partial<PlayConfig> = {}) {
       trace.push("publisher")
       if (auth !== "Bearer local-access" || init.method !== "GET" || init.body) throw Error()
       return Response.json(state.purchase, { status: state.playStatus })
+    }
+    if (
+      url ===
+        publisher.replace("/subscriptionsv2/", "/subscriptions/demo/") + encodeURIComponent(receipt) +
+          ":acknowledge"
+    ) {
+      trace.push("ack")
+      if (auth !== "Bearer local-access" || init.method !== "POST" || init.body !== "{}") throw Error()
+      state.purchase.acknowledgementState = "ACKNOWLEDGEMENT_STATE_ACKNOWLEDGED"
+      return new Response(null, { status: 204 })
     }
     throw Error("Unexpected route")
   }
@@ -267,4 +295,179 @@ Deno.test("Play entry never treats token or Publisher failure, changed account o
   f.state.purchase.externalAccountIdentifiers.obfuscatedExternalAccountId = account
   f.state.committed = false
   assert.equal((await f.invoke()).status, 503)
+})
+
+Deno.test("Plans require explicit server activation in the same environment and a private entitlement query", async () => {
+  const action = { action: "entitlement" }
+  for (const planEnvironment of ["", "production", "unknown"]) {
+    const f = fixture({ planEnvironment })
+    assert.equal((await f.invoke(action)).status, 503)
+    assert.ok(!f.trace.includes("play_entitlement"))
+  }
+  const f = fixture({ planEnvironment: "license-test" })
+  assert.equal((await f.invoke({ ...action, owner: user })).status, 400)
+  assert.deepEqual(await f.invoke(action), { status: 200, output: f.state.rights })
+  assert.deepEqual(f.trace, ["user", "play_entitlement"])
+  f.state.rights = { ...(f.state.rights as object), remaining: 151 }
+  assert.equal((await f.invoke(action)).status, 503)
+})
+
+Deno.test("An enabled plan delivers before ACK and checks the Publisher after ACK", async () => {
+  const f = fixture({ planEnvironment: "license-test" })
+  assert.deepEqual(await f.invoke(), {
+    status: 200,
+    output: { recorded: true, acknowledgementPending: false },
+  })
+  assert.deepEqual(f.trace, [
+    "user",
+    "play_prepare",
+    "play_begin",
+    "oauth",
+    "publisher",
+    "play_settle",
+    "play_deliver",
+    "play_begin",
+    "publisher",
+    "play_settle",
+    "play_reserve_ack",
+    "ack",
+    "play_begin",
+    "publisher",
+    "play_settle",
+  ])
+  for (const a of f.calls.filter((v) => v.p_fingerprint)) {
+    assert.equal(a.p_fingerprint, f.calls[1].p_fingerprint)
+  }
+  assert.equal((await f.invoke()).status, 200)
+  assert.equal(f.trace.filter((x) => x === "ack").length, 1)
+  assert.equal(f.trace.filter((x) => x === "play_deliver").length, 2)
+})
+
+Deno.test("Unconfirmed delivery and lost lease never attempt ACK", async () => {
+  for (const failed of ["delivery", "lease"] as const) {
+    const f = fixture({ planEnvironment: "license-test" })
+    f.state[failed] = false
+    assert.equal((await f.invoke()).status, 503)
+    assert.ok(!f.trace.includes("ack"))
+  }
+})
+
+Deno.test("Push endpoint verifies signed OIDC, rechecks a voided subscription, and never trusts notification claims", async () => {
+  const url = origin + "/functions/v1/play-rtdn"
+  const subscription = "projects/fixtures/subscriptions/test"
+  const pushEmail = "push@fixtures.iam.gserviceaccount.com"
+  const key = { ...await crypto.subtle.exportKey("jwk", keys.publicKey), use: "sig", kid: "offline" }
+  const trace: string[] = []
+  const recorded: Record<string, unknown>[] = []
+  let duplicate = false
+  const send: typeof fetch = async (target, opts) => {
+    const path = String(target)
+    if (path === "https://www.googleapis.com/oauth2/v3/certs") {
+      trace.push("jwks")
+      return Response.json({ keys: [key] }, { headers: { "cache-control": "private,max-age=600" } })
+    }
+    if (path.startsWith(origin + "/rest/v1/rpc/")) {
+      const name = path.split("/").at(-1)!
+      const args = JSON.parse(String(opts?.body))
+      if (String(opts?.body).includes(receipt) || String(opts?.body).includes("example-order")) {
+        throw Error()
+      }
+      trace.push(name)
+      if (name === "play_notice_begin" && /^[a-f0-9]{64}$/.test(args.p_event)) {
+        return Response.json(
+          duplicate ? "duplicate" : { account, lease: ticket, ownership: "same_account", offers: [offer] },
+        )
+      }
+      if (name === "play_notice_record") {
+        recorded.push(args)
+        return Response.json(true)
+      }
+    }
+    if (path === oauth && await validRequest(opts)) {
+      return Response.json({ access_token: "fixture", token_type: "Bearer", expires_in: 3600 })
+    }
+    if (path === publisher + encodeURIComponent(receipt)) {
+      trace.push("get")
+      return Response.json({
+        subscriptionState: "SUBSCRIPTION_STATE_EXPIRED",
+        testPurchase: {},
+        externalAccountIdentifiers: { obfuscatedExternalAccountId: account },
+      })
+    }
+    throw Error()
+  }
+  const handle = makePushHandler({
+    origin,
+    role: "fixture",
+    environment: "license-test",
+    publisher: testConfig.serviceAccountJson,
+    subscription,
+    email: pushEmail,
+  }, send)
+  const encode = (bytes: Uint8Array) =>
+    btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replaceAll("=", "")
+  const part = (x: unknown) => encode(new TextEncoder().encode(JSON.stringify(x)))
+  const now = Math.floor(Date.now() / 1000)
+  const jwt = async (extra: Record<string, unknown> = {}) => {
+    const body = part({ alg: "RS256", typ: "JWT", kid: "offline" }) + "." +
+      part({
+        email: pushEmail,
+        email_verified: true,
+        iat: now - 5,
+        exp: now + 60,
+        aud: url,
+        iss: "https://accounts.google.com",
+        ...extra,
+      })
+    const signature = await crypto.subtle.sign(
+      "RSASSA-PKCS1-v1_5",
+      keys.privateKey,
+      new TextEncoder().encode(body),
+    )
+    return body + "." + encode(new Uint8Array(signature))
+  }
+  const invoke = (auth: string) =>
+    handle(
+      new Request(url, {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + auth },
+        body: JSON.stringify({
+          subscription,
+          message: {
+            messageId: "private-event",
+            data: btoa(
+              JSON.stringify({
+                version: "1.0",
+                packageName: "com.handscript.app",
+                eventTimeMillis: String(Date.now()),
+                voidedPurchaseNotification: {
+                  purchaseToken: receipt,
+                  orderId: "example-order",
+                  productType: 1,
+                  refundType: 1,
+                },
+              }),
+            ),
+          },
+        }),
+      }),
+    )
+  const signed = await jwt()
+  for (
+    const token of [
+      signed + "a",
+      await jwt({ email: "other" }),
+      await jwt({ aud: "wrong" }),
+      await jwt({ exp: now - 1 }),
+    ]
+  ) {
+    assert.equal((await invoke(token)).status, 401)
+  }
+  assert.deepEqual(trace, ["jwks"])
+  assert.equal((await invoke(signed)).status, 204)
+  assert.deepEqual(trace, ["jwks", "play_notice_begin", "get", "play_notice_record"])
+  assert.equal(recorded[0].p_status, "inactive")
+  duplicate = true
+  assert.equal((await invoke(signed)).status, 204)
+  assert.equal(trace.filter((t) => t === "get").length, 1)
 })

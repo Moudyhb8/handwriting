@@ -1,0 +1,16 @@
+See what a typed page looks like in your handwriting. Turn a PDF into a personal study sheet for school, vocational training, university or work. Open the example to compare the two versions before you set up your profile.
+
+Your sample
+Fill in the template in your digital notebook, for example with a stylus on a tablet. Import the completed PDF or a PDF of your own legible notes. Check which letters the app recognised and add missing ones later. The preview flags approximate shapes.
+
+From text to PDF
+Choose a PDF with selectable text. Keep the original layout or reflow the text on new paper. Adjust ink colour and variation. Check tables, lines and page breaks in the preview. Save or share the finished file through Android.
+
+For practice
+Open a worksheet or combine up to six images from the camera or photo picker. Rotate, crop and reorder the pages. Solve basic arithmetic, fractions and certain linear equations on your device. The app flags unclear exercises for review.
+
+No account is needed for local features. Save profiles and documents on your device. Search, sort, rename, copy and export documents again. The app supports English and German. Imported PDFs keep their original language.
+
+Use only your own handwriting and check your results. This is a study aid. Follow your school's or university's rules.
+
+Online features with Luna are still being tested in this preview. They require a confirmed account. Only after your approval does the app send exercise text, selected page images or handwriting samples to OpenAI through Supabase. AI answers can be wrong. Check them and report problematic output in the app. Subscriptions are unavailable in this version.

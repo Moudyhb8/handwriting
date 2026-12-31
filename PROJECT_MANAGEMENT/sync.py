@@ -52,7 +52,7 @@ for phase in phase_list:
                 "Ziel: "+t["goal"], "","Komponenten: "+t["components"]+"  ","Abhängigkeiten: "+t["depends"], "",
                 "Abnahme: "+t["acceptance"], ""]
         if t["evidence"]:
-            doc += ["- Nachweis: "+t["evidence"], "- Offen: "+t["issues"], "- Nächster Schritt: "+t["next"], ""]
+            doc += ["- Nachweis: "+t["evidence"], "- Offen: "+(t["issues"] or "Kein offener Punkt im geprüften Umfang."), "- Nächster Schritt: "+t["next"], ""]
         else:
             doc += ["Nachweis: ausstehend  ", "Offen: "+t["issues"]+"  ", "Nächster Schritt: "+t["next"], ""]
     write("phases/"+phase+".md","\n".join(doc))
@@ -80,15 +80,21 @@ Zuletzt abgeschlossen wurde {state["last_completed_task"]}. Der letzte verifizie
 
 {chr(10).join("- " + result for result in state["last_test_results"])}
 
-[Build](test-results/gradle-v3-acceptance.txt) · [Android](test-results/android-qa.txt) · [JVM Debug](test-results/jvm.txt) · [JVM Release](test-results/jvm-release.txt) · [Backend](test-results/deno-verified.txt) · [Optimierter Testlauf](reports/RC01_UPDATE.md) · [Galerie](screenshots/index.html)
+[Konten 10](reports/V07_KONTEN.md) · [Labor und APK](../release/accounts-10/INSTALLATION.md) · [Gerät](test-results/accounts/device.txt) · [Galerie DE/EN](screenshots/ACCOUNTS/index.html) · [Fachblätter](reports/V05_FACHBLAETTER.md) · [Kontrollseiten](reports/V04_KONTROLLSEITEN.md)
 
-[Prüfbericht](reports/V10_QUALITAET.md) · [PDF-Vergleich](comparisons/v5/Stiftvergleich.pdf) · [Play-Vorlagen](reports/V11_STORE.md) · [Release-Abgleich](release/PLAY_ABGLEICH.md)
+## Historische Referenz der Vorschau 8
+
+[Build](test-results/continuation/acceptance-final.txt) · [Android](test-results/continuation/android-final.txt) · [JVM Debug](test-results/continuation/debug-tests.txt) · [JVM Release](test-results/continuation/release-tests.txt) · [Backend](test-results/continuation/v10-transport.txt) · [Optimierter Testlauf](reports/CONTINUATION_02.md) · [Galerie](screenshots/FULL_APP_AUDIT/index.html)
+
+[Prüfbericht](reports/V10_FORTSETZUNG.md) · [PDF-Vergleich](comparisons/continuation/Schriftvergleich.pdf) · [Play-Vorlagen](reports/V11_VORSCHAU_8.md) · [Release-Abgleich](release/PLAY_ABGLEICH.md)
+
+[Testversion](../release/cloud-preview/INSTALLATION.md) · [274 Einzelbewertungen](test-results/continuation/aufgaben.csv) · [Betreiberaufgaben](MOUDY_TODO.md)
 
 ## Offene Punkte
 
 {chr(10).join("- " + item for item in state["open_problems"] + state["pending_user_actions"])}
 
-Einzelversuch abgeschlossen. Rechnerischer Rest nach SQL-Kostenansatz {state["remaining_authorized_budget_usd"]} USD. Keine weitere Anfrage freigegeben. [Kosten und Freigaben](11_COST_ANALYSIS.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
+Früherer Einzelversuch abgeschlossen. Keine neuen Modellkosten. Rechnerischer Rest nach SQL-Kostenansatz {state["remaining_authorized_budget_usd"]} USD. Keine weitere Anfrage freigegeben. [Kosten und Freigaben](11_COST_ANALYSIS.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
 
 {state["working_tree_summary"]} [Dateiliste und Commit](PROJECT_STATE.json).
 

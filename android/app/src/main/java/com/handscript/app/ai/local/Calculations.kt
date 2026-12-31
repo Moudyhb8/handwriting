@@ -20,6 +20,7 @@ internal object Calculations {
         val question = normalized(item.recognizedQuestion)
         // A missing value at the end of a system or list must not be trimmed like a blank answer.
         StructuredCalculations.solve(item, question, en)?.let { return it }
+        SubjectCalculations.solve(item, question, en)?.let { return it }
         val raw = question.replaceFirst(intro, "").removeSuffix("?").trimEnd().removeSuffix("=").trimEnd()
         // Never join adjacent numbers across a broken fraction, a cell or a missing operator.
         if (Regex("""\d \d""").containsMatchIn(raw)) return null
@@ -112,10 +113,22 @@ internal object Calculations {
             fun frac(x: Long, y: Long) = "\\frac{$x}{$y}"
             val answer = if (den == 1L) "$num" else "$num/$den"
             val checked = num * b * d == den * (a * d + (if (op == "+") c else -c) * b)
+            val original = frac(a,b) + op + frac(c,d)
+            val converted = when {
+                b != d -> "=" + frac(l,common) + op + frac(r,common)
+                divisor > 1 && top >= 0 -> "=" + frac(top,common)
+                else -> ""
+            }
             val steps = mutableListOf(SolutionStep(1, say("Gemeinsamer Nenner $common", "Common denominator $common"),
-                frac(a,b) + op + frac(c,d) + "=" + frac(l,common) + op + frac(r,common)))
-            steps += SolutionStep(2, "$l $op $r = $top")
-            if (divisor > 1) steps += SolutionStep(3, say("Kürzen durch $divisor", "Reduce by $divisor"), if (top >= 0) frac(top,common) else "$top/$common")
+                original + converted))
+            if (b != d || top < 0) steps += SolutionStep(2, "$l $op $r = $top")
+            if (divisor > 1) steps += SolutionStep(steps.size + 1,
+                say("Kürzen durch $divisor", "Reduce by $divisor"),
+                when {
+                    top < 0 -> "$top/$common"
+                    b == d -> null // The unsimplified fraction already ends the first equation.
+                    else -> frac(top,common)
+                })
             return result(answer, steps, VerificationInfo(checked,"cross-multiplication"),
                 if (num >= 0 && den > 1L) frac(num,den) else null)
         }

@@ -1,0 +1,46 @@
+density,language,screen,scroll,label,width_dp,height_dp,top,bottom
+320,de,welcome,0,Ohne Anmeldung starten,394.0,56.0,1392,1504
+320,de,welcome,0,Online-Konto,394.0,56.0,1504,1616
+320,de,welcome,0,Beispiel ansehen,130.5,52.0,1616,1720
+320,de,welcome,0,Anzeigenamen festlegen,191.0,52.0,1720,1824
+320,de,login,0,Zurück,48.0,48.0,80,176
+320,de,login,0,E-Mail,402.0,64.0,637,765
+320,de,login,0,Passwort,402.0,64.0,793,921
+320,de,login,0,Passwort anzeigen,48.0,48.0,817,913
+320,de,login,0,Konto erstellen,402.0,56.0,1089,1201
+320,de,login,0,Passwort vergessen?,158.0,48.0,1229,1325
+320,de,login,0,Bestätigungslink fehlt?,168.0,52.0,1353,1457
+320,de,forgot,0,Zurück,48.0,48.0,80,176
+320,de,forgot,0,E-Mail,402.0,64.0,595,723
+320,de,forgot,0,Zur Anmeldung,121.5,48.0,891,987
+420,en,welcome,0,Start without signing in,286.48,56.0,1249,1396
+420,en,welcome,0,Online account,286.48,56.0,1396,1543
+420,en,welcome,0,View example,108.95,52.19,1543,1680
+420,en,welcome,0,Set a display name,150.48,52.19,1680,1817
+420,en,confirm-scroll,0,Back,48.0,48.0,105,231
+420,en,confirm-scroll,0,Email,294.86,64.0,895,1063
+420,en,confirm-scroll,0,Password,294.86,64.0,1100,1268
+420,en,confirm-scroll,0,Show password,48.0,48.0,1133,1259
+420,en,confirm-scroll,0,Create account,294.86,56.0,1489,1636
+420,en,confirm-scroll,0,Forgot password?,134.1,48.0,1674,1800
+420,en,confirm-scroll,0,Missing confirmation link?,185.9,32.0,1836,1920
+420,en,confirm-scroll,1,Back,48.0,19.43,63,114
+420,en,confirm-scroll,1,Email,294.86,64.0,778,946
+420,en,confirm-scroll,1,Password,294.86,64.0,983,1151
+420,en,confirm-scroll,1,Show password,48.0,48.0,1016,1142
+420,en,confirm-scroll,1,Create account,294.86,56.0,1372,1519
+420,en,confirm-scroll,1,Forgot password?,134.1,48.0,1557,1683
+420,en,confirm-scroll,1,Missing confirmation link?,185.9,52.19,1719,1856
+420,en,confirmation,0,Back,48.0,48.0,105,231
+420,en,confirmation,0,Email,294.86,64.0,931,1099
+420,en,confirmation,0,Back to sign in,114.29,48.0,1321,1447
+420,en,login,0,Back,48.0,48.0,105,231
+420,en,login,0,Email,294.86,64.0,895,1063
+420,en,login,0,Password,294.86,64.0,1100,1268
+420,en,login,0,Show password,48.0,48.0,1133,1259
+420,en,login,0,Create account,294.86,56.0,1489,1636
+420,en,login,0,Forgot password?,134.1,48.0,1674,1800
+420,en,login,0,Missing confirmation link?,185.9,32.0,1836,1920
+420,en,forgot,0,Back,48.0,48.0,105,231
+420,en,forgot,0,Email,294.86,64.0,783,951
+420,en,forgot,0,Back to sign in,114.29,48.0,1173,1299

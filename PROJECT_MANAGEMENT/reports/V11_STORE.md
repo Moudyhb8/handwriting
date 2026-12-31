@@ -1,5 +1,7 @@
 # V11 · Produkt und Store-Vorbereitung
 
+**Aktuelle Vorschau 1.0.0 (8) vom 30.12.2026** · [Neue Texte, echte Bilder, App-Symbol und Prüfergebnisse](V11_VORSCHAU_8.md). Die Textlängen, Bildliste und Prüfungen unten dokumentieren den vorherigen Stand. Für die aktuelle Vorschau gelten die zusammengefügten Texte in `play-de/preview-8.txt` und `play-en/preview-8.txt`.
+
 Stand 29.12.2026 auf ai_mode. Diese Unterlagen sind lokale Entwürfe. Der Einstieg zeigt eine getippte Seite und das daraus entstehende persönliche PDF. Der bestehende Name Handwriting, das Symbol und die Android-Farben bilden die Grundlage. Die endgültige Namensfreigabe, Wiedererkennung und Verständlichkeit sind mit dem Betreiber und im Pilot zu prüfen.
 
 ## Texte und Material

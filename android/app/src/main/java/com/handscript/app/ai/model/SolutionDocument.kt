@@ -11,6 +11,8 @@ data class SolutionDocument(
     val exercises: List<ExerciseSolution> = emptyList(),
     val warnings: List<String> = emptyList(),
     val cloudRunId: String = "",
+    // The local request owns this option. Older solutions use the normal working mode.
+    val answerMode: String = "working",
 )
 
 @Serializable

@@ -32,6 +32,20 @@ internal class PlayReceipt(
     val token: String,
 )
 
+// A transient view of server limits. Never store this in UsageTracker or authorize a cloud call with it.
+internal class PlayRights(
+    val plan: String,
+    val remaining: Int,
+    val profiles: Int,
+    val monthlyPdfs: Int?,
+    val papers: Int?,
+    val inks: Int?,
+) {
+    val advanced: Boolean get() = plan == "pro"
+    fun canCreateProfile(existing: Int) = existing in 0 until profiles
+    fun canConvert(usedThisMonth: Int) = usedThisMonth >= 0 && (monthlyPdfs == null || usedThisMonth < monthlyPdfs)
+}
+
 @Singleton
 class PlayVerification internal constructor(
     client: OkHttpClient,
@@ -62,10 +76,10 @@ class PlayVerification internal constructor(
         if (session() !== expected) throw Rejected(ReceiptStatus.SIGN_IN)
     }
 
-    private suspend fun post(owner: AuthSession, token: String? = null): JsonObject {
+    private suspend fun post(owner: AuthSession, token: String? = null, rights: Boolean = false): JsonObject {
         checkSession(owner)
         val body = buildJsonObject {
-            put("action", if (token == null) "account" else "verify")
+            put("action", if (rights) "entitlement" else if (token == null) "account" else "verify")
             if (token != null) put("purchaseToken", token)
         }
         val request = Request.Builder().url(requireNotNull(endpoint))
@@ -119,6 +133,36 @@ class PlayVerification internal constructor(
         val uuid = UUID.fromString(id.content)
         require(uuid.toString() == id.content && uuid.variant() == 2 && uuid.version() == 4)
         return id.content
+    }
+
+    // Independent lookup for a signed-in account. An empty Play response cannot revoke a remote grant.
+    internal suspend fun entitlement(): PlayRights? = try {
+        val owner = session()
+        val json = post(owner, rights = true)
+        require(json.keys == setOf("plan", "pages", "remaining", "profiles", "localPdfs", "paper", "ink", "advanced", "export", "ads"))
+        val plan = json.getValue("plan").jsonPrimitive
+        require(plan.isString && plan.content in setOf("free", "pro"))
+        val paid = plan.content == "pro"
+        require(json["advanced"] == JsonPrimitive(paid) && json["export"] == JsonPrimitive(true) && json["ads"] == JsonPrimitive(false))
+        fun number(key: String, range: IntRange): Int {
+            val v = json.getValue(key).jsonPrimitive
+            require(!v.isString && v.int in range)
+            return v.int
+        }
+        fun cap(key: String, minimum: Int): Int? {
+            if (!paid) return number(key, minimum..Int.MAX_VALUE)
+            require(json[key] == JsonNull)
+            return null
+        }
+        val pages = number("pages", 0..(if (paid) 150 else 5))
+        val result = PlayRights(plan.content, number("remaining", 0..pages), number("profiles", 1..5),
+            cap("localPdfs", 0), cap("paper", 1), cap("ink", 1))
+        checkSession(owner)
+        result
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     // Only the server-generated, per-account opaque UUID can reach the Play builder.

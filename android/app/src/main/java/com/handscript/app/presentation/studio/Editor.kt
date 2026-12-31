@@ -11,7 +11,8 @@ import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -35,6 +36,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.geometry.Offset
 import com.handscript.app.data.model.DocumentContent
 import com.handscript.app.ai.local.WorksheetMessage
+import com.handscript.app.ai.model.SolutionDocument
 import com.handscript.app.i18n.AppLanguage
 
 import androidx.compose.foundation.relocation.BringIntoViewRequester
@@ -150,14 +152,13 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                 paper?.profile?.variantsFor(g.unicode.toChar())?.find { it.variantId==g.variantId }.origin==Origin.ESTIMATE
             }.map { it.character }
     }.distinct() }
-    val coverage=remember(paper) {
+    val (own,total)=remember(paper) {
         val letters=paper?.pages.orEmpty().flatMap { it.letters }
         val formulas=paper?.pages.orEmpty().flatMap { it.formula?.glyphs.orEmpty() }
         val total=letters.sumOf { it.value.length }+formulas.size
         val own=letters.filter { it.glyph.origin==Origin.SAMPLE }.sumOf { it.value.length }+
             formulas.count { g -> paper?.profile?.variantsFor(g.unicode.toChar())?.find { it.variantId==g.variantId }.origin==Origin.SAMPLE }
-        if(total>0 && own*2<total) tr("Nur $own von $total Zeichen aus deinen Proben. Ergänze deine Handschrift.",
-            "Only $own of $total characters come from your samples. Add more handwriting.") else if(total>0 && doc.renderVersion>=4) tr("$own von $total Zeichen aus Proben","$own of $total characters from samples") else null
+        own to total
     }
     val pageLabel={ numbers:List<Int> ->
         val label=if(numbers.size==1) tr("Seite ","Page ") else tr("Seiten ","Pages ")
@@ -172,9 +173,11 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     if(style) {
         ModalBottomSheet(onDismissRequest={style=false},sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
             Column(Modifier.fillMaxWidth().padding(horizontal=20.dp)) {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                    SectionTitle(tr("Stil ändern","Change style"))
-                    TextButton({style=false}) { Text(tr("Fertig","Done")) }
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        SectionTitle(tr("Stil ändern","Change style"))
+                    }
+                    TextButton({style=false},Modifier.heightIn(min=52.dp)) { Text(tr("Fertig","Done")) }
                 }
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom=24.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     val suitable=remember(profiles,d.needsLetters) {
@@ -190,46 +193,38 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
         Column(Modifier.weight(1f).widthIn(max=680.dp).fillMaxWidth().verticalScroll(rememberScrollState())
             .padding(bottom=12.dp),verticalArrangement=Arrangement.spacedBy(6.dp)) {
             doc.solution?.cloudRunId?.takeIf { it.isNotBlank() }?.let {
-                Detail(tr("KI-Antworten können Fehler enthalten. Prüfe Rechenwege und Ergebnisse am Aufgabenblatt.",
-                    "AI answers can contain errors. Check the steps and results against the worksheet."))
+                Detail(tr("Prüfe die KI-Antworten. Rechenwege oder Ergebnisse können falsch sein.",
+                    "AI can make mistakes. Check the steps and results."))
                 ReportButton(vm,it)
             }
             if(paper!=null && paper.pages.isNotEmpty()) {
                 val index=page.coerceIn(paper.pages.indices)
-                doc.solution?.let { sheet ->
-                    val open=sheet.exercises.filter { it.finalResult.isBlank() }
-                    val count=sheet.exercises.size-open.size
-                    val total = sheet.exercises.size
-                    Detail(if(sheet.cloudRunId.isNotBlank()) tr("$count von $total mit KI beantwortet","$count of $total answered by AI")
-                        else if (total == 1) tr("$count von 1 Aufgabe lokal gelöst", "$count of 1 exercise solved locally")
-                        else tr("$count von $total Aufgaben lokal gelöst", "$count of $total exercises solved locally"))
-                    val en=!AppLanguage.german
-                    val scans=WorksheetMessage.scanPages(sheet.warnings)
-                    if(scans.isNotEmpty()) Detail(WorksheetMessage.scanLabel(scans,en))
-                    sheet.warnings.map { WorksheetMessage.display(it,en) }.distinct()
-                        .filterNot { text -> scans.any { text==WorksheetMessage.SCAN.onPage(it,en) } }
-                        .forEach { Detail(it) }
-                    sheet.exercises.filter { q ->
-                        q.finalResult.isBlank() || (!q.uncertainty.isNullOrBlank() &&
-                            !(q.sourcePage in scans && WorksheetMessage.display(q.uncertainty,en)==WorksheetMessage.CHECK_SCAN.text(en)))
-                    }.forEach { q ->
-                        Detail(tr("Seite ","Page ")+q.sourcePage+tr(" · Aufgabe "," · Exercise ")+q.exerciseId+" · "+WorksheetMessage.display(q.uncertainty.orEmpty(), !AppLanguage.german))
-                    }
-                    paper.expressionWarnings.forEach { Detail(tr("Formelsatz prüfen · ","Review formula · ")+it) }
-                }
-                coverage?.let { Detail(it) }
+                doc.solution?.let { sheet -> SolutionSummary(sheet,paper.expressionWarnings) }
                 if(!doc.newPaper && doc.pageKinds.getOrNull(index)=="mixed")
-                    Detail(tr("Bildtext und nicht erkannte Rahmen bleiben im Original. Prüfe die Beschriftungen.",
-                        "Image text and unrecognized borders stay unchanged. Check labels."))
+                    Detail(tr("Prüfe die Beschriftungen. Text in Bildern bleibt unverändert.",
+                        "Check the labels. Text in images stays unchanged."))
                 if(invalidProfile) {
-                    Detail(tr("Dieses Dokument enthält Wörter. Wähle unter „Stil ändern“ eine Handschrift mit Buchstaben.",
-                        "This document contains words. Choose a handwriting profile with letters under Change style."))
+                    Text(tr("Wähle unter „Stil ändern“ eine Handschrift mit Buchstaben.",
+                        "Choose a handwriting profile with letters under Change style."),color=scheme.error)
                 }
                 if(issues.isNotEmpty()) {
                     val pages=pageLabel(issues.map { it.first })
-                    Text(tr("$pages · Text passt nicht. Unter „Stil ändern“ Schrift verkleinern oder neues Papier wählen.",
-                        "$pages · Text doesn’t fit. In Change style, reduce the writing size or choose new paper."),color=scheme.error)
-                    TextButton({page=issues.first().first; jump=true}) { Text(tr("Stelle anzeigen","Show problem")) }
+                    val shrink = !doc.newPaper && doc.layerId!=null && doc.originalScale>.45f
+                    Text(if (shrink) tr("$pages · Der Text braucht mehr Platz. Verkleinere die Schrift.",
+                        "$pages · The text needs more room. Reduce the writing size.")
+                        else tr("$pages · Text passt nicht. Passe das Layout unter „Stil ändern“ an.",
+                            "$pages · Text doesn’t fit. Adjust the layout under Change style."),
+                        color=scheme.error,modifier=Modifier.semantics { liveRegion=LiveRegionMode.Polite })
+                    FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        if(shrink) {
+                            val scale=(doc.originalScale-.05f).coerceAtLeast(.45f)
+                            val size="${(scale*100).roundToInt()} %"
+                            TextButton({ vm.change(doc.copy(originalScale=scale)) }) {
+                                Text(tr("Auf $size verkleinern","Reduce to $size"))
+                            }
+                        }
+                        TextButton({page=issues.first().first; jump=true}) { Text(tr("Stelle anzeigen","Show problem")) }
+                    }
                 }
                 if(unchanged.isNotEmpty() || graphics.isNotEmpty()) {
                     if(unchanged.isNotEmpty()) Detail(pageLabel(unchanged)+if(doc.newPaper)
@@ -241,44 +236,54 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     Toggle(if(doc.newPaper) tr("Nur den angegebenen Text übernehmen","Use only the indicated text")
                         else tr("Diese Seiten unverändert übernehmen","Keep these pages unchanged"),accepted) { accepted=it }
                 }
-                val combined=gaps.isNotEmpty() && estimates.isNotEmpty()
-                if(gaps.isNotEmpty()) {
-                    val where=pageLabel(gaps.map { it.first })
-                    val missingChars=gaps.flatMap { it.second }.distinct()
-                    val numeric=missingChars.filter { it.length==1 && it[0] in "0123456789:" }
-                    val missing=(numeric+(missingChars-numeric.toSet())).joinToString(" ",
-                        limit=maxOf(numeric.size,if(combined) 4 else 8),truncated="…")
-                    if(combined) {
-                        val estimated=estimates.joinToString(" ",limit=4,truncated="…")
-                        Detail(tr("$where · Es fehlen $missing\nAngenähert · $estimated",
-                            "$where · Missing $missing\nEstimated · $estimated"))
-                    } else Detail(tr("$where · Fehlende Zeichen ($missing)\nDie Ausgabe bleibt handschriftlich. Ergänze bei Bedarf die Probe.",
-                        "$where · Missing characters ($missing)\nThe page stays handwritten. Add a sample if you want a closer match."))
-                    TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
+                if(paper.missing.isNotEmpty()) {
+                    val unsupported=paper.missing.filterNot { validLabel(it) || it in CompactSheet.alphabet }
+                    val missing=unsupported.ifEmpty { paper.missing.toList() }.joinToString(" ",limit=8,truncated="…")
+                    when {
+                        unsupported.isNotEmpty() -> Text(tr("Ersetze diese Zeichen in der Vorlage und öffne sie erneut · $missing",
+                            "Replace these characters in the source file and reopen it · $missing"),color=scheme.error)
+                        d.profile==standard -> {
+                            Text(tr("Zum Speichern brauchst du eine Handschrift.","Choose a handwriting profile to save."),color=scheme.error)
+                            TextButton(setup) { Text(tr("Handschrift einrichten","Set up handwriting")) }
+                        }
+                        else -> {
+                            Text(tr("Zum Speichern fehlen noch Zeichen in deiner Schrift · $missing",
+                                "Add these missing characters before saving · $missing"),color=scheme.error)
+                            TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
+                        }
+                    }
                 }
+                if (own*2<total && paper.missing.isEmpty())
+                    Detail(tr("Nur $own von $total Zeichen stammen aus deinen Proben.",
+                        "Only $own of $total characters come from your samples."))
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     if(paper.pages.size>1) IconButton({page=index-1},enabled=index>0) {
                         Icon(Icons.Outlined.ChevronLeft,tr("Vorherige Seite","Previous page"))
                     }
                     val format=if(doc.originalLayout!=null && !doc.newPaper) tr("Originalformat","Original format") else pageSizeName(doc.pageSize)
-                    Text("$format   ·   ${index+1} / ${paper.pages.size}",color=muted,fontSize=14.sp,
+                    val position=if (paper.pages.size==1) format else
+                        tr("Seite ${index+1} von ${paper.pages.size}", "Page ${index+1} of ${paper.pages.size}")
+                    Text(position,color=muted,fontSize=14.sp,
                         modifier=Modifier.weight(1f),textAlign=TextAlign.Center)
                     if(paper.pages.size>1) IconButton({page=index+1},enabled=index<paper.pages.lastIndex) {
                         Icon(Icons.Outlined.ChevronRight,tr("Nächste Seite","Next page"))
                     }
                 }
-                if(!combined && estimates.isNotEmpty()) Detail(tr("Angenäherte Zeichen","Estimated characters")+" · "+
-                    estimates.sortedByDescending { it.first() in "0123456789:" }.joinToString(" ",limit=8,truncated="…"))
                 Box(Modifier.shadow(5.dp,RoundedCornerShape(8.dp))) {
                     val target=issues.firstOrNull()?.takeIf { jump && it.first==index }
                     key(index) { PageView(paper,index,reveal=target?.second,revealed={jump=false}) }
                 }
-                TextButton({details=!details}) {
-                    Text(if(details) tr("Details ausblenden","Hide details") else tr("Details anzeigen","Show details"))
-                }
+                if(own*2>=total && estimates.isNotEmpty())
+                    Detail(tr("Einige Zeichen sind deiner Schrift angenähert.",
+                        "Some characters are approximations of your handwriting."))
+                if (own*2<total && paper.missing.isEmpty())
+                    TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
+                Disclosure(details,tr("Details anzeigen","Show details"),tr("Details ausblenden","Hide details")) { details=!details }
                 if(details) {
+                    if(total>0 && (own*2>=total || paper.missing.isNotEmpty()))
+                        Detail(tr("$own von $total Zeichen aus deinen Proben","$own of $total characters from your samples"))
                     if(estimates.isNotEmpty()) Detail(tr("Angenähert · ","Estimated · ")+estimates.joinToString(" "))
-                    gaps.forEach { (i,values) -> Detail(tr("Seite ","Page ")+(i+1)+" · "+values.joinToString(" ",limit=40)) }
+                    gaps.forEach { (i,values) -> Detail(tr("Seite ${i+1} · Es fehlen ","Page ${i+1} · Missing ")+values.joinToString(" ",limit=40)) }
                     if(!doc.newPaper) unchanged.forEach { i -> Detail("${i+1} · "+pageStatus(doc.pageKinds[i])) }
                     doc.solution?.exercises?.forEachIndexed { position, q ->
                         Detail(tr("Seite ","Page ")+q.sourcePage+" · "+q.exerciseId+" · "+q.recognizedQuestion)
@@ -305,18 +310,85 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                 LinearProgressIndicator(Modifier.fillMaxWidth())
             }
         }
-        Row(Modifier.widthIn(max=620.dp).fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-            TextButton({style=true}) { Text(tr("Stil ändern","Change style")) }
-            Spacer(Modifier.weight(1f))
-            IconButton({
-                if(paper!=null) vm.publish(paper,share={ context.startActivity(it) })
-            },enabled=enabled) { Icon(Icons.Outlined.IosShare,tr("Teilen","Share")) }
+        PreviewActions(enabled, onStyle={style=true}, onShare={
+            if(paper!=null) vm.publish(paper,share={ context.startActivity(it) })
+        }) {
+            if(paper!=null) vm.publish(paper,choose={save.launch(if(doc.solution!=null) tr("hausaufgaben_loesung.pdf","homework_solutions.pdf") else "HANDWRITING.pdf")})
         }
-        Box(Modifier.widthIn(max=620.dp).padding(bottom=12.dp)) {
-            Action(tr("PDF speichern","Save PDF"),true,enabled,Icons.Outlined.FileDownload) {
-                if(paper!=null) vm.publish(paper,choose={save.launch(if(doc.solution!=null) tr("hausaufgaben_loesung.pdf","homework_solutions.pdf") else "HANDWRITING.pdf")})
+    }
+}
+
+@Composable
+private fun PreviewActions(enabled:Boolean,onStyle:()->Unit,onShare:()->Unit,onSave:()->Unit) {
+    val fontScale=LocalDensity.current.fontScale
+    BoxWithConstraints(Modifier.widthIn(max=680.dp).fillMaxWidth().padding(bottom=8.dp)) {
+        val wide=maxWidth >= (430*fontScale).dp
+        val secondary: @Composable ()->Unit = {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween,
+                modifier=if(wide) Modifier else Modifier.fillMaxWidth()) {
+                val styleSize=if(wide) Modifier else Modifier.weight(1f,fill=false)
+                TextButton(onStyle,styleSize.heightIn(min=52.dp)) {
+                    Icon(Icons.Outlined.Tune,null)
+                    Spacer(Modifier.width(6.dp))
+                    Text(tr("Stil ändern","Change style"))
+                }
+                IconButton(onShare,enabled=enabled) { Icon(Icons.Outlined.IosShare,tr("Teilen","Share")) }
             }
         }
+        val primary: @Composable ()->Unit = {
+            Action(tr("PDF speichern","Save PDF"),true,enabled,Icons.Outlined.FileDownload,onSave)
+        }
+        if(wide) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+                secondary()
+                Box(Modifier.weight(1f)) { primary() }
+            }
+        } else Column { secondary(); primary() }
+    }
+}
+
+@Composable
+private fun Disclosure(expanded:Boolean,show:String,hide:String,onClick:()->Unit) {
+    TextButton(onClick,Modifier.heightIn(min=48.dp)) {
+        Icon(if(expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,null)
+        Spacer(Modifier.width(6.dp))
+        Text(if(expanded) hide else show)
+    }
+}
+
+@Composable
+private fun SolutionSummary(sheet:SolutionDocument,formulas:List<String>) {
+    val count=sheet.exercises.count { it.finalResult.isNotBlank() }
+    val total=sheet.exercises.size
+    val en=!AppLanguage.german
+    val scans=remember(sheet) { WorksheetMessage.scanPages(sheet.warnings) }
+    Detail(if(sheet.cloudRunId.isNotBlank()) tr("$count von $total mit KI beantwortet","$count of $total answered by AI")
+        else if(total==1) tr("$count von 1 Aufgabe lokal gelöst","$count of 1 exercise solved locally")
+        else tr("$count von $total Aufgaben lokal gelöst","$count of $total exercises solved locally"))
+    if(scans.isNotEmpty()) Detail(WorksheetMessage.scanLabel(scans,en))
+    val warnings=remember(sheet,formulas,en) {
+        buildList<String> {
+            sheet.warnings.map { WorksheetMessage.display(it,en) }.filterNotTo(this) { text ->
+                scans.any { text==WorksheetMessage.SCAN.onPage(it,en) }
+            }
+            for(q in sheet.exercises) {
+                val issue=WorksheetMessage.display(q.uncertainty.orEmpty(),en)
+                if(q.finalResult.isNotBlank() && (issue.isBlank() ||
+                    (q.sourcePage in scans && issue==WorksheetMessage.CHECK_SCAN.text(en)))) continue
+                val reason=issue.ifBlank { tr("Keine Lösung gefunden.","No solution found.") }
+                add(tr("Seite ${q.sourcePage} · Aufgabe ${q.exerciseId}","Page ${q.sourcePage} · Exercise ${q.exerciseId}")+" · "+reason)
+            }
+            for(formula in formulas) add(tr("Formelsatz prüfen · ","Review formula · ")+formula)
+        }.distinct()
+    }
+    var expanded by rememberSaveable(sheet.documentId) { mutableStateOf(false) }
+    warnings.firstOrNull()?.let { Detail(it) }
+    if(warnings.size>1) {
+        val rest=warnings.size-1
+        val label=if(rest==1) tr("Einen weiteren Hinweis prüfen","Review one more note")
+            else tr("$rest weitere Hinweise prüfen","Review $rest more notes")
+        Disclosure(expanded,label,tr("Weniger anzeigen","Show less")) { expanded=!expanded }
+        if(expanded) warnings.drop(1).forEach { Detail(it) }
     }
 }
 
@@ -325,11 +397,13 @@ private fun PaperChoices(background:String,original:Boolean,select:(String)->Uni
     Column(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
         Text(tr("Papier","Paper"),fontWeight=FontWeight.Bold)
         val labels=listOf(if(original) tr("Original","Original") else tr("Blanko","Blank"),tr("Liniert","Lined"),tr("Kariert","Grid"),tr("Punkte","Dots"))
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(4.dp)) {
+        FlowRow(Modifier.fillMaxWidth().selectableGroup(),horizontalArrangement=Arrangement.spacedBy(4.dp),
+            maxItemsInEachRow=if(LocalDensity.current.fontScale>1.2f) 2 else 4) {
             PageBackground.entries.forEachIndexed { i,bg ->
                 val selected=background==bg.name
                 val color=if(selected) accent else muted
-                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).semantics { this.selected=selected }.clickable { select(bg.name) }
+                Column(Modifier.weight(1f).clip(RoundedCornerShape(12.dp))
+                    .selectable(selected,role=Role.RadioButton,onClick={ select(bg.name) })
                     .padding(vertical=6.dp),horizontalAlignment=Alignment.CenterHorizontally,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                     Canvas(Modifier.size(44.dp,54.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xfffcfdff))
                         .border(if(selected) 2.dp else 1.dp,if(selected) accent else scheme.outlineVariant,RoundedCornerShape(8.dp))) {
@@ -340,7 +414,7 @@ private fun PaperChoices(background:String,original:Boolean,select:(String)->Uni
                             if(i==3) for(k in 1..5) drawCircle(color.copy(.6f),2f,Offset(k*size.width/6,y))
                         }
                     }
-                    Text(labels[i],color=color,fontSize=12.sp,fontWeight=FontWeight.Medium)
+                    Text(labels[i],color=color,fontSize=13.sp,fontWeight=FontWeight.Medium,textAlign=TextAlign.Center)
                 }
             }
         }
@@ -352,34 +426,42 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
     val doc=d.doc
     val p=d.profile
     if(doc.originalLayout!=null) {
-        SectionTitle(tr("Layout","Layout"))
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             FilterChip(!doc.newPaper,{vm.change(doc.copy(newPaper=false))},{Text(tr("Originalformat","Original format"))})
             FilterChip(doc.newPaper,{vm.change(doc.copy(newPaper=true))},{Text(tr("Neues Papier","New paper"))})
         }
-        Detail(if(doc.newPaper) tr("Nur lesbarer Text. Grafiken entfallen. Prüfe Spalten, Tabellen und Formeln. Für Hoch- und Tiefstellungen das Originalformat wählen.",
-            "Text only. Graphics are omitted. Check columns, tables and formulas. Use the original format for superscripts and subscripts.")
-            else tr("Das Seitenformat bleibt erhalten. Erkannte Tabellen werden neu gezeichnet.","Page size is preserved. Recognized tables are redrawn."))
+        if(doc.newPaper) Detail(tr("Nur Text, ohne Grafiken. Prüfe Tabellen, Spalten und Formeln. Hoch- und Tiefstellungen bleiben im Originalformat erhalten.",
+            "Text only, without graphics. Check tables, columns and formulas. The original format preserves superscripts and subscripts."))
+        else if("mixed" in doc.pageKinds) Detail(tr("Erkannte Tabellen werden neu gezeichnet.",
+            "Recognized tables are redrawn."))
     }
     val fixed=doc.originalLayout!=null && !doc.newPaper
     val background=if(fixed) doc.originalBackground else doc.pageBackground
+    PaperChoices(background,fixed) {
+        vm.change(if(fixed) doc.copy(originalBackground=it) else doc.copy(pageBackground=it))
+    }
     if(fixed) {
-        PaperChoices(background,true) { vm.change(doc.copy(originalBackground=it)) }
         if(background=="SQUARED" || background=="LINED") {
             Toggle(tr("Größer auf den Linien schreiben","Write larger on the lines"),doc.followRuling && doc.renderVersion>=4) {
                 vm.change(doc.copy(followRuling=it,renderVersion=4))
             }
         }
-        if(background!="BLANK") Detail(tr("Das Muster liegt unter dem PDF-Inhalt. Deckende Flächen verdecken es.",
-            "The pattern sits behind the PDF. Opaque areas cover it."))
+        if(background!="BLANK") Detail(tr("Bilder und Flächen können das Muster verdecken.",
+            "Images and filled areas can hide the pattern."))
     }
-    SectionTitle(tr("Tintenfarbe","Ink color"))
+    Text(tr("Tintenfarbe","Ink color"),fontWeight=FontWeight.Bold)
     FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
         listOf(0xff1b2426.toInt() to tr("Schwarz","Black"),0xff204198.toInt() to tr("Blau","Blue"),
             0xff116558.toInt() to tr("Grün","Green"),0xff8e2243.toInt() to tr("Rot","Red")).forEach { (ink,label) ->
             FilterChip(doc.inkArgb==ink,{vm.change(doc.copy(inkArgb=ink))},{Text(label)},
                 leadingIcon={ Box(Modifier.size(14.dp).background(Color(ink),CircleShape)) })
         }
+    }
+    if(fixed) {
+        if(doc.layerId!=null) Level(tr("Schrift im Original","Writing scale"),"${(doc.originalScale*100+.5f).toInt()} %",
+            doc.originalScale,.45f..1f,10) { vm.change(doc.copy(originalScale=it)) }
+    } else {
+        Level(tr("Schriftgröße","Font size"),"${doc.sizePt.toInt()} pt",doc.sizePt,10f..32f,21) {vm.change(doc.copy(sizePt=it))}
     }
     val preview=remember(p,doc.inkArgb,doc.seed,doc.renderVersion,doc.naturalness,doc.sizePt,background,doc.writing) {
         val sample=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),"√(9) + 2² = 7").firstOrNull {
@@ -390,53 +472,30 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
     }
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
-            Text(tr("Handschrift","Handwriting"),fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
-            TextButton(setup) { Text(tr("Einrichten","Set up")) }
+            Text(if(p==standard) tr("Handschrift","Handwriting") else p.name,
+                fontWeight=FontWeight.Bold,modifier=Modifier.weight(1f))
+            TextButton(setup) { Text(if(p==standard) tr("Einrichten","Set up") else tr("Verwalten","Manage")) }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-            profiles.forEach { item ->
-                FilterChip(item==p,{vm.change(doc,item)},{Text(item.name)},shape=CircleShape)
+        if(profiles.any { it!=p }) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                profiles.forEach { item ->
+                    FilterChip(item==p,{vm.change(doc,item)},{Text(item.name)},shape=CircleShape)
+                }
             }
         }
         Box(Modifier.clip(RoundedCornerShape(14.dp)).border(1.dp,scheme.outlineVariant,RoundedCornerShape(14.dp))) {
             PageView(preview,0,true)
         }
-        if (p!=standard) {
-            val w=doc.writing
-            fun update(options:com.handscript.app.data.model.WritingOptions) =
-                vm.change(doc.copy(writing=options,renderVersion=4))
-            Toggle(tr("Jeden Buchstaben variieren","Vary each letter"),w.vary) { update(w.copy(vary=it)) }
-            if(w.vary && !w.rotating) Detail(tr("Variation pausiert. Setze den Zusatzabstand auf 0 und schalte die Neigung aus.",
-                "Variation paused. Set extra spacing to 0 and turn off tilt."))
-            Level(tr("Zusätzlicher Buchstabenabstand","Extra letter spacing"),"${w.tracking} %",w.tracking.toFloat(),0f..8f,7) {
-                update(w.copy(tracking=(it+.5f).toInt()))
+        if(p!=standard) {
+            var advanced by rememberSaveable(d.id) { mutableStateOf(false) }
+            Disclosure(advanced,tr("Schrift anpassen","Adjust handwriting"),tr("Weniger anzeigen","Show less")) {
+                advanced=!advanced
             }
-            Toggle(tr("Natürliche Bewegung","Natural movement"),w.moving) {
-                update(w.copy(movement=it,tilt=w.tilt && !it))
-            }
-            Toggle(tr("Strichstärke ausgleichen","Balance stroke weight"),w.inkflow) { update(w.copy(inkflow=it)) }
-            Toggle(tr("Jeden Buchstaben neigen","Tilt each letter"),w.tilt) { update(w.withTilt(it)) }
-            Detail(tr("Für Druckschrift. Einzelne Neigungen trennen Verbindungen und schalten die natürliche Bewegung aus.",
-                "Best for print. Separate tilts break joins and turn off natural movement."))
-            Level(tr("Natürliche Variation","Natural variation"),"${(doc.naturalness*100+.5f).toInt()} %",doc.naturalness,0f..1f,19) {
-                vm.change(doc.copy(naturalness=it))
-            }
-            TextButton({vm.shuffle()}) {
-                Icon(Icons.Outlined.Shuffle,null)
-                Spacer(Modifier.width(6.dp))
-                Text(tr("Varianten neu mischen","Shuffle variants"))
-            }
-
+            if(advanced) WritingControls(vm,doc)
         }
     }
-    if (doc.originalLayout!=null && !doc.newPaper) {
-        if (doc.layerId!=null) Level(tr("Schrift im Original","Writing scale"),"${(doc.originalScale*100+.5f).toInt()} %",
-            doc.originalScale,.45f..1f,10) { vm.change(doc.copy(originalScale=it)) }
-        return
-    }
+    if(fixed) return
     Column(Modifier.fillMaxWidth().clip(panel).background(scheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(9.dp)) {
-        PaperChoices(doc.pageBackground,false) { vm.change(doc.copy(pageBackground=it)) }
-        Level(tr("Schriftgröße","Font size"),"${doc.sizePt.toInt()} pt",doc.sizePt,10f..32f,21) {vm.change(doc.copy(sizePt=it))}
         Level(tr("Seitenrand","Margins"),"${doc.marginMm.toInt()} mm",doc.marginMm,8f..35f,26) {vm.change(doc.copy(marginMm=it))}
         FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
             listOf("A4","LETTER").forEach { type ->
@@ -448,13 +507,41 @@ fun StyleControls(vm: StudioModel,d: Draft,profiles: List<HandwritingProfile>,se
 }
 
 @Composable
+private fun WritingControls(vm:StudioModel,doc:DocumentContent) {
+    val w=doc.writing
+    fun update(options:com.handscript.app.data.model.WritingOptions) =
+        vm.change(doc.copy(writing=options,renderVersion=4))
+    Toggle(tr("Jeden Buchstaben variieren","Vary each letter"),w.vary) { update(w.copy(vary=it)) }
+    if(w.vary && !w.rotating) Detail(tr("Variation pausiert. Setze den Zusatzabstand auf 0 und schalte die Neigung aus.",
+        "Variation paused. Set extra spacing to 0 and turn off tilt."))
+    Level(tr("Zusätzlicher Buchstabenabstand","Extra letter spacing"),"${w.tracking} %",w.tracking.toFloat(),0f..8f,7) {
+        update(w.copy(tracking=(it+.5f).toInt()))
+    }
+    Toggle(tr("Natürliche Bewegung","Natural movement"),w.moving) {
+        update(w.copy(movement=it,tilt=w.tilt && !it))
+    }
+    Toggle(tr("Strichstärke ausgleichen","Balance stroke weight"),w.inkflow) { update(w.copy(inkflow=it)) }
+    Toggle(tr("Jeden Buchstaben neigen","Tilt each letter"),w.tilt) { update(w.withTilt(it)) }
+    Detail(tr("Die Neigung trennt verbundene Buchstaben und schaltet die natürliche Bewegung aus.",
+        "Tilt separates joined letters and turns off natural movement."))
+    Level(tr("Natürliche Variation","Natural variation"),"${(doc.naturalness*100+.5f).toInt()} %",doc.naturalness,0f..1f,19) {
+        vm.change(doc.copy(naturalness=it))
+    }
+    TextButton({vm.shuffle()}) {
+        Icon(Icons.Outlined.Shuffle,null)
+        Spacer(Modifier.width(6.dp))
+        Text(tr("Varianten neu mischen","Shuffle variants"))
+    }
+}
+
+@Composable
 private fun Level(label: String,text: String,value: Float,range: ClosedFloatingPointRange<Float>,steps: Int,change: (Float)->Unit) {
     Column {
         Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
             Text(label,Modifier.weight(1f),fontWeight=FontWeight.Medium)
             Text(text,color=accent,fontWeight=FontWeight.SemiBold)
         }
-        Slider(value,change,Modifier.semantics { contentDescription=label },valueRange=range,steps=steps,
+        Slider(value,change,Modifier.semantics { contentDescription=label; stateDescription=text },valueRange=range,steps=steps,
             colors=SliderDefaults.colors(activeTickColor=Color.Transparent,inactiveTickColor=Color.Transparent))
     }
 }

@@ -1,11 +1,11 @@
 # Stand
 
-2026-12-29T20:14:47+01:00 · ai_mode · 7f11be0274
+2026-12-31T01:35:47+01:00 · ai_mode · 570713d253
 
-RC01_CLOUD · RC01-001 · BLOCKED
+V04_HANDWRITING_ENGINE · V04-001 · TESTING
 
-Cloud-RC1 mit dem Play-Eintrag und dem vorgesehenen Backend abnehmen.
+Feinere Stiftstärke 13 auf dem Galaxy A51 geprüft. Für die Erkennung bleiben H096, H024 und H025 bekannte Messseiten. Neue unabhängige Prüfung und Auswertung der Fehlvorschläge offen.
 
-370/671 Karten verifiziert.
+479/674 Karten verifiziert.
 
-Letzter Nachweis: V10-025.
+Letzter Nachweis: V04-203.

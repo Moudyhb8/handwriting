@@ -51,7 +51,7 @@ class StudioAccessibilityTest {
                 pairs["$prefix action"] = contrast(theme.primary,theme.surface)
                 pairs["$prefix account"] = contrast(theme.primary,theme.primaryContainer)
                 pairs["$prefix body"] = contrast(theme.onSurface,theme.background)
-                val card = if (night.value) Color(0xff363553) else Color(0xffe6e3ff)
+                val card = if (night.value) Color(0xff34324f) else Color(0xffe0eaff)
                 pairs["$prefix status"] = contrast(theme.onSurfaceVariant,card)
             }
         }

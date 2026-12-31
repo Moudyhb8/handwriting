@@ -166,7 +166,10 @@ def main(edge):
         for i, (_,_,uid,token) in enumerate(people):
             other = people[1-i][2]
             request(url,{ident:other,field:"en"},token=token,key=key,expected=(403,))
-            request(url,{field:"en"},token=token,key=key,expected=(201,))
+            # Account rows are now provisioned atomically by the Auth trigger.
+            initial = request(url,token=token,key=key)
+            assert len(initial)==1 and initial[0][ident]==uid
+            request(url,{field:"en"},token=token,key=key,expected=(403,))
             own = request(url+"?"+ident+"=eq."+uid,{field:"de"},method="PATCH",token=token,key=key)
             assert len(own)==1 and own[0][ident]==uid and own[0][field]=="de"
         for i, (_,_,uid,token) in enumerate(people):
@@ -176,7 +179,7 @@ def main(edge):
             assert request(foreign,token=token,key=key)==[]
             assert request(foreign,{field:"en"},method="PATCH",token=token,key=key)==[]
             assert request(url,token=token,key=key)[0][field]=="de"
-    print("PostgREST OK: both tables, own creation and update, cross read/insert/update denied")
+    print("PostgREST OK: both tables, automatic creation and own update, cross read/insert/update denied")
 
     delete = edge+"/functions/v1/delete-account"
     request(delete,{},key=key,expected=(401,403))

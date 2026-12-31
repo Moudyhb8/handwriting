@@ -1,0 +1,5 @@
+com.handscript.app.ContinuationWorksheetTest:.
+
+Time: 24,981
+
+OK (1 test)

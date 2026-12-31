@@ -1,0 +1,4 @@
+deno test --cached-only --no-lock supabase/tests
+ok | 192 passed | 0 failed (2s)
+10 delete-account scenarios passed (mock fetch)
+Type check OK for ai-solve/index.ts, delete-account/index.ts, tests/lab_edge.ts (cached-only)

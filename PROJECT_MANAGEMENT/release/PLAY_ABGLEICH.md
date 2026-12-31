@@ -54,7 +54,7 @@
 | Karte | Umsetzung und verbleibender Schritt |
 |---|---|
 | RELEASE-031 | Die Tabellen verweisen direkt auf lokale Arbeitsstände. [Externe Voraussetzungen](../10_EXTERNAL_REQUIREMENTS.md) enthalten frühere Quellen. Der Kontoinhaber ergänzt verifizierte, eintragsspezifische Konsolenverweise vor Ausführung. |
-| RELEASE-032 | Die rechte Spalte nennt die nächste Handlung. Kontoabhängige Menüfolgen und Prüferanleitung bleiben bis zur Varianten- und Kontowahl offen. |
+| RELEASE-032 | Der [Entwurf des Prüfzugangs](PRUEFZUGANG.md) enthält den App-Ablauf in DE und EN. Zugänge und die tatsächlichen Schritte der Console bleiben bis zur Varianten- und Kontowahl offen. |
 | RELEASE-033 | Benötigte Eingaben stehen je Zeile. Ausstehend sind insbesondere Kontotyp und -datum, freier Code, öffentliche Zertifikatsfingerabdrücke, Anbieterdaten, öffentliche URLs, Testzugang und Tarifentscheidung. |
 | RELEASE-034 | Zuständigkeiten sind Rollen. Die Projektleitung benennt die tatsächlich verantwortlichen Personen für Play, Schlüssel, Betrieb, Datenschutz, Produkt, Redaktion, Support und QA. |
 | RELEASE-035 | Der lokale Status steht je Zeile. Bei der Übernahme in die Veröffentlichung je Nachweis Datum, Version, zuständige Rolle und Ergebnis ergänzen. Keine Zugangsdaten, Anmeldelinks oder Testerdaten ablegen. |

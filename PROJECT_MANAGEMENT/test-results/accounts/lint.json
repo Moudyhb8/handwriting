@@ -1,0 +1,97 @@
+{
+  "count": 53,
+  "rules": {
+    "UnusedAttribute": 1,
+    "GradleDependency": 12,
+    "TrustAllX509TrustManager": 3,
+    "UseKtx": 37
+  },
+  "priorities": {
+    "P3": 50,
+    "P1": 3
+  },
+  "ktx": {
+    "SharedPreferences.edit": 8,
+    "Canvas.withTranslation": 7,
+    "createBitmap": 10,
+    "Bitmap.scale": 2,
+    "Bitmap.get": 6,
+    "Canvas.withSave": 3,
+    "String.toUri": 1
+  },
+  "lines_checked": 50,
+  "changed_or_missing": [],
+  "locations": {
+    "UnusedAttribute": [
+      "AndroidManifest.xml:14"
+    ],
+    "GradleDependency": [
+      "build.gradle.kts:139",
+      "build.gradle.kts:140",
+      "build.gradle.kts:141",
+      "build.gradle.kts:142",
+      "build.gradle.kts:143",
+      "build.gradle.kts:144",
+      "build.gradle.kts:156",
+      "build.gradle.kts:158",
+      "build.gradle.kts:159",
+      "build.gradle.kts:160",
+      "build.gradle.kts:162",
+      "build.gradle.kts:177"
+    ],
+    "UseKtx": [
+      "AppLanguage.kt:50",
+      "AppLanguage.kt:66",
+      "CompactSheet.kt:97",
+      "CompactSheet.kt:105",
+      "DocumentImporter.kt:66",
+      "DocumentImporter.kt:100",
+      "Editor.kt:61",
+      "Editor.kt:98",
+      "Home.kt:180",
+      "Import.kt:211",
+      "LetterDrafts.kt:33",
+      "LunaInput.kt:17",
+      "LunaInput.kt:30",
+      "NotePerspective.kt:71",
+      "Notebook.kt:375",
+      "PaperPainter.kt:180",
+      "PaperPainter.kt:193",
+      "PaperPainter.kt:224",
+      "PaperPainter.kt:233",
+      "PaperPainter.kt:251",
+      "ScanReader.kt:48",
+      "ScanReader.kt:83",
+      "ScanTable.kt:30",
+      "ScanTable.kt:58",
+      "ScanTable.kt:59",
+      "ScanTable.kt:70",
+      "SessionVault.kt:49",
+      "SessionVault.kt:56",
+      "Sheet.kt:71",
+      "Sheet.kt:79",
+      "Studio.kt:196",
+      "Studio.kt:261",
+      "StudioModel.kt:92",
+      "StudioModel.kt:102",
+      "StudioModel.kt:221",
+      "WorksheetImages.kt:136",
+      "WorksheetImages.kt:156"
+    ]
+  },
+  "xml_sha256": "1f6cb171ca2c44d371029d7ae41d05c89ad19f02047d06ad496ee62ae099d3fc",
+  "trust": {
+    "jar": "bcpkix-jdk15to18-1.72.jar",
+    "methods": {
+      "checkClientTrusted": 2,
+      "checkServerTrusted": 1
+    },
+    "candidate_classes": [
+      "org.bouncycastle.est.jcajce.JcaJceUtils$1",
+      "org.bouncycastle.est.jcajce.JcaJceUtils$2"
+    ],
+    "pdfbox_pom": true,
+    "pdfbox_direct_est_references": 0,
+    "application_tls_review": []
+  }
+}

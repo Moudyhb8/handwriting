@@ -58,7 +58,7 @@ class LanguageTest {
         val restored = DocumentContent.fromJson(doc.toJson())
         val reason = restored.solution!!.exercises.first().uncertainty!!
         assertEquals("Check the diagram.",WorksheetMessage.display(reason,true))
-        assertTrue(restored.body.contains("Original prüfen auf Seite 1"))
+        assertTrue(restored.body.contains("1.  Abbildung auf Seite 1 prüfen."))
         assertEquals(doc.body, restored.body)
         assertEquals("Siehe Diagramm",restored.solution!!.exercises.first().recognizedQuestion)
     }

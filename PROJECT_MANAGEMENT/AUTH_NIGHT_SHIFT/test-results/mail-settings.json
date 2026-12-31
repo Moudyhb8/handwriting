@@ -1,0 +1,10 @@
+{
+  "method": "CLI config diff",
+  "smtp_host_set": null,
+  "redirect_confirm": true,
+  "redirect_reset": true,
+  "redirect_email": false,
+  "confirmations": true,
+  "site_localhost_3000": true,
+  "smtp_host_unmanaged": true
+}

@@ -1,0 +1,23 @@
+{
+  "testDebugUnitTest": {
+    "tests": 282,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "testReleaseUnitTest": {
+    "tests": 273,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "lint": {
+    "Warning": 53,
+    "ids": {
+      "UnusedAttribute": 1,
+      "GradleDependency": 12,
+      "TrustAllX509TrustManager": 3,
+      "UseKtx": 37
+    }
+  }
+}

@@ -1,0 +1,17 @@
+// Explicit debug build only. A private loopback certificate is never packaged.
+gradle.beforeProject { project ->
+    if (project.path == ':app') {
+        project.afterEvaluate {
+            def lab = new File(System.getenv("AUTH02_HOME"), "mobile")
+            assert lab.isDirectory() && project.findProperty("HW_AUTH") == "true"
+            assert project.findProperty("SUPABASE_URL") == "https://localhost:56343"
+            assert project.findProperty("SUPABASE_ANON_KEY") == "sb_publishable_loopback"
+            assert gradle.startParameter.taskNames.every { it.toLowerCase().contains("debug") }
+            project.android.buildTypes.debug.applicationIdSuffix = ".authpreview"
+            project.android.defaultConfig.versionCode = project.findProperty("AUTH02_PREVIOUS") ? 8 : 9
+            project.android.sourceSets.debug.res.srcDir(new File(lab, 'res'))
+            project.android.sourceSets.debug.manifest.srcFile(new File(lab,'AndroidManifest.xml'))
+            project.android.sourceSets.androidTest.java.srcDir("src/authPreviewTest/java")
+        }
+    }
+}

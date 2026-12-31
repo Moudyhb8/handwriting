@@ -45,32 +45,40 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
 @Composable
-fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
-    val light=!isSystemInDarkTheme()
-    val wash=if(light) listOf(Color(0xfff8faff),Color(0xffe6ebff),Color(0xfff6f7fc),Color.White)
-        else listOf(Color(0xff101426),Color(0xff252945),Color(0xff12141e),Color(0xff101118))
-    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(wash)).safeDrawingPadding(),contentAlignment=Alignment.TopCenter) {
+fun Welcome(onGuest: ()->Unit, account: (() -> Unit)? = null) {
+    val wash=if(!isSystemInDarkTheme()) listOf(Color(0xfff8faff),Color(0xffe6ebff),Color.White)
+        else listOf(Color(0xff101426),Color(0xff252945),Color(0xff101118))
+    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(wash)).safeDrawingPadding(),
+        contentAlignment=Alignment.TopCenter) {
         val h=maxHeight
-        Column(Modifier.widthIn(max=530.dp).verticalScroll(rememberScrollState()).heightIn(min=h)
-            .padding(horizontal=28.dp,vertical=24.dp),horizontalAlignment=Alignment.CenterHorizontally,
+        val scale=LocalDensity.current.fontScale
+        val short=h<510.dp || scale>=1.5f
+        Column(Modifier.widthIn(max=500.dp).fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min=h)
+            .padding(horizontal=22.dp,vertical=18.dp),horizontalAlignment=Alignment.CenterHorizontally,
             verticalArrangement=Arrangement.SpaceBetween) {
-            Logo()
-            Stationery(Modifier.fillMaxWidth().height((h*.30f).coerceIn(105.dp,280.dp)))
+            if(!short) {
+                Logo()
+                Stationery(Modifier.fillMaxWidth().height((h*.32f).coerceIn(100.dp,265.dp)))
+            }
             Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                Text(tr("Deine PDF.","Your PDF."),fontSize=36.sp,lineHeight=41.sp,fontWeight=FontWeight.Bold,
-                    letterSpacing=(-1.5).sp,textAlign=TextAlign.Center)
-                Text(tr("Deine Schrift.","Your handwriting."),fontSize=32.sp,lineHeight=38.sp,fontWeight=FontWeight.Bold,
-                    letterSpacing=(-1.5).sp,textAlign=TextAlign.Center,color=accent)
-                Spacer(Modifier.height(14.dp))
-                Text(tr("Aus einer getippten PDF wird eine neue PDF in deiner Handschrift. Dafür brauchst du eine Schriftprobe.",
-                    "Use a handwriting sample to turn a typed PDF into a new PDF in your handwriting."),
+                Text(tr("Deine PDF.","Your PDF."),fontSize=if(short) 25.sp else 36.sp,
+                    lineHeight=if(short) 30.sp else 42.sp,fontWeight=FontWeight.Bold,
+                    letterSpacing=(-1).sp,textAlign=TextAlign.Center)
+                Text(tr("Deine Schrift.","Your handwriting."),fontSize=if(short) 25.sp else 32.sp,
+                    lineHeight=if(short) 30.sp else 38.sp,fontWeight=FontWeight.Bold,
+                    letterSpacing=(-1).sp,textAlign=TextAlign.Center,color=accent)
+                Spacer(Modifier.height(12.dp))
+                Text(tr("Mit einer Schriftprobe verwandelst du getippten Text in eine handgeschriebene PDF.",
+                    "Use a sample of your writing to turn typed text into a handwritten PDF."),
                     color=muted,textAlign=TextAlign.Center,fontSize=16.sp,lineHeight=23.sp)
             }
-            Column(Modifier.padding(top=22.dp),horizontalAlignment=Alignment.CenterHorizontally) {
+            Column(Modifier.padding(top=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
                 Action(tr("Ohne Anmeldung starten","Start without signing in"),true,icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=onGuest)
-                ExampleSheet()
-                TextButton(onClick=onPersonal,modifier=Modifier.heightIn(min=52.dp)) {
-                    Text(tr("Anzeigenamen festlegen","Set a display name"),fontSize=15.sp)
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
+                    ExampleSheet()
+                    if (account != null) TextButton(account,Modifier.heightIn(min=52.dp)) {
+                        Text(tr("Online-Konto", "Online account"))
+                    }
                 }
             }
         }
@@ -79,57 +87,67 @@ fun Welcome(onPersonal: ()->Unit,onGuest: ()->Unit) {
 
 @Suppress("DEPRECATION")
 @Composable
-fun Personal(startName: String,first: Boolean,back: ()->Unit,done: (String)->Unit,account: (()->Unit)?) {
+fun Personal(startName: String,back: ()->Unit,done: (String)->Unit,account: (()->Unit)?) {
     val context=LocalContext.current
     val keyguard=context.getSystemService(KeyguardManager::class.java)
     var name by rememberSaveable { mutableStateOf(startName) }
+    var editing by rememberSaveable { mutableStateOf(false) }
     var cancelled by remember { mutableStateOf(false) }
+    fun closeEditor() {
+        name=startName
+        cancelled=false
+        editing=false
+    }
+    BackHandler(enabled=editing) { closeEditor() }
     val confirm=rememberLauncherForActivityResult(StartActivityForResult()) {
         if (it.resultCode==Activity.RESULT_OK) done(name.trim()) else cancelled=true
     }
-    Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement=Arrangement.spacedBy(18.dp)) {
-        RoundButton(Icons.Outlined.ChevronLeft,tr("Zurück","Back"),back)
-        Spacer(Modifier.height(12.dp))
-        Box(Modifier.size(76.dp).background(blueGradient,CircleShape),contentAlignment=Alignment.Center) {
-            if (name.isBlank()) Icon(Icons.Outlined.PersonOutline,null,Modifier.size(42.dp),Color.White)
-            else Text(name.trim().first().uppercase(),fontWeight=FontWeight.SemiBold,fontSize=32.sp,color=Color.White)
-        }
-        Heading(if (first) tr("Willkommen","Welcome") else tr("Mein Profil","My profile"))
-        Detail(tr("Wie dürfen wir dich nennen? Dein Name bleibt auf diesem Gerät.",
-            "What should we call you? Your name stays on this device."))
-        TextField(name,{name=it.take(30)},Modifier.fillMaxWidth(),singleLine=true,
-            placeholder={Text(tr("Vorname","First name"))},shape=RoundedCornerShape(18.dp),
-            keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Words),
-            colors=TextFieldDefaults.colors(focusedContainerColor=scheme.surface,unfocusedContainerColor=scheme.surface,
-                focusedIndicatorColor=Color.Transparent,unfocusedIndicatorColor=Color.Transparent))
-        val secure=keyguard.isDeviceSecure
-        if(secure) Detail(tr("Zur lokalen Anmeldung bestätigst du deine Gerätesperre.","Confirm your screen lock to sign in locally."))
-        else Detail(tr("Ohne Gerätesperre wird nur der Name gespeichert. Du brauchst kein Online-Konto.",
-            "Without a screen lock, only your name is saved. No online account is needed."))
-        if(cancelled) Text(tr("Anmeldung abgebrochen.","Sign-in cancelled."),color=scheme.error)
-        Action(if(secure) tr("Lokal anmelden","Sign in locally") else tr("Profil verwenden","Use profile"),true,name.isNotBlank()) {
-            if(secure) {
-                val request=keyguard.createConfirmDeviceCredentialIntent("Handwriting",tr("Gerät bestätigen","Confirm device"))
-                if(request!=null) confirm.launch(request) else cancelled=true
-            } else done(name.trim())
-        }
-        LanguagePicker()
-        PrivacyNotice()
-        if(account!=null) Action(tr("Online-Konto","Online account"),false,true,onClick=account)
-        if(!first) {
-            if(startName.isNotBlank()) TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
-            Detail(if(com.handscript.app.BuildConfig.HW_LUNA) tr(
-                "Deine Profile und Dokumente sind lokal gespeichert. Nur für Luna werden freigegebene Inhalte übertragen. Das Profil ist keine Zugriffssperre.",
-                "Profiles and documents are stored locally. Only approved content is sent for Luna. A profile is not an access lock.")
-                else tr("Alle Dokumente und Schriften gehören zu diesem Gerät. Das Profil ist keine Zugriffssperre.",
-                "Documents and samples belong to this device. The profile does not restrict access."))
+    Box(Modifier.fillMaxSize().safeDrawingPadding().imePadding(),contentAlignment=Alignment.TopCenter) {
+        PageColumn {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                RoundButton(Icons.Outlined.ChevronLeft,tr("Zurück","Back")) { if(editing) closeEditor() else back() }
+                Heading(if(editing) tr("Anzeigename","Display name") else tr("Mein Profil","My profile"),26)
+            }
+            if(editing) {
+                val secure=keyguard.isDeviceSecure
+                OutlinedTextField(name,{name=it.take(30)},Modifier.fillMaxWidth(),singleLine=true,
+                    label={Text(tr("Anzeigename","Display name"))},shape=RoundedCornerShape(16.dp),
+                    keyboardOptions=KeyboardOptions(capitalization=KeyboardCapitalization.Words))
+                Detail(tr("Der Name erscheint nur auf diesem Gerät. Er schützt deine Dateien nicht.",
+                    "This name only appears on this device. It doesn’t lock your files."))
+                if(secure) Detail(tr("Zum Speichern bestätigst du deine Gerätesperre.","Confirm your screen lock to save."))
+                if(cancelled) Text(tr("Bestätigung abgebrochen.","Confirmation cancelled."),color=scheme.error)
+                Action(tr("Namen speichern","Save name"),true,name.isNotBlank() && name.trim()!=startName) {
+                    if(secure) {
+                        val request=keyguard.createConfirmDeviceCredentialIntent("Handwriting",tr("Gerät bestätigen","Confirm device"))
+                        if(request!=null) confirm.launch(request) else cancelled=true
+                    } else done(name.trim())
+                }
+                if(startName.isNotBlank()) TextButton({done("")}) { Text(tr("Namen entfernen","Remove name")) }
+            } else {
+                Group {
+                    Option(Icons.Outlined.PersonOutline,
+                        if(startName.isBlank()) tr("Anzeigenamen festlegen","Set a display name") else tr("Namen ändern","Change name"),
+                        startName.ifEmpty { tr("Optional · nur auf diesem Gerät","Optional · on this device only") }) { editing=true }
+                    if(account!=null) {
+                        Rule()
+                        Option(Icons.Outlined.AccountCircle,tr("Online-Konto","Online account"),onClick=account)
+                    }
+                }
+                LanguagePicker()
+                Detail(if(com.handscript.app.BuildConfig.HW_LUNA) tr(
+                    "Dokumente und Schriften bleiben auf diesem Gerät. Luna erhält nur freigegebene Inhalte.",
+                    "Documents and handwriting stay on this device. Luna only receives content you approve.")
+                    else tr("Dokumente und Schriften bleiben auf diesem Gerät.",
+                            "Documents and handwriting stay on this device."))
+                PrivacyNotice()
+            }
         }
     }
 }
 
 @Composable
-private fun LanguagePicker() {
+internal fun LanguagePicker() {
     val activity = LocalActivity.current ?: return
     var choice by remember { mutableStateOf(AppLanguage.preference(activity)) }
     Column {
@@ -143,13 +161,12 @@ private fun LanguagePicker() {
                 }, label = { Text(title) }, shape = CircleShape)
             }
         }
-        Detail(tr("PDF-Inhalte bleiben in ihrer Sprache. Bei unklarer Aufgabensprache gilt die App-Sprache.",
-            "PDF content keeps its original language. If a worksheet’s language is unclear, solutions use the app language."))
+
     }
 }
 
 @Composable
-private fun PrivacyNotice() {
+internal fun PrivacyNotice() {
     var open by rememberSaveable { mutableStateOf(false) }
     TextButton({open=true}) { Text(tr("Datenschutz","Privacy policy")) }
     if(open) {

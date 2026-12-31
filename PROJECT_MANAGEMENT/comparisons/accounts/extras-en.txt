@@ -1,0 +1,19 @@
+Solutions
+1.  Two oxygen atoms per molecule.
+     9 · 2
+     Result  18 oxygen atoms
+2.  0 < 1/5 < 1. The series converges.
+     S = 8 / (1 - 1/5)
+     Result  10
+3.  n + (n + 4) = 2(n + 2)
+     n + 2 is an integer.
+     Result  The sum is even.
+4.  Check original on page 1
+5.  42 + 19
+     Result  61
+6.  11 + 6
+     Result  17 birds
+7.  1950 - 1938
+     Result  12 years
+8.  läuft
+9.  happy

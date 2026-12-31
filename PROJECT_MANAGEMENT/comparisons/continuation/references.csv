@@ -1,0 +1,8 @@
+group,pages,sources,stroke_width,gap_width,row_pitch,band_height,left_margin,top_margin,right_margin,bottom_margin,horizontal_rules,vertical_rules
+Deutsche Mitschriften,20,2,3.0,27.0,65.25,36.0,0.0,0.026875,0.015375,0.074375,3.0,1.0
+Englische Mitschriften,10,4,3.5,23.0,68.875,46.25,0.0,0.0025,0.00153,0.0,4.5,0.0
+Mathematik,20,2,4.0,36.25,102.75,58.25,0.052145,0.021249999999999998,0.01698,0.01625,12.0,0.0
+Übungslösungen,20,2,3.0,17.0,55.5,28.0,0.00265,0.01,0.00265,0.00937,1.0,0.0
+Handschriftliche Tabellen,10,3,4.0,17.0,67.25,43.25,0.0,0.00125,0.0,0.0,13.0,0.0
+Formeln und Diagramme,10,5,4.0,21.25,53.375,28.5,0.030125,0.02281,0.03536,0.019685,0.0,0.0
+Schreibstile,10,10,3.5,20.5,56.75,33.0,0.01998,0.005,0.018175,0.01156,2.5,1.0

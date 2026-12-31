@@ -1,0 +1,22 @@
+{
+  "n": 58,
+  "correct": 7,
+  "wrong": 0,
+  "precision": 1.0,
+  "recall": 0.1321,
+  "top1": 0.5862,
+  "top3": 0.6724,
+  "unknown": 0.8793,
+  "false_fraction": 0.0,
+  "manual_confirmations": 58,
+  "suggestions_correct": 9,
+  "keypresses_if_correct_choice_used": 49,
+  "available": 53,
+  "profile_us": 26177,
+  "rank_us": 304069,
+  "profile_labels": 18,
+  "evaluation_labels": 20,
+  "shared_labels": 15,
+  "reviewed": 58,
+  "coverage": 0.75
+}

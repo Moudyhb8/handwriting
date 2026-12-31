@@ -2,6 +2,7 @@ package com.handscript.app.document.pdf
 
 import android.graphics.*
 import android.content.Context
+import com.handscript.app.document.sample.LetterDrafts
 import com.handscript.app.document.sample.PdfWorker
 import com.handscript.app.document.sample.layerFile
 import android.graphics.pdf.PdfDocument
@@ -17,14 +18,28 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 
 fun preparePaper(doc: DocumentContent,profile: HandwritingProfile): Paper {
     val font = Paint(Paint.ANTI_ALIAS_FLAG)
-    val printable=if(doc.renderVersion>=4 || doc.originalLayout!=null && !doc.newPaper && doc.renderVersion>=2)
-        OpticalInk.prepare(profile,doc.renderVersion>=3,doc.renderVersion>=4 && doc.writing.inkflow) else profile
+    val printable = when {
+        doc.renderVersion >= 4 -> {
+            val current = LetterDrafts.withPersonalMarks(profile).withHandEstimates()
+            OpticalInk.prepare(current, personal = true, inkflow = doc.writing.inkflow)
+        }
+        doc.originalLayout != null && !doc.newPaper && doc.renderVersion >= 2 ->
+            OpticalInk.prepare(profile, personal = doc.renderVersion >= 3)
+        else -> profile
+    }
     val ready=printable.readyForRender()
     return HandwritingEngine().layout(doc,if(doc.solution!=null && doc.newPaper) ready.forSolution() else ready) { text,size ->
         font.textSize = size*1.14f
         font.measureText(text)
     }
 }
+
+/**
+ * Output width in hundredths of the capital height. Keep fine nibs intact and
+ * compress broad ones only at draw time, after spacing and line breaks are set.
+ */
+internal fun finePenWidth(nominal: Float): Float =
+    if (nominal <= 4f) nominal else (4f + .32f * (nominal - 4f)).coerceAtMost(6.4f)
 
 class PaperPainter(private val paper: Paper, private val context: Context?=null) {
     private val cache = mutableMapOf<String,Bitmap>()
@@ -54,14 +69,15 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
 
     private val nibs=mutableMapOf<String,List<Path>>()
     private fun drawGlyph(c: Canvas,glyph: Glyph) {
-        if (glyph.maskPng != null) drawMask(c,glyph,RectF(0f,0f,glyph.width,glyph.height))
-        else if(glyph.centreLine || paper.inkflow) {
-            val width=if(glyph.centreLine) glyph.strokeThickness else 5.6f
-            if(!paper.inkflow) glyph.strokes.forEach { stroke(c,it,width) }
-            else if ('@' in glyph.variantId) glyph.strokes.forEach { c.drawPath(inkPath(it,width),paint) }
-            else nibs.getOrPut(glyph.variantId) { glyph.strokes.map { inkPath(it,width) } }
-                .forEach { c.drawPath(it,paint) }
-        } else glyph.strokes.forEach { stroke(c,it,5.6f) }
+        if (glyph.maskPng != null) {
+            drawMask(c, glyph, RectF(0f, 0f, glyph.width, glyph.height))
+            return
+        }
+        val width = finePenWidth(if (glyph.centreLine) glyph.strokeThickness else 5.6f)
+        if (!paper.inkflow) glyph.strokes.forEach { stroke(c, it, width) }
+        else if ('@' in glyph.variantId) glyph.strokes.forEach { c.drawPath(inkPath(it, width), paint) }
+        else nibs.getOrPut(glyph.variantId) { glyph.strokes.map { inkPath(it, width) } }
+            .forEach { c.drawPath(it, paint) }
     }
 
     // Physical dimensions independent of font size and PDF units. Center the grid on the page.
@@ -241,6 +257,7 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
             c.restore()
         }
         page.formula?.let { math ->
+            val formulaPen = finePenWidth(5.5f) * paper.size / 100f
             math.glyphs.forEach { g ->
                 val glyph = paper.profile.variantsFor(g.unicode.toChar()).find { it.variantId==g.variantId }
                 val b = g.bounds
@@ -256,12 +273,12 @@ class PaperPainter(private val paper: Paper, private val context: Context?=null)
                         c.restore()
                     }
                     paper.solutionSheet && glyph?.centreLine==true -> g.strokes.forEach {
-                        stroke(c,it,glyph.strokeThickness*g.scale)
+                        stroke(c,it,finePenWidth(glyph.strokeThickness)*g.scale)
                     }
-                    else -> g.strokes.forEach { stroke(c,it,paper.size*.055f) }
+                    else -> g.strokes.forEach { stroke(c,it,formulaPen) }
                 }
             }
-            math.structuralStrokes.forEach { stroke(c,it,paper.size*.055f) }
+            math.structuralStrokes.forEach { stroke(c,it,formulaPen) }
         }
     }
 

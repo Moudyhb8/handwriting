@@ -1,0 +1,9 @@
+1) Count the oxygen atoms in 9 molecules of CO₂.
+2) Find the sum of the infinite geometric series with first term 8 and ratio 1/5. Explain convergence.
+3) Prove that the sum of n and n + 4 is even for every integer n.
+4) Find the sum of the infinite geometric series with first term 8 and ratio 5/5. Explain convergence.
+5) Calculate 42 + 19
+6) Find the number of birds in a survey of 6 ducks, 8 cats and 11 owls. Only owls and ducks count as birds here.
+7) Compare these fictional records, “school built 1950” and “park opened 1938”. What is the difference between the year numbers?
+8) Identify the finite German verb in “Der große Hund läuft.”
+9) Identify the adjective in “The happy boy smiles.”

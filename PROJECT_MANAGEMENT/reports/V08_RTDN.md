@@ -1,5 +1,15 @@
 # V08-038 · Eingang von Play-Abomeldungen
 
+## 30.12.2026 · Bereinigung bei erneuter Zustellung
+
+Ein bereits früher angelegter Vorgang kann unmittelbar vor der Sieben-Tage-Grenze eine neue kurze Prüfreservierung erhalten. Der bisherige Filter nach Erstellungszeit entfernte in diesem Fall auch die noch laufende Prüfung. Der neue Test in play_access.cjs meldete vor der Korrektur „prune removed an active lease“. In der noch ausstehenden Migration 20261230020000_play_notifications.sql entfernt play_notice_prune nur alte, abgeschlossene oder abgelaufene Einträge. Der ursprüngliche Zeitstempel wird bei erneuter Zustellung weiterhin beibehalten. Das Ergebnis kann damit noch verarbeitet werden.
+
+[Sechs Datenbanktests und isolierter PostgreSQL-Lauf](../test-results/accounts/sql.txt) bestanden. 16 konkurrierende Aufräumvorgänge ließen die verlängerte Reservierung und den frischen Vorgang bestehen. Die abgelaufene und die erledigte Altreservierung verschwanden. Nach Abschluss ließ sich auch die verlängerte Reservierung entfernen. Die erste Version des zusätzlichen Lasttests wartete fälschlich auf eine Budgetsperre. Der Test verwendet jetzt eine eigene gemeinsame Startsperre, die von der eigentlichen Bereinigung unabhängig ist.
+
+Die Änderung betrifft die im Ziel noch nicht eingespielte Migrationsdatei. Prüfen in bereits früher eingerichteten, isolierten Datenbanken erfordert einen frischen Testbestand oder ein separates Funktionsupdate. Die laufende Kontenumgebung und das produktive System wurden nicht migriert. Es gibt keinen eingerichteten produktiven Zeitplan oder eine echte Play-Benachrichtigung.
+
+**Nachtrag vom 30.12.2026** · Der [neue Stand](V08_PRODUKTE.md) ergänzt einen HTTP-Eingang, einen mit lokalen Schlüsseln geprüften Signaturprüfer, PostgreSQL-Reservierungen und die erneute Aboabfrage bei einer Stornomeldung. Die folgenden Grenzen der Bibliothek beschreiben den Vorlauf. Kein Endpunkt wurde bereitgestellt.
+
 **Stand 29.12.2026.** Der [lokale Serveradapter](../../supabase/functions/_shared/play_rtdn.ts) verarbeitet verpackte Pub/Sub-Nachrichten. Er bietet keinen öffentlichen Endpunkt und erteilt keine Premiumrechte. Alle Identitäts-, Speicher- und Publisher-Aufrufe der Tests verwenden lokale Simulationen. Es wurden weder Google-Projekte noch Kaufdaten oder Produktivsysteme aufgerufen oder verändert.
 
 ## Vertrauensgrenze

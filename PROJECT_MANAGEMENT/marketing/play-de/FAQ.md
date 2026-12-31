@@ -23,3 +23,13 @@ Deine Dokumente sind lokal. Exportiere wichtige PDFs vor dem Gerätewechsel. Ein
 ## Was soll ich bei einem Fehler angeben?
 
 Nenne App-Version, Android-Version, betroffene Funktion und Arbeitsschritte. Sende keine Zugangsdaten, fremden Dokumente oder Unterschriften.
+
+## Brauche ich ein Konto oder ein Abo?
+
+Für die lokale Umwandlung und einfache Rechnungen brauchst du kein Konto. In der Vorschau 1.0.0 (8) gibt es keine Abos.
+
+## Was passiert bei Luna?
+
+Die Online-Funktionen sind noch in Prüfung. Du brauchst ein bestätigtes Konto und siehst vor dem Senden, welche Aufgabentexte, Seitenbilder oder Schriftausschnitte über Supabase an OpenAI gehen. Prüfe Antworten und melde problematische Ausgaben direkt in der App.
+
+[Hilfe](../../release/privacy/site/de/support.html) · [Datenschutz](../../release/privacy/site/de/privacy.html) · [Konto löschen](../../release/privacy/site/de/deletion.html)

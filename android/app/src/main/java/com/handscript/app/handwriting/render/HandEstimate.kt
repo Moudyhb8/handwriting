@@ -160,7 +160,7 @@ private fun HandwritingProfile.styled(source: Glyph, ch: Char): Glyph {
         leftBearing = style.gap / 2,
         rightBearing = style.gap / 2,
         strokeThickness = source.strokeThickness.takeIf { it > 0f } ?: style.pen,
-        variantId = "est-${Glyph.idFor(ch)}",
+        variantId = "est2-${Glyph.idFor(ch)}",
         source = "style-estimate",
         isFallback = false,
         quality = "OK",
@@ -179,7 +179,46 @@ internal fun traced(ch: Char, style: InkStyle): Glyph {
         }
         Stroke(smooth(pts), i)
     }
-    return placed(ch, strokes, style.pen, style, design = true)
+    return placed(ch, fitLetter(ch, strokes), style.pen, style, design = true)
+}
+
+// Design coordinates differ between capitals, lowercase bodies, dots and tails.
+// Fit the smoothed centre line, leaving half a typical nib at both edges. A mark
+// above the body must never change where that body meets the writing line.
+private fun fitLetter(ch: Char, strokes: List<Stroke>): List<Stroke> {
+    if (ch !in 'a'..'z' && ch !in 'A'..'Z' && ch !in "äöüÄÖÜß") return strokes
+    val metric = inkMetrics(ch)
+    val marks = when (ch) {
+        in "äöüÄÖÜ" -> 2
+        'i', 'j' -> 1
+        else -> 0
+    }
+    val body = strokes.dropLast(marks)
+    val box = BoundingBox.fromStrokes(body)
+    val inset = 4f
+    val base = metric.baseline - inset
+    val top = when {
+        ch.isUpperCase() -> metric.baseline - 100f + inset
+        ch in "bdfhkltß" -> inset
+        else -> metric.baseline - 74f + inset
+    }
+    // A descender is a continuation below the baseline, not a larger bowl.
+    val foot = when (ch) {
+        'p', 'q' -> body.last().points.maxOf { it.y }
+        'g', 'y' -> body.first().points.maxOf { it.y }
+        'j' -> 74f
+        else -> box.maxY
+    }
+    fun scale(y: Float): Float = if (y <= foot)
+        top + (y - box.minY) * (base - top) / (foot - box.minY).coerceAtLeast(1f)
+    else base + (y - foot) * (metric.height - metric.baseline) / (box.maxY - foot).coerceAtLeast(1f)
+    return strokes.mapIndexed { index, stroke ->
+        val mark = index >= body.size
+        val first = stroke.points.first()
+        stroke.copy(points = stroke.points.map { p ->
+            p.copy(y = if (mark) inset + p.y - first.y else scale(p.y))
+        })
+    }
 }
 
 private fun smooth(points: List<StrokePoint>): List<StrokePoint> {
@@ -203,7 +242,12 @@ private fun smooth(points: List<StrokePoint>): List<StrokePoint> {
 
 private fun placed(ch: Char, strokes: List<Stroke>, pen: Float, style: InkStyle, design: Boolean = false): Glyph {
     val metrics = inkMetrics(ch)
-    val ratio = if (design) style.ratio else 1f
+    val ratio = when {
+        !design -> 1f
+        ch in 'a'..'z' || ch in "äöüß" -> style.ratio * 1.21f
+        ch in 'A'..'Z' || ch in "ÄÖÜ" -> style.ratio * 1.12f
+        else -> style.ratio
+    }
     val slant = if (design) style.slant else 0f
     val shifted = strokes.map { stroke ->
         Stroke(stroke.points.map { p ->
@@ -233,7 +277,7 @@ private fun placed(ch: Char, strokes: List<Stroke>, pen: Float, style: InkStyle,
         leftBearing = style.gap / 2,
         rightBearing = style.gap / 2,
         strokeThickness = pen,
-        variantId = "est-${Glyph.idFor(ch)}",
+        variantId = "est2-${Glyph.idFor(ch)}",
         source = "style-estimate",
         isFallback = false,
         createdAtEpochMs = 0,
@@ -249,7 +293,9 @@ internal fun HandwritingProfile.withHandEstimates(): HandwritingProfile {
     val next = approximations.toMutableMap()
     var changed = false
     for ((label, glyph) in approximations) {
-        if (glyph.source == "caveat-estimate") {
+        val legacy = glyph.source == "style-estimate" && glyph.maskPng == null &&
+            glyph.char.isLetter() && glyph.variantId == "est-" + Glyph.idFor(glyph.char)
+        if (glyph.source == "caveat-estimate" || legacy) {
             next[label] = estimate(label.first())
             changed = true
         }

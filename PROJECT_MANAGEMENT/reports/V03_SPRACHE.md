@@ -1,5 +1,7 @@
 # V3 · Sprachregeln und Beleglage
 
+[Fortsetzung vom 30.12.2026](V03_V05_FORTSETZUNG.md) · Der erneute Android-Satz der gespeicherten Lösung belegt 18 statt 23 sichtbare Zeilen. Der [Vergleich](../comparisons/continuation/v35/Vergleich.pdf) erhält die früheren Ausgaben.
+
 29.12.2026 · Der [anschließende echte V3-Einzelversuch](V03_ABNAHME.md) und die [Gegenüberstellung mit dem Neusatz](../../Ergebnis_V3/Vergleich_V2_V3_Neusatz.pdf) sind separat dokumentiert.
 
 ## Lokaler Vorlauf auf ai_mode

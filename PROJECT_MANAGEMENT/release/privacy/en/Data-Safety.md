@@ -2,6 +2,10 @@
 
 **Working draft. No form has been submitted.** Cover all distributed variants and regions of the same package. Reassess the offline edition’s declarations.
 
+For AI features, assess the random retry ID, its account-linked hash and answer mode as potential app activity. Requests can involve IP addresses, connection times and technical logs. Confirm purposes with providers, including whether anyone derives approximate location. Do not infer location collection from IP transmission alone.
+
+The current Play Billing client is a debug-only dependency. If enabled later, verification will submit proof of purchase to Google. The design includes a fingerprint, pseudonymous account mapping, product, base plan, entitlement period, status and usage limit per environment. Reassess purchase history, user IDs, usage, notifications and deletion before enabling it. The app protocol does not request payment card numbers. Optional account functionality does not make SDK collection optional.
+
 | Candidate Play category | Actual flow and purpose | Before release |
 |---|---|---|
 | Personal information, email, user IDs | Supabase Auth, registration, login, recovery and security | Collected for an optional account. Check separate name fields and email provider |

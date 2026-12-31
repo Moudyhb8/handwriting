@@ -1,0 +1,32 @@
+Suite account_sessions
+Exit 0
+PASS backfill, pre-existing profile, invalid and changed metadata
+PASS active caller, stale AMR, owner mismatch, logout, cascade, permissions
+Suite rls
+Exit 0
+PostgreSQL RLS passed for 2 identities and anon, both tables, including cascade
+Suite quota
+Exit 0
+OK RLS, RPC permissions, owner binding, parallel and cost limits, idempotent finish/report
+OK rate, duplicate, 24-hour reset, daily/monthly caps, disabled state, stale slots
+OK account cascade and anonymous aggregate preservation
+OK request key, 16 queued submissions, owner isolation, retries after 48h, uncertain and refused jobs
+OK 36 queued requests with unique keys per owner, two open jobs, two successful settlements, 88 micro-USD
+Suite play_binding
+Exit 0
+OK migrations, RLS, all table grants denied, service-only RPCs
+OK opaque account mapping, dormant offers and test/live isolation
+OK interleaved claims, ticket/owner/environment checks, one attribution, ack and replay
+OK restored purchase, stale/late response, offer/expiry checks, grace, cancel, outage, hold and recovery
+OK offer disabled in flight, time-based expiry, stale status and irreversible revocation
+OK account cascade, unrelated yearly plan preserved, AI reservation and budget unchanged
+Suite play_publisher
+Exit 0
+OK Play catalog, opaque IDs, service-only permissions, 12/15 checks, independent owners, reset, disabled offer and deletion
+Suite play_access
+Exit 0
+OK RLS, dormant plans, free quota 5, legacy, failure, duplicate key and account isolation
+OK no entitlement from verification alone, durable provision before ACK, lease, retry and pending expiry
+OK RTDN bound events, replay, suspension, recovery, competing restore and pruning
+OK pro quota 150, month rollover, grace, cancel, expiry, suspension, recovery, stale checks and revocation
+OK cascade, anonymous aggregate retained, budget unchanged

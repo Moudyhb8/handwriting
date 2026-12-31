@@ -1,1 +1,3 @@
-Import multiple images as a worksheet. Search, sort and duplicate documents. View an example before setting up your handwriting. More consistent strokes and improved fraction and table layout.
+Preview 1.0.0 (8)
+
+Compare the sample handwriting before setup. Combine up to six images into one worksheet and check their order. Search, sort and copy saved PDFs. Online features with Luna are still being tested. Subscriptions are unavailable.

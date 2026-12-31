@@ -4,6 +4,8 @@ package com.handscript.app.presentation.studio
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.*
@@ -30,51 +32,54 @@ import com.handscript.app.data.model.DocumentContent
 @Composable
 fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: String,account: ()->Unit,profiles: ()->Unit,
          editor: ()->Unit,documents: ()->Unit,typed: ()->Unit,luna: ()->Unit,homework: ()->Unit) {
-    val recent by vm.recent.collectAsState()
-    BoxWithConstraints(Modifier.fillMaxSize()) {
-        val wide = maxWidth >= 680.dp
-        val compact = maxHeight < 610.dp || LocalDensity.current.fontScale >= 1.3f
-        LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(22.dp,14.dp,22.dp,40.dp),
+    BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        val scale = LocalDensity.current.fontScale
+        val wide = maxWidth >= 700.dp && scale < 1.5f
+        val compact = maxHeight < 540.dp || scale >= 1.4f
+        val markOnly = maxWidth < 150.dp + (140 * scale).dp
+        val inset = if (maxWidth < 360.dp) 14.dp else 20.dp
+        LazyColumn(Modifier.widthIn(max = if (wide) 1024.dp else 600.dp).fillMaxSize(),
+            contentPadding=PaddingValues(inset,12.dp,inset,36.dp),
             verticalArrangement=Arrangement.spacedBy(16.dp)) {
             item {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.SpaceBetween) {
-                    Logo()
+                Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
+                    Logo(markOnly)
                     Spacer(Modifier.weight(1f))
                     RoundButton(Icons.Outlined.FolderOpen,tr("Meine Dokumente","My documents"),documents)
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(8.dp))
                     ProfileShortcut(name, account)
                 }
             }
-            if (!compact || wide) {
-                item { Heading(if(name.isBlank()) tr("Übersicht","Overview") else tr("Hallo, $name","Hi, $name"),34) }
+            if (name.isNotBlank() && !compact) item {
+                Text(tr("Hallo, $name","Hi, $name"), fontSize=24.sp, lineHeight=30.sp,
+                    fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
-            if (wide) {
-                item {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                        Column(Modifier.weight(1f)) {
-                            ProfileCard(p, canChoosePdf, profiles, typed)
-                        }
-                        Column(Modifier.weight(1f)) {
-                            PdfChoice(p, canChoosePdf, typed)
-                            Spacer(Modifier.height(16.dp))
-                            HomeworkChoices(luna, homework)
-                        }
+            if (wide) item {
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    Column(Modifier.weight(1.1f)) { PdfStart(p,canChoosePdf,compact,profiles,typed) }
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(16.dp)) {
+                        HomeworkChoices(vm.lunaAvailable,luna,homework)
+                        RecentDocuments(vm,editor,documents)
                     }
                 }
             } else {
-                if (compact) item { PdfChoice(p, canChoosePdf, typed) }
-                item { ProfileCard(p, canChoosePdf, profiles, typed) }
-                if (!compact) item { PdfChoice(p, canChoosePdf, typed) }
-                item { HomeworkChoices(luna, homework) }
+                item { PdfStart(p,canChoosePdf,compact,profiles,typed) }
+                item { HomeworkChoices(vm.lunaAvailable,luna,homework) }
+                item { RecentDocuments(vm,editor,documents) }
             }
-            item { Spacer(Modifier.height(5.dp)); SectionTitle(tr("Zuletzt bearbeitet","Recently edited")) }
-            if (recent.isEmpty()) item {
-                Detail(tr("Dein erstes Dokument erscheint hier.","Your first document will appear here."))
-            }
-            items(recent.take(3),key={it.id}) { row -> DocumentRow(vm,row,editor) }
-            if(recent.size>3) item {
-                TextButton(documents,Modifier.fillMaxWidth()) { Text(tr("Alle Dokumente","All documents")+" ("+recent.size+")") }
-            }
+        }
+    }
+}
+
+@Composable
+private fun RecentDocuments(vm:StudioModel,editor:()->Unit,documents:()->Unit) {
+    val recent by vm.recent.collectAsState()
+    if(recent.isEmpty()) return
+    Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+        SectionTitle(tr("Zuletzt bearbeitet","Recently edited"))
+        recent.take(3).forEach { row -> key(row.id) { DocumentRow(vm,row,editor) } }
+        if(recent.size>3) TextButton(documents,Modifier.fillMaxWidth()) {
+            Text(tr("Alle Dokumente","All documents")+" ("+recent.size+")")
         }
     }
 }
@@ -98,122 +103,126 @@ internal fun ProfileShortcut(name: String, onClick: () -> Unit) {
 }
 
 @Composable
-private fun ProfileCard(p: HandwritingProfile?, canChoosePdf: Boolean, profiles: () -> Unit, typed: () -> Unit) {
-    val dark=isSystemInDarkTheme()
+private fun PdfStart(p: HandwritingProfile?, ready: Boolean, compact: Boolean,
+                      profiles: () -> Unit, typed: () -> Unit) {
     val coverage=remember(p) { p?.coverage() }
-    val bg=if(dark) listOf(Color(0xff272e52),Color(0xff363553)) else listOf(Color(0xffdce7ff),Color(0xffe6e3ff))
-    Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(bg)).clickable(onClick=if(canChoosePdf) profiles else typed)
-        .padding(start=19.dp,top=18.dp,bottom=18.dp,end=12.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        if(p==null) {
-            Row(verticalAlignment=Alignment.CenterVertically) {
-                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                    SectionTitle(tr("PDF in deiner Schrift","PDF in your handwriting"))
-                    Text(tr("Richte zuerst deine Handschrift ein. Danach wählst du die getippte PDF.",
-                        "Set up your handwriting first, then choose your typed PDF."),fontSize=14.sp,lineHeight=19.sp,color=scheme.onSurface.copy(.73f))
+    val dark=isSystemInDarkTheme()
+    val wash=if(dark) listOf(Color(0xff242e50),Color(0xff34324f))
+        else listOf(Color(0xffe0eaff),Color(0xffebe6ff))
+    Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(wash))
+        .padding(if(compact) 14.dp else 18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
+        if (!compact || !ready) Row(verticalAlignment=Alignment.CenterVertically) {
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
+                SectionTitle(tr("PDF in deiner Schrift","PDF in your handwriting"))
+                when {
+                    ready && !compact -> Detail(tr("Wähle eine PDF mit markierbarem Text.","Choose a PDF with selectable text."))
+                    !ready && coverage!=null -> Detail(progressLabel(coverage))
+                    !ready -> Detail(tr("Erst die Schriftprobe, dann die getippte PDF.",
+                        "Add a handwriting sample, then choose a typed PDF."))
                 }
-                if (LocalDensity.current.fontScale < 1.3f) Stationery(Modifier.fillMaxWidth(.42f).height(104.dp))
             }
-        } else {
-            Row(Modifier.fillMaxWidth().padding(end=6.dp),verticalAlignment=Alignment.CenterVertically) {
-                Text(p.name,Modifier.weight(1f),fontSize=17.sp,fontWeight=FontWeight.SemiBold,maxLines=1,overflow=TextOverflow.Ellipsis)
-                if(coverage?.ready==true) Text(if(coverage.text) tr("Bereit","Ready") else tr("Mathematik","Mathematics"),fontSize=13.sp,color=muted)
+            if(p==null && !compact && LocalDensity.current.fontScale<1.2f)
+                Stationery(Modifier.fillMaxWidth(.34f).height(90.dp))
+        }
+        if(ready && p!=null && !compact) {
+            val sample=remember(p,com.handscript.app.i18n.AppLanguage.current) {
+                val phrase=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),tr("so sieht es aus","a sample")).firstOrNull {
+                    p.missingCharacters(it.toList()).isEmpty()
+                } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
+                preparePaper(DocumentContent(body=phrase,renderVersion=4,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
             }
-            if(coverage!=null && !coverage.ready) Detail(progressLabel(coverage))
-            else {
-                val sample=remember(p) {
-                    val phrase=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),tr("so sieht es aus","a sample")).firstOrNull {
-                        p.missingCharacters(it.toList()).isEmpty()
-                    } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
-                    preparePaper(DocumentContent(body=phrase,renderVersion=4,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
+            Box(Modifier.clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
+        }
+        when {
+            ready -> Action(tr("Getippte PDF wählen","Choose typed PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
+            p==null -> Action(tr("Handschrift einrichten","Set up handwriting"),true,icon=Icons.Outlined.Gesture,onClick=typed)
+            else -> Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add,onClick=typed)
+        }
+        if(ready && p!=null) {
+            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                .clickable(role=Role.Button,onClick=profiles).heightIn(min=48.dp).padding(horizontal=6.dp),
+                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                Icon(Icons.Outlined.Gesture,null,tint=scheme.onSurface)
+                Column(Modifier.weight(1f)) {
+                    Text(tr("Meine Handschrift","My handwriting"),fontWeight=FontWeight.SemiBold)
+                    Text(p.name,style=MaterialTheme.typography.bodyMedium,color=muted,maxLines=1,overflow=TextOverflow.Ellipsis)
                 }
-                Box(Modifier.padding(end=7.dp).clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
+                Icon(Icons.Outlined.ChevronRight,null,tint=muted)
             }
         }
-        if(canChoosePdf) Row(Modifier.background(scheme.surface,CircleShape).padding(15.dp,10.dp),verticalAlignment=Alignment.CenterVertically) {
-            Text(if(coverage?.ready!=true) tr("Schriftprobe ergänzen","Add handwriting sample")
-                else tr("Meine Handschrift","My handwriting"),
-                color=accent,fontSize=14.sp,fontWeight=FontWeight.SemiBold)
-            Spacer(Modifier.width(6.dp))
-            Icon(Icons.AutoMirrored.Outlined.ArrowForward,null,Modifier.size(16.dp),tint=accent)
+    }
+}
+
+@Composable
+private fun HomeworkChoices(online:Boolean,luna: () -> Unit, homework: () -> Unit) {
+    Group {
+        Option(Icons.Outlined.Calculate, if(online) tr("Lokal rechnen","Solve offline")
+            else tr("Hausaufgaben lösen","Solve homework"),
+            tr("Rechenaufgaben aus PDF oder Foto","Math problems from a PDF or photo"),onClick=homework)
+        if(online) {
+            Rule()
+            Option(Icons.Outlined.AutoAwesome,tr("Hausaufgaben mit Luna lösen","Solve with Luna"),
+                tr("Mit Konto · Senden an OpenAI erst nach Freigabe",
+                   "Account required · Review before sending to OpenAI"),onClick=luna)
         }
     }
 }
 
 @Composable
-private fun PdfChoice(p: HandwritingProfile?, canChoosePdf: Boolean, typed: () -> Unit) {
-    when {
-        canChoosePdf -> {
-            Action(tr("Getippte PDF wählen","Choose typed PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
-            Spacer(Modifier.height(6.dp))
-            Detail(tr("Wähle eine getippte PDF mit markierbarem Text für die Vorschau in deiner Handschrift.",
-                "Choose a typed PDF with selectable text to preview it in your handwriting."))
-        }
-        p==null -> Action(tr("Handschrift einrichten","Set up handwriting"),true,icon=Icons.Outlined.Gesture,onClick=typed)
-        else -> Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add,onClick=typed)
-    }
-}
-
-@Composable
-private fun HomeworkChoices(luna: () -> Unit, homework: () -> Unit) {
-    if(com.handscript.app.BuildConfig.HW_LUNA) {
-        Action(tr("Hausaufgaben mit Luna lösen","Solve with Luna"),icon=Icons.Outlined.Calculate,onClick=luna)
-        Detail(tr("Mit Online-Konto. Prüfe die Daten vor dem Senden an OpenAI.",
-            "Online account required. Review the data before sending it to OpenAI."))
-        Spacer(Modifier.height(10.dp))
-    }
-    Action(if(com.handscript.app.BuildConfig.HW_LUNA) tr("Lokal rechnen","Solve offline")
-        else tr("Hausaufgaben lösen","Solve homework"),false,icon=Icons.Outlined.Calculate,onClick=homework)
-    Spacer(Modifier.height(6.dp))
-    Detail(tr("Lokal für Grundrechenarten, Prozent, Brüche, Wurzeln, lineare Gleichungen, einfache 2×2-Systeme, Mittelwert, Median und Tabellen. Unklares bleibt offen.",
-        "Offline for arithmetic, percentages, fractions, roots, linear equations, simple 2×2 systems, mean, median and tables. Unclear tasks stay open."))
-}
-
-@Composable
-fun Sheets(profile:HandwritingProfile?,download: (Workbook,Set<Char>?)->Unit,collect: ()->Unit) {
+fun Sheets(profile:HandwritingProfile?,saved:Boolean,reset:()->Unit,download: (Workbook,Set<Char>?)->Unit,collect: ()->Unit) {
     var selected by rememberSaveable { mutableStateOf(Workbook.FULL) }
     var focused by rememberSaveable { mutableStateOf(true) }
     val missing=remember(profile,selected) { profile?.let { CompactSheet.missingFor(selected,it.coverage().real) }.orEmpty() }
     val included=missing.takeIf { focused && it.isNotEmpty() }
     val pages=CompactSheet.pagesFor(selected,included)
-    val preview=remember(selected,included) {
-        android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
-            CompactSheet.draw(android.graphics.Canvas(it),pages.first(),included)
-        }.asImageBitmap()
-    }
     PageColumn {
-        Heading(tr("Schreibvorlagen","Writing sheets"),30)
-        Detail(tr("Speichere die Vorlage. Fülle sie in einer Schreib-App aus und importiere sie hier als PDF.",
-            "Save the template. Fill it in using a handwriting app, then import the completed PDF here."))
-        Row(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(20.dp),
-            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(18.dp)) {
-            Image(preview,tr("A4-Vorlage","A4 sheet"),Modifier.width(104.dp).aspectRatio(595f/842)
-                .rotate(-5f).shadow(7.dp,RoundedCornerShape(5.dp)))
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                Text(if(pages.size==2) tr("2 Seiten · A4","2 pages · A4") else tr("1 Seite · A4","1 page · A4"),
-                    fontWeight=FontWeight.Bold,color=accent)
-                Text(if(included!=null) included.joinToString("  ") else when(selected) {
-                    Workbook.QUICK -> tr("a–z, Umlaute, Zahlen, Mathe und drei Varianten für s.","a–z, umlauts, numbers, math and three samples of s.")
-                    Workbook.FULL -> tr("Klein- und Großbuchstaben, Umlaute, Zahlen und Satzzeichen.","Lowercase and uppercase letters, umlauts, numbers and punctuation.")
-                    Workbook.MATH -> tr("Zahlen, Klammern, Wurzeln, griechische Buchstaben und Operatoren.","Numbers, brackets, roots, Greek letters and operators.")
-                },fontSize=15.sp,lineHeight=21.sp)
-            }
+        if (saved) {
+            Heading(tr("Vorlage gespeichert","Template saved"),26)
+            Detail(tr("Fülle die PDF in deiner Schreib-App mit dunkler Tinte aus. Lass die vier Eckmarken frei.",
+                "Fill out the PDF in your writing app using dark ink. Keep all four corner marks clear."))
+            Action(tr("Ausgefüllte Vorlage importieren","Import completed template"),true,icon=Icons.Outlined.UploadFile,onClick=collect)
+            TextButton(reset) { Text(tr("Andere Vorlage wählen","Choose another template")) }
+            return@PageColumn
         }
+        SectionTitle(tr("Welche Vorlage brauchst du?","Which template do you need?"))
         Group {
-            listOf(Workbook.FULL,Workbook.MATH).forEachIndexed { index,book ->
-                if(index>0) HorizontalDivider(Modifier.padding(start=50.dp),color=scheme.outlineVariant)
-                Row(Modifier.fillMaxWidth().clickable { selected=book }.padding(17.dp,14.dp),
-                    horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
-                    Icon(listOf(Icons.Outlined.Layers,Icons.Outlined.Functions)[index],null,tint=accent)
-                    Text(listOf(tr("Allgemein","General"),tr("Mathematik","Mathematics"))[index],Modifier.weight(1f),fontWeight=FontWeight.Medium)
-                    Icon(if (selected==book) Icons.Outlined.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                        if (selected==book) tr("Ausgewählt","Selected") else null,tint=if(selected==book) accent else scheme.outlineVariant)
+            Column(Modifier.selectableGroup()) {
+                listOf(Workbook.FULL,Workbook.MATH).forEachIndexed { index,book ->
+                    if(index>0) HorizontalDivider(Modifier.padding(start=54.dp),color=scheme.outlineVariant)
+                    Row(Modifier.fillMaxWidth().selectable(selected==book,role=Role.RadioButton) { selected=book }
+                        .heightIn(min=56.dp).padding(14.dp,10.dp),
+                        horizontalArrangement=Arrangement.spacedBy(12.dp),verticalAlignment=Alignment.CenterVertically) {
+                        RadioButton(selected==book,onClick=null)
+                        Column(Modifier.weight(1f)) {
+                            Text(if(index==0) tr("Allgemein","General") else tr("Mathematik","Mathematics"),
+                                fontWeight=FontWeight.SemiBold)
+                            Detail(if(index==0) tr("Buchstaben, Zahlen und Satzzeichen","Letters, numbers and punctuation")
+                                else tr("Zahlen und Rechenzeichen","Numbers and math symbols"))
+                        }
+                    }
                 }
             }
         }
         if(missing.isNotEmpty()) Toggle(tr("Nur fehlende Zeichen","Missing characters only"),focused) { focused=it }
+        Row(Modifier.fillMaxWidth().clip(panel).background(scheme.primaryContainer).padding(16.dp),
+            verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(16.dp)) {
+            if(LocalDensity.current.fontScale<1.4f) {
+                val preview=remember(selected,included) {
+                    android.graphics.Bitmap.createBitmap(595,842,android.graphics.Bitmap.Config.ARGB_8888).also {
+                        CompactSheet.draw(android.graphics.Canvas(it),pages.first(),included)
+                    }.asImageBitmap()
+                }
+                Image(preview,tr("A4-Vorlage","A4 sheet"),
+                    Modifier.width(70.dp).aspectRatio(595f/842).rotate(-4f).shadow(4.dp,RoundedCornerShape(4.dp)))
+            }
+            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                Text(if(pages.size==2) tr("2 Seiten · A4","2 pages · A4") else tr("1 Seite · A4","1 page · A4"),
+                    fontWeight=FontWeight.SemiBold)
+                Detail(tr("Speichere die PDF und fülle sie in deiner Schreib-App aus.",
+                    "Save the PDF and fill it in using your writing app."))
+            }
+        }
         Action(tr("Vorlage speichern","Save template"),true,icon=Icons.Outlined.FileDownload) {download(selected,included)}
         Action(tr("Ausgefüllte Vorlage importieren","Import completed template"),icon=Icons.Outlined.UploadFile,onClick=collect)
-        Detail(tr("Verwende dunkle Tinte und lass die vier Eckmarken frei.",
-            "Use dark ink and leave the four corner marks clear."))
     }
 }

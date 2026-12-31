@@ -1,0 +1,8 @@
+Passwort zurücksetzen
+
+Öffne den Link auf dem Android-Gerät, auf dem du das Zurücksetzen angefordert hast. Wähle anschließend ein neues Passwort in der App.
+
+Neues Passwort wählen
+{{ .ConfirmationURL }}
+
+Du hast das nicht angefordert? Ignoriere diese Nachricht. Dein Passwort bleibt unverändert.

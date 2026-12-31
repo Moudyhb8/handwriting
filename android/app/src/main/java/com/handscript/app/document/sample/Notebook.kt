@@ -184,6 +184,12 @@ class NoteLine(val page:Int,val width:Int,val height:Int,val alpha:ByteArray,val
         return rows + NoteLine(page,figure.width,figure.height,figure.alpha,possibleSketch=true)
     }
 
+    internal fun wordRuns():List<NoteLine> {
+        val spans=characterRanges()
+        if(spans.size !in 2..MAX_FORM_LENGTH) return emptyList()
+        return spans.map { crop(it) ?: return emptyList() }
+    }
+
     fun separated():List<NoteLine> {
         val ranges=characterRanges()
         val n=ranges.size

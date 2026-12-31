@@ -1,0 +1,1 @@
+total=86 correct=24 wrong=0 unknown=62 unseen=19 wrongUnseen=0 pairs=57 triples=35 pairedCorrect=42 hiddenWrong=7 singleRight=12 singleWrong=0

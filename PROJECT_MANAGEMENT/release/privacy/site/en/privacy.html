@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>HANDWRITING · Privacy policy</title>
+<link rel="stylesheet" href="../privacy.css">
+</head>
+<body id="top">
+<header><strong>HANDWRITING</strong><a lang="de" hreflang="de" href="../de/privacy.html">Deutsch</a></header>
+<p class="notice">Local draft · Contact and submission unavailable</p>
+<nav><a href="support.html">Support and provider</a><a href="privacy.html" aria-current="page">Privacy</a><a href="terms.html">Terms of use</a><a href="deletion.html">Delete account</a><a href="data-safety.html">Data safety</a></nav>
+<main><h1>HANDWRITING · Privacy policy</h1>
+<p><strong>Draft for the cloud edition. Complete the controller details, legal bases, recipients, locations and retention schedules before publication.</strong></p>
+<h2>Who is responsible</h2>
+<p>See <a href="support.html" rel="noreferrer">Provider and support</a> for the controller and privacy contact. Confirm whether a data protection officer is required.</p>
+<h2>Your device</h2>
+<p>You can convert PDFs, set up handwriting and solve supported problems locally without an online account. Pick files using the system picker, share them from another app or use a camera app. Those apps and external storage providers may handle information separately. An image worksheet uses up to six photos or screenshots. You can rotate, crop, straighten, brighten and reorder them. The preview shows the selected area.</p>
+<p>Depending on how you use the app, private app storage holds your optional local display name, settings, handwriting shapes and revisions, documents, page backgrounds, solutions, request IDs and possibly a worksheet awaiting profile setup. Your local name does not lock the app on an unlocked device. You can delete documents and profiles in the app. Check which documents need older revisions first. Clearing app storage also removes local preferences and sessions. Manage originals, exports and shared copies separately through the relevant provider or recipient.</p>
+<p>The app removes temporary imports after processing unless needed for a retry. Interruptions can leave files behind. On reopening, it checks for obsolete worksheets and output copies older than 24 hours. Deletion exactly 24 hours later is not guaranteed.</p>
+<p>Google ML Kit recognises text on the device. For bundled features Google describes processing device and app details, installation IDs, usage, configuration, error and performance data for diagnostics and analytics. Confirm the specific SDK version, recipients and retention before release. <a href="https://developers.google.com/ml-kit/android-data-disclosure" rel="noreferrer">Google ML Kit</a></p>
+<h2>Optional account and AI</h2>
+<p>Luna requires a confirmed account. Supabase handles email, separate account details if provided, credentials, confirmation, recovery and sessions. The email provider receives the information needed to deliver account emails. Android Keystore protects the locally stored session. If the connection drops after you open the link, the app can resume confirmation with an encrypted intermediate response. It checks your identity again and discards pending confirmations more than an hour old at the next session or link check. Network connections also produce technical connection data.</p>
+<p>Review the selection before sending. For worksheets Supabase receives approved page text, selected full page images after your adjustments, page numbers, a language hint and, where selected, the answer mode. For handwriting analysis it receives selected samples with crop IDs and a language hint. The function forwards worksheet or sample content with task instructions to OpenAI. The original PDF file, stored profile and credentials are excluded from the intended model request. Pages may show names or margin notes. Use only your own handwriting and leave out sensitive information, other people&#x27;s data and signatures. You can cancel before sending. Once sent, the app cannot recall the transfer.</p>
+<p>AI creates learning aids or suggests labels for your actual writing shapes. Check both for errors. “Report AI solution” and “Report AI label” send the request ID and a category to the operator for review. Reports do not include a copy of the worksheet or response.</p>
+<h2>Requests, access and costs</h2>
+<p>Supabase also receives a random ID for model requests. The current design stores a hash of this ID per account. A new request you approve separately can count towards your quota again. On the next session restore or link attempt, the app discards expired verification data older than one hour. Signing out clears the local session. Connectivity issues can prevent confirmation by the server.</p>
+<p>Services process connection data such as IP addresses and timestamps. Exact logging, authorised staff, locations and retention schedules are pending. The regular release build currently has no purchase option. Before activating plans, add information on how Google Play and Supabase handle proof of purchase, account binding and access periods.</p>
+<h2>Storage and deletion</h2>
+<p>The function requests no storage for later retrieval at OpenAI. <a href="https://developers.openai.com/api/docs/guides/your-data" rel="noreferrer">OpenAI</a> describes default abuse monitoring retention of up to 30 days, subject to exceptions including legal and safety needs. Confirm project settings and special image processing rules.</p>
+<p>For security and spending controls, Supabase stores account ID, timestamps, request ID, action, account-linked request fingerprint, status, counters, available token counts and reserved costs. Reports also include a category and review timestamps. Retention for active accounts is pending. On <a href="deletion.html" rel="noreferrer">account deletion</a>, the database schema provides for removing linked account data and reports. Daily cost totals without account IDs remain. Confirm separate timelines for logs, backups and outstanding sessions.</p>
+<h2>Your rights</h2>
+<p>Depending on applicable law you can request access, correction, erasure, restriction or portability, object to processing, withdraw consent for future use or complain to the competent supervisory authority. Local features remain available without permission to send content to Luna. Before publication specify the applicable age rules, legal basis for each purpose and safeguards for international transfers.</p>
+</main>
+<footer><a href="#top">Back to top</a></footer>
+</body></html>

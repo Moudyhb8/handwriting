@@ -1,6 +1,7 @@
 package com.handscript.app.document.sample
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.*
 import androidx.exifinterface.media.ExifInterface
 import android.net.Uri
@@ -46,9 +47,10 @@ internal class WorksheetImages(
         if (path.size!=2 || path.first()!="worksheets" || !path.last().matches(Regex("""sheet_[0-9]+[.]pdf"""))) return
         File(dir,path.last()).delete()
     }
-    fun expire() {
-        val cutoff = System.currentTimeMillis() - 24 * 3600000L
-        dir.listFiles()?.filter { it.name.startsWith("sheet_") && it.lastModified() < cutoff }?.forEach { it.delete() }
+    fun finishCamera(file: File) {
+        if (file.parentFile != dir || !file.name.matches(Regex("""sheet_[0-9]+[.]jpg"""))) return
+        context.revokeUriPermission(uri(file),
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
     }
     private fun reserve(bytes: Long) {
         if (available(context.cacheDir) < PDF_WORKSPACE_BYTES + bytes) throw InsufficientSpace()
@@ -68,7 +70,7 @@ internal class WorksheetImages(
         val pending = mutableListOf<WorksheetPhoto>()
         try {
             for (source in uris) {
-                require(source.scheme == "content" && source.authority?.substringAfterLast('@') != context.packageName+".fileprovider")
+                require(context.isExternalDocument(source))
                 val target = newFile(".image")
                 pending += WorksheetPhoto(target)
                 requireNotNull(context.contentResolver.openInputStream(source)).use { input ->

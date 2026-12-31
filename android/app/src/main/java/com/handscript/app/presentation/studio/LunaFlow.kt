@@ -70,16 +70,17 @@ class LunaFlow(private val client:RemoteAiSolver) {
     suspend fun prepare(app:Context,items:List<Approved>) {
         val source=review.value ?: return
         val profile=withContext(Dispatchers.Default) {
+            val matcher=NoteMatch(source.base)
             var next=source.base
             for((candidate,label,letters) in items) {
                 ensureActive()
-                if(candidate !in source.candidates || !validLabel(label)) throw AiRemoteException("no_samples")
+                if(!candidate.reading.usable || candidate !in source.candidates || !validLabel(label)) throw AiRemoteException("no_samples")
                 val tile=candidate.tile
                 if (!tile.plausibleFor(label)) throw AiRemoteException("no_samples")
                 next=next.learn(label,tile.sample(label))
                 if(letters && label.length>1) {
-                    tile.isolated(label).forEachIndexed { index,(letter,piece) ->
-                        if(piece.plausibleLetter()) next=next.learn(letter,piece.sample(letter).inWord(label,index))
+                    tile.reviewedLetters(label,matcher).forEach { (letter,piece,index) ->
+                        next=next.learn(letter,piece.sample(letter).inWord(label,index))
                     }
                 }
             }

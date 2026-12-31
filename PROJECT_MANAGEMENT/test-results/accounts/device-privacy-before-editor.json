@@ -1,0 +1,11 @@
+{
+  "apk": "14d69ee85370bca3bfd0a562ce2aaf60e84cc10dc46c16dcd01ba54b1d85c07e",
+  "bytesChecked": 27780637,
+  "counts": {
+    "session": 0,
+    "jwt": 0,
+    "callback": 0,
+    "sensitiveFields": 0,
+    "syntheticMail": 0
+  }
+}

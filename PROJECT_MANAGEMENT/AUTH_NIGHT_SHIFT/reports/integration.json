@@ -1,0 +1,192 @@
+{
+  "android/app/build.gradle.kts": {
+    "before": "08a7dc0d63135f0e91f0357a6b5528445148f92454c3108fce864b410dc15893",
+    "after": "9ec2efa434427d316516e8ba6f969ff85fe5ef5fdf170d906252e193c89cecc5",
+    "status": "edit"
+  },
+  "android/app/src/network/AndroidManifest.xml": {
+    "before": "1d0b731f2245512d70aab64e26b7f356aea7b0fcd8439ecf95fa764248487a01",
+    "after": "6595b59aaddff9f687ad8cd2dc268214bf0001a31fc83f08736f3c64221ec03d",
+    "status": "edit"
+  },
+  "android/app/src/noGoogle/java/com/handscript/app/auth/GoogleLogin.kt": {
+    "before": null,
+    "after": "21ecd63f473a4592594cf5ae0f4d9d9ee95227ebaed6a1d8b0aaf9beb123f840",
+    "status": "new"
+  },
+  "android/app/src/main/assets/terms-de.txt": {
+    "before": null,
+    "after": "c48ce01b60ac5e23ab618fc7aa9eb2c4321bb059a23ae0eb22d3ea53100266c1",
+    "status": "new"
+  },
+  "android/app/src/main/assets/terms-en.txt": {
+    "before": null,
+    "after": "1213de53e21810fb2ca2120f129c83893a601a4ee6bff86805d6e88f919e1d4a",
+    "status": "new"
+  },
+  "android/app/src/main/java/com/handscript/app/MainActivity.kt": {
+    "before": "551629ae01e5a30ea19fceb63d3d2a92fa60939a07b8f99f47a8b7c5ec5e4eaf",
+    "after": "6e1ebbe79a898df3b4f15d641183218048121a9ac95b5200dc0542ce46451fc5",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/auth/AuthRepository.kt": {
+    "before": "eb56d01590fc00fa1610461940d7d53985cc9f82dffa1423b356479dc91d527d",
+    "after": "ad0077a5bee2d076483d6104cf6a35ce29124ba483295d87d0c1aa9d995bcd75",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/auth/GoogleGrant.kt": {
+    "before": null,
+    "after": "8f853674e8d6f81b71bbbfe2498bf5c7a42e8ccbec85190ad8e021e41001c2ad",
+    "status": "new"
+  },
+  "android/app/src/main/java/com/handscript/app/auth/SessionVault.kt": {
+    "before": "5a9d988a0ba7552bc1540892ab6d2f7d0ad23276dce3ad4ff4fe834ca5ddd069",
+    "after": "f0614b535755d19f3d159020614914b4bf53f09ac0ee4bf0607e4ec5936b0945",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/presentation/studio/Account.kt": {
+    "before": "020a884f5b5bc74eba90fd4171b1741b14b24194343226e82aa480a38eaf006f",
+    "after": "94d7d43f9beb0e1afcbc29a3f2c0c468d311e6ef09f1998fbccc5cbde38aab2f",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/presentation/studio/LunaUI.kt": {
+    "before": "32fade4f9f86c242289bbc62b63cb9d9cd2ca106b2d0b78f353a2dff5f77cf55",
+    "after": "02250b2662a66594b0c37e32a9b266940e2a27729b906b1e69d757e66abeb137",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/presentation/studio/Studio.kt": {
+    "before": "8b215e880a02d279524e7f50295dfd57c6207d7efc9e8feb1d025a1d0cf423a1",
+    "after": "0631183ab57ba5af61b940915b814637dd5c98a1e0368895917a409a932aada6",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt": {
+    "before": "ae830e0bb70f7ed4a7c6af1f9363ae1f845572d839ccd855fa109302e5007720",
+    "after": "e250b9e0581cf23b9b3ab01365d97fc655ac33c5628661e9cf8ec3d0e5a619de",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/presentation/studio/Welcome.kt": {
+    "before": "c3870ba90d65c2dff5f7a139650c2a5384a369505ced8dd0cd14d9b331e07a42",
+    "after": "ab459c9cf1f0fda9039d21664efbe751255f9c6c224996e2298b3bf3c112fabd",
+    "status": "edit"
+  },
+  "android/app/src/main/java/com/handscript/app/ai/remote/RemoteAiSolver.kt": {
+    "before": "89c42ce4ea6b99af176fcf468d83bb1ef468e4285b92d7aec1398a6edc4bd5d3",
+    "after": "e3d3d06a896934810ea38a5389a5722f2d2ce0db3449222fa33be6198c5f1d4f",
+    "status": "edit"
+  },
+  "android/app/src/googleTest/java/com/handscript/app/auth/GoogleLoginTest.kt": {
+    "before": null,
+    "after": "5eb560f84fd5a4ccf1c69f15a5fe69039acc1ce6a18f262e41079dd8cc4aa119",
+    "status": "new"
+  },
+  "android/app/src/google/res/drawable-nodpi/google_signin_g.png": {
+    "before": null,
+    "after": "d1ce9c2af0b10a7333abc99bc706f9a6a199e5b65bf3e3009624f076b8638e6a",
+    "status": "new"
+  },
+  "android/app/src/google/res/font/google_sans_medium.ttf": {
+    "before": null,
+    "after": "54824e0ae7e02e4e2f62354d2c3cb20a43f5382da431808252902a46c83d9a58",
+    "status": "new"
+  },
+  "android/app/src/google/java/com/handscript/app/auth/GoogleLogin.kt": {
+    "before": null,
+    "after": "47d41ca728adadc882e0291f16d3543439c2f1b1d8b08dfeade970a4eb2cd63b",
+    "status": "new"
+  },
+  "android/app/src/google/java/com/handscript/app/auth/GoogleLoginButton.kt": {
+    "before": null,
+    "after": "1916c73cb8b5337d027b03a90d021530eb1ca1287bc10360b751a8d4d6dd115c",
+    "status": "new"
+  },
+  "android/app/src/google/assets/licenses/google_sans_ofl.txt": {
+    "before": null,
+    "after": "2b75ef20f13d83a7514aee452c4782c20cdc9ff2dee17600f44d37a06d4fb958",
+    "status": "new"
+  },
+  "android/app/src/authPreviewTest/java/com/handscript/app/PreviewIsolationTest.kt": {
+    "before": null,
+    "after": "cbe939e898a196a1674f6dc86f0c64c4d6c9efc3c6459c379836abb30aef3e33",
+    "status": "new"
+  },
+  "android/app/src/authPreviewTest/java/com/handscript/app/PreviewJourneyTest.kt": {
+    "before": null,
+    "after": "a96601b1ad796e40da47b9a82431c5f51c29cd7804edddaa8ecde977e6eaeb51",
+    "status": "new"
+  },
+  "android/app/src/authPreviewTest/java/com/handscript/app/PreviewPickerTest.kt": {
+    "before": null,
+    "after": "d71393f617d82374b2620240944834ca32374242a01d95dec9de8e7c20c28de3",
+    "status": "new"
+  },
+  "android/app/src/authPreviewTest/java/com/handscript/app/PreviewRestartTest.kt": {
+    "before": null,
+    "after": "ef7eded06d63b177c4173969b6564e8323ac7b4665eced5f588b0a5473b03abc",
+    "status": "new"
+  },
+  "android/app/src/authPreviewTest/java/com/handscript/app/PreviewUpdateTest.kt": {
+    "before": null,
+    "after": "f4b233b5bdcc801d0be096df42cd9ce580b3f2bebbc5b4592fec9f0c53793df3",
+    "status": "new"
+  },
+  "android/app/src/androidTest/java/com/handscript/app/AuthTest.kt": {
+    "before": "de533618ef9f36acc9ec9ea2196dfb69cf47786d78d05e07853ff9a668360386",
+    "after": "f4bbbab63bd1958d9282b633c130c263114d3c5c2b2b51ce86931d2b754aaecf",
+    "status": "edit"
+  },
+  "supabase/migrations/20261230030000_account_preferences.sql": {
+    "before": null,
+    "after": "455257fcef0686c5cf902b2074d7c21b54d8ab7f2eba1c845ccbacfd0eac866a",
+    "status": "new"
+  },
+  "supabase/migrations/20261230040000_account_sessions.sql": {
+    "before": null,
+    "after": "9b58d07fd6a47a1f50daacbfaa91e05a37651503f0599c898bfc0165a11322a1",
+    "status": "new"
+  },
+  "supabase/tests/access_v78.test.ts": {
+    "before": "72ce8f0e5c9e05e718f0ed3c93826d7b277118a18094a0eadc4bfa05a984450c",
+    "after": "05a41464bb47a46286ed5c38dc0e36447e519f9012f032b6ce6eaf6a290dfda2",
+    "status": "edit"
+  },
+  "supabase/tests/account_sessions.cjs": {
+    "before": null,
+    "after": "fc03a6c5f7a90f218f47e04d173908837952299164c6cfe473dc675f23fcacbf",
+    "status": "new"
+  },
+  "supabase/tests/concurrent_v7.py": {
+    "before": "3b78b7c102c5ee961338ad515f33c073d6ce7ffc3171506385dfd7743db61a8e",
+    "after": "4c17cefe4fef02fbb69bcba1df7eb543e900844dea7e33c3a7f5e2852c1b2c2d",
+    "status": "edit"
+  },
+  "supabase/tests/delete-account.mjs": {
+    "before": "83cc85ca8cb74cce3a7d859d7729f45df75934836cd62006f137b5313e18dc0e",
+    "after": "a7f54fff19def52502b297f2dcb632a2ef3bd9dddb2c5cb1a54afee2b8c97ef8",
+    "status": "edit"
+  },
+  "supabase/tests/lab_edge.ts": {
+    "before": null,
+    "after": "8c3f27abe0fee70ee89da3e279f12eff182dc84fcc49a566b27f1a1af71109f3",
+    "status": "new"
+  },
+  "supabase/tests/local_stack.py": {
+    "before": "07ded2e3a6b137606ce76c4b194c7c3ac1b2d2df7568b3ab1b3242468e34c1e4",
+    "after": "6b58e1f83d908d2a0c0107da555ba002244ca57b990d32365cdd020106c21244",
+    "status": "edit"
+  },
+  "supabase/tests/play_access.cjs": {
+    "before": "1fe76e102483af7330decf6f7801a567f324c732114ae0ad3696eeba9c604399",
+    "after": "bf9e0c6806c447c63fe0dc0e7956e1f0ba1420b5a1d72acc69023d5fbbc28ec4",
+    "status": "edit"
+  },
+  "supabase/tests/stability.test.ts": {
+    "before": "d9524bb059baa9a8c86f1436bce812915c326a4d1fb5a39fc4954f484faf9725",
+    "after": "c039339a0835ac1adc2fe98366e52a5734d249266720192272a9761cba50f7c9",
+    "status": "edit"
+  },
+  "supabase/functions/delete-account/handler.ts": {
+    "before": "8deccabfc7d006402baad8ac3a59ca81eb13f99e28e9b9c77990be8a4e939a7f",
+    "after": "56ed10c33d0032521d0d71fb8c3991dc17e3085d2518f6dae981c5872f6f4887",
+    "status": "edit"
+  }
+}

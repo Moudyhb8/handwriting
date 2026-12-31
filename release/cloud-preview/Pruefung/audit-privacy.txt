@@ -1,0 +1,5 @@
+Current git-visible technical files 625, including 97 test reports. Private filename flags 0, content flags 0.
+Pair cloud-preview
+.apk entries 572, no markers. SHA256 7f82cf514b7dbf5f9751b6f5b34a7cb18aaf661d1c307335a5db58706ff1a4fa
+.aab entries 578, no markers. SHA256 6e63f95621837443f2c10ef6377adecb5d448eea60be2d1d8ecdc5da7b2fe1fa
+PASS. Limited pattern check only. No history, ignored files, runtime or provider log inspection.

@@ -1,0 +1,5 @@
+﻿> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+BUILD SUCCESSFUL in 3s
+73 actionable tasks: 1 executed, 72 up-to-date

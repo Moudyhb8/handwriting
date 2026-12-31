@@ -6,6 +6,9 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.lifecycle.ViewModelProvider
 import com.handscript.app.presentation.studio.*
+import com.handscript.app.ai.remote.AnswerMode
+import com.handscript.app.ai.remote.CloudPage
+import com.handscript.app.document.sample.WorksheetUpload
 import org.junit.Rule
 import org.junit.Test
 import org.junit.Assert.*
@@ -51,6 +54,12 @@ class SmokeNavigationTest {
     @Test fun noProfileAndTwoSheets() {
         home()
         ui.onNodeWithText(tr("Getippte PDF wählen","Choose typed PDF")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Zuletzt bearbeitet","Recently edited")).assertDoesNotExist()
+        ui.onNodeWithContentDescription(tr("Meine Dokumente","My documents")).performClick()
+        ready(tr("Noch keine Dokumente","No documents yet"))
+        ui.onNodeWithText(tr("Dokument suchen","Search documents")).assertDoesNotExist()
+        ui.onNodeWithContentDescription(tr("Zurück","Back")).performClick()
+        ready(tr("Handschrift einrichten","Set up handwriting"))
         ui.onNodeWithText(tr("Handschrift einrichten","Set up handwriting")).performScrollTo().performClick()
         ready(tr("Meine Handschrift einrichten","Set up my handwriting"))
         ui.onNodeWithText(tr("getippte PDF","typed PDF"),substring=true).assertExists()
@@ -80,5 +89,32 @@ class SmokeNavigationTest {
         ready(tr("Bitte eine getippte PDF teilen.","Share a typed PDF."))
         ui.onNodeWithText("Office · fi · ä").assertDoesNotExist()
         ui.onNodeWithContentDescription(tr("Text schreiben oder einfügen","Type or paste text")).assertDoesNotExist()
+    }
+
+    @Test fun pageChoiceRequiresExplicitConsentAndNeverTriggersNetwork() {
+        home()
+        // Only a deferred selection is attached. There is no solver waiting for a request.
+        val image=android.graphics.Bitmap.createBitmap(10,10,android.graphics.Bitmap.Config.ARGB_8888)
+        val bytes=java.io.ByteArrayOutputStream()
+        image.compress(android.graphics.Bitmap.CompressFormat.PNG,100,bytes)
+        image.recycle()
+        val data=android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP)
+        val plan=Disclosure(WorksheetUpload(listOf(CloudPage(1,"2 + 3",data)),emptyList(),emptySet()))
+        ui.runOnIdle { ViewModelProvider(ui.activity)[StudioModel::class.java].luna.disclosure.value=plan }
+        val send=tr("Jetzt senden","Send now")
+        ready(send)
+        ui.onNodeWithText(tr("An OpenAI senden?","Send to OpenAI?")).assertExists()
+        ui.onNodeWithText(tr("Nur Ergebnis","Result only")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Seite 1","Page 1")).performScrollTo().performClick()
+        ui.onNodeWithText(send).assertIsNotEnabled()
+        ui.onNodeWithText(tr("Seite 1","Page 1")).performScrollTo().performClick()
+        ui.onNodeWithText(tr("Seitenbild mitsenden","Include page image")).assertIsOff()
+        ui.onNodeWithText(tr("Antwort · Mit Lösungsweg","Answer · Show working")).performScrollTo().performClick()
+        ui.onNodeWithText(tr("Nur Ergebnis","Result only")).performScrollTo().performClick()
+        assertFalse(plan.accepted.isCompleted)
+        ui.onNodeWithText(send).performClick()
+        assertTrue(plan.accepted.isCompleted)
+        val choice=kotlinx.coroutines.runBlocking { plan.accepted.await() }
+        assertEquals(Selection(emptySet(),setOf(1),AnswerMode.RESULT),choice)
     }
 }

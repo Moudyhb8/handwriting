@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1092" height="784" viewBox="0 0 1092 784" role="img" aria-labelledby="title description">
+<title id="title">HANDWRITING · Datenfluss</title>
+<desc id="description">Eingaben und OCR werden lokal verarbeitet. Erst nach Freigabe übermittelt die App ausgewählte Inhalte über Supabase an OpenAI. Die Kontodaten und Nutzungsmetadaten bleiben getrennt. Der Kaufpfad ist deaktiviert.</desc>
+<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto-start-reverse"><path d="M0 0 L6 3 L0 6Z" fill="#435a78"/></marker></defs>
+<rect width="100%" height="100%" rx="22" fill="#f3f6fa"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#142b49">
+<text x="24" y="42" font-size="26" font-weight="700">HANDWRITING · Datenfluss</text>
+<text x="24" y="68" font-size="16">Auf dem Gerät bis zur bewussten Freigabe · Drittanbieter können eigene Diagnosedaten verarbeiten.</text>
+<g marker-end="url(#arrow)" stroke="#435a78" stroke-width="2.4" fill="none">
+<path d="M274 144H347" />
+<path d="M652 144H727" />
+<path d="M896 202V243" />
+<path d="M498 202V243" />
+<path d="M350 164H310V224H148V243" />
+<path d="M274 485H347" />
+<path d="M274 668H347" />
+<path d="M500 358V427" marker-start="url(#arrow)"/>
+<path d="M652 485H727" marker-start="url(#arrow)"/>
+<path d="M500 542V611" marker-start="url(#arrow)"/>
+<path d="M730 668H655" stroke-dasharray="6,6"/>
+</g>
+<text x="24" y="398" font-size="19" font-weight="650">Optionale Online-Funktionen</text>
+<text x="519" y="398" font-size="15">HTTPS · KI nur nach Bestätigung</text>
+<g transform="translate(24 90)"><rect width="250" height="112" rx="14" fill="#dceefc"/><text x="16" y="32" font-weight="700" font-size="18">Dateiauswahl</text><text x="16" y="61" font-size="16">PDF · Kamera · Bilder</text><text x="16" y="87" font-size="16">Original beim Nutzer</text></g>
+<g transform="translate(350 90)"><rect width="302" height="112" rx="14" fill="#dceefc"/><text x="16" y="32" font-weight="700" font-size="18">Private Arbeitskopie</text><text x="16" y="61" font-size="16">Import · Zuschnitt · OCR</text><text x="16" y="87" font-size="16">Cache bereinigen</text></g>
+<g transform="translate(730 90)"><rect width="337" height="112" rx="14" fill="#dceefc"/><text x="16" y="32" font-weight="700" font-size="18">Dokumente &amp; Profile</text><text x="16" y="61" font-size="16">Lokaler Speicher bis Löschung</text><text x="16" y="87" font-size="16">Vorschau und PDF-Export</text></g>
+<g transform="translate(730 246)"><rect width="337" height="112" rx="14" fill="#dceefc"/><text x="16" y="32" font-weight="700" font-size="18">Gewähltes Ziel</text><text x="16" y="61" font-size="16">Datei speichern oder teilen</text><text x="16" y="87" font-size="16">Kopie separat verwalten</text></g>
+<g transform="translate(24 246)"><rect width="250" height="112" rx="14" fill="#dceefc"/><text x="16" y="32" font-weight="700" font-size="18">Google ML Kit</text><text x="16" y="61" font-size="16">OCR lokal · mögliche</text><text x="16" y="87" font-size="16">SDK-Diagnose an Google</text></g>
+<g transform="translate(350 246)"><rect width="302" height="112" rx="14" fill="#fff5cd"/><text x="16" y="32" font-weight="700" font-size="18">Auswahl bestätigen</text><text x="16" y="61" font-size="16">Text · Seitenbilder ODER</text><text x="16" y="87" font-size="16">markierte Schriftausschnitte</text></g>
+<g transform="translate(24 430)"><rect width="250" height="112" rx="14" fill="#d9f4e8"/><text x="16" y="32" font-weight="700" font-size="18">Supabase Auth</text><text x="16" y="61" font-size="16">Konto und Sitzung</text><text x="16" y="87" font-size="16">Bestätigung per E-Mail</text></g>
+<g transform="translate(350 430)"><rect width="302" height="112" rx="14" fill="#d9f4e8"/><text x="16" y="32" font-weight="700" font-size="18">Supabase · ai-solve</text><text x="16" y="61" font-size="16">Identität und Budget prüfen</text><text x="16" y="87" font-size="16">Antwort prüfen und zurückgeben</text></g>
+<g transform="translate(730 430)"><rect width="337" height="112" rx="14" fill="#d9f4e8"/><text x="16" y="32" font-weight="700" font-size="18">OpenAI</text><text x="16" y="61" font-size="16">Freigegebenes Material</text><text x="16" y="87" font-size="16">Lösung oder Zuordnung</text></g>
+<g transform="translate(24 614)"><rect width="250" height="112" rx="14" fill="#d9f4e8"/><text x="16" y="32" font-weight="700" font-size="18">Kontolöschung</text><text x="16" y="61" font-size="16">Eigene Online-Daten</text><text x="16" y="87" font-size="16">Lokal getrennt löschen</text></g>
+<g transform="translate(350 614)"><rect width="302" height="112" rx="14" fill="#d9f4e8"/><text x="16" y="32" font-weight="700" font-size="18">Supabase · Datenbank</text><text x="16" y="61" font-size="16">Kontingente · Status · Meldungen</text><text x="16" y="87" font-size="16">Keine Inhaltsfelder für PDFs</text></g>
+<g transform="translate(730 614)"><rect width="337" height="112" rx="14" fill="#e4e6ed"/><text x="16" y="32" font-weight="700" font-size="18">Google Play · vorbereitet</text><text x="16" y="61" font-size="16">Kaufprüfung und Mitteilungen</text><text x="16" y="87" font-size="16">Kein aktives Angebot</text></g>
+<text x="24" y="759" font-size="15">Die Antwort wird lokal dargestellt. Gestrichelte Linie für den deaktivierten Kaufpfad. Stand 30.12.2026 · Quelltext.</text>
+</g></svg>

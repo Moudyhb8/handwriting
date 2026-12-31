@@ -36,12 +36,17 @@ import androidx.compose.ui.geometry.Size
 @Composable
 fun CropDialog(sample: Sample,dismiss: ()->Unit,apply: (Sample)->Unit) {
     val bitmap=sample.crop ?: return
-    var x by remember { mutableStateOf(0f..1f) }
-    var y by remember { mutableStateOf(0f..1f) }
+    var left by rememberSaveable { mutableFloatStateOf(0f) }
+    var right by rememberSaveable { mutableFloatStateOf(1f) }
+    var top by rememberSaveable { mutableFloatStateOf(0f) }
+    var bottom by rememberSaveable { mutableFloatStateOf(1f) }
+    val x=left..right
+    val y=top..bottom
     var error by remember { mutableStateOf(false) }
     AlertDialog(onDismissRequest=dismiss,title={Text(tr("Zuschneiden","Crop")+" · "+sample.char)},text={
         Column(Modifier.verticalScroll(rememberScrollState())) {
-            Box(Modifier.fillMaxWidth().aspectRatio(bitmap.width.toFloat()/bitmap.height)) {
+            Detail(tr("Der helle Bereich bleibt erhalten.","Only the bright area will be kept."))
+            Box(Modifier.padding(vertical=12.dp).fillMaxWidth().aspectRatio(bitmap.width.toFloat()/bitmap.height).background(Color.White)) {
                 Image(bitmap.asImageBitmap(),sample.char.toString(),Modifier.fillMaxSize())
                 Canvas(Modifier.matchParentSize()) {
                     val shade=Color.Black.copy(alpha=.45f)
@@ -51,13 +56,25 @@ fun CropDialog(sample: Sample,dismiss: ()->Unit,apply: (Sample)->Unit) {
                     drawRect(shade,Offset(0f,size.height*y.endInclusive),Size(size.width,size.height*(1-y.endInclusive)))
                 }
             }
-            Text(tr("Links und rechts","Left and right"))
-            RangeSlider(x,{ if (it.endInclusive-it.start>.05f) x=it })
-            Text(tr("Oben und unten","Top and bottom"))
-            RangeSlider(y,{ if (it.endInclusive-it.start>.05f) y=it })
-            if (error) Text(tr("Mehr Abstand zur Tinte lassen oder neu schreiben.","Leave space around the ink or write again."))
-            TextButton({apply(sample.copy(quality=Quality.UNCLEAR,glyph=null))}) {
-                Text(tr("Probe auslassen","Skip sample"))
+            val horizontal=tr("Links und rechts","Left and right")
+            val vertical=tr("Oben und unten","Top and bottom")
+            Text(horizontal)
+            RangeSlider(x,{ if (it.endInclusive-it.start>.05f) {
+                left=it.start; right=it.endInclusive; error=false
+            } },modifier=Modifier.semantics { contentDescription=horizontal })
+            Text(vertical)
+            RangeSlider(y,{ if (it.endInclusive-it.start>.05f) {
+                top=it.start; bottom=it.endInclusive; error=false
+            } },modifier=Modifier.semantics { contentDescription=vertical })
+            if (error) Text(tr("Lass etwas mehr Platz um das Zeichen.","Leave more space around the character."),
+                Modifier.semantics { liveRegion=LiveRegionMode.Polite },color=scheme.error)
+            FlowRow {
+                if(left>0f || right<1f || top>0f || bottom<1f) TextButton({
+                    left=0f; right=1f; top=0f; bottom=1f; error=false
+                }) { Text(tr("Zurücksetzen","Reset")) }
+                TextButton({apply(sample.copy(quality=Quality.UNCLEAR,glyph=null))}) {
+                    Text(tr("Probe auslassen","Skip sample"))
+                }
             }
         }
     },confirmButton={

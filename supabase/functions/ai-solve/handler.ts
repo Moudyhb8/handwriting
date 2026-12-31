@@ -43,14 +43,14 @@ function payload(data:Input) {
     task=homeworkPrompt(data.language,data.pages.map(p=>p.text).join(" "),data.answerMode)
     for(const page of data.pages){text({page:page.number,text:page.text});if(page.image) image(page.image)}
   }else{
-    task=boundary+"\n"+"Transcribe each isolated handwriting crop exactly once by id. Return one Latin word (up to 24 letters), single letter, digit, punctuation or standalone math symbol (e.g. √, π, =). Preserve case and accents. Repeated labels are separate real variants. Mark unclear readings uncertain. Set usable=false and empty label on illegible, unsuitable or signature-like crops. Never infer identity, invent strokes or complete missing text."
+    task=boundary+"\n"+"Transcribe each isolated handwriting crop exactly once by id. Return one Latin word (up to 24 letters), single letter, digit, punctuation or standalone math symbol (e.g. √, π, =). Preserve case and accents. Compare recurring strokes, joined pairs and complete words across selected crops for context. Crops may be unrelated. Never infer a missing letter from another crop. Repeated labels are separate real variants. Mark unclear readings uncertain. Set usable=false and empty label on illegible, unsuitable or signature-like crops. Never infer identity, invent strokes or complete missing text."
     for(const crop of data.crops){text({crop:crop.id});image(crop.image)}
   }
   return {model:"gpt-6-luna",service_tier:"default",store:false,tools:[],instructions:task,
     input:[{role:"user",content}],text:{format:format(data)},max_output_tokens:data.action==="homework"?12000:3500}
 }
 
-export async function solveWorksheet(request:Request,origin:string,serviceKey:string,modelKey:string,send=fetch) {
+export async function solveWorksheet(request:Request,origin:string,serviceKey:string,modelKey:string,send=fetch,planEnvironment="") {
   if(request.method!=="POST") return fail(405,"method")
   if(!origin || !serviceKey) return fail(503,"service_unavailable")
   const auth=request.headers.get("authorization")??""
@@ -86,8 +86,16 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
     const key=request.headers.get("Idempotency-Key")?.toLowerCase()
     if(key!==undefined && (!uuid.test(key) || key[14]!=="4" || !/[89ab]/.test(key[19]))) return fail(400,"invalid_input")
     const args={p_action:data.action,p_fingerprint:await digestFields([user.id,material])}
-    const runId=key===undefined ? await rpc("reserve_ai",args) :
-      await rpc("reserve_ai_once",{...args,p_request_hash:await digestFields([user.id,key])})
+    const requestHash=key===undefined?null:await digestFields([user.id,key])
+    let runId
+    if(data.action==="homework" && planEnvironment) {
+      if(!["license-test","production"].includes(planEnvironment)) return fail(503,"service_unavailable")
+      runId=await rpc("reserve_homework",{p_environment:planEnvironment,p_pages:data.pages.length,
+        p_fingerprint:args.p_fingerprint,p_request_hash:requestHash})
+    }else{
+      runId=requestHash===null ? await rpc("reserve_ai",args) :
+        await rpc("reserve_ai_once",{...args,p_request_hash:requestHash})
+    }
     if(key!==undefined && runId==="duplicate_request") return fail(409,"duplicate_request")
     if(runId===null) return fail(429,"limit")
     if(typeof runId!=="string"||!uuid.test(runId)) return fail(503,"service_unavailable")
@@ -118,10 +126,12 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
       } catch(e) {return e instanceof Unsafe?fail(422,"unsafe"):fail(502,"invalid_output")}
     } finally {
       // Preserve the full reservation on missing usage or interrupted settlement.
+      const deadline=AbortSignal.timeout(4000)
       const settled=await rpc("finish_ai",{p_run:runId,p_input:inputTokens,p_output:outputTokens,p_completed:completed},
-        AbortSignal.timeout(4000))
+        deadline).catch(()=>{throw deadline.aborted?deadline.reason:Error()})
       // The owner may have been deleted while the provider was working.
       if(settled!==true) throw Error()
     }
-  } catch {return signal.aborted?fail(504,"timeout"):fail(503,"service_unavailable")}
+  } catch(e) {return signal.aborted || (e instanceof DOMException && e.name==="TimeoutError")
+    ?fail(504,"timeout"):fail(503,"service_unavailable")}
 }

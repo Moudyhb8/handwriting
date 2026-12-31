@@ -1,0 +1,77 @@
+2026-12-30T02:02:05+01:00 install -r test version 8
+2026-12-30T02:02:19+01:00 PreviewUpdateTest#before OK (1 test) 13.4s
+2026-12-30T02:02:21+01:00 install -r new version 9
+2026-12-30T02:02:27+01:00 PreviewUpdateTest#after FAILED 5.6s
+2026-12-30T02:03:38+01:00 install -r test version 9
+2026-12-30T02:03:46+01:00 PreviewUpdateTest#after OK (1 test) 7.8s
+2026-12-30T02:03:49+01:00 AuthTest OK (6 tests) 3.4s
+2026-12-30T02:03:50+01:00 Cleared Auth02 preview only
+2026-12-30T02:03:50+01:00 App locale de
+2026-12-30T02:04:06+01:00 PreviewJourneyTest#registration OK (1 test) 15.9s
+2026-12-30T02:04:18+01:00 PreviewJourneyTest#settings OK (1 test) 11.3s
+2026-12-30T02:04:59+01:00 PreviewJourneyTest#resetAndDelete OK (1 test) 40.7s
+2026-12-30T02:05:08+01:00 Cleared Auth02 preview only
+2026-12-30T02:05:09+01:00 App locale en
+2026-12-30T02:05:20+01:00 PreviewJourneyTest#offline OK (1 test) 11.8s
+2026-12-30T02:05:38+01:00 PreviewJourneyTest#guest FAILED 17.4s
+2026-12-30T02:07:40+01:00 install -r new version 9
+2026-12-30T02:07:41+01:00 install -r test version 9
+2026-12-30T02:07:42+01:00 Cleared Auth02 preview only
+2026-12-30T02:07:42+01:00 App locale de
+2026-12-30T02:08:06+01:00 PreviewJourneyTest#offline OK (1 test) 24.0s
+2026-12-30T02:08:45+01:00 PreviewJourneyTest#registration OK (1 test) 38.3s
+2026-12-30T02:09:14+01:00 PreviewJourneyTest#settings OK (1 test) 27.4s
+2026-12-30T02:10:18+01:00 PreviewJourneyTest#resetAndDelete OK (1 test) 64.1s
+2026-12-30T02:10:21+01:00 Cleared Auth02 preview only
+2026-12-30T02:10:22+01:00 App locale en
+2026-12-30T02:10:44+01:00 PreviewJourneyTest#offline OK (1 test) 21.6s
+2026-12-30T02:11:01+01:00 PreviewJourneyTest#registration OK (1 test) 17.4s
+2026-12-30T02:11:15+01:00 PreviewJourneyTest#settings OK (1 test) 12.8s
+2026-12-30T02:12:02+01:00 PreviewJourneyTest#resetAndDelete OK (1 test) 47.1s
+2026-12-30T02:12:04+01:00 Cleared Auth02 preview only
+2026-12-30T02:12:05+01:00 App locale de
+2026-12-30T02:12:41+01:00 PreviewJourneyTest#guest OK (1 test) 36.1s
+2026-12-30T02:12:49+01:00 PreviewJourneyTest#revoke OK (1 test) 7.8s
+2026-12-30T02:13:14+01:00 PreviewJourneyTest#expired OK (1 test) 24.3s
+2026-12-30T02:13:14+01:00 Cleared Auth02 preview only
+2026-12-30T02:13:15+01:00 App locale en
+2026-12-30T02:13:36+01:00 PreviewJourneyTest#guest OK (1 test) 21.3s
+2026-12-30T02:13:46+01:00 PreviewJourneyTest#revoke OK (1 test) 9.6s
+2026-12-30T02:13:55+01:00 PreviewJourneyTest#expired OK (1 test) 9.4s
+2026-12-30T02:13:57+01:00 install -r test version 9
+2026-12-30T02:14:01+01:00 AuthTest OK (11 tests) 3.6s
+2026-12-30T02:14:01+01:00 Cleared Auth02 preview only
+2026-12-30T02:14:01+01:00 App locale de
+2026-12-30T02:14:04+01:00 PreviewRestartTest#begin OK (1 test) 2.6s
+2026-12-30T02:14:06+01:00 PreviewRestartTest#resend OK (1 test) 2.4s
+2026-12-30T02:14:17+01:00 PreviewRestartTest#coldConfirmation OK (1 test) 10.3s
+2026-12-30T02:14:26+01:00 PreviewRestartTest#coldRecovery OK (1 test) 8.9s
+2026-12-30T02:14:30+01:00 PreviewRestartTest#finish OK (1 test) 4.0s
+2026-12-30T02:14:52+01:00 Cleared Auth02 preview only
+2026-12-30T02:15:18+01:00 Entry de rotation and capture OK
+2026-12-30T02:15:43+01:00 Entry en rotation and capture OK
+2026-12-30T02:16:04+01:00 Cleared Auth02 preview only
+Final repetition. Version 8 installed and checked on Auth02.
+2026-12-30T02:16:15+01:00 PreviewUpdateTest#before OK (1 test) 9.1s
+2026-12-30T02:16:16+01:00 install -r new version 9
+AVD Auth02 rebooted after install -r version 9, boot_completed=1. Initial offline state during boot, resumed polling.
+2026-12-30T02:17:23+01:00 PreviewUpdateTest#after FAILED 31.5s
+2026-12-30T02:18:01+01:00 PreviewUpdateTest#after OK (1 test) 19.3s
+2026-12-30T02:18:11+01:00 install -r test version 9
+2026-12-30T02:18:18+01:00 AuthTest OK (14 tests) 6.9s
+2026-12-30T02:18:23+01:00 PrivacyStorageTest OK (7 tests) 5.0s
+2026-12-30T02:18:24+01:00 Cleared Auth02 preview only
+2026-12-30T02:18:41+01:00 SmokeNavigationTest OK (3 tests) 17.2s
+2026-12-30T02:19:22+01:00 install -r test version 9
+2026-12-30T02:19:27+01:00 PreviewIsolationTest OK (1 test) 4.2s
+2026-12-30T02:19:28+01:00 PASS database identities, profiles and settings identical before and after the two app deletions
+PASS 8 marked disposable lab identities removed, 11 remaining in the designated suite.
+2026-12-30T02:24:13+01:00 install -r test version 9
+2026-12-30T02:24:14+01:00 Cleared Auth02 preview only
+2026-12-30T02:24:14+01:00 App locale en
+2026-12-30T02:24:38+01:00 PreviewPickerTest OK (1 test) 24.3s
+2026-12-30T02:24:56+01:00 Cleared Auth02 preview only
+2026-12-30T02:24:57+01:00 App locale de
+2026-12-30T02:25:19+01:00 PreviewPickerTest OK (1 test) 22.5s
+2026-12-30T02:27:10+01:00 Cleared Auth02 preview only
+2026-12-30T02:27:10+01:00 App locale de

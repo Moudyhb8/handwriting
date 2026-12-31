@@ -1,0 +1,4 @@
+Handwriting01 API 37 user 10. install -r APK from AAB. SHA-256 verified on device.
+7 b9b4810a246237eea9a9ff492c3e4b4934bd4d08feb38d2eed6393de8caf471e
+8 c89088a5e32f2856dadab73791ff0fe1d25a617530f2360b98d0e2567c5d9fdc
+8 final 7f82cf514b7dbf5f9751b6f5b34a7cb18aaf661d1c307335a5db58706ff1a4fa

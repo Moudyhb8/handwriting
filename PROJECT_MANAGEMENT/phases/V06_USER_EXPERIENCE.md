@@ -4,7 +4,7 @@
 
 ## V06-001 · Abnahme · V6 – USER EXPERIENCE UND PRODUKTDESIGN
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · TESTING · Teststatus: Gastzugang, zwei Sprachen und Layoutwechsel einschließlich exportierter PDFs.
 
 Ziel: V6 – USER EXPERIENCE UND PRODUKTDESIGN
 
@@ -13,13 +13,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6 – USER EXPERIENCE UND PRODUKTDESIGN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6 – USER EXPERIENCE UND PRODUKTDESIGN“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Vollständige Touch- und Sprachausgabeprüfung sowie Live-Zustände fehlen.
+- Nächster Schritt: Restwege aus AUDIT-002 und V06-046 im Zielpaket nachholen.
 
 ## V06-002 · Abnahme · V6.1 STARTSEITE
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · VERIFIED · Teststatus: Startseite mit und ohne Profil, Aufgabenwahl, Dokumente, Konto, kleine und große Geräte, vorher und nachher.
 
 Ziel: V6.1 STARTSEITE
 
@@ -28,9 +28,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6.1 STARTSEITE: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.1 STARTSEITE“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Die Nebenaktionen benötigen bei großer Schrift Scrollen.
+- Nächster Schritt: Layout nach Änderungen bei 140 Prozent wiederholen.
 
 ## V06-003 · PDF umwandeln
 
@@ -139,7 +139,7 @@ Abnahme: Profil: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.1 STA
 
 ## V06-010 · Abnahme · V6.2 ONBOARDING
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · VERIFIED · Teststatus: Erststart und Vorlagenwahl in beiden Sprachen, Gastzugang, Beispiel, Profil von einem auf acht Zeichen ergänzt.
 
 Ziel: V6.2 ONBOARDING
 
@@ -148,9 +148,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6.2 ONBOARDING: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.2 ONBOARDING“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Beurteilung durch neue Testpersonen steht separat aus.
+- Nächster Schritt: Erste Einrichtung im freiwilligen Pilot beobachten.
 
 ## V06-011 · Kurze verständliche Einführung
 
@@ -289,7 +289,7 @@ Abnahme: Optionaler Vorher-Nachher-Vergleich: mit reproduzierbarem Nachweis gege
 
 ## V06-020 · Abnahme · V6.3 DOKUMENTENVERWALTUNG
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · VERIFIED · Teststatus: Suche, Sortierung, Kopie, Menü, Bestätigung und Abbruch, Teilen-Dialog, Export, Wiederöffnung und LibraryDeviceTest.
 
 Ziel: V6.3 DOKUMENTENVERWALTUNG
 
@@ -298,9 +298,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6.3 DOKUMENTENVERWALTUNG: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.3 DOKUMENTENVERWALTUNG“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Kein Versand an Dritte.
+- Nächster Schritt: Bibliothek bei Schemaänderung erneut prüfen.
 
 ## V06-021 · Zuletzt bearbeitete Dokumente
 
@@ -469,7 +469,7 @@ Abnahme: Sichere Wiederherstellung nach App-Neustart: mit reproduzierbarem Nachw
 
 ## V06-032 · Abnahme · V6.4 VERARBEITUNGSABLAUF
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · TESTING · Teststatus: Dateifreigabe und Rückkehr nach Einrichtung, lokale Korrektur, Stil, Papier, Farbe, Neu-Export und Platzgrenze geprüft.
 
 Ziel: V6.4 VERARBEITUNGSABLAUF
 
@@ -478,9 +478,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6.4 VERARBEITUNGSABLAUF: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.4 VERARBEITUNGSABLAUF“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Alle Live-Ladezustände und Unterbrechungen während der Cloud-Verarbeitung fehlen.
+- Nächster Schritt: Abbruch und Wiederaufnahme mit freigegebenem Testdienst messen.
 
 ## V06-033 · Dokument wird eingelesen
 
@@ -679,7 +679,7 @@ Abnahme: Ergebnis erneut speichern: mit reproduzierbarem Nachweis gegen die Vorg
 
 ## V06-046 · Abnahme · V6.5 BEDIENBARKEIT
 
-P1 · TESTING · Teststatus: Android-UI, JVM und isolierte Datenbank.
+P1 · TESTING · Teststatus: Kaltstarts, Zurück, Schriftvergrößerung, Tablet sowie Fokuswechsel mit aktivem TalkBack.
 
 Ziel: V6.5 BEDIENBARKEIT
 
@@ -688,9 +688,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V6.5 BEDIENBARKEIT: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.5 BEDIENBARKEIT“ prüfen.
 
-- Nachweis: reports/V06_STUDIO.md
-- Offen: Geräte- und Bedienbarkeitsabnahme offen.
-- Nächster Schritt: Deutsch und Englisch, verschiedene Konfigurationen und TalkBack prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Akustische Reihenfolge und alle Berührungsflächen offen.
+- Nächster Schritt: V06-054 und V06-055 nachprüfen.
 
 ## V06-047 · Dark Mode
 
@@ -799,7 +799,7 @@ Abnahme: Große Systemschrift: mit reproduzierbarem Nachweis gegen die Vorgaben 
 
 ## V06-054 · Touch-Ziele
 
-P1 · TESTING · Teststatus: Profilknopf mit Initialen und leerem Namen, Schaltflächenabmessungen in Übersicht und Vorschau.
+P1 · VERIFIED · Teststatus: DE und EN bei 320/420 dpi. 24 Kombinationen auf den Kontowegen, Beispiel und Bestätigung nach Scrollen 52,19 dp. Optionen 126 Pixel, Stil und Fertig je 137 Pixel mit Randtreffer.
 
 Ziel: V6.5 BEDIENBARKEIT
 
@@ -808,13 +808,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Touch-Ziele: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.5 BEDIENBARKEIT“ prüfen.
 
-- Nachweis: reports/V10_QUALITAET.md
-- Offen: Weitere Dialoge und manueller TalkBack-Test stehen aus.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Für die zuvor gemessenen Auffälligkeiten. Vollständige TalkBack-Abnahme getrennt unter V06-055.
+- Nächster Schritt: Bei geändertem Layout die Messung der sichtbaren Bedienflächen wiederholen.
 
 ## V06-055 · TalkBack
 
-P1 · TESTING · Teststatus: In der optimierten deutschen Vorschau mit TalkBack über sechs TAB-Stationen bis Speichern und mit Eingabe zur Dateiauswahl.
+P1 · TESTING · Teststatus: TalkBack auf HWPreview08 aktiviert, Start, Profil und Fokuswechsel mit Tab zur PDF-Auswahl geprüft.
 
 Ziel: V6.5 BEDIENBARKEIT
 
@@ -823,9 +823,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: TalkBack: mit reproduzierbarem Nachweis gegen die Vorgaben in „V6.5 BEDIENBARKEIT“ prüfen.
 
-- Nachweis: reports/RC01_UPDATE.md
-- Offen: Sprachausgabe, Gesten und andere Seiten noch nicht bewertet.
-- Nächster Schritt: Gesten, Beschriftungen und Sprachausgabe auf realem Gerät in DE und EN prüfen.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Keine akustische oder durchgängige Gestenprüfung.
+- Nächster Schritt: Ansagen und Bedienfolge von der Einrichtung bis zum Export an einem hörbaren Gerät prüfen.
 
 ## V06-056 · Farbkontraste
 
@@ -916,3 +916,18 @@ Abnahme: Offlinezustände: mit reproduzierbarem Nachweis gegen die Vorgaben in �
 - Nachweis: reports/V06_STUDIO.md
 - Offen: Lokaler Prüfbereich. Physisches Gerät und unabhängige Nutzerabnahme offen.
 - Nächster Schritt: Bei Änderungen am betroffenen Ablauf wiederholen.
+
+## V06-062 · Kundenansicht mit einem klaren nächsten Schritt
+
+P1 · VERIFIED · Teststatus: 555 JVM-Tests und 36 statische Datenschutzprüfungen erfolgreich. Android im Emulator mit 96 bestandenen und 14 übersprungenen Tests. Alle 13 Wiederholungen mit 200 Prozent Schrift bestanden.
+
+Ziel: Einstieg und tägliche Bedienung in Deutsch und Englisch vereinfachen.
+
+Komponenten: presentation/studio  
+Abhängigkeiten: V06-001
+
+Abnahme: Einstieg, Profil, Vorlage, Aufgaben, PDF und Bibliothek auf dem isolierten Android-Gerät prüfen. Optionales zurückstellen, Freigaben erhalten.
+
+- Nachweis: reports/V06_KUNDENANSICHT.md
+- Offen: Die Prüfung gilt für die lokale Oberfläche im Emulator. Physisches Gerät, gesprochene TalkBack-Ausgabe, Nutzerpilot und Online-Betrieb ausstehend.
+- Nächster Schritt: Beim Pilot beobachten, ob Schreibende ohne Hilfe von der Probe zum gespeicherten Dokument gelangen.

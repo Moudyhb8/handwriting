@@ -1,0 +1,6 @@
+com.handscript.app.NoteRecognitionTest:..
+com.handscript.app.IndependentNotesTest:.
+
+Time: 7,427
+
+OK (3 tests)

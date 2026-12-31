@@ -1,0 +1,32 @@
+﻿HANDWRITING · Google Sign-in · isolierte Arbeitskopie
+Gradle :app:testDebugUnitTest --tests com.handscript.app.auth.GoogleLoginTest -PHW_AUTH=true -PHW_GOOGLE=true
+Credential Manager 1.6.0 / Google ID 1.2.0
+Ohne OAuth-Konfiguration. Credential-Auswahl, Austauschantwort und Clear sind Testdoubles.
+Echte Google-Anmeldung, echte Serverprüfung und Play-Signierung nicht geprüft.
+JUnit 2026-12-30T01:01:30 · 9 tests, 0 errors, 0 failures, 0 skipped
+PASS noGrantForUnexpectedOrEmptyResult
+PASS oneTimeNonceIsBoundToOneExchange
+PASS providerClearIsBestEffort
+PASS backendStillMakesTheFinalDecision
+PASS noCredentialDoesNotStartImplicitRegistration
+PASS noProviderDiagnosticsExposed
+PASS userMayCancelWithoutSigningIn
+PASS cancelledCoroutineDoesNotExchange
+PASS cancellingClearPropagates
+BUILD SUCCESSFUL in 3m 10s
+
+Aktualisierter Account-Bildschirm und AuthRepository im isolierten Android-Stand 02:02 CET
+JUnit 2026-12-30T01:04:40 · wieder 9 Tests, 0 Fehler, 0 fehlgeschlagen, 0 übersprungen (gleiche Suite, nicht addieren).
+Zusätzlich :app:processReleaseManifest. Erst offline abgebrochen, da play-services-basement 18.5.0 im Cache fehlte. Danach Abhängigkeiten über die Gradle-Repositories aufgelöst.
+BUILD SUCCESSFUL in 28s
+Manifest Debug com.handscript.app.debug und Release com.handscript.app mit Google-SDK-Schalter. allowBackup=false, usesCleartextTraffic=false, kein AD_ID, keine CAMERA- oder BILLING-Berechtigung. Beide Credential-Manager-Activities sind nicht exportiert. AndroidX ergänzt USE_BIOMETRIC und USE_FINGERPRINT.
+Geprüfte Dateien aus dem Google-Build (SHA-256)
+2B75EF20F13D83A7514AEE452C4782C20CDC9FF2DEE17600F44D37A06D4FB958  android/app/src/google/assets/licenses/google_sans_ofl.txt
+47D41CA728ADADC882E0291F16D3543439C2F1B1D8B08DFEADE970A4EB2CD63B  android/app/src/google/java/com/handscript/app/auth/GoogleLogin.kt
+1916C73CB8B5337D027B03A90D021530EB1CA1287BC10360B751A8D4D6DD115C  android/app/src/google/java/com/handscript/app/auth/GoogleLoginButton.kt
+D1CE9C2AF0B10A7333ABC99BC706F9A6A199E5B65BF3E3009624F076B8638E6A  android/app/src/google/res/drawable-nodpi/google_signin_g.png
+54824E0AE7E02E4E2F62354D2C3CB20A43F5382DA431808252902A46C83D9A58  android/app/src/google/res/font/google_sans_medium.ttf
+5EB560F84FD5A4CCF1C69F15A5FE69039ACC1CE6A18F262E41079DD8CC4AA119  android/app/src/googleTest/java/com/handscript/app/auth/GoogleLoginTest.kt
+21ECD63F473A4592594CF5AE0F4D9D9EE95227EBAED6A1D8B0AAF9BEB123F840  android/app/src/noGoogle/java/com/handscript/app/auth/GoogleLogin.kt
+8F853674E8D6F81B71BBBFE2498BF5C7A42E8CCBEC85190AD8E021E41001C2AD  android/app/src/main/java/com/handscript/app/auth/GoogleGrant.kt
+9EC2EFA434427D316516E8BA6F969FF85FE5EF5FDF170D906252E193C89CECC5  android/app/build.gradle.kts

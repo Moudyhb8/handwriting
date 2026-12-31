@@ -1,0 +1,10 @@
+30.12.2026 · Windows · Python 3.13 · Edge 159 · Playwright offline
+Aus PROJECT_MANAGEMENT/AUTH_NIGHT_SHIFT
+python -B reports/deletion/check.py
+OK local deletion pages DE/EN · site
+OK Edge DE/EN x 4 widths, draft + synthetic mailto in memory, language links, 0 external requests
+python -B email-templates/gallery.py --check --browser
+OK 14 localized HTML templates, 14 plain versions, 14 subjects and 5 adaptive template/subject pairs
+OK offline gallery with 14 safe previews
+OK Edge offline DE/EN 14 previews x 4 widths (320,390,768,1280), 4 local anchors, 0 external requests
+Kein Live-Postfach, externer Mailclient oder öffentlicher Webserver für diese Browserprüfung.

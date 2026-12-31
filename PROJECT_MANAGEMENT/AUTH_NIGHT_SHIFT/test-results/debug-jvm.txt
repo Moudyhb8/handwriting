@@ -1,0 +1,35 @@
+Gradle testDebugUnitTest · Auth Preview 9
+tests=280 failures=0 errors=0 skipped=0
+com.handscript.app.ai.MockAiSolverTest 2
+com.handscript.app.ai.remote.ModelRequestTest 2
+com.handscript.app.ai.SolutionDocumentValidatorTest 3
+com.handscript.app.AnchorTest 2
+com.handscript.app.AnswerSheetV3Test 5
+com.handscript.app.billing.PlayVerificationTest 9
+com.handscript.app.CompactAnswersTest 7
+com.handscript.app.data.DocumentContentTest 3
+com.handscript.app.EstimateTest 5
+com.handscript.app.handwriting.GlyphNormalizerTest 3
+com.handscript.app.handwriting.HandwritingEngineTest 4
+com.handscript.app.handwriting.HandwritingLayoutQualityTest 3
+com.handscript.app.handwriting.ProfileSerializationTest 1
+com.handscript.app.HybridWorksheetTest 1
+com.handscript.app.LanguageTest 7
+com.handscript.app.LibraryTest 3
+com.handscript.app.LocalCorrectionTest 3
+com.handscript.app.math.LatexMathParserTest 6
+com.handscript.app.math.MathCorpusTest 103
+com.handscript.app.math.MathLayoutEngineTest 3
+com.handscript.app.math.MathVerifierTest 3
+com.handscript.app.NightWritingTest 16
+com.handscript.app.PdfOnlyTest 8
+com.handscript.app.PersonalWritingTest 4
+com.handscript.app.PreviewResultTest 2
+com.handscript.app.SampleLayoutTest 18
+com.handscript.app.SkeletonTest 4
+com.handscript.app.StructuredCalculationsTest 9
+com.handscript.app.StudioTest 15
+com.handscript.app.SubjectCalculationsTest 9
+com.handscript.app.WorksheetLayoutTest 3
+com.handscript.app.WorksheetTest 11
+com.handscript.app.WritingTest 3

@@ -21,6 +21,7 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
     val ruling=PageBackground.entries.firstOrNull {
         doc.followRuling && it.name==doc.originalBackground && (it==PageBackground.SQUARED || it==PageBackground.LINED)
     }
+    val inkLeft=FloatArray(letters.size)
     val rows=grids.map { FloatArray(it.ys.size-1) }
     fun cell(l:Letter):Cell? {
         val n=grids.indexOfFirst { it.contains(l.x,l.baseline) }
@@ -32,8 +33,8 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
     val cells=letters.map(::cell)
     fun anchor(i:Int)=requireNotNull(letters[i].anchor)
     val traced=profile.glyphs.values.any { group -> group.any { it.traced } }
-    val wordGap=if(traced) profile.wordSpacing else 43f
-    val letterGap=if(traced) profile.letterSpacing else 9f
+    val wordGap=if(traced) profile.readableWordGap else 52f
+    val letterGap=if(traced) profile.letterSpacing else 10f
     fun place(start:Int,end:Int) {
         val a=anchor(start)
         val last=anchor(end-1)
@@ -71,20 +72,17 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
         val spans=(start until end).map { i ->
             val l=letters[i]
             val g=l.glyph
-            val radius=when {
-                g==null || g.maskPng!=null -> 0f
-                g.centreLine -> g.strokeThickness*.52f
-                else -> 3.2f
-            }
-            val bearing=(radius+abs(l.pose.shear)*52f)*em
-            val width=if(g==null) l.advance*magnification else g.width*l.pose.width*em+2*bearing
-            val space=i>start && anchor(i).offset>anchor(i-1).offset+letters[i-1].value.length
+            val edges=g?.inkEdges(l.pose)
+            val bearing=-(edges?.left ?: 0f)*em
+            val width=if(edges==null) l.advance*magnification else edges.width*em
+            val skipped=if(i==start) 0 else anchor(i).offset-anchor(i-1).offset-letters[i-1].value.length
+            val space=skipped>0
             val prev=letters.getOrNull(i-1)?.value?.last()
             val gap=when {
                 i==start -> 0f
-                space -> wordGap*(1+movement*.12f*sin(phase+(i-start)*.34f))
+                space -> wordGap*(1+movement*.06f*sin(phase+(i-start)*.34f)) + min(2,skipped-1)*12f
                 l.value.first() in ".,?!“" || prev=='„' -> 4.5f
-                prev!=null && prev in "TVWFro" || l.value.first() in "co" -> letterGap*.79f
+                prev!=null && prev in "TVWFrof" || l.value.first() in "co" -> letterGap*.79f
                 else -> letterGap
             }
             Span(i,width,bearing,if(i==start) 0f else (gap+extra+l.pose.spacing*60f)*em,space)
@@ -93,7 +91,10 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
         fun drawLine(line:List<Span>) {
             val solid=line.sumOf { it.width.toDouble() }.toFloat()
             val desired=line.sumOf { it.gap.toDouble() }.toFloat()
-            val reducible=line.filter { it.space }.sumOf { max(0f,it.gap-30*em).toDouble() }.toFloat()
+            // Tighten letter spacing slightly before taking away a word boundary.
+            fun reserve(s:Span) = if(s.space) max(0f,s.gap-43*em)
+                else if(extra==0) max(0f,s.gap-7*em) else 0f
+            val reducible=line.sumOf { reserve(it).toDouble() }.toFloat()
             val squeeze=(solid+desired-available).coerceIn(0f,reducible)
             val fit=min(1f,(available-desired+squeeze)/solid.coerceAtLeast(.01f))
             val stretch=fit.coerceAtLeast(.80f)
@@ -107,8 +108,8 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
             if(fit<.80f || x+length>right+.05f) issues+=FitNote(a.x,y,printed,a.pt,0f,fit,true)
             for(s in line) {
                 val l=letters[s.index]
-                val g=l.glyph
-                x+=s.gap-if(s.space && reducible>0) squeeze*max(0f,s.gap-30*em)/reducible else 0f
+                x+=s.gap-if(reducible>0) squeeze*reserve(s)/reducible else 0f
+                inkLeft[s.index]=x
                 val base=if(ruling!=null) y else y+l.pose.shift*em*(if(c==null) 100 else 45)
                 val w=s.width*stretch
                 letters[s.index]=l.copy(x=x+s.bearing*stretch,baseline=base,advance=w,widthFit=stretch,fitted=em)
@@ -190,11 +191,12 @@ internal fun typeset(page:PaperPage,doc:DocumentContent,profile:HandwritingProfi
         if(top<0 || bottom>source.height || c!=null && (top<adjusted[c.table].ys[c.row]+.5f ||
             bottom>adjusted[c.table].ys[c.row+1]-.5f))
             issues+=FitNote(l.x,y,l.advance,a.pt,0f,1f,true)
+        val left=inkLeft[i]
         if(ruling!=null && c==null && adjusted.any { grid ->
-            l.x<grid.xs.last() && l.x+l.advance>grid.xs.first() &&
+            left<grid.xs.last() && left+l.advance>grid.xs.first() &&
                 top<grid.ys.last()+1f && bottom>grid.ys.first()-1f
         }) issues+=FitNote(l.x,y,l.advance,a.pt,0f,1f,true)
-        boxes+=InkBox(l.x,l.x+l.advance,top,bottom,0,i)
+        boxes+=InkBox(left,left+l.advance,top,bottom,0,i)
         letters[i]=l.copy(baseline=y)
     }
     checkOverlaps(boxes,letters,issues)

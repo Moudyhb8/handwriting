@@ -1,0 +1,142 @@
+{
+  "RELEASE-001": {
+    "evidence": "09_RELEASE_CHECKLIST.md",
+    "test": "Checkliste mit der unsignierten lokalen Vorschau 1.0.0 (8), den Play-Vorlagen und den offenen Pilotpunkten abgeglichen.",
+    "issues": "Kein abgenommenes, mit dem Upload-Schlüssel signiertes Paket und kein bestätigter Play-Eintrag.",
+    "next": "Freigaben, echten Pilot und Einreichungsprüfung derselben Version zusammenführen.",
+    "status": "TESTING"
+  },
+  "RELEASE-005": {
+    "evidence": "test-results/continuation/cloud-preview.txt",
+    "test": "Der Prüfbau trägt Versionscode 8. Das reguläre Gradle-Skript setzt weiterhin 6.",
+    "issues": "Ein freier Code für den Play-Eintrag ist unbestätigt.",
+    "next": "Nach Einrichtung des Kontos die tatsächlichen Versionscodes aller Tracks prüfen und den endgültigen Code festlegen.",
+    "status": "TESTING"
+  },
+  "RELEASE-009": {
+    "evidence": "test-results/continuation/cloud-preview.txt",
+    "test": "Ziel-API 36 und Mindest-API 26 im lokalen Paket mit android/app/build.gradle.kts abgeglichen.",
+    "issues": "Die zum tatsächlichen Veröffentlichungstermin geltende Play-Anforderung ist damit nicht bestätigt.",
+    "next": "Offizielle Vorgabe unmittelbar vor Einreichung mit dem endgültigen Bundle vergleichen.",
+    "status": "TESTING"
+  },
+  "RELEASE-010": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Die lokalen deutschen und englischen Angaben trennen Kontodaten, freigegebene Inhalte, SDK-Diagnose, Meldungen und optionale Kaufprüfung.",
+    "issues": "Anbieterrollen, Fristen, SDK-Datenverkehr und die tatsächlichen verteilten Varianten sind unbestätigt.",
+    "next": "Verträge und alle ausgelieferten Varianten abgleichen und das Play-Formular freigeben lassen.",
+    "status": "TESTING"
+  },
+  "RELEASE-011": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Zwei lokale HTML-Entwürfe und die Datenschutzhinweise in der Android-Vorschau sind belegt.",
+    "issues": "Verantwortlicher, Kontakt, verbindliche Fristen und öffentliche Datenschutz-URL fehlen.",
+    "next": "Betreiberangaben ergänzen und nach Freigabe den Webzugriff ohne Anmeldung prüfen.",
+    "status": "TESTING"
+  },
+  "RELEASE-014": {
+    "evidence": "release/privacy/DATENFLUSS.md",
+    "test": "App-Löschweg, Datenbankkaskaden und beide lokalen Webentwürfe mit Musteranfrage geprüft. Die isolierten Löschfälle sind in V07_DEPLOYMENT dokumentiert.",
+    "issues": "Der öffentliche Löschweg ohne installierte App und die Bestätigung durch den Betreiber fehlen.",
+    "next": "Betreuten Kanal mit Verifikation und Rückmeldung freigeben und mit einem Testkonto prüfen.",
+    "status": "TESTING"
+  },
+  "RELEASE-016": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Punkt 6 verlangt tatsächliche Altersgruppen und Zielländer. Erwachsene sind im Pilot vorgesehen.",
+    "issues": "Der Pilot bestimmt nicht die Play-Zielgruppe. Die Ansprache von Schülern ist noch zu klären.",
+    "next": "Den vorgesehenen Nutzerkreis bestätigen und die passenden Zielgruppen- und Familienangaben prüfen.",
+    "status": "TESTING"
+  },
+  "RELEASE-019": {
+    "evidence": "test-results/continuation/cloud-preview.txt",
+    "test": "Preview-APK mit Internet, Netzwerkstatus und interner Empfängerberechtigung. Keine pauschalen Datei-, Medien- oder Kamerarechte festgestellt.",
+    "issues": "Kein endgültiges Play-Paket oder zugehöriger Konsolenabgleich.",
+    "next": "Berechtigungen aus dem freigegebenen Bundle mit den erforderlichen Erklärungen abgleichen.",
+    "status": "TESTING"
+  },
+  "RELEASE-020": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Hinweise, Opt-in, Meldeauswahl und Zuordnung der Meldungen zu KI-Vorgängen im Arbeitsbaum und in lokalen Prüfungen belegt.",
+    "issues": "Produktionsfunktion weiterhin älter. Bearbeitungsweg und Rückkopplung in die Moderation sind nicht abgenommen.",
+    "next": "Echte Meldungsbearbeitung im autorisierten Testprojekt prüfen und Verantwortliche festlegen.",
+    "status": "TESTING"
+  },
+  "RELEASE-022": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Titel, Grafiken, Beschreibungen und Versionshinweise für Vorschau 8 in Deutsch und Englisch vorhanden.",
+    "issues": "Name, Kategorie, Länder, Kontakt und Umfang der veröffentlichten Variante sind offen.",
+    "next": "Freigegebene Produktangaben und aktuelle Materialien mit dem vorgesehenen Play-Eintrag abgleichen.",
+    "status": "TESTING"
+  },
+  "RELEASE-023": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Deutschen Titel, Kurztext und Beschreibung für Vorschau 8 mit 28, 74 und 1.929 Zeichen bestätigt. Der Text benennt die laufende Luna-Prüfung.",
+    "issues": "Die Beschreibung ist auf die Vorschau zugeschnitten, die Play-Variante ist nicht freigegeben.",
+    "next": "Name, Verfügbarkeit und tatsächliche Dienste vor der finalen deutschen Fassung bestätigen.",
+    "status": "TESTING"
+  },
+  "RELEASE-024": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Englischen Titel, Kurztext und Beschreibung für Vorschau 8 mit 27, 67 und 1.681 Zeichen bestätigt. Luna wird als noch in Prüfung beschrieben.",
+    "issues": "Unbestätigter Umfang der Play-Variante und vorläufiger Vorschauhinweis.",
+    "next": "Die englische Fassung gegen dieselben freigegebenen Dienste und Produktangaben wie die deutsche prüfen.",
+    "status": "TESTING"
+  },
+  "RELEASE-025": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "26 RGB-Aufnahmen der Vorschau geprüft. Je Sprache fünf Telefonbilder mit 1080 × 2400, vier mit 1080 × 1920 und vier Tabletansichten mit 1600 × 2560 Pixeln.",
+    "issues": "Englische Beispielinhalte, knappe Wortgrenzen und endgültige Bildauswahl sind laut Bildbericht offen.",
+    "next": "Neutrale Beispiele je Sprache und die Screenshots gegen das endgültige Paket prüfen.",
+    "status": "TESTING"
+  },
+  "RELEASE-026": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide Grafiken in marketing/play-de und marketing/play-en geöffnet und visuell geprüft. Je 1024 × 500 Pixel RGB ohne Alphakanal. Lokaler Vorher-Nachher-Vergleich mit korrekten Sprachfassungen.",
+    "issues": "",
+    "next": "Bei Änderungen von Name, Symbol oder Vergleichsansicht vor Einreichung erneut abgleichen.",
+    "status": "VERIFIED"
+  },
+  "RELEASE-027": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Die Versionshinweise in Deutsch und Englisch haben 297 und 245 Zeichen und nennen ausdrücklich Vorschau 1.0.0 (8).",
+    "issues": "Keine bestätigte Play-Version oder verteilte Vorversion als Vergleichsbasis.",
+    "next": "Änderungen und Funktionsstand mit dem freigegebenen Versionscode abgleichen und Vorschauvermerk anpassen.",
+    "status": "TESTING"
+  },
+  "RELEASE-031": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Alle 13 Betreiberzeilen enthalten mindestens einen direkten offiziellen HTTPS-Verweis. Insgesamt 31 HTTPS-Verweise im Leitfaden. Zieladressen lokal geprüft, kein Online-Abruf.",
+    "issues": "",
+    "next": "App-spezifische Konsolenverweise nach Zuweisung eines Eintrags ergänzen.",
+    "status": "VERIFIED"
+  },
+  "RELEASE-032": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Alle 13 Betreiberpunkte beschreiben die Handlung mit Verweis auf die zuständige Oberfläche oder Anleitung. Der Kontotyp steuert den Testweg.",
+    "issues": "Eine kontospezifische Prüferanleitung und die tatsächlich verfügbaren Schritte für den Produktionszugriff sind noch unbestätigt.",
+    "next": "Nach Kontoeinrichtung die konkrete Menüfolge, Testpflicht und den Prüfzugang dokumentieren.",
+    "status": "TESTING"
+  },
+  "RELEASE-033": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Alle 13 Betreiberpunkte führen die erforderlichen Angaben auf. Abgedeckt sind Kontotyp, Bestätigungen, Kontakt, Zielgruppe, öffentliche Zertifikatsdaten, Tarife und Prüfzugang.",
+    "issues": "",
+    "next": "Bei Änderungen der gewählten Anbieter und Play-Konfiguration die Eingabeliste aktualisieren.",
+    "status": "VERIFIED"
+  },
+  "RELEASE-034": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Alle 13 Schritte trennen verbindliche Entscheidungen des Projektinhabers von den anschließend ausführbaren technischen Tätigkeiten. Der lokale Play-Abgleich ergänzt Rollen je Karte.",
+    "issues": "",
+    "next": "Bei Zuweisung weiterer Rollen die Zuständigkeiten im Leitfaden abgleichen.",
+    "status": "VERIFIED"
+  },
+  "RELEASE-035": {
+    "evidence": "MOUDY_TODO.md",
+    "test": "Die Einleitung trennt ausdrücklich bestätigte Lücken von fehlenden Nachweisen. Die 13 Punkte kennzeichnen noch ausstehende Entscheidungen, bedingte Abos und nicht erteilte Freigaben.",
+    "issues": "",
+    "next": "Bei jeder erteilten Freigabe oder bestätigten Einrichtung den dokumentierten Status aktualisieren.",
+    "status": "VERIFIED"
+  }
+}

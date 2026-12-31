@@ -1,0 +1,8 @@
+Confirm your email change
+
+Open the link on the device where you started the change. Confirm the link in your other inbox too if you haven’t already.
+
+Confirm change
+{{ .ConfirmationURL }}
+
+Want to keep your address? Leave this link unopened. If you didn’t request the change, secure your account in the app right away.

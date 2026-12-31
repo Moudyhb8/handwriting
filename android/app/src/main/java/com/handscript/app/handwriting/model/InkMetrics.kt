@@ -5,7 +5,7 @@ internal data class InkMetrics(val height:Float,val baseline:Float=height)
 
 internal fun inkMetrics(ch:Char):InkMetrics = when(ch) {
     in "acemnorsuvwxz" -> InkMetrics(74f)
-    in "gjpqy" -> InkMetrics(102f,74f)
+    in "gpqy" -> InkMetrics(102f,74f)
     'j' -> InkMetrics(128f,100f)
     't' -> InkMetrics(89f)
     in "äöü" -> InkMetrics(103f)

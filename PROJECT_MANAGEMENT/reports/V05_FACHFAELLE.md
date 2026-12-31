@@ -1,5 +1,7 @@
 # V5.1 · Zweisprachige Fachfälle
 
+[Fortsetzung vom 30.12.2026](V03_V05_FORTSETZUNG.md) · 26 von 38 Referenzfällen sind jetzt im begrenzten lokalen Rechner gelöst. Die [deutsche](../comparisons/continuation/v35/subjects-de.pdf) und [englische Android-PDF](../comparisons/continuation/v35/subjects-en.pdf) enthalten je 13 überprüfte Lösungen und eine offene Diagrammaufgabe.
+
 Stand 29.12.2026 · [38 Prüffälle als TSV](../verification/v05_subjects/catalog.tsv) · [Lokale Prüfung](../verification/v05_subjects/check.py)
 
 Alle 19 zum Erstellungszeitpunkt noch offenen Richtungen haben je eine deutsche und eine englische Aufgabe. Jede Zeile enthält ID, Fach, Sprache, Aufgabenoperator, vollständige Frage, Sollwert, Einheit, Bewertungskriterien und gegebenenfalls den Dateinamen der Grafik. „–“ steht für keine Einheit bzw. kein Bild. Die Aufgaben sind synthetisch und enthalten keine personenbezogenen Daten.

@@ -19,7 +19,7 @@ Abnahme: Repository und vorhandene Nachweise inventarisieren: mit reproduzierbar
 
 ## AUDIT-002 · Alle erreichbaren Screens und Aktionen im Emulator prüfen
 
-P1 · TESTING · Teststatus: Gastpfade geprüft. Cloud- und Billingpfade offen.
+P1 · VERIFIED · Teststatus: 118 frühere Ansichten, beide Gastpfade und 44 neue Bildschirmaufnahmen. Bestätigtes Konto, frische Meldung und Löschung jetzt im isolierten Android-Ablauf in DE und EN durchlaufen.
 
 Ziel: 1. BESTANDSAUFNAHME UND PRODUKT-AUDIT
 
@@ -28,13 +28,13 @@ Abhängigkeiten: Projektstand und vorhandene Dateien
 
 Abnahme: Alle erreichbaren Screens und Aktionen im Emulator prüfen: mit reproduzierbarem Nachweis gegen die Vorgaben in „1. BESTANDSAUFNAHME UND PRODUKT-AUDIT“ prüfen.
 
-- Nachweis: reports/INITIAL_PRODUCT_AUDIT.md
-- Offen: Abnahme ausstehend.
-- Nächster Schritt: Vorhandene Umsetzung für „Alle erreichbaren Screens und Aktionen im Emulator prüfen“ prüfen und Ergebnis mit Nachweis festhalten.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Für die erreichbaren lokalen Zustände. Produktive Anbieter, Play-Kauf und hörbare Bedienung sind getrennt.
+- Nächster Schritt: Bei neuem Release die gesamte Navigation erneut aufnehmen.
 
 ## AUDIT-003 · DE/EN, Layout, Offline und Fehlerzustände im Geräteaudit prüfen
 
-P1 · TESTING · Teststatus: DE/EN, hell/dunkel, kleines Display, Tablet, Flugmodus, Importfehler geprüft.
+P1 · VERIFIED · Teststatus: DE und EN, Export, 30 Gerätevarianten, Flugmodus, fehlende Rechte, leeres Bild und gesperrter Export nachgewiesen.
 
 Ziel: 1. BESTANDSAUFNAHME UND PRODUKT-AUDIT
 
@@ -43,9 +43,9 @@ Abhängigkeiten: Projektstand und vorhandene Dateien
 
 Abnahme: DE/EN, Layout, Offline und Fehlerzustände im Geräteaudit prüfen: mit reproduzierbarem Nachweis gegen die Vorgaben in „1. BESTANDSAUFNAHME UND PRODUKT-AUDIT“ prüfen.
 
-- Nachweis: screenshots/index.html
-- Offen: Abnahme ausstehend.
-- Nächster Schritt: Vorhandene Umsetzung für „DE/EN, Layout, Offline und Fehlerzustände im Geräteaudit prüfen“ prüfen und Ergebnis mit Nachweis festhalten.
+- Nachweis: reports/V06_VOLLSTAENDIG.md
+- Offen: Emulatorprüfung auf API 37.
+- Nächster Schritt: Bei Änderungen am Ablauf beide Sprachpfade wiederholen.
 
 ## AUDIT-004 · Navigierbare Galerie und Bericht für Erstnutzer, Rückkehrer und zahlende Nutzer
 

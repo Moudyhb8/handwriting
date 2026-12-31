@@ -1,5 +1,7 @@
 # V3 · Einzelversuch und getrennte Offline-Prüfung
 
+[Fortsetzung vom 30.12.2026](V03_V05_FORTSETZUNG.md) · Der erneute Android-Satz der gespeicherten Lösung belegt 18 statt 23 sichtbare Zeilen. Der [Vergleich](../comparisons/continuation/v35/Vergleich.pdf) erhält die früheren Ausgaben.
+
 ## Tatsächlicher Lauf vom 29.12.2026
 
 [Android-Lösung](../../Ergebnis_V3/Hausaufgaben_Loesung_V3.pdf) · [Gegenüberstellung](../../Ergebnis_V3/Vergleich_V2_V3.pdf) · [Prüfbericht](../../Ergebnis_V3/Testbericht_V3.md) · [Sprache](../../Ergebnis_V3/Sprachvergleich.md) · [Kosten](../../Ergebnis_V3/Kostenanalyse.md) · [Anonymisierte Auswertung](../../Ergebnis_V3/Auswertung_V3.json)

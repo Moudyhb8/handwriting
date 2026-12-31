@@ -1,0 +1,1 @@
+{{ if and .Data (eq (printf "%v" .Data.language) "de") }}HANDWRITING · Änderung der Adresse bestätigen{{ else }}HANDWRITING · Confirm your email change{{ end }}

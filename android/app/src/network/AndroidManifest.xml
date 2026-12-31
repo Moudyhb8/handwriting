@@ -14,6 +14,7 @@
                 <data android:host="callback" />
                 <data android:path="/confirm" />
                 <data android:path="/reset" />
+                <data android:path="/email" />
             </intent-filter>
         </activity>
     </application>

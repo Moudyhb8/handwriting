@@ -3,15 +3,17 @@
 gradle.beforeProject { project ->
     if (project.path == ':app') {
         def upgrade = project.findProperty('HW_REHEARSE_UPDATE') == 'true'
-        def output = project.file(upgrade ? 'build/cloud-update' : 'build/cloud-preflight')
+        def preview = project.findProperty('HW_PREVIEW') == 'true'
+        if (upgrade && preview) throw new GradleException('Choose one isolated build.')
+        def output = project.file(preview ? 'build/cloud-preview' : upgrade ? 'build/cloud-update' : 'build/cloud-preflight')
         project.layout.buildDirectory.set(output)
-        if (upgrade) {
+        if (upgrade || preview) {
             project.plugins.withId('com.android.application') {
                 project.androidComponents.finalizeDsl { dsl ->
                     if (dsl.defaultConfig.versionCode != 6) {
                         throw new GradleException('This isolated upgrade exercise starts with version 6.')
                     }
-                    dsl.defaultConfig.versionCode = 7
+                    dsl.defaultConfig.versionCode = preview ? 8 : 7
                 }
             }
         }

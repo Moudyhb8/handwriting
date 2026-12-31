@@ -1,0 +1,19 @@
+Lösungen
+1.  Zwei O-Atome pro Molekül.
+     8 · 2
+     Ergebnis  16 Sauerstoffatome
+2.  0 < 1/4 < 1. Die Reihe konvergiert.
+     S = 9 / (1 - 1/4)
+     Ergebnis  12
+3.  n + (n + 9) = 2(n + 4) + 1
+     n + 4 ist ganzzahlig.
+     Ergebnis  Die Summe ist ungerade.
+4.  Original prüfen auf Seite 1
+5.  31 + 18
+     Ergebnis  49
+6.  7 + 8
+     Ergebnis  15 Vögel
+7.  1927 - 1914
+     Ergebnis  13 Jahre
+8.  fahren
+9.  new

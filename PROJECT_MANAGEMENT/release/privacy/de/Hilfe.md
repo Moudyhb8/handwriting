@@ -12,6 +12,18 @@
 
 ## Häufige Fragen
 
+**Keine Bestätigungsmail erhalten?** Prüfe zuerst Adresse und Spamordner. In der App kannst du nach der Wartezeit „Erneut senden“ wählen. Bist du zur Anmeldung zurückgekehrt, tippe auf „Bestätigungslink fehlt?“ und gib die Adresse der Registrierung ein. Öffne den neuesten Link auf dem Gerät, auf dem du ihn angefordert hast.
+
+**Die Verbindung ist während der Bestätigung abgebrochen.** Wenn „Verbindung erneut prüfen“ erscheint, stelle die Verbindung wieder her und tippe darauf. Für einen abgelaufenen oder verbrauchten Link fordere eine neue Mail an. Schicke keine Links oder Passwörter an den Support.
+
+**Wie ändere ich mein Passwort?** Bei der Anmeldung hilft „Passwort vergessen?“. Mit Zugang zum Konto kannst du unter „Kontoeinstellungen“ das Passwort oder die E-Mail-Adresse ändern. Prüfe bei einem Adresswechsel beide Postfächer.
+
+**Was passiert auf anderen Geräten?** „Andere Geräte abmelden“ lässt dieses Gerät angemeldet. Bereits ausgestellte Zugriffstoken können bis zum Ablauf weiter gelten. Lokale Dokumente und Schriftprofile verbleiben auf dem jeweiligen Android-Profil.
+
+**Luna ist nicht erreichbar.** Die lokale PDF-Umwandlung funktioniert ohne Konto. Prüfe für Luna deine Verbindung und die Bestätigung deiner E-Mail-Adresse. Eine erneute Freigabe kann erneut auf das Kontingent angerechnet werden. Bei einem Serverfehler hilft der Support nach Einrichtung des Zugangskanals.
+
+**Ich möchte eine Auskunft.** Verwende nach Freischaltung die bestätigte Kontaktadresse des Betreibers. Beschreibe dein Anliegen knapp und warte auf einen sicheren Weg zur Bestätigung. Gib keine Anmeldecodes weiter.
+
 **Eine Seite wird falsch gelesen.** Prüfe zuerst Vorzeichen und den Bildausschnitt. Nutze eine gut beleuchtete Aufnahme. Auf der Versandseite kannst du Seiten abwählen.
 
 **Die KI-Antwort ist problematisch.** Nutze direkt bei der Antwort „KI-Lösung melden“ oder bei der Schrift „KI-Zuordnung melden“. Wähle die Kategorie und bestätige. Verwende das ursprüngliche Konto. Für technische Hilfe genügen zunächst App-Version, Android-Version, betroffene Funktion und Zeitpunkt. Sende kein Passwort, keinen Anmeldelink und keine Schulunterlagen.

@@ -1,0 +1,154 @@
+{
+  "history": {
+    "V2": {
+      "pages": 1,
+      "sha256": "8ddfda19b0e882d5412262122a17fa4e50f1649d9ec9eedfaed5e4f7a56442f4",
+      "visible_lines": 18
+    },
+    "V3": {
+      "pages": 1,
+      "sha256": "216e816d8b89201fce77b464a0b753db9761d9b1dfec4dc3720c2183569b39cb",
+      "visible_lines": 23
+    },
+    "V3 mit vorangestellter Formel": {
+      "pages": 1,
+      "sha256": "b01a9a23786438774f4a263d28d22847fcf687e38ffc93ba6a7db0a35f33ddef",
+      "visible_lines": 23
+    },
+    "V3 kompakt": {
+      "pages": 1,
+      "sha256": "e5d23afdfe91addc95456bfb8246eb3a53065f5623ce65e235dbcc0a697534f8",
+      "visible_lines": 18
+    }
+  },
+  "worksheets": {
+    "first/subjects-de-input.pdf": {
+      "pages": 1,
+      "sha256": "59d23780248d9c8b0f094b979334293ad6d530ecf8d6b25fbbee1bf3dadcc26d"
+    },
+    "subjects-de-input.pdf": {
+      "pages": 1,
+      "sha256": "59d23780248d9c8b0f094b979334293ad6d530ecf8d6b25fbbee1bf3dadcc26d"
+    },
+    "first/subjects-de.pdf": {
+      "pages": 3,
+      "sha256": "f1034cb268eb67c64b563b3e92f3760ab96473cbe5878dbd09a032192ccd23f8"
+    },
+    "second/subjects-de.pdf": {
+      "pages": 3,
+      "sha256": "4d77e511ab0723644111751f88522bad19b87c42a40cbbaa3eb62b04867f6a4e"
+    },
+    "subjects-de.pdf": {
+      "pages": 2,
+      "sha256": "082406bb2dc9e360691ac7cb64d3bc7e125ca23afc88648cf0aa33d9c59583e0"
+    },
+    "first/subjects-en-input.pdf": {
+      "pages": 1,
+      "sha256": "77d22029673b15ffcef65a59ef74908918c1db550215c3456a347f9841fa656f"
+    },
+    "subjects-en-input.pdf": {
+      "pages": 1,
+      "sha256": "77d22029673b15ffcef65a59ef74908918c1db550215c3456a347f9841fa656f"
+    },
+    "first/subjects-en.pdf": {
+      "pages": 3,
+      "sha256": "0f3b8dd0222ffc7bfe9f26792cab7b2e889c0f4f29df743b14ad7e8c046d7654"
+    },
+    "second/subjects-en.pdf": {
+      "pages": 3,
+      "sha256": "4d67dfc20c082d4645f4478d1ec690936148fca0407ff44738c033b55ce13be7"
+    },
+    "subjects-en.pdf": {
+      "pages": 2,
+      "sha256": "bec657e99789592068ff683d7a9e9d7a8192567ed0b5b2ab72aae8b0e7ef32bb"
+    }
+  },
+  "modes": {
+    "first/mock-de-result": {
+      "pages": 1,
+      "sha256": "6dc0f88c308b85877b2ac6fd9b1ac4052cf3f0fdca60c1de77fd939e34ccf1e2"
+    },
+    "mock-de-result": {
+      "pages": 1,
+      "sha256": "6dc0f88c308b85877b2ac6fd9b1ac4052cf3f0fdca60c1de77fd939e34ccf1e2"
+    },
+    "first/mock-de-working": {
+      "pages": 1,
+      "sha256": "21711861a0dd08cafd35ada3faf8ac011749ccb331418613198b88522d92b861"
+    },
+    "mock-de-working": {
+      "pages": 1,
+      "sha256": "18dcc04f49aea29c681d68eb51f76f3b1a1c64b566f4b1759c0f5986b6aaa336"
+    },
+    "first/mock-de-detailed": {
+      "pages": 1,
+      "sha256": "1f9525ef0a7b4c2d7e450c0af4aab99bf5ef3c2af08136ffa8a70579204fc171"
+    },
+    "mock-de-detailed": {
+      "pages": 1,
+      "sha256": "b14dbb1fae91a1fc595d64850712ec4402115bb23fc41eb916b7c870d3e65ed7"
+    },
+    "first/mock-en-result": {
+      "pages": 1,
+      "sha256": "2c467421e3d1a1a5e32d40d0b6307e278d1c15caa39c26c35db44cdee1477170"
+    },
+    "mock-en-result": {
+      "pages": 1,
+      "sha256": "2c467421e3d1a1a5e32d40d0b6307e278d1c15caa39c26c35db44cdee1477170"
+    },
+    "first/mock-en-working": {
+      "pages": 1,
+      "sha256": "27cca5007fc8a54bb237b36d0e412d7dc2bb264191c75ac091a138294e18dfe0"
+    },
+    "mock-en-working": {
+      "pages": 1,
+      "sha256": "7fa1c30713b6810c62e1e9d6e62fb5e1e9c7e043a4a5c3c7af90db9989d4a591"
+    },
+    "first/mock-en-detailed": {
+      "pages": 1,
+      "sha256": "a9e3c7ddd03e1534db175d1503de2e3eb06579ae7a97cd17a78b69a327bb130a"
+    },
+    "mock-en-detailed": {
+      "pages": 1,
+      "sha256": "32b2b722d37f9ffd9a7132b3442a8d5b6f91f5172a0f04c1d14a8e598e97d589"
+    }
+  },
+  "first_page_match": {
+    "compact": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-de-detailed": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-de-result": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-de-working": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-en-detailed": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-en-result": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "mock-en-working": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "subjects-de": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    },
+    "subjects-en": {
+      "pdf_to_preview": 1.0,
+      "preview_to_pdf": 1.0
+    }
+  }
+}

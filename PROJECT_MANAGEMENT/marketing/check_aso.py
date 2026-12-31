@@ -52,12 +52,13 @@ def check(lang):
     assert " ".join(site.heading) == " ".join(feature.heading) == (
         "Deine PDF. Deine Schrift." if de else "Your PDF. Your writing.")
     assert dimensions(store / "feature.png") == (1024,500)
-    prefix = ("01-DE" if de else "02-EN") + "-1080x2400-420-1.0-no"
-    device = BASE.parent / "test-results" / "device-grid"
-    sources = [device / (prefix + suffix + ".png") for suffix in ("","-source","-library","-sample")]
+    device = BASE.parent / "screenshots" / "FULL_APP_AUDIT"
+    sources = [device / (lang.upper() + "-" + suffix + ".png") for suffix in
+               ("10-start","21-example","40-preview","20-library","30-solver")]
     for image in sources:
         assert image in site.images and dimensions(image) == (1080,2400), image
-    assert feature.images == {BASE / "site" / "icon.svg", sources[0]} <= site.images
+    assert feature.images == {BASE / "site" / "icon.svg", sources[1]} <= site.images
+    assert dimensions(BASE / "play-icon.png") == (512,512)
     copy = {item.stem: item.read_text(encoding="utf8").strip() for item in store.glob("*.txt")}
     assert copy["title"].startswith("Handwriting")
     assert "pdf" in copy["short"].lower()
@@ -72,7 +73,12 @@ def check(lang):
     for service in ("openai","supabase"):
         assert service in copy["cloud"].lower() and service in page and service not in full
     assert "luna" not in full
-    print(lang.upper(), "OK. Shared heading, icon, Android home and four source images, six feature terms, separate cloud text.")
+    assert copy["preview-8"] == copy["full"] + "\n\n" + copy["cloud"]
+    faq=(store / "FAQ.md").read_text("utf8")
+    assert all("1.0.0 (8)" in doc for doc in (copy["notes"], page, faq))
+    for doc in (copy["notes"],page,copy["cloud"],faq):
+        assert "luna" in doc.lower() and ("abo" if de else "subscription") in doc.lower()
+    print(lang.upper(), "OK. Shared heading, icon, five audit images, six feature terms and separate cloud text.")
     print(" | ".join(f"{key} {len(copy[key])}" for key in ("title","short","full","notes","cloud")))
 
 if __name__ == "__main__":

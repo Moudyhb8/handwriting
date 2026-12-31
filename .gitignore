@@ -40,3 +40,13 @@ node_modules/
 
 /HANDWRITING_Test_01/
 /Ergebnis_V2/
+
+# Developer-only mapping, archive with preview binaries and local handwriting comparisons
+/release/cloud-preview/internal/
+/release/HANDWRITING-Preview-*.zip
+/PROJECT_MANAGEMENT/comparisons/continuation/*/comparison-*.pdf
+/PROJECT_MANAGEMENT/comparisons/continuation/*/comparison-*.png
+/PROJECT_MANAGEMENT/comparisons/continuation/Schriftvergleich.pdf
+/PROJECT_MANAGEMENT/comparisons/continuation/v35/compact.pdf
+/PROJECT_MANAGEMENT/comparisons/continuation/v35/compact.png
+/PROJECT_MANAGEMENT/comparisons/continuation/v35/Vergleich.pdf

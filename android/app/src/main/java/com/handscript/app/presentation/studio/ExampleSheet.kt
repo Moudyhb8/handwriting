@@ -28,7 +28,7 @@ internal fun exampleSheet(text:String): Paper {
 @Composable
 internal fun ExampleSheet() {
     var open by rememberSaveable { mutableStateOf(false) }
-    TextButton(onClick={open=true}) { Text(tr("Beispiel ansehen","View example")) }
+    TextButton(onClick={open=true},modifier=Modifier.heightIn(min=52.dp)) { Text(tr("Beispiel ansehen","View example")) }
     if (!open) return
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
@@ -66,7 +66,7 @@ internal fun ExampleSheet() {
                 HorizontalDivider()
                 Detail(tr("Beispielschrift","Sample handwriting"))
                 page?.let { PageView(it,0,true) }
-                Text(tr("Mit einer ausgefüllten Vorlage oder eigenen Notizen bekommt deine PDF deine Buchstabenformen.",
+                Text(tr("Für deine eigene Schrift verwendest du eine ausgefüllte Vorlage oder Notizen.",
                     "Import a completed template or your own notes to use your letter shapes in a PDF."))
                 if(writing || page==null) LinearProgressIndicator()
                 status?.let { Text(it.text) }

@@ -1,0 +1,289 @@
+{
+  "V09-001": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "52 Karten gegen Datenfluss, Quellen, Paket 8, Prüfberichte und lokale Tests abgeglichen.",
+    "issues": "Teilabnahmen für Betrieb, Verträge und Meldungsbearbeitung fehlen.",
+    "next": "V9 nach Abnahme der nachstehenden offenen Karten erneut bewerten.",
+    "status": "TESTING"
+  },
+  "V09-002": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Je Datenart Herkunft, Ziel, Speicher, Entfernungsweg und Nutzerinformation dokumentiert. 20 Offline-Seitenansichten geprüft.",
+    "issues": "Entscheidungen zu Fristen, Altersgruppen, Rechtsgrund und Anbietern fehlen.",
+    "next": "Betreiberangaben aus MOUDY_TODO freigeben lassen und Texte abgleichen.",
+    "status": "TESTING"
+  },
+  "V09-008": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "24-Stunden-Bereinigung beim Start und Ablauf der Linkdaten auf Android geprüft. Sieben Tage für Benachrichtigungen im SQL bei Bereinigung.",
+    "issues": "Aktive Online-Konten, Sicherungen, Support und Anbieter haben keine bestätigte Gesamtfrist.",
+    "next": "Fristen je Zweck vertraglich bestätigen und Löschläufe für aktive Konten prüfen.",
+    "status": "TESTING"
+  },
+  "V09-009": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Lokale Cache-Löschung und sieben isolierte Backend-Löschszenarien geprüft. Löschbeziehungen bis zur optionalen Kaufzuordnung verfolgt.",
+    "issues": "Fristen für Sicherungen, Dienstprotokolle und den externen Löschweg fehlen.",
+    "next": "Löschplan bestätigen und Wiederherstellung sowie externe Anfrage im Testprojekt erproben.",
+    "status": "TESTING"
+  },
+  "V09-010": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "RLS aller aktuellen Tabellen strukturell geprüft. Isolierte SQL-Tests prüfen fremde Konten und Berechtigungen.",
+    "issues": "Tatsächliche Betreiber- und Dienstrollen sowie Protokollzugang sind nicht bestätigt.",
+    "next": "Rollen mit dem freigegebenen Projektexport abgleichen.",
+    "status": "TESTING"
+  },
+  "V09-012": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "LunaFlow sendet nur bestätigte Seiten und markierte Bilder oder gewählte Ausschnitte. Dialog, Nutzlastfilter und Metadaten ohne Inhaltskopie geprüft.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-013": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Google-Zielgruppenregeln, für die App relevante Altersfragen und Datenschutzanforderungen dokumentiert.",
+    "issues": "Altersgruppen und Zielländer fehlen.",
+    "next": "Zielgruppe festlegen und etwaige Elternfreigaben, Familienregeln und SDK-Eignung klären.",
+    "status": "TESTING"
+  },
+  "V09-015": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Zwecke und mögliche Rechtsgrundlagen für lokale Nutzung, optionale Verarbeitung und Missbrauchsschutz aufbereitet.",
+    "issues": "Keine verbindliche rechtliche Bewertung.",
+    "next": "Rechtsgrund je Zweck und Land bestätigen.",
+    "status": "TESTING"
+  },
+  "V09-016": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Freigabe vor beiden KI-Aktionen im Code geprüft, Auswahl und Abbruch dokumentiert.",
+    "issues": "Sendedialog belegt keine vollständige Einwilligungsregelung.",
+    "next": "Rechtsgrund, Widerruf, Nachweis und ggf. Zustimmung für Minderjährige prüfen.",
+    "status": "TESTING"
+  },
+  "V09-017": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Verarbeitungsrollen, offene Empfänger und Vertragsquellen für Supabase und OpenAI abgeglichen.",
+    "issues": "Unterzeichnete Verträge und Unterauftragnehmer fehlen.",
+    "next": "Verträge für die gewählten Anbieter und Rollen bestätigen.",
+    "status": "TESTING"
+  },
+  "V09-018": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "SDK-, Mail-, Supabase- und OpenAI-Flüsse samt offenen Verarbeitungsorten erfasst.",
+    "issues": "Regionen, Weiterübermittlungen und Garantien sind nicht bestätigt.",
+    "next": "Übermittlungsmechanismen an Rechtsraum und Verträge anpassen.",
+    "status": "TESTING"
+  },
+  "V09-023": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Anbieterfelder auf beiden lokal gerenderten Hilfeseiten geprüft.",
+    "issues": "Realer Name, Anschrift, Vertretung und Kontakt fehlen.",
+    "next": "Bestätigte Anbieterdaten eintragen und veröffentlichungsfähig prüfen.",
+    "status": "TESTING"
+  },
+  "V09-024": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Supportseiten DE/EN bei 320 und 900 Pixeln offline geöffnet. Sprachwechsel und interne Verlinkung bestanden.",
+    "issues": "Kein betreutes Postfach oder freigegebener öffentlicher Betrieb.",
+    "next": "Kontakt bestätigen und Erreichbarkeit mit freigegebenem Test prüfen.",
+    "status": "TESTING"
+  },
+  "V09-025": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Zwei eigenständig aufrufbare Löschseiten mit Musteranfrage, lokaler Löschung und Löschumfang offline geprüft.",
+    "issues": "Kein bestätigter Empfänger, externer Identitätsweg oder öffentlicher Link.",
+    "next": "Support und Identitätsprüfung bestätigen, anschließend ohne installierte App prüfen.",
+    "status": "TESTING"
+  },
+  "V09-026": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Datenschutzdialog in deutschen und englischen Android-Aufnahmen belegt. Beide Sprachdateien im ersten APK/AAB-Paar der Preview 8 bytegenau mit den Quellen abgeglichen.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-027": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Data Safety DE/EN nach Kontoinformation, Aufgaben, Bild, Telemetrie, Kontingent, Meldung und optionalem Tarif getrennt. Offline-Links geprüft.",
+    "issues": "Tatsächlicher SDK-Verkehr, Anbieterrollen und Lösch-URLs offen.",
+    "next": "Vor Einreichung jede ausgelieferte Variante und echte Verträge überprüfen.",
+    "status": "TESTING"
+  },
+  "V09-028": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "35 statische Prüfungen, sieben neue Android-Tests, acht Prüfungen am kompilierten Paket und Paketmusterabgleich bestanden.",
+    "issues": "Geräteprotokolle, SDK-Verhalten und vollständige Abhängigkeitsprüfung offen.",
+    "next": "Restpunkte anhand des endgültigen Builds und isolierter Betriebsumgebung prüfen.",
+    "status": "TESTING"
+  },
+  "V09-029": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Erste Preview 8 und Archiv 7. Je 572 APK- und 578 AAB-Einträge auf bekannte private Marker geprüft, keine Treffer. Clientkonfiguration ist öffentlich vorgesehen.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-030": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "617 aktuelle technische Texte mit 93 Berichten geprüft. Keine Treffer für private Marker nach Trennung von Test- und Parsercode.",
+    "issues": "Binärreferenzen, Historie, ignorierte Dateien und unbekannte Formate nicht erfasst.",
+    "next": "Historie und vollständigen Release-Bestand mit freigegebenem maskiertem Prüfer abnehmen.",
+    "status": "TESTING"
+  },
+  "V09-031": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Keine expliziten Ausgabeaufrufe in produktiven Kotlin- und Edge-Quellen gefunden. Musterprüfung der 93 Berichte ohne Treffer.",
+    "issues": "Geräte-, SDK- und Anbieterprotokolle nicht vollständig geprüft.",
+    "next": "Im isolierten Testbetrieb nur auf künstliche Markierungen prüfen und Protokollfristen klären.",
+    "status": "TESTING"
+  },
+  "V09-032": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Android Keystore mit Wegwerfalias, Bindung an Dienst, geschützter Inhalt, Entfernen und abgelaufene PKCE-Prüfdaten ohne Netzwerk im Android-Lauf bestanden.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-033": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Private Profilpfade, Revisionsnamen und JSON-Grenzen geprüft. Android verweigert FileProvider-Freigaben für private App-Dateien, No-Backup-Verzeichnis und übrigen Cache.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-034": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Android-Prüfungen für abgebrochene Übergabe, fehlgeschlagene Zielauswahl, erfolgreiche Weitergabe, alte und aktuelle Dateien sowie geschützte Fremddateien bestanden.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-035": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Acht Paketprüfungen einschließlich privatem FileProvider und Berechtigungen sowie Android-Fälle für Kamera, interne URI-Präfixe und gemischte Freigaben bestanden.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-036": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "PDF-Grenzen, Header, isolierter PDFBox-Dienst und Zeitlimit geprüft. Android verarbeitete synthetische PDF- und Bildimporte.",
+    "issues": "Teilweise Verarbeitung im App-Prozess, keine umfassende Abnahme verschiedenartiger beschädigter Quellen.",
+    "next": "Weitere isolierte Format- und Belastungsfälle für den Plattformrenderer prüfen.",
+    "status": "TESTING"
+  },
+  "V09-037": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Eingabe-, Format-, Antwort-, Bild- und Seitenlimits geprüft. Bildimport bei knappem Speicher und Auth-Antwort über 256 KiB auf Android sowie Backend-Grenzfälle lokal bestanden.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-038": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Überlange Auth-Antwort, abgelaufener Link, gemischte Dateifreigabe und fehlgeschlagene Übergabe mit neutralen Fehlern bzw. verworfenen Daten auf Android geprüft. Backendfehler lokal simuliert.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-039": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Release-Lint und R8-Mapping gegengeprüft. Betroffene EST-Klassen sind im geprüften optimierten Paket entfernt.",
+    "issues": "Vollständiger Abgleich auf gepflegte und betroffene Bibliotheksversionen fehlt.",
+    "next": "Den aufgelösten Abhängigkeitsbestand vor Freigabe mit den Herstellerhinweisen abgleichen.",
+    "status": "TESTING"
+  },
+  "V09-040": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Kompiliertes Manifest des ersten Pakets 8 und beide verknüpften XML-Ressourcen mit aapt2 geprüft. Sicherung deaktiviert und je neun Speicherbereiche für Legacy, Cloud und Geräteübertragung ausgeschlossen.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-041": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Klartextverbot im Paket, HTTPS-Konfiguration und deaktivierte Weiterleitung für Auth und KI geprüft.",
+    "issues": "Tatsächlicher Datenverkehr aller SDKs und Anbieter ist offen.",
+    "next": "Mit synthetischen Testdaten in einem autorisierten Ziel die Netzwerkaussagen überprüfen.",
+    "status": "TESTING"
+  },
+  "V09-042": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Identität aus Supabase Auth, Sperre unbestätigter und fremder Konten sowie Kontoinhaber bei Löschung und Meldung in lokalen Handler-, Android- und SQL-Prüfungen bestätigt.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-043": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Lokale PostgreSQL-Parallelprüfung mit 16 Sitzungen. Gleiche Kennung ergab eine Reservierung, Abschluss einmalig. Tagesgrenze, Kontingente und Ablehnung ohne Modellaufruf geprüft.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-044": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Versand, Kennzeichnung, Vorschläge und Meldungen im Quelltext und in lokalen Tests verfolgt.",
+    "issues": "Echte Meldungsbearbeitung, Missbrauchsgrenzen und sichere Praxis mit eigenen Proben offen.",
+    "next": "Freigegebene isolierte Abnahme mit Testkonto und dokumentierter Nachbearbeitung durchführen.",
+    "status": "TESTING"
+  },
+  "V09-045": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Kennzeichnung in beiden Sprachen an der Vorschau mit cloudRunId sowie im KI-Zuordnungsdialog geprüft. Statische Regression prüft beide UI-Pfade.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-046": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "In-App-Auswahl der fünf Kategorien für Antwort und Schrift sowie serverseitiger Besitzerabgleich und Ablehnung im Handler belegt.",
+    "issues": "Ende-zu-Ende-Bestätigung aus der App mit neuem Server offen.",
+    "next": "Beide Dialoge in einem freigegebenen Testprojekt durchlaufen.",
+    "status": "TESTING"
+  },
+  "V09-047": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Schema, Löschkaskade, Erstmeldung und lokaler Ablauf zur Bearbeitung dokumentiert.",
+    "issues": "Keine bestätigte Zuständigkeit oder nachgewiesene Bearbeitung einer Meldung.",
+    "next": "Betreiber benennen und vollständigen Prüf- und Verbesserungszyklus erproben.",
+    "status": "TESTING"
+  },
+  "V09-048": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Anfragefilter, Bestätigung, Werkzeugverbot, Quoten und Betreiberprozess geprüft.",
+    "issues": "Reale Modellwirkung und Rückkopplung der Moderation nicht belegt.",
+    "next": "Mit autorisiertem Material und Testumgebung Schutzwirkung und Eskalation prüfen.",
+    "status": "TESTING"
+  },
+  "V09-049": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Unsichere Zuordnungen erfordern ausdrückliche Bestätigung, unbrauchbare Ausschnitte werden in Auswahl und Übernahme verworfen. Offene Aufgaben bleiben in der Vorschau erkennbar.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-050": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "DE/EN-Fehlerhinweis am KI-Ergebnis, Prüfaufforderung an der Schriftzuordnung und Warnung in beiden im Paket enthaltenen Datenschutzhinweisen geprüft.",
+    "issues": "",
+    "next": "Nach Änderungen an diesem Ablauf die zugehörigen Prüfungen am neuen Build wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V09-051": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Hinweis vor allen Profilimporten ergänzt. Signaturähnliche Ausschnitte soll das Modell sperren. Als unbrauchbar markierte Ergebnisse sperren jetzt UI und Profilübernahme.",
+    "issues": "Keine nachgewiesene Erkennung sämtlicher Signaturen oder verlässlicher Schutz vor Missbrauch lokaler Importe.",
+    "next": "Isolierte Beispiele ohne echte Unterschriften in allen Importwegen prüfen.",
+    "status": "TESTING"
+  },
+  "V09-052": {
+    "evidence": "reports/V09_DATENSCHUTZ.md",
+    "test": "Eigene Schrift ohne Unterschriften als sichtbare Regel bei Einrichtung und Ergänzung. Übermittlung erst nach Auswahl. Profile und alte Revisionen bleiben lokal.",
+    "issues": "Verständlichkeit und Fremdnutzung im Pilot nicht geprüft.",
+    "next": "Regeln mit freiwilligen Pilotpersonen und freigegebenen Proben evaluieren.",
+    "status": "TESTING"
+  }
+}

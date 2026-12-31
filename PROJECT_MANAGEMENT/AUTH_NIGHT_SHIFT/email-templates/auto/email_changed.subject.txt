@@ -1,0 +1,1 @@
+{{ if and .Data (eq (printf "%v" .Data.language) "de") }}HANDWRITING · Deine Adresse wurde geändert{{ else }}HANDWRITING · Your email address has changed{{ end }}

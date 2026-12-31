@@ -1,0 +1,4 @@
+Preview 8. Merged R8 configuration contains -keep,includedescriptorclasses class com.handscript.app.**$$serializer { *; }
+Application serializer classes with unchanged names in R8 mapping: 47/47.
+Packaged internal mapping byte-identical to optimized output. SHA-256 8d6358f417587c7e5bbd5b8644898ec36d0aa4baf31f143b1e39bdf2adbf9249
+Local import, saving and restored document exercised on release APK. No live cloud serialization claim.

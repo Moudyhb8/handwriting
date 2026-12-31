@@ -1,0 +1,40 @@
+density,language,screen,scroll,label,width_dp,height_dp,top,bottom
+320,de,welcome,0,Ohne Anmeldung starten,394.0,56.0,1400,1512
+320,de,welcome,0,Online-Konto,394.0,56.0,1512,1624
+320,de,welcome,0,Beispiel ansehen,130.5,48.0,1624,1720
+320,de,welcome,0,Anzeigenamen festlegen,191.0,52.0,1720,1824
+320,de,login,0,Zurück,48.0,48.0,80,176
+320,de,login,0,E-Mail,402.0,64.0,637,765
+320,de,login,0,Passwort,402.0,64.0,793,921
+320,de,login,0,Passwort anzeigen,48.0,48.0,817,913
+320,de,login,0,Konto erstellen,402.0,56.0,1089,1201
+320,de,login,0,Passwort vergessen?,158.0,48.0,1229,1325
+320,de,login,0,Bestätigungslink fehlt?,168.0,48.0,1353,1449
+320,de,forgot,0,Zurück,48.0,48.0,80,176
+320,de,forgot,0,E-Mail,402.0,64.0,595,723
+320,de,forgot,0,Zur Anmeldung,121.5,48.0,891,987
+420,en,welcome,0,Start without signing in,286.48,56.0,1249,1396
+420,en,welcome,0,Online account,286.48,56.0,1396,1543
+420,en,welcome,0,View example,108.95,47.62,1544,1669
+420,en,welcome,0,Set a display name,150.48,52.19,1669,1806
+420,en,confirm-scroll,0,Back,48.0,48.0,105,231
+420,en,confirm-scroll,0,Email,294.86,64.0,895,1063
+420,en,confirm-scroll,0,Password,294.86,64.0,1100,1268
+420,en,confirm-scroll,0,Show password,48.0,48.0,1133,1259
+420,en,confirm-scroll,0,Create account,294.86,56.0,1489,1636
+420,en,confirm-scroll,0,Forgot password?,134.1,48.0,1674,1800
+420,en,confirm-scroll,0,Missing confirmation link?,185.9,31.62,1837,1920
+420,en,confirm-scroll,1,Back,48.0,48.0,83,209
+420,en,confirm-scroll,1,Email,294.86,64.0,873,1041
+420,en,confirm-scroll,1,Password,294.86,64.0,1078,1246
+420,en,confirm-scroll,1,Show password,48.0,48.0,1111,1237
+420,en,confirm-scroll,1,Create account,294.86,56.0,1467,1614
+420,en,confirm-scroll,1,Forgot password?,134.1,48.0,1652,1778
+420,en,confirm-scroll,1,Missing confirmation link?,185.9,40.0,1815,1920
+420,en,confirm-scroll,2,Back,48.0,48.0,83,209
+420,en,confirm-scroll,2,Email,294.86,64.0,873,1041
+420,en,confirm-scroll,2,Password,294.86,64.0,1078,1246
+420,en,confirm-scroll,2,Show password,48.0,48.0,1111,1237
+420,en,confirm-scroll,2,Create account,294.86,56.0,1467,1614
+420,en,confirm-scroll,2,Forgot password?,134.1,48.0,1652,1778
+420,en,confirm-scroll,2,Missing confirmation link?,185.9,40.0,1815,1920

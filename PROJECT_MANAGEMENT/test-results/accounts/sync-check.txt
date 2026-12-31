@@ -1,0 +1,8 @@
+test_interrupted_replace_leaves_complete_last_state (__main__.RecoveryTest.test_interrupted_replace_leaves_complete_last_state) ... ok
+test_invalid_state_does_not_replace_views (__main__.RecoveryTest.test_invalid_state_does_not_replace_views) ... ok
+test_resume_from_clean_and_dirty_tree (__main__.RecoveryTest.test_resume_from_clean_and_dirty_tree) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.514s
+
+OK

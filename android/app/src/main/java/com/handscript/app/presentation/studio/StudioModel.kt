@@ -74,7 +74,36 @@ class StudioModel @Inject constructor(
     private val http: OkHttpClient,
 ): ViewModel() {
     val luna=LunaFlow(RemoteAiSolver(auth,http))
+    val lunaAvailable get() = com.handscript.app.BuildConfig.HW_LUNA && auth.isConfigured()
     val retryCloud=MutableStateFlow<Uri?>(null)
+    private val resume = app.getSharedPreferences("worksheet-login", Context.MODE_PRIVATE)
+    val pendingSheet = MutableStateFlow(resume.getString("uri", null)?.let(Uri::parse))
+    init {
+        if (System.currentTimeMillis() - resume.getLong("created", 0) !in 0L..3600000L) forgetSheet()
+    }
+
+    // Only the user's current selection survives an email round trip. Approval is never saved.
+    fun rememberSheet(uri: Uri) {
+        if (pendingSheet.value == uri) return
+        forgetSheet()
+        val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
+        val resolver = app.contentResolver
+        val granted = app.isExternalDocument(uri) && resolver.persistedUriPermissions.none { it.uri == uri && it.isReadPermission } &&
+            runCatching { resolver.takePersistableUriPermission(uri, flags) }.isSuccess
+        resume.edit().putString("uri",uri.toString()).putBoolean("grant", granted)
+            .putLong("created",System.currentTimeMillis()).apply()
+        pendingSheet.value = uri
+    }
+
+    fun forgetSheet() {
+        val uri = pendingSheet.value ?: return
+        if (resume.getBoolean("grant",false)) runCatching {
+            app.contentResolver.releasePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        resume.edit().clear().apply()
+        pendingSheet.value = null
+        discardWorksheet(uri)
+    }
     val waitingRun get() = waitingDocument?.solution?.cloudRunId.orEmpty()
 
     fun analyzeNotes(lines:List<NoteLine>,start:Int,base:HandwritingProfile) =
@@ -178,9 +207,7 @@ class StudioModel @Inject constructor(
             if(file.extension=="part" || (file.extension=="pdf" && file.nameWithoutExtension!=waiting?.first?.layerId &&
                 dao.getById(file.nameWithoutExtension)==null)) file.delete()
         }
-        app.cacheDir.listFiles()?.filter { it.name.startsWith("hw_in_") }?.forEach { it.delete() }
-        directory.listFiles()?.filter { it.extension=="part" || System.currentTimeMillis()-it.lastModified()>86400000 }
-            ?.forEach { it.delete() }
+        clearAbandonedFiles(app.cacheDir)
         waiting
     }
     private var initialized=false
@@ -326,6 +353,7 @@ class StudioModel @Inject constructor(
                     queuePdf(null)
                 }
                 if (homework && retryCloud.value!=uri && retryHomework.value!=uri) discardWorksheet(uri)
+                if (pendingSheet.value == uri && retryCloud.value == null) forgetSheet()
             }
         }
         done()
@@ -374,7 +402,7 @@ class StudioModel @Inject constructor(
     fun importProfile(uri:Uri,done:()->Unit) = task(UiMessage("Schriftprofil","Writing profile")) {
         val p=try {
             withContext(Dispatchers.IO) {
-                require(uri.scheme=="content")
+                require(app.isExternalDocument(uri))
                 requireNotNull(app.contentResolver.openInputStream(uri)).use(TraceProfile::read)
             }
         } catch(e:CancellationException) { throw e }
@@ -561,29 +589,35 @@ class StudioModel @Inject constructor(
             require(paper.missing.isEmpty())
             persist(d)
         }
-        val result=withContext(Dispatchers.IO) {
+        deliverTemporary(create = {
             if (paper==null) {
                 val temp=File.createTempFile("sheet_",".pdf",directory)
                 try { temp.outputStream().use { CompactSheet.write(it,book,included) }; temp }
                 catch (e: Exception) { temp.delete(); throw e }
             } else PaperPainter(paper,app).export(directory,::progress)
-        }
-        if (choose!=null) {
-            saved["pendingPdf"]=result.name
-            choose()
-        } else {
-            val content=FileProvider.getUriForFile(app,app.packageName+".fileprovider",result)
-            requireNotNull(share).invoke(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
-                type="application/pdf"
-                putExtra(Intent.EXTRA_STREAM,content)
-                clipData=ClipData.newRawUri("PDF",content)
-                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            },null))
+        }, discard = {
+            saved.remove<String>("pendingPdf")
+            it.delete()
+        }) { result ->
+            if (choose!=null) {
+                saved["pendingPdf"]=result.name
+                choose()
+            } else {
+                val content=FileProvider.getUriForFile(app,app.packageName+".fileprovider",result)
+                requireNotNull(share).invoke(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
+                    type="application/pdf"
+                    putExtra(Intent.EXTRA_STREAM,content)
+                    clipData=ClipData.newRawUri("PDF",content)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                },null))
+            }
         }
     }
 
     // CreateDocument is launched only after rendering and closing all pages.
-    fun finishSave(uri: Uri?) {
+    fun finishSave(uri: Uri?) = finishSave(uri) {}
+
+    fun finishSave(uri: Uri?, onSaved: () -> Unit) {
         val name=saved.remove<String>("pendingPdf") ?: return
         val file=File(directory,name)
         if (uri==null) {
@@ -593,9 +627,11 @@ class StudioModel @Inject constructor(
         task(writingFile) {
             try {
                 withContext(Dispatchers.IO+NonCancellable) {
+                    require(app.isExternalDocument(uri))
                     writeExport(file) { app.contentResolver.openOutputStream(uri,"wt") }
                 }
                 notice.value=UiMessage("PDF gespeichert","PDF saved")
+                onSaved()
             } catch(_:Exception) {
                 notice.value=UiMessage("Speichern fehlgeschlagen. Wähle einen anderen Speicherort und versuche es erneut.",
                     "Could not save. Choose a different location and try again.")

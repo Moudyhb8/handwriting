@@ -73,16 +73,20 @@ object LetterDrafts {
         return null
     }
 
-    fun complete(context:Context,p:HandwritingProfile):HandwritingProfile {
-        if(p.glyphs.isEmpty() && p.words.isEmpty() && p.joins.isEmpty()) return p
-        val upgrades=p.approximations.mapNotNull { (label,draft) ->
-            if(draft.source!="caveat-estimate" || p.hasCharacter(draft.char)) null
-            else umlaut(p,draft.char)?.let { label to it }
+    fun complete(context: Context, p: HandwritingProfile): HandwritingProfile =
+        withPersonalMarks(p).withHandEstimates()
+
+    // A profile may have had only one letter when the first estimates were made.
+    // Once the base and a reliable dot exist, reuse that ink on a render copy.
+    internal fun withPersonalMarks(p: HandwritingProfile): HandwritingProfile {
+        val replacements = "äöüÄÖÜ".mapNotNull { ch ->
+            val key = ch.toString()
+            val old = p.approximations[key]
+            if (p.hasCharacter(ch) || old != null &&
+                old.source != "caveat-estimate" && old.source != "style-estimate") return@mapNotNull null
+            val form = umlaut(p, ch) ?: return@mapNotNull null
+            key to if (old == null) form else form.copy(variantId = old.variantId + "-dots")
         }.toMap()
-        val current=if(upgrades.isEmpty()) p else p.copy(approximations=p.approximations+upgrades)
-        val umlauts="äöüÄÖÜ".filter { !current.hasCharacter(it) && it.toString() !in current.approximations }
-            .mapNotNull { ch -> umlaut(current,ch)?.let { ch.toString() to it } }.toMap()
-        val withUmlauts=if(umlauts.isEmpty()) current else current.copy(approximations=current.approximations+umlauts)
-        return withUmlauts.withHandEstimates()
+        return if (replacements.isEmpty()) p else p.copy(approximations = p.approximations + replacements)
     }
 }

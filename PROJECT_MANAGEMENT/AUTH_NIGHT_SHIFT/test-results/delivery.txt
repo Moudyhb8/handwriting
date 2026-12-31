@@ -1,0 +1,5 @@
+﻿PASS 38 integrated project files match their SHA-256 digests
+PASS Auth Preview APK and four companion documents match SHA256SUMS.txt
+PASS required documents, 22 questions, 48 captures and 307 local Markdown links
+PASS no private key file, secret/JWT pattern or raw action token pattern in text files
+PASS state and file inventory (224 files)

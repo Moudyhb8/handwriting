@@ -1,1 +1,3 @@
-Mehrere Bilder als Aufgabenblatt einlesen. Dokumente suchen, sortieren und duplizieren. Ein Beispiel vor der Einrichtung ansehen. Gleichmäßigere Schrift und verbesserte Darstellung von Brüchen und Tabellen.
+Vorschau 1.0.0 (8)
+
+Vergleiche die Beispielschrift vor der Einrichtung. Stelle ein Aufgabenblatt aus bis zu sechs Bildern zusammen und prüfe die Reihenfolge. Gespeicherte PDFs kannst du suchen, sortieren und kopieren. Die Online-Funktionen mit Luna sind noch in Prüfung. Abos sind nicht verfügbar.

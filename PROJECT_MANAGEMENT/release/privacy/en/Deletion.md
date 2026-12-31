@@ -5,12 +5,20 @@
 ## In the app
 
 1. Sign in to the account you want to delete.
-2. Open “My profile” → “Online account” → “Delete account”.
-3. Confirm “Delete permanently”. If an error appears, check the status again or contact support. Signing out or uninstalling alone does not delete your account.
+2. Open “My profile” → “Online account” → “Account settings” → “Delete account”.
+3. Verify your identity and select the permanent deletion checkbox. Choose “Delete permanently”. If an error appears, check the status again or contact support. Signing out or uninstalling alone does not delete your account.
 
 ## Without the app
 
 Before release the operator must add a working form or monitored contact address here. The process must work without reinstalling. Provide the account email address and request deletion of your HANDWRITING account and associated data. Confirm your request through a verified channel. Never send passwords, login links, documents or writing samples. Define an alternative verification method for lost email access.
+
+## Request template
+
+Once [support](Help.md) is available, send this text from the address associated with the account. This draft cannot send requests.
+
+**Subject – Delete my HANDWRITING account**
+
+Please delete my HANDWRITING account for this email address and its associated data. Please acknowledge receipt, explain the next verification step and confirm which data was deleted and any remaining retention periods after completion.
 
 ## What happens
 

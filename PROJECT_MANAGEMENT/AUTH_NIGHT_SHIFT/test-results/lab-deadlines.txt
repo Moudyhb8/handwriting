@@ -1,0 +1,3 @@
+settlement 4024 ms, 504, stream cancelled, settlement attempts 1
+identity 15033 ms, 504, stream cancelled, settlement attempts 0
+provider 85033 ms, 504, stream cancelled, settlement attempts 1

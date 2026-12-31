@@ -4,7 +4,7 @@
 
 ## V04-001 · Abnahme · V4 – HANDSCHRIFTERKENNUNG UND SCHRIFTTECHNOLOGIE
 
-P1 · TESTING · Teststatus: 23 richtige Einzelvorschläge bei 86 Ausschnitten. 30 brauchbare Paare und zusätzliche Kontrolle ohne die gesuchte Zeichenklasse.
+P1 · TESTING · Teststatus: 104 markierte Ausschnitte erneut verglichen, 51 weitere erstmals ausgewertet. Korrekte Wahl auf H096/H024 bei 50 statt 45 Zeichen.
 
 Ziel: V4 – HANDSCHRIFTERKENNUNG UND SCHRIFTTECHNOLOGIE
 
@@ -13,9 +13,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V4 – HANDSCHRIFTERKENNUNG UND SCHRIFTTECHNOLOGIE: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4 – HANDSCHRIFTERKENNUNG UND SCHRIFTTECHNOLOGIE“ prüfen.
 
-- Nachweis: test-results/recognition.md
-- Offen: Acht falsche Einzelvorschläge im Härtetest ohne passende Klasse. Unabhängige Proben und Pilot ausstehend.
-- Nächster Schritt: Mit neuen, freigegebenen Proben und unabhängigen Schreibenden messen.
+- Nachweis: reports/V04_KONTROLLSEITEN.md
+- Offen: H025 mit einem richtigen und einem falschen Einzelvorschlag. Manuelle Auswahl erzeugt mehr Listen ohne Treffer.
+- Nächster Schritt: Erkennung an neuen unabhängigen Seiten prüfen. Keine automatische Übernahme freigeben.
 
 ## V04-002 · 427 gesetzte Zeichen
 
@@ -589,7 +589,7 @@ Abnahme: Welche Ergänzungen den größten Nutzen bringen: mit reproduzierbarem 
 
 ## V04-040 · Abnahme · V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: A/B-Vergleich von Formseite, Tabelle und zwei Formeln.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -598,9 +598,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Restliche Wiederholungen und individuelle Wirkung fehlen im Pilot.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Restliche Wiederholungen und individuelle Wirkung fehlen im Pilot.
 
 ## V04-041 · SampleSkeleton.kt
 
@@ -799,7 +799,7 @@ Abnahme: Ziffernhöhe: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4
 
 ## V04-054 · Grundneigung
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Kompensierte Vergleichsneigung und Messung der Tintenverteilung vor und nach dem Satz.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -808,13 +808,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Grundneigung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Konturwinkel ist keine unabhängige Bestimmung der Grundneigung.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Konturwinkel ist keine unabhängige Bestimmung der Grundneigung.
 
 ## V04-055 · Bogenformen
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Sichtkontrolle der zehn e mit Auswahl offener Innenbereiche und des n-Bogens.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -823,9 +823,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Bogenformen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Zwei statt fünf e-Formen und geringere Breite.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Zwei statt fünf e-Formen und geringere Breite.
 
 ## V04-056 · Schleifen
 
@@ -844,7 +844,7 @@ Abnahme: Schleifen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 
 
 ## V04-057 · Strichansätze
 
-P1 · TESTING · Teststatus: Stamm und Stiftkontakt in InkList, Start- und Endpunkte mit echtem und synthetischem Material.
+P1 · TESTING · Teststatus: Zehn n aus vier echten Formen sowie neue n-Annäherung mit Aufstrich.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -853,13 +853,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Strichansätze: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: test-results/skeleton.md
-- Offen: Einzelkontakt korrigiert. Unabhängige Beurteilung von Strichansätzen und Enden bleibt aus.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Kein unabhängiger Nachweis für natürliche Ansätze.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Kein unabhängiger Nachweis für natürliche Ansätze.
 
 ## V04-058 · Strichenden
 
-P1 · TESTING · Teststatus: Stamm und Stiftkontakt in InkList, Start- und Endpunkte mit echtem und synthetischem Material.
+P1 · TESTING · Teststatus: Zehn Z mit stabilisierten Ecken, zwei echte Zweien erhalten.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -868,13 +868,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Strichenden: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: test-results/skeleton.md
-- Offen: Einzelkontakt korrigiert. Unabhängige Beurteilung von Strichansätzen und Enden bleibt aus.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Eine der Zweien hat einen 6-ähnlichen Auslauf.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Eine der Zweien hat einen 6-ähnlichen Auslauf.
 
 ## V04-059 · Verbindungen zwischen Buchstaben
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Einzelwiederholungen, Wörter und zusammenhängende Folgen auf Android verglichen.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -883,9 +883,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Verbindungen zwischen Buchstaben: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Wahrnehmung längerer Verbindungen offen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Wahrnehmung längerer Verbindungen offen.
 
 ## V04-060 · Abstand innerhalb eines Wortes
 
@@ -934,7 +934,7 @@ Abnahme: Grundlinienbewegung: mit reproduzierbarem Nachweis gegen die Vorgaben i
 
 ## V04-063 · Natürliche Zeilenanfänge
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Grundlinien jeder Wiederholungsreihe geprüft, Sätze und Zeilenumbrüche visuell kontrolliert.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -943,9 +943,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Natürliche Zeilenanfänge: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Persönlicher Zeilenansatz nicht unabhängig bewertet.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Persönlicher Zeilenansatz nicht unabhängig bewertet.
 
 ## V04-064 · Rhythmus innerhalb längerer Wörter
 
@@ -1009,7 +1009,7 @@ Abnahme: Doppelbuchstaben: mit reproduzierbarem Nachweis gegen die Vorgaben in �
 
 ## V04-068 · Persönliche Schreibgewohnheiten
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Formen mit tatsächlichen Positionen auch nach Wortverbindungen gespeichert. Android-Test joinedMiddleKeepsTrueOffsets.
 
 Ziel: V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE
 
@@ -1018,13 +1018,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Persönliche Schreibgewohnheiten: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.3 NATÜRLICHE HANDSCHRIFTSYNTHESE“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Persönliche Wirkung weiterer Schriften ungeprüft.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Persönliche Wirkung weiterer Schriften ungeprüft.
 
 ## V04-069 · Abnahme · V4.4 REFERENZDATENBANK
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · TESTING · Teststatus: 100 Einträge nach Gruppe aggregiert. Freigabestatus leer.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1033,9 +1033,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V4.4 REFERENZDATENBANK: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Einzellizenzen, tatsächliche Personen und Beschriftungen offen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Einzellizenzen, tatsächliche Personen und Beschriftungen offen.
 
 ## V04-070 · 20 deutsche Mitschriften
 
@@ -1129,7 +1129,7 @@ Abnahme: 10 Formeln und Diagramme: mit reproduzierbarem Nachweis gegen die Vorga
 
 ## V04-076 · 10 unterschiedliche Stilbeispiele
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · VERIFIED · Teststatus: Zehn konkrete Beispielseiten H091 bis H100 mit zehn getrennten Repository-URLs geprüft und visuell verglichen.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1138,9 +1138,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: 10 unterschiedliche Stilbeispiele: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Anzahl individueller Personen und kommerzielle Rechte bleiben ungeklärt.
+- Nächster Schritt: Bei neuen Proben die Einzelmessung und visuelle Kontrolle wiederholen.
 
 ## V04-077 · handwriting_references
 
@@ -1264,7 +1264,7 @@ Abnahme: quality_scores: mit reproduzierbarem Nachweis gegen die Vorgaben in „
 
 ## V04-085 · Buchstabenproportionen
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · VERIFIED · Teststatus: Breite/Höhe für n, e, 2 und 0 der Probe und beide Android-Exporte vermessen.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1273,13 +1273,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Buchstabenproportionen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Stichprobe, keine Proportion aller Schriftklassen.
+- Nächster Schritt: Bei neuen Proben die Einzelmessung und visuelle Kontrolle wiederholen.
 
 ## V04-086 · Strichbreiten
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · VERIFIED · Teststatus: Tintenfläche und Umfang in Referenz und PDF geprüft, nominal 11 bei allen Reihen.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1288,13 +1288,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Strichbreiten: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Optische Strichbreiten variieren je Form.
+- Nächster Schritt: Bei neuen Proben die Einzelmessung und visuelle Kontrolle wiederholen.
 
 ## V04-087 · Neigungswinkel
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Winkel der Tintenverteilung berechnet.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1303,13 +1303,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Neigungswinkel: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Stiftneigung und Buchstabenform noch nicht trennbar.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Stiftneigung und Buchstabenform noch nicht trennbar.
 
 ## V04-088 · Buchstabenverbindungen
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Wortprobe und Einzelreihen visuell geprüft.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1318,13 +1318,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Buchstabenverbindungen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Verbindungen der Referenzsammlung nicht einzeln beschriftet.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Verbindungen der Referenzsammlung nicht einzeln beschriftet.
 
 ## V04-089 · Wortabstände
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · TESTING · Teststatus: Lückenkandidaten für sieben Quellgruppen zusammengefasst.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1333,13 +1333,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wortabstände: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Wortabstände und Zeilen von Skizzen nicht sicher unterscheidbar.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Wortabstände und Zeilen von Skizzen nicht sicher unterscheidbar.
 
 ## V04-090 · Zeilenabstände
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · VERIFIED · Teststatus: Zeilenabstand für 100 Seiten aus den gemessenen Bandpositionen je Gruppe ausgewertet.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1348,13 +1348,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Zeilenabstände: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Die Schätzung enthält auch Papierlinien.
+- Nächster Schritt: Bei neuen Proben die Einzelmessung und visuelle Kontrolle wiederholen.
 
 ## V04-091 · Seitenränder
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · VERIFIED · Teststatus: Vier relative Seitenränder in 100 Dateimessungen und je Quellgruppe ausgewertet.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1363,13 +1363,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Seitenränder: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Ränder beziehen sich auf das Seitenbild einschließlich Vordruck.
+- Nächster Schritt: Bei neuen Proben die Einzelmessung und visuelle Kontrolle wiederholen.
 
 ## V04-092 · Überschriftenverhältnisse
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Text- und Tabellenansichten geprüft.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1378,13 +1378,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Überschriftenverhältnisse: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Für die Referenzseiten fehlen verifizierte Überschriftenregionen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Für die Referenzseiten fehlen verifizierte Überschriftenregionen.
 
 ## V04-093 · Tabellenaufbau
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · TESTING · Teststatus: Zehn Tabellenseiten analysiert und Android-Zellen mit 19:30, 20:00 und 20:15 geprüft.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1393,13 +1393,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Tabellenaufbau: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: research/CATALOG.md
-- Offen: Seitenmessungen und Manifestgruppen ohne bestätigte Freigabe oder Handzuordnung.
-- Nächster Schritt: Stile, Messungen und Rechte einzeln prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Tabellengitter der Referenzseiten haben keine von Hand geprüften Zellzuordnungen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Tabellengitter der Referenzseiten haben keine von Hand geprüften Zellzuordnungen.
 
 ## V04-094 · Mathematische Schreibweisen
 
-P1 · TESTING · Teststatus: Vorher-/Nachher-Blätter mit einer Referenz und zusätzliche Lösungssymbole in DE/EN geprüft.
+P1 · TESTING · Teststatus: Bruch und Wurzel auf derselben Seite, separate Fach-PDFs und Formelgruppe ausgewertet.
 
 Ziel: V4.4 REFERENZDATENBANK
 
@@ -1408,13 +1408,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Mathematische Schreibweisen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.4 REFERENZDATENBANK“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Quantitative Gegenprüfung weiterer Schriftstile sowie unabhängige Wahrnehmung offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Quellkorpus enthält keine verifizierten Zuordnungen der Mathematikzeichen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Quellkorpus enthält keine verifizierten Zuordnungen der Mathematikzeichen.
 
 ## V04-095 · Abnahme · V4.5 ABNAHME
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · TESTING · Teststatus: Vollständiger Vergleich einschließlich fünf Zehnerreihen und zwei Seiten als PDF.
 
 Ziel: V4.5 ABNAHME
 
@@ -1423,9 +1423,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V4.5 ABNAHME: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.5 ABNAHME“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Wiedererkennung durch die schreibende Person offen.
-- Nächster Schritt: Im Pilot mit Einwilligung prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Bewertung durch Schreibende und Referenzrechte bleiben offen.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Bewertung durch Schreibende und Referenzrechte bleiben offen.
 
 ## V04-096 · Zehn kleinen n
 
@@ -1699,7 +1699,7 @@ Abnahme: Lesbarkeit: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.5
 
 ## V04-114 · Wiedererkennbarkeit
 
-P1 · TESTING · Teststatus: Lokaler Vergleich und Messung
+P1 · TESTING · Teststatus: Maße und Formen neben der eigenen Quelle kontrolliert.
 
 Ziel: V4.5 ABNAHME
 
@@ -1708,9 +1708,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wiedererkennbarkeit: mit reproduzierbarem Nachweis gegen die Vorgaben in „V4.5 ABNAHME“ prüfen.
 
-- Nachweis: reports/V04_VERGLEICH.md
-- Offen: Wiedererkennung durch die schreibende Person offen.
-- Nächster Schritt: Im Pilot mit Einwilligung prüfen.
+- Nachweis: reports/V04_FORTSETZUNG.md
+- Offen: Keine unabhängige Bewertung durch Schreibende.
+- Nächster Schritt: Mit unabhängiger, beschrifteter Quelle und Einwilligung prüfen. Keine unabhängige Bewertung durch Schreibende.
 
 ## V04-115 · Fehlerhafte Zuordnungen
 
@@ -1741,3 +1741,33 @@ Abnahme: Nur fehlende, relevante Zeichen beschriftet. Scan ordnet Einträge zu u
 - Nachweis: test-results/profile-merge.txt · screenshots/23–26 · test-results/Profil-Ergaenzung-Ausgabe.pdf
 - Offen: Abnahme mit synthetischer Tinte. Pilot separat offen.
 - Nächster Schritt: Bei Änderungen am Import wiederholen.
+
+## V04-202 · Grundlinie und Abstand ergänzter Schriftformen
+
+P1 · VERIFIED · Teststatus: 563 JVM-Tests und 36 statische Datenschutzprüfungen bestanden. 97 Android-Tests bestanden, 14 übersprungen. Update auf 1.0.1 und Beispielansicht auf dem Galaxy A51 bestätigt.
+
+Ziel: Echte und ergänzte Buchstaben auf derselben Schreiblinie ausrichten. Die korrigierte Version auf dem Galaxy A51 installieren.
+
+Komponenten: handwriting/render, document/pdf, document/sample  
+Abhängigkeiten: V06-062
+
+Abnahme: Umlaute und Unterlängen, Wortgrenzen und Erhalt der eigenen Schrift prüfen. Vergleichsdokument und installiertes Update mit höherer Versionsnummer nachweisen.
+
+- Nachweis: reports/V04_SCHRIFTBILD_12.md
+- Offen: Persönliche Wiedererkennbarkeit und Natürlichkeit sind im Nutzerpilot zu beurteilen.
+- Nächster Schritt: An weiteren freigegebenen Proben prüfen, wie gut sich die Ergänzungen in die echte Schrift einfügen.
+
+## V04-203 · Feinere Schrift bei gleicher Buchstabengröße
+
+P1 · VERIFIED · Teststatus: 567 JVM-Tests und 36 statische Datenschutzprüfungen bestanden. 97 Android-Tests bestanden, 14 übersprungen. Update auf 1.0.2 und Beispielansicht auf dem Galaxy A51 bestätigt.
+
+Ziel: Breite Striche in Vorschau und PDF verschlanken und gut lesbare feine Striche erhalten.
+
+Komponenten: document/pdf/PaperPainter  
+Abhängigkeiten: V04-202
+
+Abnahme: Lesbare Punkte und Umlaute sowie gleiche Positionen und Seitenmaße prüfen. Version 12 auf dem A51 aktualisieren.
+
+- Nachweis: reports/V04_STIFT_13.md
+- Offen: Die sichtbare Breite hängt vom Schriftprofil ab. Unveränderte Bildmasken ohne Mittellinie behalten die ursprüngliche Stärke.
+- Nächster Schritt: Lesbarkeit bei unterschiedlichen Stiften und Ausgabegeräten im Nutzerpilot beobachten.

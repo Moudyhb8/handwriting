@@ -5,12 +5,20 @@
 ## In der App
 
 1. Melde dich mit dem betroffenen Konto an.
-2. Öffne „Mein Profil“ → „Online-Konto“ → „Konto löschen“.
-3. Bestätige „Endgültig löschen“. Bei einem Fehler prüfe den Status erneut oder wende dich an den Support. Abmelden und Deinstallation allein löschen das Konto nicht.
+2. Öffne „Mein Profil“ → „Online-Konto“ → „Kontoeinstellungen“ → „Konto löschen“.
+3. Bestätige deine Identität und setze das Häkchen für die endgültige Löschung. Wähle „Endgültig löschen“. Bei einem Fehler prüfe den Status erneut oder wende dich an den Support. Abmelden und Deinstallation allein löschen das Konto nicht.
 
 ## Ohne installierte App
 
 Hier muss der Betreiber vor Veröffentlichung ein erreichbares Formular oder eine betreute Kontaktadresse verlinken. Der Weg muss ohne Neuinstallation funktionieren. Nenne die E-Mail-Adresse des betroffenen Kontos und den Wunsch, dein HANDWRITING-Konto und die zugehörigen Daten zu löschen. Bestätige die Anfrage über einen verifizierten Kanal. Schicke keine Passwörter, Anmeldelinks, Dokumente oder Schriftproben. Für verlorenen E-Mail-Zugriff ist ein alternativer Identitätsnachweis zu definieren.
+
+## Text für die Anfrage
+
+Sende den folgenden Text später von deiner zum Konto gehörenden Adresse an den bestätigten [Support](Hilfe.md). In diesem Entwurf ist kein Versand möglich.
+
+**Betreff – HANDWRITING-Konto löschen**
+
+Bitte löscht mein HANDWRITING-Konto zu dieser E-Mail-Adresse und die zugehörigen Daten. Bitte bestätigt den Eingang, nennt mir den nächsten Schritt zur Prüfung und informiert mich nach Abschluss über gelöschte Daten und verbleibende Aufbewahrungsfristen.
 
 ## Folgen
 

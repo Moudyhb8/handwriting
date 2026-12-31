@@ -14,7 +14,9 @@ import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 
 @Serializable
-internal class PendingLink(val path: String, val verifier: String, val created: Long)
+internal class PendingLink(val path: String, val verifier: String, val created: Long,
+    val email: String = "", val owner: String? = null,
+    val exchanged: AuthSession? = null)
 
 @Serializable
 internal class StoredAuth(val session: AuthSession? = null, val pending: PendingLink? = null)

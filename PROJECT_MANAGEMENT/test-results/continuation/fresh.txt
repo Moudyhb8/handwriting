@@ -1,0 +1,1 @@
+HWPreview08, fresh AVD, versionCode 8, no prior package, airplane mode, installed SHA-256 7f82cf514b7dbf5f9751b6f5b34a7cb18aaf661d1c307335a5db58706ff1a4fa

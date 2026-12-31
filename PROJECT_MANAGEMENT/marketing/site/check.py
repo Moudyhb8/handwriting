@@ -34,7 +34,8 @@ with sync_playwright() as pw:
         page.goto(url)
         assert page.locator("html").get_attribute("lang") == lang
         assert page.locator("h1").count()==1
-        assert page.locator("details").count()==5
+        assert page.locator("details").count()==6
+        assert "1.0.0 (8)" in page.locator(".eyebrow").first.inner_text()
         for anchor in page.locator("a").all():
             target=anchor.get_attribute("href")
             if target.startswith("#"):
@@ -44,7 +45,12 @@ with sync_playwright() as pw:
         assert page.locator('a[href$=".pdf"]').count()==1
         assert page.locator("footer a").count()==5
         for link in page.locator("footer a").all():
-            assert f"/privacy/{lang}/" in link.get_attribute("href")
+            assert f"/privacy/site/{lang}/" in link.get_attribute("href")
+            target_page=context.new_page()
+            target_page.goto(link.evaluate("a=>a.href"))
+            assert target_page.locator("html").get_attribute("lang")==lang
+            assert target_page.locator("h1").count()==1
+            target_page.close()
         for w,h in [(320,640),(390,844),(768,1024),(1024,768),(1440,940)]:
             page.set_viewport_size({"width":w,"height":h})
             for scheme in ("light","dark"):
@@ -59,9 +65,9 @@ with sync_playwright() as pw:
                 assert page.url.endswith("#sample")
                 page.locator(".gallery").scroll_into_view_if_needed()
                 page.wait_for_function("Array.from(document.images).every(i=>i.complete && i.naturalWidth>0)")
-                if w == 1440 and scheme == "light" and lang == "de":
-                    page.locator(".gallery").screenshot(path=base/"screens-de.png")
-                    page.locator("#sample").screenshot(path=base/"sample-de.png")
+                if w == 1440 and scheme == "light":
+                    page.locator(".gallery").screenshot(path=base/f"screens-{lang}.png")
+                    page.locator("#sample").screenshot(path=base/f"sample-{lang}.png")
                 page.locator('nav a[href="#faq"]').click()
                 assert page.url.endswith("#faq")
                 for q in page.locator("summary").all():
@@ -72,7 +78,7 @@ with sync_playwright() as pw:
                 assert not page.locator("details[open]").count()
         page.locator(".langs a:not([aria-current])").click()
         assert page.locator("html").get_attribute("lang") != lang
-        print(lang,"OK, five viewport sizes, light/dark, five FAQ, all local targets and language switch")
+        print(lang,"OK, five viewport sizes, light/dark, six FAQ, five local help/legal pages and language switch")
     assert not errors,errors
     assert not remote,remote
     browser.close()

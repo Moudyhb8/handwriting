@@ -69,9 +69,10 @@ class NoteRecognitionTest {
             profile = profile.learn(label,if (label.length==1) form.inWord(row[6],row[7].toInt()) else form,label.length>1)
         }
         val seed = 81427L
-        val repeated = "n20".map { ch -> List(10) { ch.toString() }.joinToString(" ") }
+        val repeated = "ne2Z0".map { ch -> List(10) { ch.toString() }.joinToString(" ") }
         val body = (repeated + listOf(
-            "nnnnnnnnnn   2222222222   0000000000",
+            "nnnnnnnnnn   eeeeeeeeee   2222222222",
+            "Zeit  Zeit  Zeit  0123456789  Z2Z2 Z20Z",
             "Sonne Sonne Sonne   dinner dinner",
             "Äste über Öl   Äpfel und Grüße",
             "We arrive at 19:30, 20:00 and 20:15.",
@@ -96,8 +97,8 @@ class NoteRecognitionTest {
             val again = preparePaper(DocumentContent.fromJson(doc.toJson()),profile).pages.single()
             assertEquals(page.letters.map { it.glyph?.strokes },again.letters.map { it.glyph?.strokes })
             assertEquals(page.letters.map { it.baseline },again.letters.map { it.baseline })
-            if (name=="forms") assertEquals("n".repeat(10)+"2".repeat(10)+"0".repeat(10),
-                page.letters.take(30).joinToString("") { it.value })
+            if (name=="forms") assertEquals("ne2Z0".map { it.toString().repeat(10) }.joinToString(""),
+                page.letters.take(50).joinToString("") { it.value })
             else {
                 assertTrue(page.tables.isNotEmpty())
                 assertTrue(paper.expressionWarnings.isEmpty())
@@ -128,7 +129,8 @@ class NoteRecognitionTest {
     @Test fun heldOutCrops() {
         val crops = readCrops()
         val samples = crops.map { (label,tile) -> tile.sample(label) }
-        var pairs=0
+        var triples=0
+        var alternatives=0
         var pairedCorrect=0
         var hiddenWrong=0
         var singleCorrect=0
@@ -152,8 +154,9 @@ class NoteRecognitionTest {
             val suggestion=matcher.suggest(entry.second)
             val options=matcher.choices(entry.second)
             assertEquals(suggestion,options.singleOrNull())
-            if(options.size==2) {
-                pairs++
+            if(options.size>=2) {
+                if(options.size==3) triples++
+                alternatives++
                 if(entry.first in options) pairedCorrect++
             }
             val sparse=profile.copy(
@@ -183,7 +186,7 @@ class NoteRecognitionTest {
         assertEquals(crops.size,correct+wrong+unknown)
         assertTrue(correct > 0)
         File(cache,"review-counts.txt").writeText(
-            "total=${crops.size} correct=$correct wrong=$wrong unknown=$unknown unseen=$novel wrongUnseen=$wrongNovel pairs=$pairs pairedCorrect=$pairedCorrect hiddenWrong=$hiddenWrong singleRight=$singleCorrect singleWrong=$singleWrong\n"
+            "total=${crops.size} correct=$correct wrong=$wrong unknown=$unknown unseen=$novel wrongUnseen=$wrongNovel pairs=$alternatives triples=$triples pairedCorrect=$pairedCorrect hiddenWrong=$hiddenWrong singleRight=$singleCorrect singleWrong=$singleWrong\n"
         )
     }
 }

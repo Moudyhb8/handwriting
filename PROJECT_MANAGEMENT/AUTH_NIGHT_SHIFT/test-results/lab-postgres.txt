@@ -1,0 +1,6 @@
+postgres (PostgreSQL) 17.11
+OK 16 overlapping transactions, 1 reservation and 15 duplicate rejections
+OK 16 overlapping settlements, 1 accepted, total 44 micro-USD
+OK 16 accounts, 2 global slots, distinct owners, total 800044 micro-USD
+OK no extra reservation beyond the original daily limit, even after slot expiry
+OK 16 distinct requests, one owner, one reservation of 5 pages, 0 remaining

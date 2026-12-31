@@ -1,0 +1,9 @@
+PASS Five isolated Docker services stopped and resumed, /auth/v1/health responds
+PASS 11 fixture identities retained after restart
+PASS Mailpit reachable after restart
+PASS Pinned TLS, normal bridge rejects instrumentation mail API
+PASS Anonymous delete-account rejected
+PASS Anonymous ai-solve rejected
+PASS Missing credentials denied by local Auth
+PASS Installed release/auth-preview via preview.ps1 start, version 9
+PASS Mailpit, verify redirect and TLS forwards connected on Auth02

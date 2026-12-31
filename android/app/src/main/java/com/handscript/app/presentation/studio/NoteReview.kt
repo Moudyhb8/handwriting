@@ -1,10 +1,12 @@
-@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@file:OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class, androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package com.handscript.app.presentation.studio
 
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.grid.*
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -35,10 +37,6 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
         return
     }
     var symbols by rememberSaveable { mutableStateOf(false) }
-    if (symbols) {
-        ReviewSymbols(lines,p, { symbols=false }) { updated -> vm.saveProfile(updated,done) }
-        return
-    }
     val line=lines[index]
     val image=remember(line) { line.preview().asImageBitmap() }
     var text by rememberSaveable(index) { mutableStateOf(line.hint) }
@@ -46,7 +44,14 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     var right by rememberSaveable(index) { mutableFloatStateOf(1f) }
     var learnLetters by rememberSaveable(index,text,left,right) { mutableStateOf(false) }
     var learnConnections by rememberSaveable(index,text,left,right) { mutableStateOf(false) }
-    var part by rememberSaveable(index) { mutableStateOf(false) }
+    var part by rememberSaveable(index,text,left,right) { mutableStateOf(false) }
+    var extraForms by rememberSaveable(index) { mutableStateOf(false) }
+    var suggestedChoice by rememberSaveable(index) { mutableStateOf<String?>(null) }
+    val needsText by vm.needsText.collectAsState()
+    if (symbols) {
+        ReviewSymbols(lines,p,needsText, { symbols=false }) { updated -> vm.saveProfile(updated,done) }
+        return
+    }
     val known=remember(p) { NoteMatch(p) }
     val words=text.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
     val valid=words.isNotEmpty() && words.all(::validLabel)
@@ -54,7 +59,6 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     val fullLine = range.first == 0 && range.last == line.width-1
     val uneditedHint = line.hint.isNotBlank() && text.trim() == line.hint.trim()
     val issue = remember(line,range,words) { line.reviewIssue(range,words) }
-    var suggestedChoice by rememberSaveable(index) { mutableStateOf<String?>(null) }
     val needsReview = uneditedHint || issue != null || line.possibleSketch || text.trim()==suggestedChoice
     var confirmed by rememberSaveable(index, text, range.first, range.last) { mutableStateOf(false) }
     val suggestions by key(line,known,range) {
@@ -71,9 +75,9 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     val ready=valid && samples.size==words.size && words.zip(samples).all { (word,tile) ->
         tile.plausibleFor(word)
     }
-    val pieces=remember(samples,words) {
-        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.isolated(label).mapIndexed { i,(letter,cut) ->
-            Triple(letter,cut,label to i) } }.filter { it.second.plausibleLetter() } else emptyList()
+    val pieces=remember(samples,words,known) {
+        if(ready) words.zip(samples).flatMap { (label,tile) -> tile.reviewedLetters(label,known).map { (letter,cut,i) ->
+            Triple(letter,cut,label to i) } } else emptyList()
     }
     val links=remember(samples,words) {
         if(ready) words.zip(samples).flatMap { (label,tile) -> tile.connections(label) } else emptyList()
@@ -81,47 +85,24 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
     val connection=part && words.size==1 && words.first().length>1
     val canNext=index<lines.lastIndex
     val hasSketch=remember(lines) { lines.any { it.possibleSketch } }
-    val needsText by vm.needsText.collectAsState()
     key(index) { PageColumn {
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+        Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
             val unit = if (hasSketch) tr("Bereich ","Area ") else tr("Zeile ","Line ")
-            SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+unit+(index+1)+" / "+lines.size)
-            TextButton(done) { Text(tr("Fertig","Done")) }
-        }
-        if(com.handscript.app.BuildConfig.HW_LUNA && !line.possibleSketch) {
-            var separate by rememberSaveable { mutableStateOf(false) }
-            if(profile!=null) Toggle(tr("Neues Profil anlegen","Create a separate profile"),separate) { separate=it }
-            Action(tr("Ausschnitte mit Luna zuordnen","Label samples with Luna")) {
-                vm.analyzeNotes(lines,index,if(separate) HandwritingProfile.create(tr("Meine Mitschrift","My notes")) else p)
+            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) {
+                    SectionTitle(tr("Seite ","Page ")+line.page+"  ·  "+unit+(index+1)+" / "+lines.size)
+                }
+                TextButton(done) { Text(tr("Fertig","Done")) }
             }
-            Detail(tr("Ab dieser Zeile bis zu 32 Ausschnitte auswählen. Online-Konto erforderlich.",
-                "Choose up to 32 crops starting here. Online account required."))
+            LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
+            val evidence=remember(p) { p.coverage() }
+            Detail(progressLabel(evidence,needsText))
         }
-        Action(tr("Einzelzeichen prüfen", "Review individual characters")) { symbols=true }
-        LinearProgressIndicator(progress={ (index+1f)/lines.size },modifier=Modifier.fillMaxWidth())
-        when (issue) {
-            NoteIssue.CUT_STROKE -> Detail(tr("Der Ausschnitt trennt einen Strich. Ziehe den Regler bis in eine Lücke.",
-                "The crop cuts through a stroke. Move the slider to a gap."))
-            NoteIssue.FAINT -> Detail(tr("Wenig Tinte sichtbar. Grenze die Schrift enger ein oder lade eine kontrastreichere Seite.",
-                "Very little ink is visible. Tighten the crop or import a page with more contrast."))
-            NoteIssue.SMALL -> Detail(tr("Die Schrift ist sehr klein. Importiere einen vergrößerten Ausschnitt der Notiz.",
-                "The writing is very small. Import an enlarged crop of the note."))
-            NoteIssue.BLUR -> Detail(tr("Die Striche wirken unscharf. Prüfe den Ausschnitt oder importiere die Notiz in höherer Auflösung.",
-                "The strokes look blurry. Check the crop or import a higher-resolution copy of the note."))
-            NoteIssue.WORD_GAPS -> Detail(tr("Wortgrenzen unsicher. Prüfe die blauen Linien oder wähle nur ein Wort aus.",
-                "Word boundaries are uncertain. Check the blue lines or select a single word."))
-            null -> Unit
-        }
-        if (line.possibleSketch) Detail(tr(
-            "Mögliche Zeichnung. Wähle nur die Schrift aus oder lass das Feld leer. Dieser Bereich ist von Luna ausgeschlossen.",
-            "Possible drawing. Select just the writing or leave the field blank. This area is excluded from Luna."))
-        else if (line.hint.isBlank()) Detail(tr(
-            "Beschrifte den Ausschnitt oder überspringe die Zeile. Keine Unterschriften.",
-            "Label the selection or skip this line. Leave out signatures."))
-        val evidence=remember(p) { p.coverage() }
-        Detail(progressLabel(evidence,needsText))
         Group {
             Column(Modifier.padding(14.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                if (line.possibleSketch) Detail(tr(
+                    "Mögliche Zeichnung. Wähle nur die Schrift oder überspringe den Bereich.",
+                    "Possible drawing. Select just the writing or skip this area."))
                 Image(image,tr("Zeile der Mitschrift","Handwriting line"),
                     Modifier.fillMaxWidth().aspectRatio((line.width.toFloat()/line.height).coerceIn(2f,9f)).background(Color.White)
                         .drawWithContent {
@@ -138,34 +119,57 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                                     androidx.compose.ui.geometry.Offset(x,size.height),2.dp.toPx())
                             }
                         })
+                val cropLabel=tr("Ausschnitt der Zeile","Line selection")
                 RangeSlider(left..right, { selection ->
                     if (uneditedHint && fullLine && (selection.start > 0f || selection.endInclusive < 1f)) {
                         text = ""
                     }
                     left = selection.start
                     right = selection.endInclusive
-                }, modifier=Modifier.fillMaxWidth())
-                Detail(if (uneditedHint) tr(
-                    "Prüfe den ${line.hintSource}-Vorschlag. Korrigiere falsch gelesene Zeichen.",
-                    "Check the ${line.hintSource} suggestion and correct any mistakes.")
-                    else tr("Ausschnitt eingrenzen oder die ganze Zeile abtippen.",
-                        "Narrow the selection or type the complete line."))
+                }, modifier=Modifier.fillMaxWidth().semantics { contentDescription=cropLabel })
+                val tip=when (issue) {
+                    NoteIssue.CUT_STROKE -> tr("Ein Strich ist abgeschnitten. Ziehe den Regler in eine Lücke.",
+                        "A stroke is cut off. Move the slider into a gap.")
+                    NoteIssue.FAINT -> tr("Blasse Schrift. Wähle einen engeren Ausschnitt.",
+                        "Faint writing. Try a tighter crop.")
+                    NoteIssue.SMALL -> tr("Sehr kleine Schrift. Importiere eine Vergrößerung.",
+                        "Tiny writing. Import an enlarged copy.")
+                    NoteIssue.BLUR -> tr("Unscharfe Schrift. Prüfe die Striche vor dem Speichern.",
+                        "Blurry writing. Check the strokes before saving.")
+                    NoteIssue.WORD_GAPS -> tr("Prüfe die blauen Trennlinien oder wähle ein einzelnes Wort.",
+                        "Check the blue dividers or select one word.")
+                    null -> null
+                }
+                if(tip!=null) Detail(tip)
+                if(uneditedHint) Detail(tr("Prüfe den Vorschlag und korrigiere Fehler.",
+                    "Check the suggestion and correct any mistakes."))
+                else if(text.isBlank() && tip==null) Detail(tr("Wähle ein Wort oder Zeichen. Keine Unterschriften.",
+                    "Select a word or character. Leave out signatures."))
                 NoteSuggestions(suggestions,text) { label ->
                     text=label
                     suggestedChoice=label
                     confirmed=false
                 }
                 OutlinedTextField(text,{text=it.take(250)},Modifier.fillMaxWidth(),
+                    keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false),
                     label={ Text(tr("Was steht im Ausschnitt?","Text in selection")) },
-                    supportingText={Text(tr("Wörter mit Leerzeichen trennen. Ziffern, Mathe- und Satzzeichen einzeln auswählen.",
-                        "Separate words with spaces. Select digits, math symbols and punctuation individually."))})
+                    isError=!ready && text.isNotBlank(),
+                    supportingText=if(ready) null else ({
+                        Text(when {
+                            text.isBlank() -> tr("Trenne Wörter mit Leerzeichen.","Separate words with spaces.")
+                            words.any { it.length>MAX_FORM_LENGTH } -> tr("Bis zu $MAX_FORM_LENGTH Buchstaben je Wort.",
+                                "Up to $MAX_FORM_LENGTH letters per word.")
+                            !valid -> tr("Gib ein Wort, eine Ziffer oder ein einzelnes Zeichen ein.",
+                                "Enter a word, digit or single symbol.")
+                            else -> tr("Aufteilung unklar. Wähle nur ein Wort mit dem Regler.",
+                                "Unclear split. Select just one word with the slider.")
+                        })
+                    }))
             }
         }
-        if(!ready && text.isNotBlank()) Detail(tr("Aufteilung unklar. Wähle ein Wort mit dem Regler aus. Bis zu 24 lateinische Buchstaben je Wort.",
-            "Unclear split. Select one word with the slider. Up to 24 Latin letters per word."))
         if(ready) {
             SectionTitle(tr("Vorschau","Preview")+" · "+p.name)
-            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(10.dp),verticalArrangement=Arrangement.spacedBy(8.dp)) {
                 samples.forEachIndexed { i,tile ->
                     Column(horizontalAlignment=Alignment.CenterHorizontally) {
                         Image(remember(tile) { tile.preview().asImageBitmap() },null,
@@ -174,25 +178,31 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                     }
                 }
             }
-            if(words.size==1 && words.first().length>1)
-                Toggle(tr("Auch innerhalb anderer Wörter verwenden","Use within other words"),part) { part=it }
-            if(links.isNotEmpty()) Toggle(tr("Verbindungen übernehmen · ","Also learn connections · ")+
-                links.joinToString(" ") { it.first },learnConnections) { learnConnections=it }
             if(pieces.isNotEmpty()) {
-                Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                     pieces.forEach { (letter,tile) ->
                         Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                            Image(remember(tile) { tile.preview().asImageBitmap() },letter,
+                            Image(remember(tile) { tile.preview().asImageBitmap() },null,
                                 Modifier.size(42.dp,50.dp).background(Color.White))
                             Text(letter)
                         }
                     }
                 }
                 Toggle(tr("Geprüfte Einzelzeichen ins Profil aufnehmen","Include reviewed letters"),learnLetters) { learnLetters=it }
-            } else if(words.any { it.length>1 }) Detail(tr("Einzelzeichen unsicher. Nur ganze Formen werden übernommen.",
-                "Uncertain letter boundaries. Only complete forms will be saved."))
+            } else if(words.any { it.length>1 }) Detail(tr("Nur ganze Wörter erkannt. Für einzelne Buchstaben grenze den Ausschnitt ein.",
+                "Only whole words detected. Narrow the crop for individual letters."))
+            val singleWord=words.size==1 && words.first().length>1
+            if(singleWord || links.isNotEmpty()) {
+                if(!extraForms) TextButton({extraForms=true}) {
+                    Text(tr("Weitere Wortformen","More word options"))
+                } else {
+                    if(singleWord) Toggle(tr("Auch innerhalb anderer Wörter verwenden","Use within other words"),part) { part=it }
+                    if(links.isNotEmpty()) Toggle(tr("Verbindungen übernehmen · ","Also learn connections · ")+
+                        links.joinToString(" ") { it.first },learnConnections) { learnConnections=it }
+                }
+            }
         }
-        if(nextStep!=null) Detail(nextStep)
+        if(ready && nextStep!=null) Detail(nextStep)
         if (ready && needsReview) {
             Toggle(tr("Text und Aufteilung stimmen", "Text and spacing match"),confirmed) { confirmed=it }
         }
@@ -214,65 +224,82 @@ fun NoteReview(vm:StudioModel,lines:List<NoteLine>,profile:HandwritingProfile?,n
                 else if(range.first==0 && range.last==line.width-1 && canNext) index++
             }
         }
-        Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
-            TextButton({index--},enabled=index>0) { Text(tr("Vorherige","Previous")) }
-            if(canNext) TextButton({index++}) { Text(tr("Zeile ausschließen","Skip line")) }
+        FlowRow(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+            if(index>0) TextButton({index--}) { Text(tr("Vorherige","Previous")) }
+            if(canNext) TextButton({index++}) { Text(tr("Überspringen","Skip line")) }
+        }
+        HorizontalDivider()
+        Action(tr("Einzelzeichen prüfen", "Review individual characters")) { symbols=true }
+        if(vm.lunaAvailable && !line.possibleSketch) {
+            var separate by rememberSaveable { mutableStateOf(false) }
+            Detail(tr("Mit Luna kannst du bis zu 32 Ausschnitte ab dieser Zeile prüfen. Online-Konto erforderlich.",
+                "Use Luna to check up to 32 samples starting here. Online account required."))
+            if(profile!=null) Toggle(tr("Neues Profil anlegen","Create a separate profile"),separate) { separate=it }
+            Action(tr("Ausschnitte mit Luna zuordnen","Label samples with Luna")) {
+                vm.analyzeNotes(lines,index,if(separate) HandwritingProfile.create(tr("Meine Mitschrift","My notes")) else p)
+            }
         }
     } }
 }
 
 @Composable
-private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, back:()->Unit,
+private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, needsText:Boolean, back:()->Unit,
                           save:(HandwritingProfile)->Unit) {
-    androidx.activity.compose.BackHandler(onBack=back)
     val candidates = remember(lines) {
         lines.asSequence().flatMap { it.singleCandidates() }.take(600).toList()
     }
     val labels = remember(lines) { mutableStateMapOf<Int,String>() }
     var preview by remember { mutableStateOf<HandwritingProfile?>(null) }
-    val state = androidx.compose.foundation.lazy.rememberLazyListState()
+    val state = rememberLazyGridState()
     val shown = preview
+    androidx.activity.compose.BackHandler { if(shown!=null) preview=null else back() }
     if (shown != null) {
+        var details by rememberSaveable { mutableStateOf(false) }
         PageColumn {
             Heading(tr("Schriftvorschau","Writing preview"),28)
+            Detail(progressLabel(shown.coverage(),needsText))
             TestLine(shown)
-            CoverageInfo(shown)
             Action(tr("Profil speichern","Save profile"),true) { save(shown) }
             Action(tr("Ändern","Edit")) { preview=null }
+            TextButton({details=!details}) {
+                Text(if(details) tr("Details ausblenden","Hide details") else tr("Erkennungsdetails","Recognition details"))
+            }
+            if(details) CoverageInfo(shown)
+        }
+        return
+    }
+    if(candidates.isEmpty()) {
+        PageColumn {
+            Detail(tr("Keine getrennten Zeichen gefunden. Wähle stattdessen einen Ausschnitt der Zeile.",
+                "No separate characters found. Select part of a line instead."))
+            Action(tr("Zurück zur Zeile","Back to line"),true,onClick=back)
         }
         return
     }
     Column(Modifier.fillMaxSize().padding(horizontal=14.dp)) {
-        Detail(tr("Nur klare Einzelzeichen beschriften. Lass unklare oder verbundene Formen frei.",
-            "Label clear individual characters. Leave unclear or joined shapes blank."))
-        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f),state=state) {
-            items((candidates.size+4)/5) { row ->
-                Row(Modifier.fillMaxWidth()) {
-                    repeat(5) { col ->
-                        val index=row*5+col
-                        val sample=candidates.getOrNull(index)
-                        Column(Modifier.weight(1f).padding(3.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                            if (sample!=null) {
-                                val label=labels[index].orEmpty()
-                                Image(remember(sample) { sample.preview().asImageBitmap() },
-                                    tr("Seite ","Page ")+sample.page+" · "+(index+1),
-                                    Modifier.fillMaxWidth().height(44.dp).background(Color.White))
-                                OutlinedTextField(label,{ text ->
-                                    when {
-                                        text.isEmpty() -> labels.remove(index)
-                                        text.length==1 && validLabel(text) -> labels[index]=text
-                                    }
-                                },singleLine=true,modifier=Modifier.fillMaxWidth(),
-                                    placeholder={ Text((index+1).toString(),style=MaterialTheme.typography.labelSmall) },
-                                    keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(
-                                        autoCorrectEnabled=false, keyboardType=androidx.compose.ui.text.input.KeyboardType.Text))
-                            }
+        val cellWidth=48.dp + 22.dp * LocalDensity.current.fontScale
+        LazyVerticalGrid(columns=GridCells.Adaptive(cellWidth),modifier=Modifier.weight(1f),state=state,
+            verticalArrangement=Arrangement.spacedBy(12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),
+            contentPadding=PaddingValues(vertical=12.dp)) {
+            item(span={GridItemSpan(maxLineSpan)}) {
+                Detail(tr("Tippe jedes klare Zeichen in das Feld darunter. Lass den Rest frei.",
+                    "Type each clear character in the box below it. Leave the rest blank."))
+            }
+            itemsIndexed(candidates) { index,sample ->
+                val description=tr("Seite ","Page ")+sample.page+" · "+tr("Zeichen ","Character ")+(index+1)
+                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Image(remember(sample) { sample.preview().asImageBitmap() },null,
+                        Modifier.fillMaxWidth().height(48.dp).background(Color.White))
+                    OutlinedTextField(labels[index].orEmpty(),{ text ->
+                        when {
+                            text.isEmpty() -> labels.remove(index)
+                            text.length==1 && validLabel(text) -> labels[index]=text
                         }
-                    }
+                    },singleLine=true,modifier=Modifier.fillMaxWidth().semantics { contentDescription=description },
+                        keyboardOptions=androidx.compose.foundation.text.KeyboardOptions(autoCorrectEnabled=false))
                 }
             }
         }
-        if(candidates.isEmpty()) Detail(tr("Keine getrennten Formen gefunden.","No separate shapes found."))
         Action(tr("Vorschau","Preview")+" · "+labels.size,true,labels.isNotEmpty()) {
             preview=labels.toSortedMap().entries.fold(base) { profile,(i,text) ->
                 profile.learn(text,candidates[i].sample(text))
@@ -284,10 +311,12 @@ private fun ReviewSymbols(lines:List<NoteLine>, base:HandwritingProfile, back:()
 
 @Composable
 internal fun NoteSuggestions(options:List<String>,text:String,choose:(String)->Unit) {
-    if (options.size==2) {
-        Detail(tr("Zwei ähnliche Zeichen. Wähle das passende oder tippe es ein.",
+    if (options.size in 2..3) {
+        if (options.size==3) Detail(tr("Welches Zeichen passt? Du kannst es auch eintippen.",
+            "Which character fits? You can also type it."))
+        else Detail(tr("Zwei ähnliche Zeichen. Wähle das passende oder tippe es ein.",
             "Two similar characters. Choose the correct one or type it."))
-        Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+        FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
             options.forEach { label ->
                 FilterChip(text==label,{choose(label)},{Text(label)},Modifier.heightIn(min=48.dp))
             }

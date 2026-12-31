@@ -1,7 +1,7 @@
-See what a typed page looks like in your handwriting. Handwriting uses your own letter shapes to make a new PDF. Start with an example or set up your handwriting straight away.
+See what a typed page looks like in your handwriting. Turn a PDF into a personal study sheet for school, vocational training, university or work. Open the example to compare the two versions before you set up your profile.
 
 Your sample
-Download a template and fill it in using a writing app. Import the completed PDF or a PDF of clear handwritten notes. Review the shapes and add missing characters later. The preview shows which characters were approximated.
+Fill in the template in your digital notebook, for example with a stylus on a tablet. Import the completed PDF or a PDF of your own legible notes. Check which letters the app recognised and add missing ones later. The preview flags approximate shapes.
 
 From text to PDF
 Choose a PDF with selectable text. Keep the original layout or reflow the text on new paper. Adjust ink colour and variation. Check tables, lines and page breaks in the preview. Save or share the finished file through Android.
@@ -9,6 +9,6 @@ Choose a PDF with selectable text. Keep the original layout or reflow the text o
 For practice
 Open a worksheet or combine up to six images from the camera or photo picker. Rotate, crop and reorder the pages. Solve basic arithmetic, fractions and certain linear equations on your device. The app flags unclear exercises for review.
 
-No account is needed for local features. Profiles and documents stay on your device. Reopen, rename, copy and export documents again. Handwriting supports English and German.
+No account is needed for local features. Save profiles and documents on your device. Search, sort, rename, copy and export documents again. The app supports English and German. Imported PDFs keep their original language.
 
 Use only your own handwriting and check your results. This is a study aid. Follow your school's or university's rules.

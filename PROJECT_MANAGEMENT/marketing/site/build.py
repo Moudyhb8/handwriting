@@ -5,25 +5,25 @@ import argparse
 
 BASE = Path(__file__).resolve().parent
 SAMPLE = "../../comparisons/v5/Aufgaben-Fotos"
-SCREEN = "../../test-results/device-grid/"
+SCREEN = "../../screenshots/FULL_APP_AUDIT/"
 
 def build(lang):
     def t(de, en):
         return de if lang == "de" else en
 
     title = t("Deine PDF in deiner Handschrift", "Your PDF in your handwriting")
-    home_image = t("01-DE", "02-EN")+"-1080x2400-420-1.0-no"
+    home_image = lang.upper()+"-10-start"
     home_alt = t("Android-Startseite mit Schriftvorschau und PDF-Auswahl", "Android home screen with profile preview and PDF selection")
     docs = [
-        ("Hilfe", "Help", "Hilfe und Anbieter", "Support and provider"),
-        ("Datenschutz", "Privacy", "Datenschutz", "Privacy"),
-        ("Nutzungsbedingungen", "Terms", "Nutzungsbedingungen", "Terms of use"),
-        ("Loeschung", "Deletion", "Konto löschen", "Delete account"),
-        ("Data-Safety", "Data-Safety", "Datensicherheit", "Data safety")
+        ("support", "Hilfe und Anbieter", "Support and provider"),
+        ("privacy", "Datenschutz", "Privacy"),
+        ("terms", "Nutzungsbedingungen", "Terms of use"),
+        ("deletion", "Konto löschen", "Delete account"),
+        ("data-safety", "Datensicherheit", "Data safety")
     ]
     doc_links = "".join(
-        f'<a href="../../release/privacy/{lang}/{t(de,en)}.md">{t(name,title_en)}</a>'
-        for de,en,name,title_en in docs)
+        f'<a href="../../release/privacy/site/{lang}/{slug}.html">{t(name,title_en)}</a>'
+        for slug,name,title_en in docs)
     items = [
         ("Schrift einrichten", "Set up your handwriting",
          "Fülle die Vorlage auf Papier oder in deiner Notiz-App aus. Importiere sie wieder als PDF und prüfe die erkannten Zeichen.",
@@ -38,14 +38,14 @@ def build(lang):
     cards = "".join(f'<li><span>0{i}</span><h3>{t(a,b)}</h3><p>{t(c,d)}</p></li>'
                     for i,(a,b,c,d) in enumerate(items,1))
     screens = [
-        (home_image, "Startseite mit Schriftprofil","Home with a handwriting profile"),
-        (home_image+"-source","Aufgabenblatt auswählen","Select a worksheet"),
-        (home_image+"-library","Gespeicherte Dokumente","Saved documents"),
-        (home_image+"-sample","Vorher und nachher","Before and after")
+        ("21-example","Beispiel im Vergleich","Before and after"),
+        ("40-preview","PDF-Vorschau","PDF preview"),
+        ("20-library","Gespeicherte Dokumente","Saved documents"),
+        ("30-solver","Aufgabenblatt auswählen","Select a worksheet")
     ]
     gallery = ""
     for file, de, en in screens:
-        src = SCREEN + file + ".png"
+        src = SCREEN + lang.upper() + "-" + file + ".png"
         label = t(de, en)
         gallery += f'<figure><a href="{src}"><img width="1080" height="2400" loading="lazy" src="{src}" alt="{label} · {lang.upper()}"></a><figcaption>{label} <small>{lang.upper()}</small></figcaption></figure>'
     faq = [
@@ -59,8 +59,11 @@ def build(lang):
          "Im Aufgabenmodus kannst du bis zu sechs Fotos oder Screenshots auswählen. Prüfe Ausschnitt und Reihenfolge der Seiten. Kontrolliere besonders Vorzeichen und Einheiten.",
          "In worksheet mode you can select up to six photos or screenshots. Check the crop and page order. Pay extra attention to signs and units."),
         ("Welche Daten gehen an die Cloud?", "What goes to the cloud?",
-         "Die PDF-Umwandlung mit deinem fertigen Profil läuft lokal. Für die optionalen Online-Funktionen brauchst du ein Konto. Vor dem Senden siehst du die Auswahl. Je nach Funktion gehen Aufgabentext, ausgewählte Seitenbilder oder Schriftausschnitte über Supabase an OpenAI. Die Cloud-Version ist noch in Prüfung.",
-         "PDF conversion with your saved profile runs locally. Optional online features require an account. You review the selection before sending. Depending on the feature, worksheet text, selected page images or handwriting samples go to OpenAI through Supabase. The cloud version is still being evaluated."),
+         "Die PDF-Umwandlung mit deinem Profil läuft lokal. Für Luna brauchst du ein bestätigtes Konto. Erst nach deiner Freigabe gehen Aufgabentext, ausgewählte Seitenbilder oder Schriftausschnitte über Supabase an OpenAI. Die Online-Funktionen dieser Vorschau sind noch in Prüfung. Prüfe KI-Antworten und melde Fehler direkt in der App.",
+         "PDF conversion with your profile runs locally. Luna requires a confirmed account. Only after your approval does the app send exercise text, selected page images or handwriting samples to OpenAI through Supabase. Online features in this preview are still being tested. Check AI answers and report issues in the app."),
+        ("Gibt es ein Abo?", "Is there a subscription?",
+         "In dieser Vorschau kannst du kein Abo abschließen. Für die lokalen Funktionen brauchst du weder ein Konto noch ein Abo.",
+         "Subscriptions are unavailable in this preview. Local features work without an account or a subscription."),
         ("Was passiert beim Löschen des Kontos?", "What happens when I delete my account?",
          "Lokal gespeicherte Dokumente und Schriftprofile bleiben auf deinem Gerät. Entferne sie bei Bedarf getrennt. Auch bereits exportierte Kopien verwaltest du selbst.",
          "Your local documents and handwriting profiles stay on your device. Remove them separately if needed. You also manage copies you have already exported.")
@@ -93,7 +96,7 @@ def build(lang):
 <main id="main">
   <section class="hero wrap">
     <div>
-      <p class="eyebrow"><i></i>{t('Vorschau für Android','Android preview')}</p>
+      <p class="eyebrow"><i></i>{t('Vorschau für Android','Android preview')} · 1.0.0 (8)</p>
       <h1>{t('Deine PDF.','Your PDF.')}<br><em>{t('Deine Schrift.','Your writing.')}</em></h1>
       <p class="lead">{t('Verwandle eine getippte PDF in ein Lernblatt mit deiner Handschrift. Direkt auf deinem Gerät, auch ohne Konto.', 'Turn a typed PDF into a study sheet in your handwriting. Right on your device, even without an account.')}</p>
       <div class="links"><a class="button" href="#sample">{t('Beispiel ansehen','See an example')} <span aria-hidden="true">↓</span></a>
@@ -101,7 +104,7 @@ def build(lang):
     </div>
     <div class="stage">
       <div class="phone"><img src="{SCREEN}{home_image}.png" width="1080" height="2400" alt="{home_alt}"></div>
-      <div class="note"><img src="{SAMPLE}.png" width="595" height="842" alt="{t('Ausschnitt aus dem deutschen Lösungsblatt','Detail of the German sample solution')}"></div>
+      <a class="note" href="{SCREEN}{lang.upper()}-21-example.png"><img src="{SCREEN}{lang.upper()}-21-example.png" width="1080" height="2400" alt="{t('Getippte Zeilen und Beispielschrift vergleichen','Compare the typed lines and sample handwriting')}"></a>
     </div>
   </section>
   <section class="steps wrap" id="how">
@@ -123,12 +126,12 @@ def build(lang):
   </section>
   <section id="app" class="gallery wrap">
     <h2>{t('Ein Blick in die App','Inside the app')}</h2>
-    <p>{t('Öffne eine Aufnahme, um sie in voller Größe anzusehen.', 'Open any screenshot at full size. The label shows the interface language.')}</p>
+    <p>{t('Vom Übungsblatt fürs Studium bis zu den Notizen für eine Fortbildung. Tippe auf eine Aufnahme, um sie in voller Größe zu öffnen.', 'From a study sheet for class to notes for a training course. Select any screenshot to view it at full size.')}</p>
     <div class="screens">{gallery}</div>
   </section>
   <section class="wrap questions" id="faq">
     <div><h2>{t('Häufige Fragen','Common questions')}</h2>
-    <p>{t('Weitere Hinweise findest du in der','Read more in the')} <a class="textlink" href="../../release/privacy/{lang}/{t('Hilfe','Help')}.md">{t('Hilfe','help guide')}</a>.</p></div>
+    <p>{t('Weitere Hinweise findest du in der','Read more in the')} <a class="textlink" href="../../release/privacy/site/{lang}/support.html">{t('Hilfe','help guide')}</a>.</p></div>
     <div>{questions}</div>
   </section>
 </main>

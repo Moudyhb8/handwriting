@@ -1,0 +1,60 @@
+Nr	Priorität	Regel	Ort	Status	Prüfbedarf	Aktuelle XML-Meldung
+1	P3	UnusedAttribute	src/main/AndroidManifest.xml:14:9	Beibehalten	localeConfig ab API 33. Sprachwahl der App für frühere Versionen erhalten.	Attribute `localeConfig` is only used in API level 33 and higher (current min is 26)
+2	P3	GradleDependency	build.gradle.kts:121:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.core:core-ktx than 1.15.0 is available: 1.20.0
+3	P3	GradleDependency	build.gradle.kts:122:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.lifecycle:lifecycle-runtime-ktx than 2.8.7 is available: 2.11.1
+4	P3	GradleDependency	build.gradle.kts:123:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.8.7 is available: 2.11.1
+5	P3	GradleDependency	build.gradle.kts:124:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.8.7 is available: 2.11.1
+6	P3	GradleDependency	build.gradle.kts:125:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.activity:activity-compose than 1.10.0 is available: 1.13.1
+7	P3	GradleDependency	build.gradle.kts:126:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.navigation:navigation-compose than 2.8.7 is available: 2.10.2
+8	P3	GradleDependency	build.gradle.kts:138:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.hilt:hilt-navigation-compose than 1.2.0 is available: 1.4.0
+9	P3	GradleDependency	build.gradle.kts:140:20	Wartung	Room-Laufzeit, KTX und Compiler gemeinsam mit Datenbankmigration prüfen.	A newer version of androidx.room:room-runtime than 2.6.1 is available: 2.8.5
+10	P3	GradleDependency	build.gradle.kts:141:20	Wartung	Room-Laufzeit, KTX und Compiler gemeinsam mit Datenbankmigration prüfen.	A newer version of androidx.room:room-ktx than 2.6.1 is available: 2.8.5
+11	P3	GradleDependency	build.gradle.kts:142:9	Wartung	Room-Laufzeit, KTX und Compiler gemeinsam mit Datenbankmigration prüfen.	A newer version of androidx.room:room-compiler than 2.6.1 is available: 2.8.5
+12	P3	GradleDependency	build.gradle.kts:144:20	Wartung	Kompatibilität und Regression vor Versionswechsel prüfen.	A newer version of androidx.datastore:datastore-preferences than 1.1.2 is available: 1.3.0
+13	P3	GradleDependency	build.gradle.kts:159:31	Wartung	Nur Instrumentierung. Gegen den Android-Runner prüfen.	A newer version of androidx.test.ext:junit than 1.2.1 is available: 1.3.0
+14	P1	TrustAllX509TrustManager	bcpkix-jdk15to18-1.72.jar	R8 geprüft	Vor jeder Freigabe EST-Entfernung im Mapping und in usage erneut nachweisen.	`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers
+15	P1	TrustAllX509TrustManager	bcpkix-jdk15to18-1.72.jar	R8 geprüft	Vor jeder Freigabe EST-Entfernung im Mapping und in usage erneut nachweisen.	`checkClientTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers
+16	P1	TrustAllX509TrustManager	bcpkix-jdk15to18-1.72.jar	R8 geprüft	Vor jeder Freigabe EST-Entfernung im Mapping und in usage erneut nachweisen.	`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers
+17	P2	UsableSpace	src/main/java/com/handscript/app/document/sample/Import.kt:31:89	Offen	Eine Vorprüfung in PdfInput. Volle Partition und Fehler während des Kopierens prüfen.	Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data
+18	P2	UsableSpace	src/main/java/com/handscript/app/document/sample/Import.kt:31:89	Offen	Eine Vorprüfung in PdfInput. Volle Partition und Fehler während des Kopierens prüfen.	Consider also using `StorageManager#getAllocatableBytes` and `allocateBytes` which will consider clearable cached data
+19	P3	UseKtx	src/main/java/com/handscript/app/i18n/AppLanguage.kt:50:17	Optional	Schreibmodus und Persistenz über Prozesswechsel erhalten.	Use the KTX extension function `SharedPreferences.edit` instead?
+20	P3	UseKtx	src/main/java/com/handscript/app/i18n/AppLanguage.kt:66:13	Optional	Schreibmodus und Persistenz über Prozesswechsel erhalten.	Use the KTX extension function `SharedPreferences.edit` instead?
+21	P3	UseKtx	src/main/java/com/handscript/app/document/sample/CompactSheet.kt:97:13	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+22	P3	UseKtx	src/main/java/com/handscript/app/document/sample/CompactSheet.kt:105:9	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+23	P3	UseKtx	src/main/java/com/handscript/app/document/importer/DocumentImporter.kt:66:38	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+24	P3	UseKtx	src/main/java/com/handscript/app/document/importer/DocumentImporter.kt:100:16	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.scale` instead?
+25	P3	UseKtx	src/main/java/com/handscript/app/presentation/studio/Editor.kt:61:33	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+26	P3	UseKtx	src/main/java/com/handscript/app/presentation/studio/Editor.kt:98:13	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+27	P3	UseKtx	src/main/java/com/handscript/app/presentation/studio/Home.kt:180:9	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+28	P3	UseKtx	src/main/java/com/handscript/app/document/sample/Import.kt:194:37	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+29	P3	UseKtx	src/main/java/com/handscript/app/document/sample/LetterDrafts.kt:33:83	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+30	P3	UseKtx	src/main/java/com/handscript/app/document/sample/LunaInput.kt:17:16	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+31	P3	UseKtx	src/main/java/com/handscript/app/document/sample/LunaInput.kt:30:16	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+32	P3	UseKtx	src/main/java/com/handscript/app/document/sample/NotePerspective.kt:71:55	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+33	P3	UseKtx	src/main/java/com/handscript/app/document/sample/Notebook.kt:375:31	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+34	P3	UseKtx	src/main/java/com/handscript/app/document/pdf/PaperPainter.kt:180:17	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+35	P3	UseKtx	src/main/java/com/handscript/app/document/pdf/PaperPainter.kt:193:17	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withSave` instead?
+36	P3	UseKtx	src/main/java/com/handscript/app/document/pdf/PaperPainter.kt:224:17	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+37	P3	UseKtx	src/main/java/com/handscript/app/document/pdf/PaperPainter.kt:233:13	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withSave` instead?
+38	P3	UseKtx	src/main/java/com/handscript/app/document/pdf/PaperPainter.kt:251:25	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withSave` instead?
+39	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanReader.kt:48:22	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+40	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanReader.kt:83:37	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.scale` instead?
+41	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanTable.kt:30:54	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+42	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanTable.kt:58:59	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+43	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanTable.kt:59:60	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+44	P3	UseKtx	src/ocr/java/com/handscript/app/document/sample/ScanTable.kt:70:17	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+45	P3	UseKtx	src/main/java/com/handscript/app/auth/SessionVault.kt:47:19	Beibehalten	Erfolg von commit() wird ausgewertet. Fehler dürfen nicht verschwinden.	Use the KTX extension function `SharedPreferences.edit` instead?
+46	P3	UseKtx	src/main/java/com/handscript/app/auth/SessionVault.kt:54:15	Beibehalten	Erfolg von commit() wird ausgewertet. Fehler dürfen nicht verschwinden.	Use the KTX extension function `SharedPreferences.edit` instead?
+47	P3	UseKtx	src/main/java/com/handscript/app/document/sample/Sheet.kt:71:13	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+48	P3	UseKtx	src/main/java/com/handscript/app/document/sample/Sheet.kt:79:13	Optional	Transformation und Wiederherstellung mit PDF-Vergleich kontrollieren.	Use the KTX extension function `Canvas.withTranslation` instead?
+49	P3	UseKtx	src/main/java/com/handscript/app/presentation/studio/Studio.kt:235:9	Optional	Schreibmodus und Persistenz über Prozesswechsel erhalten.	Use the KTX extension function `SharedPreferences.edit` instead?
+50	P3	UseKtx	src/main/java/com/handscript/app/presentation/studio/StudioModel.kt:193:31	Optional	Inhalts-URI und Berechtigungsprüfung beibehalten.	Use the KTX extension function `String.toUri` instead?
+51	P3	UseKtx	src/main/java/com/handscript/app/document/sample/WorksheetImages.kt:136:13	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX function `createBitmap` instead?
+52	P3	UseKtx	src/main/java/com/handscript/app/document/sample/WorksheetImages.kt:156:40	Optional	Abmessungen, Bitmapformat und Speicherbedarf gegenprüfen.	Use the KTX extension function `Bitmap.get` instead?
+53	P3	UnusedResources	nav_documents	Entfallen	Aus values und values-de entfernt.	
+54	P3	UnusedResources	nav_handwriting	Entfallen	Aus values und values-de entfernt.	
+55	P3	UnusedResources	nav_home	Entfallen	Aus values und values-de entfernt.	
+56	P3	UnusedResources	nav_settings	Entfallen	Aus values und values-de entfernt.	
+57	P3	UnusedResources	tagline	Entfallen	Aus values und values-de entfernt.	
+58	P3	UnusedResources	transparency_notice	Entfallen	Aus values und values-de entfernt.	
+59	P3	ObsoleteSdkInt	mipmap-anydpi-v26	Entfallen	Beide adaptiven Startsymbole unverändert unter mipmap-anydpi.	

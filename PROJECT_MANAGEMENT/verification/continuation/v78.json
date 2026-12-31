@@ -1,0 +1,331 @@
+{
+  "V07-001": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "192 Deno-Tests, sieben Löschfälle, vier Wellen mit 16 PostgreSQL-Verbindungen, zwölf Mailvorlagen.",
+    "issues": "Lesender Abgleich am 30.12. bestätigt zwei aktive v1-Funktionen und fünf ausstehende Migrationen. Eigener Mailversand und Bereitstellung fehlen.",
+    "next": "Freigaben des Deploymentplans prüfen und zuerst isolierte Probe ausführen.",
+    "status": "TESTING"
+  },
+  "V07-002": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Sechs Android-Auth-Fälle mit Testalias und simuliertem Transport, sieben Löschszenarien und Größenprüfung für Auth.",
+    "issues": "Kein Versand im aktuellen Release, kein freigegebenes isoliertes Auth-Projekt.",
+    "next": "Bestätigungs- und Rücksetzlink in DE und EN auf dem Release-Gerät abnehmen.",
+    "status": "TESTING"
+  },
+  "V07-017": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Alle zwölf Vorlagen geprüft, SMTP-Optionen und Supabase-Stundenlimits anhand offizieller Dokumentation verglichen.",
+    "issues": "Eigener SMTP-Host und bestätigter Absender fehlen.",
+    "next": "Nach Domainfreigabe den Testdienst konfigurieren und die Zustellung prüfen.",
+    "status": "TESTING"
+  },
+  "V07-018": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Je Vorlagensatz nur ein Aktionslink ohne externe Inhalte. SPF-, DKIM-, DMARC-, Bounce- und Linkscannerprüfung vorbereitet.",
+    "issues": "Keine tatsächliche Zustellmessung.",
+    "next": "Testpostfächer an verschiedenen Anbietern mit DE/EN-Mails und Rückläufern kontrollieren.",
+    "status": "TESTING"
+  },
+  "V07-022": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Resend-Auftragsverarbeitung, SES-Datenschutz, Empfänger, Linkinhalte und Tracking im SMTP-Vergleich berücksichtigt.",
+    "issues": "Region, Vertrag, Speicherfristen und Löschwege des tatsächlichen Versenders offen.",
+    "next": "Gewählten Dienst und Vertragsbedingungen freigeben, Tracking und Löschwege prüfen.",
+    "status": "TESTING"
+  },
+  "V07-023": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Verifizierungswege und DNS-Prüfpunkte zweier SMTP-Anbieter dokumentiert.",
+    "issues": "Keine bestätigte Absenderdomain oder DNS-Freigabe.",
+    "next": "Zugewiesene Werte übernehmen und Absenderstatus mit Testnachricht kontrollieren.",
+    "status": "TESTING"
+  },
+  "V07-028": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Laufzeitgrenzen, Abrechnung, parallele Zugriffe, RLS, Löschen und Anwendungsprotokolle lokal geprüft.",
+    "issues": "Betriebsprotokolle, tatsächliches Gateway und regulärer Release-Pfad noch offen.",
+    "next": "Isolierten Bestand nach V07_DEPLOYMENT.md abnehmen.",
+    "status": "TESTING"
+  },
+  "V07-037": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "PostgreSQL 17.11, vier Wellen mit je 16 wartenden echten Verbindungen. Zwei globale Slots, ein Auftrag je Konto, jeweils nur eine Buchung bei Wiederholung.",
+    "issues": "Lastverhalten des Cloud-Projekts ist nicht gemessen.",
+    "next": "Bei einer Änderung der SQL-Sperren concurrent_v7.py erneut ausführen.",
+    "status": "VERIFIED"
+  },
+  "V07-044": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Echte Wartezeiten 4014, 15012 und 85013 ms. Drei HTTP-504-Antworten, gestoppte Streams und keine doppelte Abrechnung.",
+    "issues": "Simulierte Gegenstellen, keine Messung der Produktionslatenz.",
+    "next": "Nach Änderungen an Fristen deadlines_v7.ts wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V07-046": {
+    "evidence": "reports/V07_DEPLOYMENT.md",
+    "test": "Fehler in Auth, Reservierung, Modell, Abrechnung und Löschdienst erzeugten keine Konsolenausgabe und keine privaten Fehlerdetails.",
+    "issues": "Infrastrukturprotokolle, Exportziele und Fristen des Anbieters sind offen.",
+    "next": "Freigegebene synthetische Marker in den tatsächlichen Gateway- und Anbieterprotokollen kontrollieren.",
+    "status": "TESTING"
+  },
+  "V08-001": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Tarifvertrag zwischen Kostenmodell und Datenbank, Seitenquoten, Zustände, Kaufbestätigung und Meldungen lokal geprüft.",
+    "issues": "Kein Play-Testtrack, keine freigegebenen Produkte oder produktive Leistung.",
+    "next": "Getrennten Lizenztest mit genau einem Monatsprodukt vorbereiten.",
+    "status": "TESTING"
+  },
+  "V08-002": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Free mit null Euro in der Tarifdatei. 14 wirtschaftliche und Abo-Prüfungen einschließlich des ausschließlich kostenlosen Szenarios bestanden.",
+    "issues": "Die Preise und Grenzen sind Vorschläge. Der Release aktiviert keine Tarife.",
+    "next": "Vor Veröffentlichung die Tragfähigkeit der kostenlosen Nutzung erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-003": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Der Free-Vertrag liefert ein Profil. Die SQL-Antwort stimmt mit der Tarifdatei überein.",
+    "issues": "Erstellung im regulären Profilimport ist nicht gesperrt.",
+    "next": "Beim späteren Aktivieren zweites Profil ablehnen und vorhandene Profile bewahren.",
+    "status": "TESTING"
+  },
+  "V08-004": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Free liefert ein Limit von fünf lokalen PDF-Umwandlungen pro Monat.",
+    "issues": "Kein aktiver monatlicher Zähler im lokalen Exportpfad.",
+    "next": "Offline-Zählzeitpunkt und Wechsel des Monats vor Produktivfreigabe prüfen.",
+    "status": "TESTING"
+  },
+  "V08-005": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "PostgreSQL prüfte 16 parallele Buchungen zu fünf Seiten. Genau eine Reservierung, anschließend null Seiten. Neue und ältere Clients über denselben optionalen Seitenpfad.",
+    "issues": "Die Preise und Grenzen sind Vorschläge. Der Release aktiviert keine Tarife.",
+    "next": "Nach isolierter Tarifaktivierung die Abweisung der sechsten Seite prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-006": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Der serverseitige Free-Vertrag liefert zwei Papiere.",
+    "issues": "Noch keine Auswahl der zwei freigegebenen Hintergründe in der App.",
+    "next": "Zwei Papierarten festlegen und bestehende Dokumente bei Tarifwechsel lesbar halten.",
+    "status": "TESTING"
+  },
+  "V08-007": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Der serverseitige Free-Vertrag liefert zwei Tintenfarben.",
+    "issues": "Keine tarifgebundene Begrenzung der Farbauswahl im Release.",
+    "next": "Farben festlegen und Auswahl mit vorhandenen Dokumenten prüfen.",
+    "status": "TESTING"
+  },
+  "V08-008": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Free meldet export=true. Vorhandener lokaler PDF-Export ist ohne Abo nutzbar und durch den PDF-Bestand belegt.",
+    "issues": "Der spätere Tarifschalter ist inaktiv.",
+    "next": "Export auch nach Ausschöpfung des Umwandlungskontingents prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-009": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Free meldet ads=false. Der App-Abhängigkeitsblock enthält kein Werbe-SDK.",
+    "issues": "Keine aktive Tarifschranke erforderlich.",
+    "next": "Bei SDK-Änderungen die Werbefreiheit kontrollieren.",
+    "status": "VERIFIED"
+  },
+  "V08-010": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Konfigurierbarer Monatswert von 4,99 Euro in plan.json mit test_quota_and_charges der Modellrechnung geprüft.",
+    "issues": "Die Preise und Grenzen sind Vorschläge. Der Release aktiviert keine Tarife.",
+    "next": "Monatsangebot vor Anlage in der Play Console freigeben und regionalen Preis abgleichen.",
+    "status": "VERIFIED"
+  },
+  "V08-011": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Optionaler Jahreswert 39,99 Euro in plan.json und 12-Monatsrechnung geprüft. Volllastszenario kann zu Verlusten führen.",
+    "issues": "Die Preise und Grenzen sind Vorschläge. Der Release aktiviert keine Tarife.",
+    "next": "Jahresangebot bis zur gesonderten Wirtschaftlichkeitsfreigabe deaktiviert lassen.",
+    "status": "VERIFIED"
+  },
+  "V08-012": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro-Vertrag liefert fünf Profile nach geprüfter Zuordnung und Bereitstellung.",
+    "issues": "Produktive Anlage und Downgrade noch nicht tarifgebunden.",
+    "next": "Grenze bei fünf Profilen prüfen, vorhandene Profile beim Downgrade bewahren.",
+    "status": "TESTING"
+  },
+  "V08-013": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro-Vertrag liefert keine Begrenzung für lokale PDF-Umwandlungen.",
+    "issues": "Keine tarifabhängige Umschaltung im regulären Umwandlungspfad.",
+    "next": "Nach Freigabe den lokalen Ablauf über die Free-Grenze hinaus prüfen.",
+    "status": "TESTING"
+  },
+  "V08-014": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "24 synthetische erfolgreiche Sechsseiter und eine letzte Buchung mit sechs Seiten erschöpften genau 150 Seiten. Weitere Anfrage blockiert. Monatswechsel und Kontentrennung geprüft.",
+    "issues": "Globale Kostenlimits bleiben vorrangig, kein Leistungsversprechen.",
+    "next": "Vor Angebot reale Kosten unter Volllast und Freigabe der Betriebsgrenzen klären.",
+    "status": "VERIFIED"
+  },
+  "V08-015": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro-Vertrag liefert keinen Papierdeckel und stimmt mit der Tarifdatei überein.",
+    "issues": "Die tatsächliche Papierauswahl verwendet noch keine bezahlten Rechte.",
+    "next": "Den Tarifwechsel an allen vorhandenen Hintergründen erproben.",
+    "status": "TESTING"
+  },
+  "V08-016": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro-Vertrag liefert keine Begrenzung der Tintenfarben.",
+    "issues": "Kein Wechsel zwischen Free- und Pro-Farbumfang im Release.",
+    "next": "Bei Aktivierung alle Farben mit frischer Berechtigung freigeben.",
+    "status": "TESTING"
+  },
+  "V08-017": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro meldet advanced=true, Free meldet false. Vertrag mit Planmodell geprüft.",
+    "issues": "Erweiterte Stile sind im eigentlichen Editor noch nicht tarifabhängig.",
+    "next": "Konkrete Stilfunktionen festlegen und Zugriff nach Ablauf prüfen.",
+    "status": "TESTING"
+  },
+  "V08-018": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro meldet export=true, der lokale PDF-Export ist unabhängig verfügbar.",
+    "issues": "Noch kein Export nach tatsächlich aktivierter Pro-Berechtigung.",
+    "next": "Im Testtrack mit aktivem Abo ein vollständiges Lösungsblatt exportieren.",
+    "status": "TESTING"
+  },
+  "V08-019": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pro-Vertrag meldet ads=false. Weder ein Kaufpfad noch der reguläre App-Build enthalten ein eingebundenes Werbe-SDK.",
+    "issues": "Die Tarifabnahme bei Google steht separat aus.",
+    "next": "Bei Änderungen im Release-Abhängigkeitsbaum erneut prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-020": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Android-Debug, signierter Publisher-Zugriff, PostgreSQL, Tarifzustände, neue Push-Prüfung und simulierte Bestätigung lokal geprüft.",
+    "issues": "Kein vollständiger Google-Lizenzdurchlauf mit dem Zielpaket.",
+    "next": "Erst isoliertes Backend abnehmen und Testprodukt mit sicherer Auslieferung einrichten.",
+    "status": "TESTING"
+  },
+  "V08-021": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Billing 9.2.1 als Debug-Abhängigkeit, mit offizieller Veröffentlichung vom 08.12.2026 abgeglichen. Reguläre Unterstützung von Version 9 bis 31.08.2028.",
+    "issues": "Keine Billing-Abhängigkeit im bisherigen Release.",
+    "next": "Vor Testtrack erneut aktuelle Version und Paketmanifest prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-022": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Debug-Quellweg fragt abonnierbare Produkt-IDs ab und filtert Play-Produktdaten und Basispläne.",
+    "issues": "Keine realen regionalen Produktdaten verfügbar.",
+    "next": "Monatsprodukt nach Einrichtung im Testtrack laden und Preis, Region sowie Laufzeit prüfen.",
+    "status": "TESTING"
+  },
+  "V08-023": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Produkt-ID handscript_premium_monthly und Basisplan monthly dokumentiert. Monatsbeispiel lokal geprüft.",
+    "issues": "Kein aktives Monatsprodukt.",
+    "next": "Plan nach Freigabe mit Testzahlmittel abnehmen.",
+    "status": "TESTING"
+  },
+  "V08-024": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Optionale Produkt-ID handscript_premium_yearly und Basisplan yearly dokumentiert. Jahres- und Monatsbeispiele getrennt geprüft.",
+    "issues": "Keine Freigabe des Jahresangebots und keine Prüfung der Planwechsel.",
+    "next": "Kosten und Doppelabschluss vor einer späteren Aktivierung absichern.",
+    "status": "TESTING"
+  },
+  "V08-025": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Sitzungsgebundene Konto-ID und Checkout-Parameter im Debug-Code vorbereitet.",
+    "issues": "Kein Start eines echten Kaufdialogs vorgesehen, Testprodukte fehlen.",
+    "next": "Kauf erst mit passender Paketkennung und bestätigter Auslieferung aktivieren.",
+    "status": "TESTING"
+  },
+  "V08-026": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Lokale Sequenz aus Prüfung, dauerhafter Bereitstellung, exklusiver 45-Sekunden-Sperre, Bestätigung und erneuter Abfrage geprüft.",
+    "issues": "Keine echte Bestätigung und kein autonomer Wiederanlauf nach Prozessende.",
+    "next": "Mit Lizenztester und gesicherter Belegquelle auch Timeout nach Bestätigung prüfen.",
+    "status": "TESTING"
+  },
+  "V08-028": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Gleicher Beleg wurde erneut geprüft. Doppelte Belege, fremde Konten, fehlende Käufe und unklare Antworten führen zu keiner lokalen Rechtevergabe.",
+    "issues": "Kein Gerätewechsel mit realem Lizenzkonto.",
+    "next": "Neuinstallation mit bestehendem Abo und getrenntem zweiten Konto prüfen.",
+    "status": "TESTING"
+  },
+  "V08-029": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Gekündigtes Abo behält die bestätigte Restlaufzeit. Publisher-Adapter, Bindung und gelieferte SQL-Rechte mit synthetischen Zuständen geprüft.",
+    "issues": "Google-Kündigungsdialog und reale Laufzeit im Testtrack offen.",
+    "next": "Im Lizenztest Kündigung vor und nach Ende der bezahlten Zeit beobachten.",
+    "status": "VERIFIED"
+  },
+  "V08-030": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Ablauf, veraltete Prüfung und bestätigter inaktiver Zustand unterbinden Pro. SQL-Prüfung und signierte synthetische Ablaufmeldung bestanden.",
+    "issues": "Keine reale Verlängerung abgewartet.",
+    "next": "Bei Lizenzprüfung die automatische Erneuerung auslaufen lassen.",
+    "status": "VERIFIED"
+  },
+  "V08-031": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Kulanz, Zahlungssperre, bestätigte Erholung und ausbleibende Freigabe bei Anbieterfehlern geprüft.",
+    "issues": "Fehlende Kundenführung zur Aktualisierung des Zahlungsmittels.",
+    "next": "Im Lizenztest Zahlungsfehler und sicheren Wechsel zu Google Play prüfen.",
+    "status": "TESTING"
+  },
+  "V08-032": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Signierte synthetische Stornomeldung löste einen aktuellen Publisher-Abruf und eine Sperre bei bestätigtem Ablauf aus.",
+    "issues": "Kein echter Erstattungsabgleich oder automatischer Abgleich verpasster Meldungen.",
+    "next": "Teilrückzahlung, alte Verlängerung, Erstattung ohne Widerruf sowie endgültigen Entzug im Lizenztest unterscheiden.",
+    "status": "TESTING"
+  },
+  "V08-033": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Pending-Belege erzeugen keinen Bestätigungsaufruf. Android, Deno und serverseitige Zustandsprüfung blockieren Freigabe.",
+    "issues": "Verzögerte Testzahlung auf Google Play nicht durchgeführt.",
+    "next": "Langsame Lizenztest-Zahlung mit Erfolg und Abbruch nachholen.",
+    "status": "VERIFIED"
+  },
+  "V08-034": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Bestätigte Kulanz bewahrt Pro bis zum aktualisierten Ablauf. Deno-Zustände und beide PostgreSQL-Vertragstests bestanden.",
+    "issues": "Dauer im Play-Produkt noch nicht gewählt.",
+    "next": "Kulanz und Übergang in Zahlungssperre im Testtrack kontrollieren.",
+    "status": "VERIFIED"
+  },
+  "V08-035": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Account Hold wird beim Publisher als inaktiv behandelt. Bereits gelieferte Rechte entfallen und werden erst nach erfolgreicher Prüfung wiederhergestellt.",
+    "issues": "Keine reale Zahlungssperre erzeugt.",
+    "next": "Sperre und Erholung anhand eines Play-Lizenzkontos abnehmen.",
+    "status": "VERIFIED"
+  },
+  "V08-036": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Separate serverseitige Tarifabfrage und neu geprüfte Zustände aus Wiederherstellung und Echtzeitmeldungen vorhanden.",
+    "issues": "Reguläre Android-Oberfläche und Hintergrundabgleich fehlen.",
+    "next": "Kontowechsel, Neustart und Synchronisation nach einem externen Widerruf prüfen.",
+    "status": "TESTING"
+  },
+  "V08-037": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Dienstrollen-RPCs, aktuelle Bindung, Bereitstellung, Ablauf, Widerruf, Eigentümer- und Umgebungstrennung sowie tatsächliche Seitenreservierungen in PostgreSQL geprüft.",
+    "issues": "Kontingente sind im Auslieferungszustand deaktiviert.",
+    "next": "In der Testumgebung beide Schalter zusammen aktivieren und Schutzgrenzen prüfen.",
+    "status": "VERIFIED"
+  },
+  "V08-038": {
+    "evidence": "reports/V08_PRODUKTE.md",
+    "test": "Lokaler HTTP-Eingang prüft Google-OIDC mit simuliertem Schlüsselabruf, dedupliziert unter PostgreSQL und verarbeitet Abo- und Stornomeldungen nach erneutem Abruf.",
+    "issues": "Echte Pub/Sub-Zustellung, Wiederholungsschlange und zeitgesteuerte Bereinigung fehlen.",
+    "next": "Eigene Push-Identität und Testthema vorsehen, danach ungültige und verspätete Zustellungen testen.",
+    "status": "TESTING"
+  }
+}

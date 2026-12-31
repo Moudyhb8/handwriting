@@ -34,7 +34,7 @@ internal fun LibraryScreen(vm:StudioModel, open:()->Unit) {
         DocumentOrder.OLDEST to tr("Älteste zuerst","Oldest first"),DocumentOrder.TITLE to tr("Name","Name"))
     LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp,10.dp,20.dp,34.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
-        item {
+        if(rows.size>1 || query.isNotEmpty()) item {
             OutlinedTextField(query,{ query=it.take(100) },Modifier.fillMaxWidth(),singleLine=true,
                 shape=RoundedCornerShape(18.dp),leadingIcon={ Icon(Icons.Outlined.Search,null) },
                 label={ Text(tr("Dokument suchen","Search documents")) },
@@ -42,7 +42,7 @@ internal fun LibraryScreen(vm:StudioModel, open:()->Unit) {
                     Icon(Icons.Outlined.Close,tr("Suche löschen","Clear search"))
                 } })
         }
-        item {
+        if(rows.size>1) item {
             Box {
                 TextButton({sorting=true}) {
                     Icon(Icons.AutoMirrored.Outlined.Sort,null)
@@ -57,9 +57,16 @@ internal fun LibraryScreen(vm:StudioModel, open:()->Unit) {
             }
         }
         if (visible.isEmpty()) item {
-            Detail(if(rows.isEmpty()) tr("Deine umgewandelten PDFs und Lösungen erscheinen hier.",
-                "Your converted PDFs and solutions will appear here.")
-                else tr("Kein Dokument mit diesem Namen.","No documents match this name."))
+            if(rows.isEmpty()) {
+                Group {
+                    Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Badge(Icons.Outlined.FolderOpen)
+                        SectionTitle(tr("Noch keine Dokumente","No documents yet"))
+                        Detail(tr("Hier findest du deine PDFs und Lösungen, sobald du sie erstellt hast.",
+                            "Your PDFs and solutions will appear here when you create them."))
+                    }
+                }
+            } else Detail(tr("Kein Treffer. Versuche einen anderen Namen.","No matches. Try another name."))
         }
         items(visible,key={it.id}) { row -> DocumentRow(vm,row,open) }
         if(query.isEmpty()) item { ExampleSheet() }

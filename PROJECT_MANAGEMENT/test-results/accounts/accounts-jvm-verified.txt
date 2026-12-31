@@ -1,0 +1,16 @@
+﻿> Task :app:preBuild UP-TO-DATE
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :app:preReleaseUnitTestBuild UP-TO-DATE
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:lintAnalyzeReleaseUnitTest FAILED
+FAILURE: Build failed with an exception.
+Execution failed for task ':app:lintAnalyzeReleaseUnitTest'.
+> A failure occurred while executing com.android.build.gradle.internal.lint.AndroidLintWorkAction
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+BUILD FAILED in 1m 40s
+98 actionable tasks: 32 executed, 1 from cache, 65 up-to-date

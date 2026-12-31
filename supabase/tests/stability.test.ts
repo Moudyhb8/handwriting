@@ -117,9 +117,9 @@ Deno.test("delete never trusts a caller-supplied target and suppresses caching",
   const req=new Request(fake,{method:"POST",headers,body:JSON.stringify({id:runId})})
   const res=await removeAccount(req,fake,"test",(url)=>{
     calls.push(String(url))
-    return Promise.resolve(Response.json({id:owner}))
+    return Promise.resolve(Response.json(calls.length===2 ? owner : {id:owner}))
   })
-  assert.deepEqual(calls,[fake+"/auth/v1/user",fake+"/auth/v1/admin/users/"+owner])
+  assert.deepEqual(calls,[fake+"/auth/v1/user",fake+"/rest/v1/rpc/handwriting_delete_identity",fake+"/auth/v1/admin/users/"+owner])
   assert.equal(res.headers.get("cache-control"),"no-store")
   assert.equal(res.status,200)
 })

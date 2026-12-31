@@ -1,0 +1,128 @@
+{
+  "PRODUCT-002": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide Kurztexte und Zielgruppen gegen R8-Testbuild 1.0.0 (8), Beispielansicht, lokale Funktionen und Backend v1 abgeglichen.",
+    "issues": "Zielgruppenzuordnung ist ein Entwurf. Keine Freigabe von Altersgruppen für Play.",
+    "next": "Betreiber legt Altersgruppen fest und prüft bei Änderungen den finalen Text.",
+    "status": "VERIFIED"
+  },
+  "V11-001": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Zwei Gesamtbeschreibungen, 18 Telefon- und acht Tablet-Bilder, zwei Grafiken, Webprüfung und 30-Tage-Plan abgeglichen.",
+    "issues": "Betreiberangaben, Pilot und finale Ausstattung fehlen.",
+    "next": "Finale Variante und Altersgruppen festlegen und Bilder auf Änderungen prüfen.",
+    "status": "TESTING"
+  },
+  "V11-014": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Launcher, Websymbol, Store-Symbol, Farben, Schrift und Ressourcenthemen geprüft.",
+    "issues": "Im App-Kopf steht ein anderes Zeichen. Der Nutzerpilot bleibt offen.",
+    "next": "Kopfzeichen klären und auf Geräten prüfen.",
+    "status": "TESTING"
+  },
+  "V11-015": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "HANDWRITING aus beiden Android-Ressourcen mit den lokalisierten Titeln mit 28 und 27 Zeichen verglichen.",
+    "issues": "Endgültige Namensfreigabe liegt nicht vor.",
+    "next": "Betreiber bestätigt Name und Titel.",
+    "status": "TESTING"
+  },
+  "V11-016": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Gemeinsamer Leitsatz je Sprache, Vektorpfade und Beispielbild im Store und auf der Website geprüft.",
+    "issues": "Keine Messung der Wiedererkennung mit Personen.",
+    "next": "Pilot mit ungestützter Wiedererkennung durchführen.",
+    "status": "TESTING"
+  },
+  "V11-017": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Adaptive, runde und monochrome Ressourcen kontrolliert, Webpfade identisch, Play-Symbol 512 × 512 RGBA und unter 1 MiB.",
+    "issues": "Lokaler Bildnachweis. Darstellung in der Play Console bleibt offen.",
+    "next": "Vorschau der Play-Maskierung vor Veröffentlichung prüfen.",
+    "status": "VERIFIED"
+  },
+  "V11-018": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "App-Farbverlauf und Icon-Hintergrund abgeglichen. Sechs Web-Kontrastpaare je Design ergaben mindestens 6,01 bzw. 9,55 zu 1.",
+    "issues": "Die Messung betrifft definierte Farbpaare und ersetzt keine vollständige Barrierefreiheitsprüfung.",
+    "next": "Bei Designänderung check_brand.py wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V11-019": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Schriftfamilien und Fettschnitt im Code, zwei Grafiken visuell und 20 Browser-Layouts auf Überbreite geprüft.",
+    "issues": "Webdarstellung mit Edge geprüft. Geräteschriftgrößen im Android-Audit getrennt behandeln.",
+    "next": "Bei neuen Übersetzungen die Sichtprüfung wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V11-020": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Handwriting01 Release 8 in hell und dunkel kalt gestartet. Zentriertes System-Startsymbol visuell geprüft und PDF-Aktion danach jeweils sichtbar. Bilder in test-results/continuation/splash.",
+    "issues": "Dunkles Bild während der Fensteranimation aufgenommen. AVD-Nachweis ohne physische Geräte.",
+    "next": "Bei Änderungen am Icon oder an Startthemen beide Kaltstarts wiederholen.",
+    "status": "VERIFIED"
+  },
+  "V11-021": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide Grafiken und Website mit echten App-Aufnahmen, Icon und Leitsatz abgeglichen.",
+    "issues": "Launcher zeigt die eigene Bildmarke, App-Kopf ein separates Gesture-Symbol.",
+    "next": "Entscheidung über Bildmarke im Kopf treffen und neue Aufnahmen abgleichen.",
+    "status": "TESTING"
+  },
+  "V11-022": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Bild- und Farbmerkmale für Website, App und Store verglichen.",
+    "issues": "Wiedererkennung im Pilot nicht geprüft.",
+    "next": "Produkte in kurzem Test ohne Namenshinweis zuordnen lassen.",
+    "status": "TESTING"
+  },
+  "V11-023": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide Kurztexte benennen Ausgangstyp, Schrift und Ergebnis. Die Beispielansicht belegt die Umwandlungsrichtung.",
+    "issues": "Keine Befragung echter Erstnutzer.",
+    "next": "Dateityp, Quelle und Ergebnis in beiden Sprachen frei erklären lassen.",
+    "status": "TESTING"
+  },
+  "V11-024": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Längen, Hinweise, Grafiken, 18 Telefon- und acht Tablet-Ansichten in 24-Bit-RGB und beide FAQs für 1.0.0 (8) geprüft.",
+    "issues": "Testsignatur, keine finalen Altersgruppen und ungeklärter Online-Umfang. Einzelne Wortgrenzen in der Tablet-Vorschau sind knapp.",
+    "next": "Alle Bilder mit dem endgültigen Paket abgleichen und englisches Testdokument vorbereiten.",
+    "status": "TESTING"
+  },
+  "V11-038": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Lokale DE/EN-Landingpage und 30-Tage-Plan abgeglichen. 20 Layouts, Sprachwechsel, sechs FAQ und zehn verlinkte lokale Hilfeseiten erfolgreich geprüft.",
+    "issues": "Lokal vorbereitete Website. Öffentliche Adressen und Betreiberfreigabe fehlen.",
+    "next": "Öffentliche Ziele und Betreiberangaben nach Freigabe prüfen.",
+    "status": "VERIFIED"
+  },
+  "V11-044": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide lokalen Supportseiten über die Landingpage im Browser geöffnet, Sprache und Hauptüberschrift geprüft.",
+    "issues": "Lokale Hilfeseiten vorhanden. Supportadresse und produktiver Kontakt fehlen.",
+    "next": "Betreiber bestätigt die Adresse und prüft den Kontakt vor Freigabe.",
+    "status": "VERIFIED"
+  },
+  "V11-045": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide lokalen Datenschutzseiten über die jeweilige Landingpage geöffnet und auf Sprache und Hauptüberschrift geprüft.",
+    "issues": "Lokale Verlinkung geprüft. Öffentliche URLs und inhaltliche Betreiberfreigabe fehlen.",
+    "next": "Finale öffentliche Fassungen vor Play abgleichen.",
+    "status": "VERIFIED"
+  },
+  "V11-046": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide lokalen Seiten der Nutzungsbedingungen in Edge über Produktseiten geöffnet, Sprache und Hauptüberschrift geprüft.",
+    "issues": "Lokale Entwurfsverlinkung geprüft. Rechtliche Freigabe offen.",
+    "next": "Betreiber lässt die Endfassung prüfen und gibt sie frei.",
+    "status": "VERIFIED"
+  },
+  "V11-047": {
+    "evidence": "reports/V11_VORSCHAU_8.md",
+    "test": "Beide Löschhinweise per Landingpage geöffnet und die Sprache sowie Hauptüberschrift geprüft.",
+    "issues": "Verlinkung der lokalen Anleitung abgenommen. Kein öffentlicher Antrag oder produktiver Löschtest.",
+    "next": "Öffentlichen Löschweg und vollständigen Ablauf separat vor Play prüfen.",
+    "status": "VERIFIED"
+  }
+}

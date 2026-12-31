@@ -4,7 +4,7 @@
 
 ## V11-001 · Abnahme · V11 – MARKETING UND PRODUKTPOSITIONIERUNG
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Zwei Gesamtbeschreibungen, 18 Telefon- und acht Tablet-Bilder, zwei Grafiken, Webprüfung und 30-Tage-Plan abgeglichen.
 
 Ziel: V11 – MARKETING UND PRODUKTPOSITIONIERUNG
 
@@ -13,9 +13,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V11 – MARKETING UND PRODUKTPOSITIONIERUNG: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11 – MARKETING UND PRODUKTPOSITIONIERUNG“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Betreiberangaben, Pilot und finale Ausstattung fehlen.
+- Nächster Schritt: Finale Variante und Altersgruppen festlegen und Bilder auf Änderungen prüfen.
 
 ## V11-002 · Abnahme · V11.1 MARKTANALYSE
 
@@ -199,7 +199,7 @@ Abnahme: Differenzierungsmerkmale: mit reproduzierbarem Nachweis gegen die Vorga
 
 ## V11-014 · Abnahme · V11.2 BRANDING
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Launcher, Websymbol, Store-Symbol, Farben, Schrift und Ressourcenthemen geprüft.
 
 Ziel: V11.2 BRANDING
 
@@ -208,13 +208,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V11.2 BRANDING: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Im App-Kopf steht ein anderes Zeichen. Der Nutzerpilot bleibt offen.
+- Nächster Schritt: Kopfzeichen klären und auf Geräten prüfen.
 
 ## V11-015 · Endgültiger App-Name
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: HANDWRITING aus beiden Android-Ressourcen mit den lokalisierten Titeln mit 28 und 27 Zeichen verglichen.
 
 Ziel: V11.2 BRANDING
 
@@ -223,13 +223,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Endgültiger App-Name: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Endgültige Namensfreigabe liegt nicht vor.
+- Nächster Schritt: Betreiber bestätigt Name und Titel.
 
 ## V11-016 · Wiedererkennbarkeit
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Gemeinsamer Leitsatz je Sprache, Vektorpfade und Beispielbild im Store und auf der Website geprüft.
 
 Ziel: V11.2 BRANDING
 
@@ -238,13 +238,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wiedererkennbarkeit: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Keine Messung der Wiedererkennung mit Personen.
+- Nächster Schritt: Pilot mit ungestützter Wiedererkennung durchführen.
 
 ## V11-017 · App-Icon
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Adaptive, runde und monochrome Ressourcen kontrolliert, Webpfade identisch, Play-Symbol 512 × 512 RGBA und unter 1 MiB.
 
 Ziel: V11.2 BRANDING
 
@@ -253,13 +253,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: App-Icon: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Lokaler Bildnachweis. Darstellung in der Play Console bleibt offen.
+- Nächster Schritt: Vorschau der Play-Maskierung vor Veröffentlichung prüfen.
 
 ## V11-018 · Farbpalette
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: App-Farbverlauf und Icon-Hintergrund abgeglichen. Sechs Web-Kontrastpaare je Design ergaben mindestens 6,01 bzw. 9,55 zu 1.
 
 Ziel: V11.2 BRANDING
 
@@ -268,13 +268,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Farbpalette: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Die Messung betrifft definierte Farbpaare und ersetzt keine vollständige Barrierefreiheitsprüfung.
+- Nächster Schritt: Bei Designänderung check_brand.py wiederholen.
 
 ## V11-019 · Typografie
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Schriftfamilien und Fettschnitt im Code, zwei Grafiken visuell und 20 Browser-Layouts auf Überbreite geprüft.
 
 Ziel: V11.2 BRANDING
 
@@ -283,13 +283,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Typografie: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Webdarstellung mit Edge geprüft. Geräteschriftgrößen im Android-Audit getrennt behandeln.
+- Nächster Schritt: Bei neuen Übersetzungen die Sichtprüfung wiederholen.
 
 ## V11-020 · Splashscreen
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Handwriting01 Release 8 in hell und dunkel kalt gestartet. Zentriertes System-Startsymbol visuell geprüft und PDF-Aktion danach jeweils sichtbar. Bilder in test-results/continuation/splash.
 
 Ziel: V11.2 BRANDING
 
@@ -298,13 +298,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Splashscreen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Dunkles Bild während der Fensteranimation aufgenommen. AVD-Nachweis ohne physische Geräte.
+- Nächster Schritt: Bei Änderungen am Icon oder an Startthemen beide Kaltstarts wiederholen.
 
 ## V11-021 · Einheitliche Gestaltung
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Willkommen DE und EN sowie Kopf der Kontoabläufe mit identischer Launcher-Bildmarke visuell geprüft.
 
 Ziel: V11.2 BRANDING
 
@@ -313,13 +313,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Einheitliche Gestaltung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: screenshots/ACCOUNTS/auth02-welcome-de.png
+- Offen: Storeaufnahmen erst nach Abnahme der Play-Variante.
+- Nächster Schritt: Nach Änderungen Launcher und Startbildschirm gemeinsam prüfen.
 
 ## V11-022 · Wiedererkennbare visuelle Identität
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Bild- und Farbmerkmale für Website, App und Store verglichen.
 
 Ziel: V11.2 BRANDING
 
@@ -328,13 +328,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Wiedererkennbare visuelle Identität: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Wiedererkennung im Pilot nicht geprüft.
+- Nächster Schritt: Produkte in kurzem Test ohne Namenshinweis zuordnen lassen.
 
 ## V11-023 · Verständlichkeit des Produktversprechens
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Beide Kurztexte benennen Ausgangstyp, Schrift und Ergebnis. Die Beispielansicht belegt die Umwandlungsrichtung.
 
 Ziel: V11.2 BRANDING
 
@@ -343,13 +343,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Verständlichkeit des Produktversprechens: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.2 BRANDING“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Keine Befragung echter Erstnutzer.
+- Nächster Schritt: Dateityp, Quelle und Ergebnis in beiden Sprachen frei erklären lassen.
 
 ## V11-024 · Abnahme · V11.3 STORE-VORBEREITUNG
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · TESTING · Teststatus: Längen, Hinweise, Grafiken, 18 Telefon- und acht Tablet-Ansichten in 24-Bit-RGB und beide FAQs für 1.0.0 (8) geprüft.
 
 Ziel: V11.3 STORE-VORBEREITUNG
 
@@ -358,9 +358,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V11.3 STORE-VORBEREITUNG: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.3 STORE-VORBEREITUNG“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Testsignatur, keine finalen Altersgruppen und ungeklärter Online-Umfang. Einzelne Wortgrenzen in der Tablet-Vorschau sind knapp.
+- Nächster Schritt: Alle Bilder mit dem endgültigen Paket abgleichen und englisches Testdokument vorbereiten.
 
 ## V11-025 · Google-Play-Titel DE und EN
 
@@ -559,7 +559,7 @@ Abnahme: Release Notes: mit reproduzierbarem Nachweis gegen die Vorgaben in „V
 
 ## V11-038 · Abnahme · V11.4 LANDINGPAGE UND MARKETINGPLAN
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Lokale DE/EN-Landingpage und 30-Tage-Plan abgeglichen. 20 Layouts, Sprachwechsel, sechs FAQ und zehn verlinkte lokale Hilfeseiten erfolgreich geprüft.
 
 Ziel: V11.4 LANDINGPAGE UND MARKETINGPLAN
 
@@ -568,9 +568,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Abnahme · V11.4 LANDINGPAGE UND MARKETINGPLAN: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDINGPAGE UND MARKETINGPLAN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Lokal vorbereitete Website. Öffentliche Adressen und Betreiberfreigabe fehlen.
+- Nächster Schritt: Öffentliche Ziele und Betreiberangaben nach Freigabe prüfen.
 
 ## V11-039 · Produktbeschreibung
 
@@ -649,7 +649,7 @@ Abnahme: FAQ: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDI
 
 ## V11-044 · Support
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Beide lokalen Supportseiten über die Landingpage im Browser geöffnet, Sprache und Hauptüberschrift geprüft.
 
 Ziel: V11.4 LANDINGPAGE UND MARKETINGPLAN
 
@@ -658,13 +658,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Support: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDINGPAGE UND MARKETINGPLAN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Lokale Hilfeseiten vorhanden. Supportadresse und produktiver Kontakt fehlen.
+- Nächster Schritt: Betreiber bestätigt die Adresse und prüft den Kontakt vor Freigabe.
 
 ## V11-045 · Datenschutzerklärung
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Beide lokalen Datenschutzseiten über die jeweilige Landingpage geöffnet und auf Sprache und Hauptüberschrift geprüft.
 
 Ziel: V11.4 LANDINGPAGE UND MARKETINGPLAN
 
@@ -673,13 +673,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Datenschutzerklärung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDINGPAGE UND MARKETINGPLAN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Lokale Verlinkung geprüft. Öffentliche URLs und inhaltliche Betreiberfreigabe fehlen.
+- Nächster Schritt: Finale öffentliche Fassungen vor Play abgleichen.
 
 ## V11-046 · Nutzungsbedingungen
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Beide lokalen Seiten der Nutzungsbedingungen in Edge über Produktseiten geöffnet, Sprache und Hauptüberschrift geprüft.
 
 Ziel: V11.4 LANDINGPAGE UND MARKETINGPLAN
 
@@ -688,13 +688,13 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Nutzungsbedingungen: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDINGPAGE UND MARKETINGPLAN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Lokale Entwurfsverlinkung geprüft. Rechtliche Freigabe offen.
+- Nächster Schritt: Betreiber lässt die Endfassung prüfen und gibt sie frei.
 
 ## V11-047 · Kontolöschung
 
-P2 · TESTING · Teststatus: Produktseiten, Android-Icon und lokale DE/EN-Entwürfe abgeglichen.
+P2 · VERIFIED · Teststatus: Beide Löschhinweise per Landingpage geöffnet und die Sprache sowie Hauptüberschrift geprüft.
 
 Ziel: V11.4 LANDINGPAGE UND MARKETINGPLAN
 
@@ -703,9 +703,9 @@ Abhängigkeiten: Bestandsaufnahme
 
 Abnahme: Kontolöschung: mit reproduzierbarem Nachweis gegen die Vorgaben in „V11.4 LANDINGPAGE UND MARKETINGPLAN“ prüfen.
 
-- Nachweis: reports/V11_STORE.md
-- Offen: Betreiber, Support, öffentliche URLs, finale Variante und Nutzertest offen.
-- Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+- Nachweis: reports/V11_VORSCHAU_8.md
+- Offen: Verlinkung der lokalen Anleitung abgenommen. Kein öffentlicher Antrag oder produktiver Löschtest.
+- Nächster Schritt: Öffentlichen Löschweg und vollständigen Ablauf separat vor Play prüfen.
 
 ## V11-048 · Sprachauswahl DE/EN
 
