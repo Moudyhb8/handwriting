@@ -26,7 +26,7 @@ Include your app version, Android version and the steps that led to the problem.
 
 ## Do I need an account or a subscription?
 
-You can convert PDFs and practise basic maths locally without an account. Subscriptions are unavailable in preview 1.0.0 (8).
+From version 15, every app feature requires a confirmed account. Sign in before creating PDFs or solving exercises. The app checks your session online at startup. Your files stay on the device. This test build requires no subscription.
 
 ## What happens when I use Luna?
 

@@ -1,6 +1,6 @@
 # HANDWRITING · Datenfluss, Zugriff und Löschung
 
-30.12.2026 · Code für den Android-Cloud-Build mit lokaler Nutzung ohne Konto. Das Diagramm beschreibt den aktuellen Quelltext. Die produktive Funktion v1 ist laut [Übergabe](../../14_SESSION_HANDOVER.md) älter. Die optionalen Kaufdienste sind vorbereitet und deaktiviert. Es gab keine Anfrage an einen echten Dienst.
+31.12.2026 · Ab Version 15 setzt die Android-App für sämtliche Funktionen einschließlich PDF-Erstellung eine Anmeldung mit bestätigtem Konto voraus. Beim Start wird die Sitzung online geprüft. Dokumente und Schriftprofile bleiben beim Anmelden auf dem Gerät. Die produktive Funktion v1 ist laut [Übergabe](../../14_SESSION_HANDOVER.md) älter. Die optionalen Kaufdienste sind vorbereitet und deaktiviert. Es gab keine Anfrage an einen echten Dienst.
 
 ![Datenfluss mit lokalen Arbeitskopien, Einwilligungsdialog, Supabase, OpenAI und optionalem Kaufpfad](datenfluss.svg)
 

@@ -1,6 +1,8 @@
 # Externe Voraussetzungen
 
-Stand nach [Konten 10](reports/V07_KONTEN.md). E-Mail-Bestätigung und Passwortabläufe sind über das lokale Testpostfach möglich. Externer Absender, Versanddienst, Domainfreigabe, Rückleitung und Freigabe der sieben ausstehenden Migrationen sowie der geänderten Funktionen bleiben offen. Google-Login erfordert getrennte Konfiguration. Die lokale App kann ohne Online-Konto verwendet werden.
+**Apple 16** · Für die [Schriftbibliothek](reports/V07_APPLE_16.md) kommt die zehnte Migration zum bisherigen Stand hinzu. Freigabe und tatsächlichen Migrationsstand vor der Bereitstellung prüfen. Die Kontopflicht ist anhand des funktionsfähigen Gerätewechsels und der getrennten Bibliotheken abnehmen zu lassen. [Prüfanleitung](../ios/APP_REVIEW.md)
+
+Stand nach [Kontopflicht 15](reports/V07_KONTOPFLICHT_15.md). E-Mail-Bestätigung und Passwortabläufe sind über das lokale Testpostfach möglich. Externer Absender, Versanddienst, Domainfreigabe, Rückleitung und Freigabe der sieben ausstehenden Migrationen sowie der geänderten Funktionen bleiben offen. Google-Login erfordert getrennte Konfiguration. Auch die lokale App braucht jetzt eine bestätigte Sitzung. Für die Store-Prüfung einen funktionsfähigen Zugang vorsehen. Für Apple die Notwendigkeit des Kontos mit [5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) abgleichen.
 
 | Verantwortlich | Benötigt | Was davon abhängt |
 |---|---|---|

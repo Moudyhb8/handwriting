@@ -1,0 +1,34 @@
+HANDWRITING · Supabase auf Android · 31.12.2026
+Eigener Gradle-Ausgabeordner android/app/build/accounts14. Kein externes Konto und keine produktiven Parameter im APK.
+Synthetische HTTPS-Origin unter .invalid und synthetischer öffentlicher Testwert. Nur die beiden Gradle-Namen SUPABASE_URL und SUPABASE_PUBLISHABLE_KEY werden für den aktuellen Test-Build benötigt, dazu HW_AUTH=true.
+Gradle offline mit :app:testDebugUnitTest :app:assembleDebug :app:assembleDebugAndroidTest :app:processReleaseMainManifest :app:testReleaseUnitTest.
+PASS Debug JVM 294/294 (einschließlich 6 Kontoregeln), keine übersprungenen Tests
+PASS Debug HW_AUTH aktiv, HW_LUNA aus, synthetische Konfiguration über SUPABASE_PUBLISHABLE_KEY
+PASS Debug Manifest für die Paket-ID, 3 Callback-Pfade, Netzwerk, kein Backup und kein Klartextverkehr
+PASS Release JVM 285/285 (einschließlich 6 Kontoregeln), keine übersprungenen Tests
+PASS Release HW_AUTH aktiv, HW_LUNA aus, synthetische Konfiguration über SUPABASE_PUBLISHABLE_KEY
+PASS Release Manifest für die Paket-ID, 3 Callback-Pfade, Netzwerk, kein Backup und kein Klartextverkehr
+PASS APK-Musterprüfung ohne Treffer für private Schlüssel, Supabase-Servergeheimnisse, API-Schlüssel und JWTs
+PASS APK, Instrumentierungs-APK gebaut, Kontohinweise und Löschwege DE/EN im Paket
+36 static checks, 0 failed
+PASS Gradle lehnte HTTP, einen ungültigen Schlüssel und eine explizit leere zweite Einstellung ab.
+PASS Gradle akzeptierte die bisherige Eigenschaft SUPABASE_ANON_KEY mit öffentlichem Testwert.
+Der erste Kontrollversuch ließ die zweite Eigenschaft weg. Gradle nutzte damit die hinterlegte Eigenschaft im Benutzerprofil. Die Wiederholung überschrieb beide Eigenschaften ausdrücklich. Für die Konfigurationsproben wurde nur die Aufgabe help aufgerufen.
+PASS git diff --check -- android
+Die sechs JVM-Tests prüfen 8 Unicode-Codepoints, die UTF-8-Grenze von 72 Bytes, unvollständige Zeichen, current_password im regulären Wechsel, serverseitig bestätigte E-Mail und den Ausschluss anonymer Identitäten.
+Keine externe Anmeldung oder Veröffentlichung. Die Datenschutzhinweise sind Entwürfe. Der externe Löschweg und Betreiberangaben bleiben offen.
+Bezug für die Implementierung
+https://supabase.com/docs/guides/auth/password-security
+https://supabase.com/docs/guides/api/api-keys
+https://pkg.go.dev/golang.org/x/crypto/bcrypt
+https://developer.android.com/reference/kotlin/androidx/compose/ui/window/SecureFlagPolicy
+https://support.google.com/googleplay/android-developer/answer/13327111
+
+Nachprüfung auf dem eigenen Android-Emulator Auth02, API 37, Flugmodus, Port 5592
+Gestartet mit -read-only -no-snapshot, ausschließlich synthetische Eingaben. Keine weiteren Dienste oder Geräte verwendet. Die Debug-Variante erhielt im lokalen Gradle-Startskript nach der Projektevaluation das applicationIdSuffix .auth14. Getrennte Ziel- und Testpakete com.handscript.app.auth14 und com.handscript.app.auth14.test, synthetische Auth-URL unter .invalid, HW_AUTH aktiv und HW_LUNA aus. Keine Kontodaten oder Screenshots gespeichert.
+PASS AuthTest 24/24 (0,885 Sekunden). Android Keystore, Wiederherstellung, Bestätigung und Passwortkontrollen über den Testtransport. Bestehende kurze Passwörter werden zur Anmeldung angenommen. Neue Passwörter werden bei Registrierung, Passwortwechsel und Wiederherstellung vor dem Netzwerkaufruf geprüft.
+PASS AccountPrivacyTest DE 2/2 (11,975 Sekunden), EN 2/2 (7,757 Sekunden). Bei Eingabe, Klartextanzeige und Wiederholung setzt der Kontodialog FLAG_SECURE. Nach dem Leeren fällt er auf die Fensterregel der App zurück. Bei sichtbarem synthetischem Passwort gab die Android-Aufnahme kein offengelegtes Bild zurück. Geprüft wurde, dass der Zugriff verweigert wird oder mindestens 30 von 36 Bildpunkten im oberen Bereich verdeckt sind. Die Bitmap bleibt nur im Arbeitsspeicher.
+PASS Das Registrierungsformular lehnte sieben Emojis ab, erlaubte 18 Emojis (72 UTF-8-Bytes) und sperrte die Aktion bei einem weiteren ASCII-Zeichen (73 Bytes). Es wurde keine Registrierung abgesendet.
+PASS Beide eigens installierten Pakete entfernt und nur Auth02 beendet. Die vorhandene Kontenvorschau 10 wurde weder aktualisiert noch geleert. Insgesamt 28 bestandene Geräteausführungen. Die Prüfung deckt diesen Emulator und die Android-Schnittstelle für Bildschirmaufnahmen ab. Die echte Produktion und andere Geräte bleiben separat zu prüfen.
+
+Zusätzlich sechs bestandene Geräteausführungen mit der auslieferbaren lokalen Vorschau 14 und echtem lokalen Supabase-Dienst. Details, SHA-256 und Abgrenzung siehe android-apk.txt. Insgesamt 34 Android-Ausführungen in beiden Varianten.

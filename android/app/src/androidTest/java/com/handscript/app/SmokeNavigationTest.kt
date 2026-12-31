@@ -24,16 +24,40 @@ class ToggleAccessibilityTest {
     }
 }
 
+// The workspace is scoped to the current account, not to the activity's default ViewModelStore.
+internal fun verifiedStudio(activity: MainActivity): StudioModel {
+    val account = ViewModelProvider(activity)[AccountModel::class.java]
+    val access = checkNotNull(account.auth.currentAccess()) { "Sign in on the isolated test device first" }
+    return checkNotNull(account.studio(activity, access))
+}
+
 class SmokeNavigationTest {
+    @get:Rule val ui = createAndroidComposeRule<MainActivity>()
+
+    @Test fun noSessionKeepsStudioClosed() {
+        val account = ui.runOnIdle { ViewModelProvider(ui.activity)[AccountModel::class.java] }
+        ui.waitUntil(25000) { !account.busy }
+        org.junit.Assume.assumeTrue("Needs a signed-out device", account.auth.currentAccess() == null)
+        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Beispiel ansehen","View example")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Handschrift einrichten","Set up handwriting")).assertDoesNotExist()
+        ui.onNodeWithContentDescription(tr("Meine Dokumente","My documents")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Getippte PDF wählen","Choose typed PDF")).assertDoesNotExist()
+        ui.onNodeWithText(tr("PDF speichern","Save PDF")).assertDoesNotExist()
+        if (!account.auth.isConfigured()) {
+            ui.onNodeWithText(tr("Der Kontodienst ist","Account services aren't configured"), substring = true).assertExists()
+        }
+    }
+}
+
+// PreviewNavigationTest supplies real local registration and confirmation in the test target.
+abstract class AuthenticatedNavigationTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
     private fun ready(label:String) {
         ui.waitUntil(15000) { ui.onAllNodesWithText(label).fetchSemanticsNodes().isNotEmpty() }
     }
     private fun home() {
         val label=tr("Handschrift einrichten","Set up handwriting")
-        val skip=tr("Ohne Anmeldung starten","Start without signing in")
-        ui.waitUntil(15000) { listOf(skip,label).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
-        if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
         ready(label)
         ui.onNodeWithText(tr("Schreibvorlagen","Writing sheets")).assertDoesNotExist()
         ui.onNodeWithText(tr("Schrift erkennen","Recognize handwriting")).assertDoesNotExist()
@@ -80,7 +104,7 @@ class SmokeNavigationTest {
         ready(tr("Andere PDF wählen","Choose another PDF"))
         ui.onNodeWithText(tr("Schließen","Close")).performClick()
         ui.runOnIdle {
-            assertNull(ViewModelProvider(ui.activity)[StudioModel::class.java].incoming.value)
+            assertNull(verifiedStudio(ui.activity).incoming.value)
         }
     }
     @Test fun sharedTextCannotStartAnEditor() {
@@ -100,7 +124,7 @@ class SmokeNavigationTest {
         image.recycle()
         val data=android.util.Base64.encodeToString(bytes.toByteArray(),android.util.Base64.NO_WRAP)
         val plan=Disclosure(WorksheetUpload(listOf(CloudPage(1,"2 + 3",data)),emptyList(),emptySet()))
-        ui.runOnIdle { ViewModelProvider(ui.activity)[StudioModel::class.java].luna.disclosure.value=plan }
+        ui.runOnIdle { verifiedStudio(ui.activity).luna.disclosure.value=plan }
         val send=tr("Jetzt senden","Send now")
         ready(send)
         ui.onNodeWithText(tr("An OpenAI senden?","Send to OpenAI?")).assertExists()

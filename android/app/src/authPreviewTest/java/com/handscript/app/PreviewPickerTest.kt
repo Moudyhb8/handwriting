@@ -42,7 +42,8 @@ class PreviewPickerTest {
         check(Build.VERSION.SDK_INT>=29 && ui.activity.packageName=="com.handscript.app.authpreview" &&
             BuildConfig.SUPABASE_URL==PREVIEW_ORIGIN)
         val model=ui.runOnIdle { ViewModelProvider(ui.activity)[AccountModel::class.java] }
-        val studio=ui.runOnIdle { ViewModelProvider(ui.activity)[StudioModel::class.java] }
+        val email=synthetic()
+        val password=UUID.randomUUID().toString()
         val resolver=instrumentation.targetContext.contentResolver
         val name="Auth02-"+UUID.randomUUID().toString().take(6)+".pdf"
         val file=checkNotNull(resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI,ContentValues().apply {
@@ -53,26 +54,16 @@ class PreviewPickerTest {
         try {
             resolver.openOutputStream(file)!!.use { out -> instrumentation.context.assets.open("quality.pdf").use { it.copyTo(out) } }
             resolver.update(file,ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING,0) },null,null)
-            val guest=tr("Ohne Anmeldung starten","Start without signing in")
-            ready(guest)
-            action(guest).performScrollTo().performClick()
-            localProfile(studio)
-            check(model.auth.currentSession()==null)
-            val solve=tr("Hausaufgaben mit Luna lösen","Solve with Luna")
-            ready(solve)
-            action(solve).performScrollTo().performClick()
-            val choose=tr("PDF wählen","Choose PDF")
-            ready(choose)
-            action(choose).performClick()
-            chooseDownload(name)
+            val account=tr("Online-Konto","Online account")
+            ready(account)
+            check(model.auth.currentAccess()==null)
+            ui.onNodeWithText(tr("PDF wählen","Choose PDF")).assertDoesNotExist()
+            ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
+            action(account).performScrollTo().performClick()
             val create=tr("Konto erstellen","Create account")
             ready(create)
-            val source=checkNotNull(studio.pendingSheet.value)
-            check(source.scheme=="content" && source.authority?.endsWith(".fileprovider")==false)
             action(create).performScrollTo().performClick()
             fun field(id: String, text: String) = ui.onNodeWithTag(id).performScrollTo().performTextReplacement(text)
-            val email=synthetic()
-            val password=UUID.randomUUID().toString()
             action(create).assertIsNotEnabled()
             field("email",email)
             field("password","short")
@@ -89,18 +80,24 @@ class PreviewPickerTest {
                 ui.activity.startActivity(Intent(Intent.ACTION_VIEW,link).setPackage(ui.activity.packageName)
                     .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
             }
-            ui.waitUntil(30000) { studio.luna.disclosure.value!=null }
-            val plan=checkNotNull(studio.luna.disclosure.value)
-            check(studio.pendingSheet.value==source && studio.store.activeProfile()?.name=="Auth Preview")
-            check(plan.worksheet?.pages?.single()?.text?.contains("So sieht es aus")==true)
-            check(!plan.accepted.isCompleted)
-            ui.onNodeWithText(tr("Abbrechen","Cancel")).performClick()
-            ui.waitUntil(10000) { studio.pendingSheet.value==null }
-            check(resolver.persistedUriPermissions.none { it.uri==source })
-            check(model.auth.change(AuthRepository.Change.DELETE,password) is AuthResult.Notice)
-            check(studio.store.activeProfile()?.name=="Auth Preview")
+            ui.waitUntil(30000) { model.auth.currentAccess() != null }
+            val back=tr("Zurück zur App","Back to app")
+            ready(back)
+            action(back).performScrollTo().performClick()
+            val studio=ui.runOnIdle { previewStudio(ui.activity) }
+            localProfile(studio)
+            val pick=tr("Getippte PDF wählen","Choose typed PDF")
+            ready(pick)
+            action(pick).performScrollTo().performClick()
+            chooseDownload(name)
+            ui.waitUntil(30000) { studio.draft.value != null && studio.busy.value == null }
+            check(studio.draft.value?.profile?.name == "Auth Preview")
+            check(studio.pendingSheet.value == null && studio.luna.disclosure.value == null)
         } finally {
             resolver.delete(file,null,null)
+            if (model.auth.currentSession()?.email == email) {
+                check(model.auth.change(AuthRepository.Change.DELETE,password) is AuthResult.Notice)
+            }
         }
         Unit
     }

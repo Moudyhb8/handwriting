@@ -1,5 +1,31 @@
 # Entscheidungen
 
+## 31.12.2026 · Private Schriftbibliothek für Apple
+
+[V07-049](reports/V07_APPLE_16.md) · Die Kontopflicht bleibt. Ab iOS-Build 16 trennt die App die Gerätedaten pro Nutzer. Nur auf ausdrücklichen Wunsch erhält Supabase eine Kopie des gewählten Schriftprofils für weitere Geräte. Alte Daten erfordern eine bewusste Zuordnung und lokale Geräteauthentifizierung. Der Android-Stand 15 bleibt erhalten. Die Beurteilung der Anmeldepflicht liegt bei Apple.
+
+## 31.12.2026 · Kontopflicht ab Stand 15
+
+[V07-048](reports/V07_KONTOPFLICHT_15.md) · Der neue Auftrag ersetzt den Gastzugang aus V7.1 und Stand 14. Erst ein bestätigtes Supabase-Konto öffnet die App und alle PDF-Funktionen. Beim Kaltstart ist eine positive Serverantwort erforderlich. Eine laufende Sitzung kann bei Netzausfall höchstens bis zum Ablauf des geprüften Tokens weiterarbeiten. Auf dem Gerät vorhandene Schriften und Dokumente bleiben erhalten und nach Anmeldung auch bei einem Kontowechsel zugänglich.
+
+## 31.12.2026 · Supabase-Konten auf beiden Plattformen
+
+[V07-047](reports/V07_SUPABASE_14.md) · Anmeldung bleibt freiwillig. Supabase Auth übernimmt bcrypt und Salt. Neue Passwörter benötigen in beiden Apps mindestens acht Unicode-Codepunkte und dürfen 72 UTF-8-Bytes nicht überschreiten. Lokale Dokumente und Schriften werden keinem Online-Konto zugeordnet. Apple nutzt ausschließlich E-Mail mit Passwort. Der Cloud-Abgleich bleibt lesend.
+
+## 31.12.2026 · V06-064
+
+Nur lokal vorbereiten. Der [Workflow](../.github/workflows/ios.yml) startet ausschließlich manuell. Das separate Quellpaket verwendet die archivierte Offline-Version 13 und enthält keine parallelen Kontoänderungen. Weder Quellcode noch App oder Ergebnisse ohne neue Freigabe übertragen.
+
+## 31.12.2026 · V06-063
+
+Die Apple-Fassung übernimmt die lokale Android-Version 13. SwiftUI unterstützt iPhone und iPad, PDFKit und Vision übernehmen die Arbeit auf dem Gerät. Die Bibliothek bleibt getrennt. Für die Abnahme sind ein echter Apple-Build und der [Vergleich der PDF-Ausgaben](reports/IOS_13.md) erforderlich.
+
+## 31.12.2026 · V11-058
+
+Die [Website](marketing/site/index.html) läuft lokal. Die interaktive Textprobe nutzt die mitgelieferte Schrift Caveat. So bleiben persönliche Schriftprofile und Dokumente außerhalb des Browsers. Für die Beurteilung der App-Ausgabe steht ein separater Vergleich mit zwei echten PDFs aus dem Testbestand bereit. Das [Paket](../HANDWRITING-Website.zip) enthält nur die benötigten Materialien und die Entwürfe der Hilfeseiten. Die Veröffentlichung bleibt gemäß V11.4 ausgesetzt.
+
+## Bisherige Entscheidungen
+
 | Entscheidung | Grund | Überprüfung |
 |---|---|---|
 | Bestehende Workbook-Seitencodes und Zellenkoordinaten beibehalten | Eine ergänzende Probe lässt sich auch nach einem externen PDF-Export dem richtigen Zeichen zuordnen. | Android-Roundtrip mit n und Q, einschließlich leerer Nachbarfelder. |

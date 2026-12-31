@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.handscript.app.data.model.DocumentContent
+import com.handscript.app.auth.AuthRepository
 import com.handscript.app.data.repository.DocumentRepository
 import com.handscript.app.document.pdf.PdfExporter
 import com.handscript.app.handwriting.model.HandwritingProfile
@@ -40,6 +41,7 @@ class ExportViewModel @Inject constructor(
     private val mathLayout: MathLayoutEngine,
     private val latexParser: LatexMathParser,
     private val pdfExporter: PdfExporter,
+    private val auth: AuthRepository,
 ) : ViewModel() {
 
     private val documentId: String? =
@@ -49,6 +51,7 @@ class ExportViewModel @Inject constructor(
     val state: StateFlow<ExportUiState> = _state.asStateFlow()
 
     fun export() {
+        val grant = auth.currentAccess() ?: return
         viewModelScope.launch {
             _state.value = ExportUiState.Working
             runCatching {
@@ -101,7 +104,12 @@ class ExportViewModel @Inject constructor(
                         }
                     )
 
+                    check(auth.currentAccess() === grant)
                     val file = pdfExporter.export(combined, pageConfig, renderConfig)
+                    if (auth.currentAccess() !== grant) {
+                        file.delete()
+                        error("Session ended")
+                    }
                     ExportUiState.Success(
                         file = file,
                         pageCount = combined.pageCount,
@@ -109,7 +117,7 @@ class ExportViewModel @Inject constructor(
                     )
                 }
             }.onSuccess {
-                _state.value = it
+                _state.value = if (auth.currentAccess() === grant) it else ExportUiState.Idle
             }.onFailure {
                 _state.value = ExportUiState.Error(it.message ?: "Export failed")
             }

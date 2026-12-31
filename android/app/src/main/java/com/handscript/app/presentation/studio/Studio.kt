@@ -32,6 +32,7 @@ import com.handscript.app.presentation.navigation.Routes
 
 @Composable
 fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: AccountModel) {
+    if (!vm.authorized()) return
     val nav=rememberNavController()
     val context=LocalContext.current
     val current by nav.currentBackStackEntryAsState()
@@ -69,6 +70,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     fun read(uri: Uri, mode: PdfMode, cloud:Boolean=false) {
+        if (!vm.authorized()) return
         if(mode==PdfMode.POSITIONED || mode==PdfMode.HOMEWORK) {
             fromPreview=false
             if(vm.incoming.value!=uri) vm.queuePdf(uri)
@@ -92,20 +94,15 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         vm.finishSave(uri) { sheetState?.set("templateReady",true) }
     }
     fun selected(uri: Uri?, mode: PdfMode, cloud: Boolean=false) {
-        if (uri == null) return
+        if (uri == null || !vm.authorized()) return
         if (context.isExternalDocument(uri)) read(uri,mode,cloud)
         else vm.notice.value=UiMessage("Wähle die PDF über die Dateiauswahl.","Choose the PDF in the file picker.")
     }
     val collect=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.SAMPLE) }
     val notebook=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.NOTES) }
     val typed=rememberLauncherForActivityResult(OpenDocument()) { selected(it,PdfMode.POSITIONED) }
-    var showAccount by rememberSaveable { mutableStateOf(false) }
-    val pendingSheet by vm.pendingSheet.collectAsState()
     fun reviewSheet(uri: Uri) {
-        if (account.auth.currentSession() == null) {
-            vm.rememberSheet(uri)
-            showAccount = true
-        } else read(uri, PdfMode.HOMEWORK, true)
+        if (vm.authorized()) read(uri, PdfMode.HOMEWORK, true)
     }
     val lunaPicker=rememberLauncherForActivityResult(OpenDocument()) { uri ->
         if (uri != null && context.isExternalDocument(uri)) reviewSheet(uri)
@@ -177,31 +174,11 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }
     val prefs=remember { context.getSharedPreferences("entry",0) }
     var name by remember { mutableStateOf(prefs.getString("name","").orEmpty()) }
-    var screen by rememberSaveable { mutableStateOf(
-        if (vm.resumeSetup || prefs.getBoolean("entered",false) || profile!=null || intent?.action==Intent.ACTION_SEND) "app" else "welcome"
-    ) }
-    if (showAccount) Account(account) {
-        showAccount=false
-        if (account.auth.currentSession() == null) vm.forgetSheet()
-    }
-    val authenticated by account.auth.session.collectAsState()
-    LaunchedEffect(authenticated?.userId) { vm.luna.discard() }
-    LaunchedEffect(authenticated, account.busy, pendingSheet, account.success, work == null) {
-        if (vm.retryCloud.value != null || vm.luna.failure.value != null) return@LaunchedEffect
-        if (pendingSheet != null && account.auth.currentSession() != null && !account.busy && work == null) {
-            showAccount = false
-            screen = "app"
-            read(requireNotNull(pendingSheet), PdfMode.HOMEWORK, true)
-        } else if (pendingSheet != null && !account.busy && authenticated == null) showAccount = true
-        else if (screen == "welcome" && authenticated != null && authenticated?.recovery == false && account.success > 0) {
-            prefs.edit().putBoolean("entered",true).apply()
-            screen = "app"
-        }
-    }
+    var screen by rememberSaveable { mutableStateOf("app") }
     var worksheetCloud by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var sharedImages by rememberSaveable { mutableStateOf<List<Uri>>(arrayListOf()) }
     worksheetCloud?.let { cloud ->
-        WorksheetPicker(cloud,sharedImages,{
+        WorksheetPicker(vm,cloud,sharedImages,{
             worksheetCloud=null
             sharedImages=arrayListOf()
         },{
@@ -211,6 +188,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }
     LaunchedEffect(intent,work,screen,worksheetCloud) {
         val i=intent ?: return@LaunchedEffect
+        if (!vm.authorized()) return@LaunchedEffect
         if (work!=null || worksheetCloud!=null) return@LaunchedEffect
         val sharing=i.action==Intent.ACTION_SEND || i.action==Intent.ACTION_SEND_MULTIPLE
         if (sharing && screen!="app") {
@@ -218,12 +196,6 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             return@LaunchedEffect
         }
         received.value=null
-        if (i.action==Intent.ACTION_VIEW) {
-            i.data?.takeIf(account.auth::accepts)?.let {
-                showAccount=true
-                account.callback(it)
-            }
-        }
         if (sharing && i.type?.startsWith("image/")==true) {
             val sources=context.sharedDocuments(i,WorksheetImages.MAX_PAGES)
             if (sources.isEmpty()) {
@@ -244,7 +216,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         }
     }
     val disclosure by vm.luna.disclosure.collectAsState()
-    LunaDialogs(vm,disclosure,{ uri -> uri?.let(vm::rememberSheet); showAccount=true }) { source -> read(source,PdfMode.HOMEWORK,true) }
+    LunaDialogs(vm,disclosure,{ account.open=true }) { source -> read(source,PdfMode.HOMEWORK,true) }
     if(disclosure==null) work?.let { w ->
         val copying=w.label==writingFile
         AlertDialog(onDismissRequest={if(!copying) vm.cancel()},title={Text(w.label.text)},text={
@@ -259,7 +231,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
 
     fun enter(value: String) {
         name=value
-        prefs.edit().putString("name",value).putBoolean("entered",true).apply()
+        prefs.edit().putString("name",value).apply()
         screen="app"
     }
     fun chooseLunaWorksheet() {
@@ -273,11 +245,10 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         if (route!=null && route!=Routes.Home) screen="app"
     }
     when(screen) {
-        "welcome" -> { Welcome({enter("")},if(account.auth.isConfigured()) ({showAccount=true}) else null); return }
         "first","personal" -> {
             fun leave() {screen="app"}
             BackHandler { leave() }
-            Personal(name,::leave,::enter,if(account.auth.isConfigured()) ({showAccount=true}) else null)
+            Personal(name,::leave,::enter) { account.open=true }
             return
         }
     }

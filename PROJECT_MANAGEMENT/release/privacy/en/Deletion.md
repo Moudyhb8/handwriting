@@ -24,6 +24,6 @@ Please delete my HANDWRITING account for this email address and its associated d
 
 Confirmed permanent deletion is intended to remove the Auth account, online profile, online settings, usage counters, requests and reports. Daily cost totals without account IDs remain for budget control. Specify deletion times, legal exceptions, provider log retention, sessions and backups before publication. Previously sent data remains subject to applicable provider or contractual schedules.
 
-Local documents and writing profiles remain. Remove them separately in the app or, after saving needed files, clear app storage on every device. Exports, originals and copies held by recipients remain outside the app.
+Local documents and handwriting profiles stay on the device. Back up files you need and remove unwanted local data in the app before deleting the account. From version 15, using the app again requires a confirmed account. You can also clear all app storage on each device through Android settings without signing in. Exports, originals and copies held by recipients remain outside the app.
 
 [Help](Help.md) · [Privacy](Privacy.md)

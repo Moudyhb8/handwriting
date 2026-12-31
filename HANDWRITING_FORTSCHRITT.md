@@ -1,4 +1,34 @@
-# HANDWRITING · Stiftstärke 13
+# HANDWRITING · Fortschritt
+
+## 31.12.2026 · Schriften im Konto auf iPhone und iPad
+
+[Apple 16](PROJECT_MANAGEMENT/reports/V07_APPLE_16.md) · [Quellpaket](release/ios-16/HANDWRITING-iOS-16.zip) · [Review-Anleitung](ios/APP_REVIEW.md). Konten trennen lokale Bibliotheken und ermöglichen die ausdrücklich bestätigte Übernahme von Schriftprofilen auf andere Apple-Geräte. Erprobt mit zwei getrennten Swift-Sitzungen und lokalem Supabase. 47 Swift-Tests und zwölf Paketprüfungen bestanden. Keine produktive Bereitstellung. Geräteabnahme und Entscheidung von Apple stehen aus.
+
+## 31.12.2026 · Anmeldung für die gesamte App ab 15
+
+[Prüfbericht](PROJECT_MANAGEMENT/reports/V07_KONTOPFLICHT_15.md) · [Android testen](release/accounts-15/INSTALLATION.md) · [iPhone und iPad](release/ios-15/HANDWRITING-iOS-Konten-15.zip) · [Website](HANDWRITING-Website-15.zip). Ein bestätigtes Konto öffnet das Studio und alle PDF-Funktionen. Nach einer Abmeldung bleiben auch alte Exportdialoge gesperrt. Android mit lokalem Supabase, 581 JVM-Tests, 58 Instrumentierungstests, 37 portable Swift-Tests und Swift-Kontolauf mit Mailpit bestanden. Keine produktive Auslieferung. Apple-Gerätetest und Store-Bewertung offen.
+
+## 31.12.2026 · Supabase-Konten 14
+
+[Bericht und Übergabe](PROJECT_MANAGEMENT/reports/V07_SUPABASE_14.md) · [Android-Kontenvorschau](release/accounts-14/INSTALLATION.md) · [Apple-Quellpaket](release/ios-14/HANDWRITING-iOS-Konten-14.zip). Echte lokale Registrierung, Bestätigung, Kontoverwaltung und Löschung geprüft. Die 19 bereits vorhandenen Laboridentitäten blieben bestehen. Eigene Dienste beendet. Xcode und externe Abnahme stehen aus.
+
+## 31. Dezember 2026 · GitHub für iOS lokal vorbereitet
+
+[V06-064](PROJECT_MANAGEMENT/reports/IOS_GITHUB_13.md) · [Quellpaket](release/ios-github-13/Handwriting-GitHub.zip) · [Windows-Anleitung](release/ios-github-13/ANLEITUNG.md)
+
+Der manuell startbare Workflow und zehn lokale Prüfungen bestanden den Test aus dem entpackten ZIP. Kein Upload und kein GitHub-Lauf. Die Apple-Prüfung bleibt offen.
+
+## 31. Dezember 2026 · Website
+
+[V11-058](PROJECT_MANAGEMENT/marketing/site/README.md) · [Website öffnen](PROJECT_MANAGEMENT/marketing/site/index.html) · [Offline-Paket](HANDWRITING-Website.zip)
+
+Die deutsche und englische Website zeigt eine interaktive Beispielschrift und vergleicht die Original-PDF mit der Android-Ausgabe 13. Arbeitskopie und entpacktes Archiv bestanden jeweils 24 Layoutprüfungen und einen zusätzlichen Touch-Test im Browser. Keine Veröffentlichung und keine API-Aufrufe.
+
+## 31. Dezember 2026 · Apple-Version
+
+[V06-063](PROJECT_MANAGEMENT/reports/IOS_13.md) · [Xcode-Projekt](release/ios-13/HANDWRITING-iOS-13.zip) · [Anleitung](ios/README.md) · [Schriftvergleich](PROJECT_MANAGEMENT/test-results/Apple_13/Geometrie-1.png)
+
+21 Swift-Tests bestanden. Alle 653 Zeichen der beiden Vergleichsseiten wurden im Geometrietest platziert. Apple-Build, Simulatoren und Gerät stehen aus.
 
 ## 31. Dezember 2026 · Feinere Schrift
 

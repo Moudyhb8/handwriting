@@ -1,0 +1,17 @@
+test_account_build_policy (__main__.LocalChecks.test_account_build_policy) ... ok
+test_device_release_requires_account_service (__main__.LocalChecks.test_device_release_requires_account_service) ... ok
+test_entry_points_without_apple_sdk (__main__.LocalChecks.test_entry_points_without_apple_sdk) ... ok
+test_gallery_and_attachments (__main__.LocalChecks.test_gallery_and_attachments) ... ok
+test_manual_workflow (__main__.LocalChecks.test_manual_workflow) ... ok
+test_missing_device_still_exports_existing_result (__main__.LocalChecks.test_missing_device_still_exports_existing_result) ... ok
+test_missing_pdf_rejected (__main__.LocalChecks.test_missing_pdf_rejected) ... ok
+test_missing_skipped_or_failed_tests_rejected (__main__.LocalChecks.test_missing_skipped_or_failed_tests_rejected) ... ok
+test_only_simulator_packages (__main__.LocalChecks.test_only_simulator_packages) ... ok
+test_reject_sources_test_data_and_unsafe_paths (__main__.LocalChecks.test_reject_sources_test_data_and_unsafe_paths) ... ok
+test_select_latest_available (__main__.LocalChecks.test_select_latest_available) ... ok
+test_xcode_inventory (__main__.LocalChecks.test_xcode_inventory) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 1.913s
+
+OK

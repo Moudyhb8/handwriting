@@ -1,5 +1,25 @@
 # Änderungen
 
+## 31.12.2026 · Apple 16
+
+[V07-049](reports/V07_APPLE_16.md) · „Schriften im Konto“ für iPhone und iPad, privater Supabase-Speicher, Einzel- und Kontolöschung sowie kontogetrennte lokale Bibliotheken umgesetzt. Übernahme aus der alten gemeinsamen Bibliothek mit Bestätigung und Geräteentsperrung. Datenschutzmanifest, Release-Prüfung, synthetisches [Testprofil](../ios/HandwritingTests/Fixtures/Review-16.json) und [App Review Notes](../ios/APP_REVIEW.md) ergänzt. Keine produktive Bereitstellung.
+
+## 31.12.2026 · Kontopflicht 15
+
+[V07-048](reports/V07_KONTOPFLICHT_15.md) · Android und iOS starten gesperrt. Die App prüft die Sitzung vor dem Zugriff auf die Bibliothek, beim Import und beim Erstellen, Speichern oder Teilen einer PDF. Website, Hilfe und Store-Texte in DE und EN beschreiben die Kontopflicht. Frühere Pakete bleiben unverändert.
+
+## 31.12.2026 · Konten 14
+
+[V07-047](reports/V07_SUPABASE_14.md) · SwiftUI-Konto, Keychain, E-Mail-Bestätigung mit PKCE und Löschablauf ergänzt. Android-Validierung, Bildschirmaufnahmeschutz und Datenschutz für optionale Konten angepasst. [APK](../release/accounts-14/INSTALLATION.md) und [Apple-Quellen](../release/ios-14/HANDWRITING-iOS-Konten-14.zip) separat bereitgestellt.
+
+## 31.12.2026 · V06-064
+
+[Manueller iOS-Workflow](reports/IOS_GITHUB_13.md) mit Paketprüfung und Windows-Galerie lokal vorbereitet. Das separate [GitHub-Quellpaket](../release/ios-github-13/Handwriting-GitHub.zip) verwendet die Offline-Version 13. Keine Übertragung.
+
+## 31.12.2026 · iPhone und iPad
+
+[Die lokale App für Apple](../ios/README.md) ist als [Xcode-Projekt](../release/ios-13/HANDWRITING-iOS-13.zip) vorhanden. 21 portable Swift-Tests bestanden. [Prüfbericht](reports/IOS_13.md) mit Schriftvergleich und offener Geräteabnahme.
+
 ## 31.12.2026 · Stiftstärke 13
 
 [Version 13](../release/writing-13/INSTALLATION.md) zeichnet breitere Schriftzüge feiner. Die Änderung erfolgt beim Zeichnen und erhält die Zeichenpositionen. [Vorher und nachher](../release/writing-13/Vergleich.pdf) · [Prüfung](reports/V04_STIFT_13.md).

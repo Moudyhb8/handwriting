@@ -1,0 +1,76 @@
+name: Handwriting iOS
+
+# This job starts only when someone explicitly selects "Run workflow".
+on:
+  workflow_dispatch:
+    inputs:
+      run_tests:
+        description: "iPhone und iPad testen und Vergleichsdateien exportieren"
+        type: boolean
+        default: true
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: handwriting-ios-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  simulator:
+    name: Simulator für iPhone und iPad
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: ios
+    steps:
+      - name: iOS-Projekt laden
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: /ios/
+          sparse-checkout-cone-mode: false
+          fetch-depth: 1
+
+      - name: Simulator-App bauen und prüfen
+        run: bash Scripts/build-simulator.sh
+
+      - name: Simulator-ZIP zum Download bereitstellen
+        id: app
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ios/build/github/Handwriting-Simulator.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Download verlinken
+        env:
+          APP_URL: ${{ steps.app.outputs.artifact-url }}
+        run: |
+          echo '## Handwriting für den iOS-Simulator' >> "$GITHUB_STEP_SUMMARY"
+          printf '[Handwriting-Simulator.zip herunterladen](%s)\n\n' "$APP_URL" >> "$GITHUB_STEP_SUMMARY"
+          echo 'ARM64-Simulator für iPhone und iPad. Für die Installation auf echten Geräten ist ein signierter Geräte-Build erforderlich.' >> "$GITHUB_STEP_SUMMARY"
+
+      - name: iOS-Gerätebuild und Tests auf beiden Simulatoren
+        id: tests
+        if: inputs.run_tests
+        env:
+          HW_TEST_OUTPUT: build/github/tests
+        run: bash Scripts/test-apple.sh
+
+      - name: Testergebnisse, Bildschirmaufnahmen und PDF auswerten
+        if: ${{ !cancelled() && inputs.run_tests && steps.tests.outcome != 'skipped' }}
+        run: python3 Scripts/ci_results.py results build/github/tests build/github/reports
+
+      - name: Testbericht zum Download bereitstellen
+        if: ${{ !cancelled() && inputs.run_tests && steps.tests.outcome != 'skipped' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Handwriting-iOS-Tests
+          path: ios/build/github/reports/
+          if-no-files-found: error
+          retention-days: 7

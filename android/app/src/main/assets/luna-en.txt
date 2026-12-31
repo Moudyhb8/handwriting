@@ -1,11 +1,11 @@
 Handwriting · Privacy notice
-Development draft of 30 December 2026
+Development draft of 31 December 2026
 Operator and address [pending]
 Support and privacy contact [pending]
 Public privacy policy and account deletion link [pending]
 
 On your device
-Standard PDF conversion, local sample review, text recognition, selected calculations, preview and PDF creation require no online account. The app stores your optional local name, settings, profiles, handwriting shapes, documents, solutions and applicable AI run IDs locally. These records are independent of your online account. They can remain until you delete them in the app or clear app data. Older profile revisions may be needed for saved documents. Manage originals, exports and shared copies with the storage or sharing service you choose.
+HANDWRITING requires a verified sign-in, including for examples, templates and PDF export. The app checks your session online on a cold start. If it expires while offline, access stays locked until verification succeeds. The app stores your optional local name, settings, profiles, handwriting shapes, documents, solutions and applicable AI run IDs locally. These records are independent of your online account. They can remain until you delete them in the app or clear app data. Older profile revisions may be needed for saved documents. Manage originals, exports and shared copies with the storage or sharing service you choose.
 
 Photos and screenshots
 Choose up to six images using the Android photo picker, camera app or share menu. Private working copies are used for cropping, page order and text recognition. The app removes discarded pages and cleans up completed jobs. For retries it may retain the working PDF until the error dialog closes. On launch it checks for leftover working copies older than 24 hours. Without another launch, there is no fixed deletion deadline. You manage originals and any copies created by your camera app separately.
@@ -17,6 +17,7 @@ https://developers.google.com/ml-kit/android-data-disclosure
 
 Online account
 Luna requires a confirmed account. Supabase Auth receives your email and credentials for registration and sign-in. Supabase handles confirmation, password changes and resets, sessions and deletion. The app protects session data locally. The app does not send login credentials to OpenAI.
+For password sign-in, Supabase stores a salted password hash. Supabase also processes your account ID, online display name and account email language. For optional Google sign-in, Supabase checks the sign-in token from Google. The email service receives the data needed for account emails. The app encrypts your session and pending verification requests. Local documents and handwriting remain visible in the same Android user profile when accounts change.
 
 Content for Luna
 Only after approval, the app sends data via HTTPS to a Supabase function for processing by OpenAI. This includes either the displayed text of selected pages with selected full page images, or the selected images of your handwriting. It also includes page or crop numbers and a language hint based on the worksheet or app language. Full page images may contain names, drawings or notes in the margins. Exclude confidential information, other people’s data and signatures. The original PDF file and saved profile are excluded. Responses support study and sample labeling. Review them before use. Cancellation cannot recall data already sent.
@@ -32,4 +33,4 @@ Your rights
 Depending on applicable law you can request access, correction, erasure, restriction or portability, object to processing, withdraw consent for future use or complain to a supervisory authority. Never send support passwords or documents. Local features work without sending content to Luna.
 
 Deletion and pending details
-To request deletion, go to My profile → Online account → Delete account. Permanent deletion of the Supabase user is designed to remove linked runs, quotas and reports. The draft has no other automatic expiry. Local records remain separate. Before publication, confirm implementation, legal bases, user rights, processing regions, transfers, contracts, security logs, SDK data, backups and deletion periods with Supabase, OpenAI and other providers.
+To request deletion, go to My profile → Online account → Account settings → Delete account. Permanent deletion of the Supabase user is designed to remove linked profile data, settings, runs, quotas and reports. The draft has no other automatic expiry. Local records remain separate. Before publication, confirm implementation, legal bases, user rights, processing regions, transfers, contracts, security logs, SDK data, backups and deletion periods with Supabase, OpenAI and other providers.

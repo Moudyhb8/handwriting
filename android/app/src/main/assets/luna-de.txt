@@ -1,11 +1,11 @@
 Handwriting · Hinweise zum Datenschutz
-Entwicklungsstand vom 30. Dezember 2026
+Entwicklungsstand vom 31. Dezember 2026
 Betreiber und Anschrift [offen]
 Support und Datenschutzkontakt [offen]
 Öffentliche Datenschutzseite und Link zur Kontolöschung [offen]
 
 Auf deinem Gerät
-Die normale PDF-Umwandlung, lokale Schriftprüfung, Texterkennung, ausgewählte Rechenübungen, Vorschau und PDF-Erstellung brauchen kein Online-Konto. Die App speichert unter anderem den freiwilligen lokalen Namen, Einstellungen, Profile, Schriftformen, Dokumente, Lösungen und gegebenenfalls KI-Vorgangsnummern lokal. Diese Daten sind unabhängig vom Online-Konto. Auf dem Gerät können sie bis zur Löschung in der App oder bis zum Löschen der App-Daten verbleiben. Alte Profilrevisionen können für Dokumente weiter benötigt werden. Exporte, Originaldateien und geteilte Kopien verwaltest du beim gewählten Speicher- oder Versanddienst.
+Für HANDWRITING einschließlich Beispiel, Vorlagen und PDF-Export brauchst du eine bestätigte Anmeldung. Beim Kaltstart wird die Sitzung online geprüft. Läuft sie ohne Verbindung ab, bleibt der Zugriff bis zur erneuten Prüfung gesperrt. Die App speichert unter anderem den freiwilligen lokalen Namen, Einstellungen, Profile, Schriftformen, Dokumente, Lösungen und gegebenenfalls KI-Vorgangsnummern lokal. Diese Daten sind unabhängig vom Online-Konto. Auf dem Gerät können sie bis zur Löschung in der App oder bis zum Löschen der App-Daten verbleiben. Alte Profilrevisionen können für Dokumente weiter benötigt werden. Exporte, Originaldateien und geteilte Kopien verwaltest du beim gewählten Speicher- oder Versanddienst.
 
 Fotos und Screenshots
 Du wählst bis zu sechs Bilder über die Android-Bildauswahl, die Kamera-App oder das Teilen-Menü. Die App erstellt private Arbeitskopien für Zuschnitt, Seitenreihenfolge und Texterkennung. Entfernte Seiten und abgeschlossene Vorgänge werden bereinigt. Für einen erneuten Versuch kann die Arbeits-PDF bis zum Schließen des Fehlerdialogs erhalten bleiben. Beim nächsten Start prüft die App auf verbliebene Arbeitskopien, die älter als 24 Stunden sind. Ohne weiteren Start ist dafür keine feste Löschfrist garantiert. Die Originale und mögliche Kopien der Kamera-App verwaltest du dort selbst.
@@ -17,6 +17,7 @@ https://developers.google.com/ml-kit/android-data-disclosure
 
 Online-Konto
 Für Luna benötigst du ein bestätigtes Konto. Supabase Auth erhält E-Mail und Anmeldedaten zur Registrierung und Anmeldung. Bestätigung, Passwortänderung, Rücksetzung, Sitzungsverwaltung und Löschung laufen über Supabase. Die App speichert die Sitzung lokal geschützt. Die App übermittelt deine Anmeldedaten nicht an OpenAI.
+Bei Anmeldung mit Passwort speichert Supabase einen gesalzenen Passwort-Hash. Supabase verarbeitet auch die Kontokennung, den gewählten Online-Anzeigenamen und die Sprache der Kontomails. Bei optionaler Google-Anmeldung prüft Supabase den Anmeldenachweis von Google. Der Versanddienst erhält die für Kontomails notwendigen Daten. Die App speichert Sitzung und offene Bestätigungsanfragen verschlüsselt. Lokale Dokumente und Schriften bleiben im selben Android-Benutzerprofil auch nach dem Kontowechsel sichtbar.
 
 Inhalte für Luna
 Nur nach Freigabe übermittelt die App über HTTPS an die Supabase-Funktion und von dort an OpenAI entweder den angezeigten Text ausgewählter Seiten mit den gewählten vollständigen Seitenbildern oder die markierten Bildausschnitte deiner Schrift. Dazu kommen Seiten- oder Ausschnittnummern und eine Sprachvorgabe aus Aufgabenblatt oder App-Sprache. Ein Seitenbild kann Namen, Zeichnungen oder Randnotizen enthalten. Sende keine vertraulichen Angaben, fremden Daten oder Unterschriften. Die Original-PDF und dein gespeichertes Profil gehören nicht zur Anfrage. Die Antworten dienen der Lernhilfe und Zuordnung. Prüfe sie vor der Verwendung. Abbrechen kann bereits übermittelte Inhalte nicht zurückholen.
@@ -32,4 +33,4 @@ Deine Rechte
 Je nach anwendbarem Recht kannst du Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung verlangen, widersprechen, eine Einwilligung für die Zukunft widerrufen oder dich bei der Aufsicht beschweren. Sende dem Support keine Passwörter oder Dokumente. Die lokalen Funktionen bleiben ohne Versand an Luna nutzbar.
 
 Löschung und offene Angaben
-Unter „Mein Profil“ → „Online-Konto“ → „Konto löschen“ kannst du die Kontolöschung anfordern. Bei endgültiger Löschung des Supabase-Nutzers sollen die zugehörigen Vorgänge, Kontingente und Meldungen mitgelöscht werden. Eine weitere automatische Frist ist im Entwurf nicht eingerichtet. Lokale Daten bleiben separat erhalten. Umsetzung, Rechtsgrundlagen, Betroffenenrechte, Speicherorte, Übermittlungen, Verträge, Sicherheitsprotokolle, SDK-Daten, Sicherungen und Löschfristen bei Supabase, OpenAI und weiteren Dienstleistern sind vor Veröffentlichung zu klären.
+Unter „Mein Profil“ → „Online-Konto“ → „Kontoeinstellungen“ → „Konto löschen“ kannst du die Kontolöschung anfordern. Bei endgültiger Löschung des Supabase-Nutzers sollen die zugehörigen Profildaten, Einstellungen, Vorgänge, Kontingente und Meldungen mitgelöscht werden. Eine weitere automatische Frist ist im Entwurf nicht eingerichtet. Lokale Daten bleiben separat erhalten. Umsetzung, Rechtsgrundlagen, Betroffenenrechte, Speicherorte, Übermittlungen, Verträge, Sicherheitsprotokolle, SDK-Daten, Sicherungen und Löschfristen bei Supabase, OpenAI und weiteren Dienstleistern sind vor Veröffentlichung zu klären.

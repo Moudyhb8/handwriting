@@ -17,17 +17,24 @@ import org.junit.Test
 class CustomerUiTest {
     @get:Rule val ui = createComposeRule()
 
-    @Test fun welcomeKeepsTheNameOptionalAndTheGuestPathDirect() {
-        var entered = false
-        ui.setContent { HandScriptTheme { Welcome({entered=true}) } }
+    @Test fun welcomeOffersAuthenticationAndPoliciesOnly() {
+        var opened = false
+        ui.setContent { HandScriptTheme { Welcome { opened=true } } }
         ui.onNodeWithText(tr("Anzeigenamen festlegen","Set a display name")).assertDoesNotExist()
-        ui.onNodeWithText(tr("Online-Konto","Online account")).assertDoesNotExist()
-        ui.onNodeWithText(tr("Beispiel ansehen","View example")).performScrollTo().performClick()
-        ui.onNodeWithText(tr("Vorher und nachher","Before and after")).assertExists()
-        ui.onNodeWithText(tr("Schließen","Close")).performClick()
-        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in"))
+        ui.onNodeWithText(tr("Beispiel ansehen","View example")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Datenschutz","Privacy policy")).assertExists()
+        ui.onNodeWithText(tr("Online-Konto","Online account"))
             .performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
-        ui.runOnIdle { assertTrue(entered) }
+        ui.runOnIdle { assertTrue(opened) }
+    }
+
+    @Test fun missingConfigurationLeavesTheAppLocked() {
+        ui.setContent { HandScriptTheme { Welcome(null) } }
+        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Online-Konto","Online account")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Der Kontodienst ist","Account services aren't configured"),substring=true).assertExists()
+        ui.onNodeWithText(tr("Datenschutz","Privacy policy")).assertExists()
     }
 
     @Test fun templateChoiceAndCompletedStepHaveDifferentActions() {

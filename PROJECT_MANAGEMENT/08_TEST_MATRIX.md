@@ -1,5 +1,27 @@
 # Testmatrix
 
+## 31.12.2026 · V07-049 · Apple-Schriftbibliothek
+
+[Server und Kontentrennung](test-results/Apple_16/server.txt) · [Swift](test-results/Apple_16/swift-core.txt) · [Pakettests](test-results/Apple_16/ios-ci.txt) · [Lieferprüfung](test-results/Apple_16/delivery.txt). Zwei unabhängige Swift-Sitzungen, getrennte Konten, Adresswechsel, Zugriffssperren, paralleles Speichern und Löschkaskaden lokal bestätigt. 47 Swift-Tests und zwölf Paketprüfungen bestanden. 59 Tests pro Apple-Simulator vorgesehen, echte Apple-Geräte und App Review offen.
+
+## 31.12.2026 · V07-048 · Zugang und PDF-Ausgabe
+
+[Android](test-results/Accounts_15/android.txt) · [Test-APK](test-results/Accounts_15/android-apk.txt) · [Swift](test-results/Accounts_15/swift-core.txt) · [Swift mit lokalem Supabase](test-results/Accounts_15/swift-lifecycle.txt) · [Quellpaket](test-results/Accounts_15/ios-ci.txt) · [Web und Play](test-results/Accounts_15/website-checks.txt).
+
+581 JVM-Tests, 58 Instrumentierungstests und 36 Datenschutzprüfungen bestanden. Auf Auth02 wurden Kaltstart, Anmeldung, Bestätigung, Reset mit neuer Anmeldung, Kontolöschung, gesperrte Dateiübergaben, Vorlagen und die Ausgabe einer Beispiel-PDF geprüft. Ein aufbewahrter Exportdialog blieb nach einer erneuten Anmeldung ungültig. Die vier Navigationstests liefen mit je einem eigenen bestätigten Testkonto. 37 portable Swift-Tests und elf Prüfungen des entpackten Apple-Pakets bestanden. Apple-Geräteprüfung und externe Abnahme offen.
+
+## 31.12.2026 · V07-047 · Auth und Konten
+
+[Server](test-results/Accounts_14/server-lifecycle.txt) · [Android](test-results/Accounts_14/android.txt) · [APK mit lokalem Supabase](test-results/Accounts_14/android-apk.txt) · [Swift](test-results/Accounts_14/swift-core.txt) · [Echter Kontolauf in Swift](test-results/Accounts_14/swift-lifecycle.txt) · [Apple-Paket](test-results/Accounts_14/ios-ci.txt). 31 portable XCTest-Fälle, elf lokale Paketprüfungen, 579 JVM-Tests, 28 Geräteprüfungen und sechs Android-Abläufe mit lokalem Supabase bestanden. Apple-SDK und externer Betrieb offen.
+
+## V06-064 · Lokale Prüfung des iOS-Workflows
+
+[Zehn lokale Prüfungen](test-results/Apple_13/GitHub-Lokal.txt) und actionlint 1.7.12 bestanden. 60 Archivdateien abgeglichen. Shell-Abläufe mit Ersatzbefehlen geprüft. [Apple-Lauf weiterhin offen](reports/IOS_GITHUB_13.md).
+
+## Apple · Version 13
+
+[21 portable Swift-Tests](test-results/Apple_13/Swift.txt) bestanden. [Schriftvergleich über 653 Zeichen](reports/IOS_13.md) mit lokaler Vorverarbeitung. Die sieben weiteren Unit-Tests und zwei UI-Tests benötigen Xcode. Abnahme auf iPhone und iPad offen.
+
 ## Stiftstärke 13
 
 [Stiftprüfung](reports/V04_STIFT_13.md) mit 653 Zeichen, zwei Originalseiten und einem Blatt im Neusatz. [Auswertung der Exporte](test-results/Schrift_13/Breite.txt) und [Vergleich](../release/writing-13/Vergleich.pdf).
@@ -65,6 +87,10 @@
 ## 30.12.2026 · Erste Wiederholung
 
 [50 Android-Prüfungen](test-results/continuation/android-audit.txt) inklusive sieben Datenschutzfälle und Kontexterkennung. [V4-Vergleich](comparisons/continuation/revised/tests.txt), [V3 aus gespeicherter Antwort](test-results/continuation/v35-replay.txt), [lokale Fachaufgaben](test-results/continuation/v35-subjects.txt). Weitere Abnahme des optimierten Pakets läuft.
+
+## V11-058 · Website am 31.12.2026
+
+[Browserprüfung und Aufnahmen](marketing/site/README.md) · Arbeitskopie und isoliert entpackte ZIP in Edge jeweils 24 Layouts mit DE/EN, hell/dunkel und sechs Breiten. PNG-Export, PDF-Vergleich, Galerie, FAQ, zehn Hilfeseiten und mobile Touch-Emulation bestanden. Alle 36 Archivdateien abgeglichen. Keine externen Seitenanfragen. Keine Prüfung auf physischen Mobilgeräten.
 
 ## Optimierte Preview 8
 

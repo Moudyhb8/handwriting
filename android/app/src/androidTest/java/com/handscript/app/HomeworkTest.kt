@@ -3,7 +3,6 @@ package com.handscript.app
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.content.FileProvider
-import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.handscript.app.document.pdf.*
 import com.handscript.app.ai.local.LocalWorksheetSolver
@@ -36,11 +35,9 @@ class HomeworkTest {
 
     @Test fun worksheetAndDamagedScan() {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("worksheet")=="yes")
-        val vm=ui.runOnUiThread { ViewModelProvider(ui.activity)[StudioModel::class.java] }
-        val skip=tr("Ohne Anmeldung starten","Start without signing in")
         val button=if(BuildConfig.HW_LUNA) tr("Lokal rechnen","Solve offline") else tr("Hausaufgaben lösen","Solve homework")
-        ui.waitUntil(30000) { listOf(skip,button).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
-        if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
+        ui.waitUntil(30000) { ui.onAllNodesWithText(button).fetchSemanticsNodes().isNotEmpty() }
+        val vm=ui.runOnIdle { verifiedStudio(ui.activity) }
         ui.onNodeWithText(button).performScrollTo().assertIsEnabled()
         val expected=Json.decodeFromString<Map<String,String>>(file("referenz.json").readText())
         val pdf=uri("aufgaben.pdf")

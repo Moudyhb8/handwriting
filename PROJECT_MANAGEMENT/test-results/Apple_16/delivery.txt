@@ -1,0 +1,6 @@
+PASS iOS sources identical, 147 Xcode objects, references resolved, all Swift files listed, scheme scoped by bundle ID, no ATS override
+PASS iOS Build 16 ZIP integrity and local documentation links, 71 files incl. new SQL migration. SHA256 82936ab9f1ad0b788279e3478fe4c5a54af14adf0e4fc8a0fe983c23687d98be
+PASS 12 CI checks from extracted package. Checked release settings and simulator bundle exclusion of synthetic profile
+PASS 47 Swift tests passed directly from archive. Linux Swift 6.0.3, plutil project, Info.plist and both privacy manifests. Swift frontend syntax of 40 files, coordinator typecheck with framework stubs
+PASS No matches for private-key headers, JWTs, secret keys or long action-token URLs in text evidence and scanned package contents
+Scope: isolated tests. No Xcode, real Apple Keychain, Apple UI, mobile Apple signing, store approval, production release or external delivery.

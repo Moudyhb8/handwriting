@@ -25,17 +25,67 @@ import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.SecureFlagPolicy
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.viewModelScope
 import com.handscript.app.auth.*
 import com.handscript.app.auth.AuthRepository.Change
 import com.handscript.app.i18n.AppLanguage
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.collectLatest
 import javax.inject.Inject
 
 @HiltViewModel
 class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
+    private val studioStore = ViewModelStore()
+    private var workspace: StudioAccess? = null
+    private var studio: StudioModel? = null
+    var open by mutableStateOf(false)
+
+    init {
+        viewModelScope.launch {
+            auth.access.collect { current ->
+                if (workspace !== current) clearStudio()
+            }
+        }
+        viewModelScope.launch {
+            auth.session.collectLatest { session ->
+                if (session == null) return@collectLatest
+                while (true) {
+                    val remaining = session.expiresAtEpochSec * 1000 - System.currentTimeMillis()
+                    if (remaining <= 0) break
+                    delay(remaining.coerceAtMost(1000L))
+                }
+                if (auth.expireIfDue(session)) {
+                    expired = true
+                    open = true
+                }
+            }
+        }
+    }
+
+    internal fun studio(activity: androidx.activity.ComponentActivity, access: StudioAccess): StudioModel? {
+        if (auth.currentAccess() !== access) return null
+        if (workspace !== access) {
+            clearStudio()
+            workspace = access
+            studio = ViewModelProvider(studioStore, activity.defaultViewModelProviderFactory,
+                activity.defaultViewModelCreationExtras)["studio-" + access.key, StudioModel::class.java]
+        }
+        return studio
+    }
+
+    fun flushStudio() { studio?.flush() }
+    private fun clearStudio() {
+        workspace = null
+        studio = null
+        studioStore.clear()
+    }
+
+    override fun onCleared() = clearStudio()
     var busy by mutableStateOf(false)
         private set
     var message by mutableStateOf("")
@@ -56,6 +106,7 @@ class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
     }
 
     fun callback(uri: Uri) {
+        open = true
         run(callback = true) { complete(uri) }
     }
 
@@ -152,7 +203,7 @@ private fun AccountConsent(label:String, tag:String, checked:Boolean, enabled:Bo
 }
 
 @Composable
-private fun AccountPolicies() {
+internal fun AccountPolicies() {
     var terms by rememberSaveable { mutableStateOf(false) }
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         PrivacyNotice()
@@ -189,8 +240,9 @@ fun Account(model: AccountModel, back: () -> Unit) {
     var agreed by remember(mode, user?.userId) { mutableStateOf(false) }
     val wrongEmail = email.isNotEmpty() && (email.length > 254 || !Patterns.EMAIL_ADDRESS.matcher(email.trim()).matches())
     val validEmail = email.isNotBlank() && !wrongEmail && email.trim().length <= 254
-    val samePassword = mode == Mode.PASSWORD && password.isNotBlank() && password == secret
-    val validPassword = password.length >= 8 && password == repeat && !samePassword
+    val samePassword = mode == Mode.PASSWORD && password.isNotEmpty() && password == secret
+    val passwordIssue = newPasswordIssue(password)
+    val validPassword = passwordIssue == null && password == repeat && !samePassword
     val title = when (mode) {
         Mode.LOGIN -> when {
             model.expired -> tr("Sitzung abgelaufen", "Session expired")
@@ -226,7 +278,10 @@ fun Account(model: AccountModel, back: () -> Unit) {
             else -> switch(Mode.LOGIN)
         }
     }
-    Dialog(::leave, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    // Keep typed and autofilled credentials out of screenshots and recent-app previews.
+    val secure = secret.isNotEmpty() || password.isNotEmpty() || repeat.isNotEmpty()
+    Dialog(::leave, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+        securePolicy = if (secure) SecureFlagPolicy.SecureOn else SecureFlagPolicy.Inherit)) {
         Surface(Modifier.fillMaxSize(), color = scheme.background) {
             val scroll = rememberScrollState()
             LaunchedEffect(mode, model.message) { scroll.scrollTo(0) }
@@ -258,9 +313,11 @@ fun Account(model: AccountModel, back: () -> Unit) {
                 if (mode == Mode.CONFIRM) Detail(tr(
                     "Gib die Adresse deiner Registrierung ein. Wenn eine Bestätigung aussteht, erhältst du einen neuen Link.",
                     "Enter the email you registered with. If confirmation is pending, you'll receive a new link."))
-                if (com.handscript.app.BuildConfig.HW_LUNA && (mode == Mode.LOGIN || mode == Mode.CREATE)) Detail(tr(
-                    "Für Luna brauchst du ein Konto. Lokale PDFs und Schriften bleiben bei einem Kontowechsel sichtbar.",
-                    "Luna requires an account. Local PDFs and handwriting stay visible when you switch accounts."))
+                if (mode == Mode.LOGIN || mode == Mode.CREATE) {
+                    Detail(tr(
+                        "Du brauchst ein bestätigtes Konto. Lokale PDFs und Schriften bleiben für andere angemeldete Personen im selben Android-Profil sichtbar.",
+                        "A verified account is required. Other people who sign in within the same Android profile can see local files and handwriting."))
+                }
                 if (mode == Mode.RESET) Detail(tr("Wir schicken dir einen Link, wenn der Zugang dafür eingerichtet ist.",
                     "If your account is eligible, we'll send you a reset link."))
                 if (mode == Mode.DELETE) {
@@ -283,9 +340,18 @@ fun Account(model: AccountModel, back: () -> Unit) {
                         secret, enabled, secret = true) { secret = it }
                 }
                 if (mode in setOf(Mode.CREATE, Mode.RECOVERY, Mode.PASSWORD)) {
+                    val hint = when {
+                        samePassword -> tr("Wähle ein anderes Passwort als bisher.", "Choose a different password.")
+                        passwordIssue == PasswordIssue.TOO_LONG -> tr(
+                            "Kürze dein Passwort auf höchstens 72 UTF-8-Bytes. Emojis brauchen mehrere Bytes.",
+                            "Shorten your password to 72 UTF-8 bytes or less. Emoji take several bytes.")
+                        passwordIssue == PasswordIssue.INVALID_UNICODE -> tr(
+                            "Gib das Passwort erneut ein. Ein Zeichen ist unvollständig.",
+                            "Re-enter your password. A character is incomplete.")
+                        else -> tr("Mindestens 8 Zeichen, höchstens 72 UTF-8-Bytes", "At least 8 characters, up to 72 UTF-8 bytes")
+                    }
                     AccountInput("password", tr("Neues Passwort", "New password"), password, enabled, secret = true, new = true,
-                        hint = if (samePassword) tr("Wähle ein anderes Passwort als bisher.", "Choose a different password.")
-                        else tr("Mindestens 8 Zeichen", "At least 8 characters"), invalid = samePassword || (password.isNotEmpty() && password.length < 8)) { password = it }
+                        hint = hint, invalid = samePassword || (password.isNotEmpty() && passwordIssue != null)) { password = it }
                     val mismatch = repeat.isNotEmpty() && repeat != password
                     AccountInput("repeat", tr("Passwort wiederholen", "Repeat password"), repeat, enabled, secret = true, new = true,
                         invalid = mismatch, hint = if (mismatch) tr("Passwörter stimmen nicht überein.", "Passwords don't match.") else "") { repeat = it }
@@ -301,7 +367,6 @@ fun Account(model: AccountModel, back: () -> Unit) {
                             AccountConsent(tr("Bei der ersten Google-Anmeldung entsteht ein Konto. Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzhinweise gelesen.",
                                 "First Google sign-in creates an account. I accept the terms and have read the privacy policy."),
                                 "googleConsent",agreed,enabled) { agreed=it }
-                            AccountPolicies()
                             GoogleLoginButton(enabled && agreed) { activity -> model.run { signInGoogle(activity) } }
                         }
                         Action(tr("Konto erstellen", "Create account"), enabled = enabled) { switch(Mode.CREATE) }
@@ -309,6 +374,7 @@ fun Account(model: AccountModel, back: () -> Unit) {
                         TextButton({ switch(Mode.CONFIRM) }, Modifier.heightIn(min = 52.dp), enabled = enabled) {
                             Text(tr("Bestätigungslink fehlt?", "Missing confirmation link?"))
                         }
+                        AccountPolicies()
                     }
                     Mode.CREATE -> {
                         AccountConsent(tr("Ich akzeptiere die Nutzungsbedingungen und habe die Datenschutzhinweise gelesen.",

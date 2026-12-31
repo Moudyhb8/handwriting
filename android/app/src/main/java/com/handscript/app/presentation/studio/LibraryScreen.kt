@@ -69,7 +69,7 @@ internal fun LibraryScreen(vm:StudioModel, open:()->Unit) {
             } else Detail(tr("Kein Treffer. Versuche einen anderen Namen.","No matches. Try another name."))
         }
         items(visible,key={it.id}) { row -> DocumentRow(vm,row,open) }
-        if(query.isEmpty()) item { ExampleSheet() }
+        if(query.isEmpty()) item { ExampleSheet(vm) }
     }
 }
 

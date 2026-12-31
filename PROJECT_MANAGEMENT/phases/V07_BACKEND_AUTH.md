@@ -691,3 +691,48 @@ Abnahme: Datenschutzfreundliche Protokollierung: mit reproduzierbarem Nachweis g
 - Nachweis: reports/V07_DEPLOYMENT.md
 - Offen: Infrastrukturprotokolle, Exportziele und Fristen des Anbieters sind offen.
 - Nächster Schritt: Freigegebene synthetische Marker in den tatsächlichen Gateway- und Anbieterprotokollen kontrollieren.
+
+## V07-047 · Supabase-Konten für Android, iPhone und iPad
+
+P0 · TESTING · Teststatus: Android-APK mit sechs echten lokalen Kontoläufen in DE/EN, 28 weiteren Geräteprüfungen, 579 JVM-Tests. Swift mit 31 portablen Tests und vollständigem Kontolauf am lokalen Supabase. Getrennte Salts, RLS und Löschkaskaden geprüft.
+
+Ziel: E-Mail-Konto mit Bestätigung und Selbstverwaltung, Löschung und Gastzugang bis Stand 14. Ab Fassung 15 gilt V07-048. Serverseitige Passwortspeicherung und Store-Vorgaben prüfen.
+
+Komponenten: android, ios, supabase  
+Abhängigkeiten: V07-002, V06-063
+
+Abnahme: Konto anlegen und bestätigen, Daten und Anmeldedaten ändern, Sitzungen beenden und Konto löschen. Auth-Dienst, Geräte und Store-Angaben getrennt prüfen.
+
+- Nachweis: reports/V07_SUPABASE_14.md
+- Offen: Apple-Abnahme mit Xcode, externe Zustellung, öffentliche Löschseite und Serverfreigabe offen. Cloud-Passwortminimum sechs, Schutz älterer Sitzungen aus und Rückweg für Adresswechsel fehlt.
+- Nächster Schritt: Apple-Projekt mit Xcode prüfen. Auf freigegebenem Staging Serverrichtlinien und Rückwege abgleichen, SMTP und öffentliche Löschung abnehmen.
+
+## V07-048 · Bestätigtes Konto für die gesamte App und alle PDFs
+
+P0 · TESTING · Teststatus: Android mit lokaler Authentifizierung und geregeltem PDF-Export. 581 JVM-Tests, 58 Instrumentierungstests und 36 Datenschutzprüfungen bestanden. Swift mit 37 portablen Tests und vollständigem Kontolauf am lokalen Supabase. Elf Prüfungen des Apple-Pakets sowie Website und Store-Texte in zwei Sprachen bestanden.
+
+Ziel: Nur nach erfolgreicher Authentifizierung Studio, Bibliothek, Vorlagen, Beispiel, PDF-Erzeugung und Ausgabe zugänglich machen.
+
+Komponenten: android, ios, Supabase Auth  
+Abhängigkeiten: V07-047
+
+Abnahme: Vor Anmeldung, mit offener Bestätigung, bei Rücksetzung und nach Abmeldung dürfen weder das Studio noch PDF-Exporte verfügbar sein. Angemeldete Nutzer können weiterarbeiten.
+
+- Nachweis: reports/V07_KONTOPFLICHT_15.md
+- Offen: Xcode und iOS-Geräteprüfung offen. Apple 5.1.1(v) bei lokalen Hauptfunktionen berücksichtigen. Keine öffentliche Löschseite oder produktive Bereitstellung.
+- Nächster Schritt: Kontopflicht in Xcode auf iPhone und iPad prüfen. Vor Store-Abgabe die kontoabhängigen Funktionen nach Apple 5.1.1(v), den Prüfzugang und den externen Löschweg abnehmen.
+
+## V07-049 · Persönliche Schriftbibliothek für iPhone und iPad
+
+P0 · TESTING · Teststatus: Lokale Supabase-Prüfung mit zwei Konten, zwei Swift-Sitzungen, Isolation, Adresswechsel, Konkurrenz und Löschkaskaden bestanden. 47 Swift-Tests und zwölf Paketprüfungen bestanden.
+
+Ziel: Gerätewechsel mit privaten, ausdrücklich gesicherten Schriftprofilen ermöglichen und die iOS-Bibliothek pro Konto trennen.
+
+Komponenten: ios, Supabase Auth, PostgREST  
+Abhängigkeiten: V07-048
+
+Abnahme: Konto A kann eigene Schriftstände sichern, auf einem zweiten Gerät wiederherstellen und löschen. Konto B hat keinen Zugriff. Kein automatischer Upload. Alte Daten werden nur nach Zustimmung übernommen.
+
+- Nachweis: reports/V07_APPLE_16.md
+- Offen: Xcode, Geräteauthentifizierung, TLS in der Zielumgebung, Bereitstellung und Entscheidung von Apple offen.
+- Nächster Schritt: Build 16 auf iPhone und iPad mit der freigegebenen Kontoumgebung abnehmen. Prüfzugang mit synthetischer Schrift und Datenschutzangaben vor der Apple-Einreichung prüfen.

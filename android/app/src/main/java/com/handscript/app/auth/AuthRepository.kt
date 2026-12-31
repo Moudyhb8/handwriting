@@ -27,6 +27,11 @@ import javax.inject.Singleton
 
 private val Context.authDataStore by preferencesDataStore("handscript_auth")
 
+/** An in-process capability. Never persist it in a Bundle or restore it from an intent. */
+internal class StudioAccess {
+    val key = java.util.UUID.randomUUID().toString()
+}
+
 @Serializable
 class AuthSession(
     val accessToken: String,
@@ -49,7 +54,8 @@ sealed interface AuthResult {
 
 private class Rejected(val status: Int, val reason: String? = null) : Exception()
 private const val MAX_AUTH_BYTES = 256L * 1024
-private fun JsonObject.field(key: String) = get(key)?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
+private fun JsonObject.field(key: String) =
+    (get(key) as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.takeIf { it.isNotBlank() }
 private fun encode(bytes: ByteArray) = Base64.encodeToString(bytes, Base64.NO_PADDING or Base64.NO_WRAP or Base64.URL_SAFE)
 
 @Singleton
@@ -67,6 +73,9 @@ class AuthRepository internal constructor(
     private val lock = Mutex()
     private val current = MutableStateFlow<AuthSession?>(null)
     val session = current.asStateFlow()
+    private val grant = MutableStateFlow<StudioAccess?>(null)
+    internal val access = grant.asStateFlow()
+    internal fun currentAccess() = grant.value?.takeIf { currentSession() != null }
     internal val waiting = MutableStateFlow<PendingLink?>(null)
     private val restoreUnavailable = MutableStateFlow(false)
     val canRetryRestore = restoreUnavailable.asStateFlow()
@@ -80,11 +89,28 @@ class AuthRepository internal constructor(
     fun accepts(uri: Uri) = uri.isHierarchical && uri.scheme == context.packageName + ".auth" &&
         uri.encodedAuthority == "callback" && uri.encodedPath in listOf("/confirm", "/reset", "/email")
 
+    @Synchronized private fun publish(value: AuthSession?) {
+        val sameLogin = currentSession()?.userId == value?.userId && value != null
+        if (!sameLogin || value?.recovery == true) grant.value = null
+        current.value = value
+        if (currentSession() != null && grant.value == null) grant.value = StudioAccess()
+    }
+
+    // Work and file pickers issued before logout must not revive on a later sign-in,
+    // even if it is the same account. The vault can still be retried after a network outage.
+    @Synchronized internal fun expireIfDue(expected: AuthSession): Boolean {
+        if (current.value !== expected || expected.expiresAtEpochSec > now()) return false
+        publish(null)
+        restoreUnavailable.value = !expected.recovery
+        return true
+    }
+
     private fun save(value: AuthSession? = null, pending: PendingLink? = null) {
+        if (value == null) publish(null)
         vault.write(StoredAuth(value, pending))
         restoreUnavailable.value = false
         waiting.value = pending
-        current.value = value
+        if (value != null) publish(value)
     }
 
     private suspend fun operation(message: String, block: () -> AuthResult): AuthResult = withContext(Dispatchers.IO) {
@@ -145,16 +171,18 @@ class AuthRepository internal constructor(
 
     private fun parse(data: JsonObject, recovery: Boolean = false): AuthSession {
         val user = data.getValue("user").jsonObject
-        require(user.field("email_confirmed_at") != null)
+        val issued = now()
+        val relative = data.getValue("expires_in").jsonPrimitive.long.also { require(it in 1..604800L) }
+        val expires = minOf(issued + relative, data["expires_at"]?.jsonPrimitive?.long ?: Long.MAX_VALUE)
+        if (expires <= issued) throw Rejected(401)
         return AuthSession(requireNotNull(data.field("access_token")), requireNotNull(data.field("refresh_token")),
             requireNotNull(user.field("id")), requireNotNull(user.field("email")),
-            now() + data.getValue("expires_in").jsonPrimitive.long.also { require(it in 1..604800L) }, recovery)
+            expires, recovery)
             .withUser(user)
     }
 
     private fun AuthSession.withUser(user: JsonObject): AuthSession {
-        if (user.field("id") != userId || user["is_anonymous"] == JsonPrimitive(true) ||
-            user.field("email_confirmed_at") == null) throw Rejected(401)
+        if (user.field("id") != userId || !user.hasConfirmedEmail()) throw Rejected(401)
         val meta = user["user_metadata"] as? JsonObject
         val app = user["app_metadata"] as? JsonObject
         val provider = app?.field("provider")
@@ -167,7 +195,7 @@ class AuthRepository internal constructor(
 
     private fun verify(s: AuthSession) = s.withUser(call("user", token = s.accessToken, method = "GET"))
 
-    private fun fresh(stored: AuthSession): AuthSession {
+    private fun fresh(stored: AuthSession, restoring: Boolean = false): AuthSession {
         // Password recovery is a one-off privilege, never keep it alive via token rotation.
         if (stored.recovery) {
             if (stored.expiresAtEpochSec <= now()) {
@@ -180,7 +208,10 @@ class AuthRepository internal constructor(
         val data = call("token?grant_type=refresh_token", buildJsonObject { put("refresh_token", stored.refreshToken) })
         val updated = parse(data, stored.recovery)
         require(updated.userId == stored.userId)
-        save(updated, validRecord().pending)
+        val pending = validRecord().pending
+        // Rotation invalidates the old refresh token. Persist the replacement now, but
+        // never grant studio access on a cold start until /user confirms the identity.
+        if (restoring) vault.write(StoredAuth(updated, pending)) else save(updated, pending)
         return updated
     }
 
@@ -203,7 +234,7 @@ class AuthRepository internal constructor(
             }
             try {
                 if (pending?.exchanged != null) return@operation finishLink(record, pending)
-                val s = verify(fresh(requireNotNull(stored)))
+                val s = verify(fresh(requireNotNull(stored), restoring = true))
                 save(s, waiting.value)
                 AuthResult.Success(s)
             } catch (e: Rejected) {
@@ -264,7 +295,7 @@ class AuthRepository internal constructor(
 
     private suspend fun sendLink(email: String, password: String?, displayName: String) =
         operation(tr("Anfrage fehlgeschlagen. E-Mail und Passwort prüfen.", "Request failed. Check email and password.")) {
-            require(email.trim().length in 3..254 && (password == null || password.length >= 8))
+            require(email.trim().length in 3..254 && (password == null || newPasswordIssue(password) == null))
             val path = if (password == null) "reset" else "confirm"
             val endpoint = if (password == null) "recover" else "signup"
             val verifier = encode(ByteArray(48).also { SecureRandom().nextBytes(it) })
@@ -322,7 +353,7 @@ class AuthRepository internal constructor(
         // The authorization code has been consumed. Keep the unverified grant encrypted and
         // strictly outside currentSession, so a failed /user request can resume after a restart.
         val next = PendingLink(pending.path, "", pending.created, pending.email, pending.owner, s)
-        save(record.session, next)
+        storeLink(record.session, next)
         try {
             finishLink(record, next)
         } catch (e: IOException) {
@@ -336,10 +367,18 @@ class AuthRepository internal constructor(
             session.recovery == (pending.path == "reset") &&
             (pending.owner == null || pending.owner == session.userId)
 
+    // Saving a pending or failed email change must not activate a session read from
+    // the vault. On a cold callback /user has not confirmed that session yet.
+    private fun storeLink(previous: AuthSession?, pending: PendingLink? = null) {
+        vault.write(StoredAuth(previous, pending))
+        restoreUnavailable.value = false
+        waiting.value = pending
+    }
+
     private fun finishLink(record: StoredAuth, pending: PendingLink): AuthResult {
         val candidate = requireNotNull(pending.exchanged)
         if (candidate.expiresAtEpochSec <= now() || !matches(pending, candidate)) {
-            save(record.session)
+            storeLink(record.session)
             return badLink
         }
         val checked = try { verify(candidate) } catch (e: Rejected) {
@@ -347,11 +386,11 @@ class AuthRepository internal constructor(
                 restoreUnavailable.value = true
                 throw e
             }
-            save(record.session)
+            storeLink(record.session)
             return badLink
         }
         if (!matches(pending, checked)) {
-            save(record.session)
+            storeLink(record.session)
             return badLink
         }
         save(checked)
@@ -360,18 +399,23 @@ class AuthRepository internal constructor(
 
     suspend fun changePassword(password: String) =
         operation(tr("Passwort nicht geändert. Neuen Link anfordern oder stärkeres Passwort wählen.", "Request a new link or choose a stronger password.")) {
-            require(password.length >= 8)
+            require(newPasswordIssue(password) == null)
             val recovery = current.value?.takeIf { it.recovery } ?: return@operation badLink
             if (recovery.expiresAtEpochSec <= now()) {
                 save()
                 return@operation badLink
             }
             val s = fresh(recovery)
-            val user = call("user", buildJsonObject { put("password", password) }, s.accessToken, "PUT")
-            require(user.field("id") == s.userId)
-            val updated = AuthSession(s.accessToken, s.refreshToken, s.userId, s.email, s.expiresAtEpochSec).withUser(user)
-            save(updated)
-            AuthResult.Notice(tr("Passwort geändert.", "Password updated."))
+            val user = call("user", passwordUpdate(password), s.accessToken, "PUT")
+            s.withUser(user)
+            // A recovery grant authorizes this password reset only. Require a fresh login.
+            save()
+            val revoked = runCatching { call("logout?scope=local", token = s.accessToken) }.isSuccess
+            AuthResult.Notice(if (revoked) tr(
+                "Passwort geändert. Melde dich mit deinem neuen Passwort an.",
+                "Password updated. Sign in with your new password.")
+                else tr("Passwort geändert. Der Server hat die Abmeldung nicht bestätigt. Bitte erneut anmelden.",
+                    "Password updated. The server did not confirm sign-out. Please sign in again."))
         }
 
     suspend fun signOut() = operation(tr("Abmeldung fehlgeschlagen.", "Sign-out failed.")) {
@@ -451,7 +495,7 @@ class AuthRepository internal constructor(
             else -> tr("Änderung fehlgeschlagen. Prüfe deine Eingaben.", "Update failed. Check your details.")
         }) {
             if (current.value !== before) return@operation expired
-            if (action == Change.PASSWORD) require(value.length >= 8 && (activity != null || password != value))
+            if (action == Change.PASSWORD) require(newPasswordIssue(value) == null && (activity != null || password != value))
             if (action == Change.EMAIL) require(value.trim().length in 3..254 && !value.trim().equals(before.email, true))
             val s = grant()
             if (s.userId != before.userId) {
@@ -463,7 +507,8 @@ class AuthRepository internal constructor(
             when(action) {
                 Change.DELETE -> deleteVerified(s)
                 Change.PASSWORD -> {
-                    val user = call("user", buildJsonObject { put("password", value) }, s.accessToken, "PUT")
+                    val body = passwordUpdate(value, currentPassword = password.takeIf { activity == null })
+                    val user = call("user", body, s.accessToken, "PUT")
                     save(s.withUser(user))
                     AuthResult.Notice(tr("Passwort geändert.", "Password updated."))
                 }

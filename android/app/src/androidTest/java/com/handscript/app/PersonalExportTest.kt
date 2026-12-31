@@ -6,7 +6,6 @@ import android.graphics.pdf.PdfRenderer
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.core.content.FileProvider
-import androidx.lifecycle.ViewModelProvider
 import androidx.test.platform.app.InstrumentationRegistry
 import com.handscript.app.document.pdf.*
 import com.handscript.app.document.sample.*
@@ -73,12 +72,10 @@ class PersonalExportTest {
     @androidx.test.filters.SdkSuppress(minSdkVersion=29)
     @Test fun sharePreviewSave() {
         Assume.assumeTrue(args.getString("personal")=="yes")
-        val vm=ui.runOnUiThread { ViewModelProvider(ui.activity)[StudioModel::class.java] }
         val mode=args.getString("example") ?: "main"
-        val skip=tr("Ohne Anmeldung starten","Start without signing in")
         val start=tr("Getippte PDF wählen","Choose typed PDF")
-        ui.waitUntil(20000) { listOf(skip,start,tr("Handschrift einrichten","Set up handwriting")).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
-        if(ui.onAllNodesWithText(skip).fetchSemanticsNodes().isNotEmpty()) ui.onNodeWithText(skip).performScrollTo().performClick()
+        ui.waitUntil(20000) { listOf(start,tr("Handschrift einrichten","Set up handwriting")).any { ui.onAllNodesWithText(it).fetchSemanticsNodes().isNotEmpty() } }
+        val vm=ui.runOnIdle { verifiedStudio(ui.activity) }
         val trace=args.getString("trace")=="yes"
         if(trace && args.getString("reuse")!="yes") {
             val stream=uri(file("profile.json"))

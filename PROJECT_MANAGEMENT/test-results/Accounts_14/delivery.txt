@@ -1,0 +1,10 @@
+PASS Android APK, launcher, Gradle and installation checksums
+PASS iOS ZIP 66 files identical, no private keys, signed JWTs or raw action token patterns found
+PASS iOS ZIP 7decdb0d8343b99a350dd704c50ffe7bcc0cfc09369dc09912e1251ab37227c5
+PASS 11 local CI checks from extracted Apple source archive, including account build policy
+PASS 141 unique Xcode objects, references resolved, all app file paths present
+PASS Callback scheme derived from the app bundle identifier, no arbitrary ATS loads
+PASS plutil (Swift 6.0.3 Linux) Xcode project, Info.plist and both privacy manifests
+PASS Swift frontend syntax of 38 Swift files, coordinator typecheck on Linux with Apple framework stubs
+PASS No detected credential patterns in test evidence
+No Xcode, real Apple Keychain, UI or Apple code signing verification. No external delivery.

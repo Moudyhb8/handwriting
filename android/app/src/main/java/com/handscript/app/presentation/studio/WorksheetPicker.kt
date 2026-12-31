@@ -62,8 +62,9 @@ internal fun WorksheetDialog(
 }
 
 @Composable
-internal fun WorksheetPicker(cloud:Boolean, shared:List<Uri>, close:()->Unit,
+internal fun WorksheetPicker(vm:StudioModel, cloud:Boolean, shared:List<Uri>, close:()->Unit,
                             pickPdf:()->Unit, ready:(Uri)->Unit) {
+    if (!vm.authorized()) return
     val context = LocalContext.current
     val images = remember(context) { WorksheetImages(context) }
     val scope = rememberCoroutineScope()
@@ -94,12 +95,15 @@ internal fun WorksheetPicker(cloud:Boolean, shared:List<Uri>, close:()->Unit,
         error = null
     }
     fun receive(uris: List<Uri>) {
-        if (uris.isEmpty()) return
+        if (uris.isEmpty() || !vm.authorized()) return
         if (uris.size+pages.size > WorksheetImages.MAX_PAGES) { error=limit; return }
         busy = true
         scope.launch {
             try {
-                deliverTemporary({ images.copy(uris) }, { batch -> batch.forEach { it.file.delete() } }, ::append)
+                deliverTemporary({ vm.requireAccess(); images.copy(uris) }, { batch -> batch.forEach { it.file.delete() } }) {
+                    vm.requireAccess()
+                    append(it)
+                }
                 received=true
             }
             catch (e: CancellationException) { throw e }
@@ -143,12 +147,13 @@ internal fun WorksheetPicker(cloud:Boolean, shared:List<Uri>, close:()->Unit,
         index=to
     }
     fun submit() {
-        if (busy || preview==null) return
+        if (busy || preview==null || !vm.authorized()) return
         busy=true
         val snapshot=pages
         scope.launch {
             try {
-                deliverTemporary({ images.pdf(snapshot) }, images::release) { uri ->
+                deliverTemporary({ images.pdf(snapshot, vm::requireAccess) }, images::release) { uri ->
+                    vm.requireAccess()
                     exit()
                     ready(uri)
                 }

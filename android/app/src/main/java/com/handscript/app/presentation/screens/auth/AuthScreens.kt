@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.dp
 fun LoginScreen(
     onLogin: (email: String, password: String) -> Unit,
     onRegister: () -> Unit,
-    onSkip: () -> Unit,
     onForgotPassword: (email: String) -> Unit = {},
     statusMessage: String? = null,
 ) {
@@ -39,7 +38,7 @@ fun LoginScreen(
     ) {
         Text("Sign in", style = MaterialTheme.typography.headlineMedium)
         Text(
-            "Cloud sync and AI solving require Supabase authentication. Local handwriting works without an account.",
+            "Sign in with a verified account to use HANDWRITING and create PDFs.",
             style = MaterialTheme.typography.bodyLarge,
         )
         OutlinedTextField(
@@ -77,7 +76,6 @@ fun LoginScreen(
         OutlinedButton(onClick = onRegister, modifier = Modifier.fillMaxWidth()) {
             Text("Create account")
         }
-        TextButton(onClick = onSkip) { Text("Continue offline") }
     }
 }
 

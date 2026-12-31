@@ -1,0 +1,1110 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		AB5CD43F1C92D0D28E24EEE9 = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = Handwriting.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		AC1400000000000000000002 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/AccountModel.swift;
+			sourceTree = "<group>";
+		};
+		AC1500000000000000000002 = {
+			isa = PBXBuildFile;
+			fileRef = AC1400000000000000000002;
+		};
+		28C805F62AA882E059BF0070 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/HandwritingApp.swift;
+			sourceTree = "<group>";
+		};
+		E820D5B7D7733328AF62DED2 = {
+			isa = PBXBuildFile;
+			fileRef = 28C805F62AA882E059BF0070;
+		};
+		DDFF1E33792B91F34787E4A9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Core/Library.swift;
+			sourceTree = "<group>";
+		};
+		F06D9DD0B6D78990A8625CD6 = {
+			isa = PBXBuildFile;
+			fileRef = DDFF1E33792B91F34787E4A9;
+		};
+		AC1400000000000000000000 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Core/AccountAPI.swift;
+			sourceTree = "<group>";
+		};
+		AC1500000000000000000000 = {
+			isa = PBXBuildFile;
+			fileRef = AC1400000000000000000000;
+		};
+		AC1400000000000000000001 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Core/AccountService.swift;
+			sourceTree = "<group>";
+		};
+		AD1600000000000000000001 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Core/InkVault.swift;
+			sourceTree = "<group>";
+		};
+		AC1500000000000000000001 = {
+			isa = PBXBuildFile;
+			fileRef = AC1400000000000000000001;
+		};
+		AE1600000000000000000001 = {
+			isa = PBXBuildFile;
+			fileRef = AD1600000000000000000001;
+		};
+		71E63CFCF78D8DB6B9D01A93 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Core/Models.swift;
+			sourceTree = "<group>";
+		};
+		2821FEF23C3D02007D3ACAF5 = {
+			isa = PBXBuildFile;
+			fileRef = 71E63CFCF78D8DB6B9D01A93;
+		};
+		6F3B9417D72EAE02EA1C310C = {
+			isa = PBXGroup;
+			children = (
+				DDFF1E33792B91F34787E4A9,
+				71E63CFCF78D8DB6B9D01A93,
+				AC1400000000000000000001,
+				AD1600000000000000000001,
+				AC1400000000000000000000,
+			);
+			name = Core;
+			sourceTree = "<group>";
+		};
+		C2C09C19C14947E74432D1A4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/HomeworkReview.swift;
+			sourceTree = "<group>";
+		};
+		C4C6B2E443508F02E290568C = {
+			isa = PBXBuildFile;
+			fileRef = C2C09C19C14947E74432D1A4;
+		};
+		FB139EC82EE9279ABB7CE39D = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/HomeworkSheet.swift;
+			sourceTree = "<group>";
+		};
+		8027349A6A27ED7B7C7C19EA = {
+			isa = PBXBuildFile;
+			fileRef = FB139EC82EE9279ABB7CE39D;
+		};
+		21699F11AB9C91969CEB3F8E = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/HomeworkSolver.swift;
+			sourceTree = "<group>";
+		};
+		AA8D84FD388EA46A70E2E494 = {
+			isa = PBXBuildFile;
+			fileRef = 21699F11AB9C91969CEB3F8E;
+		};
+		A91D8366A3D0F5868ABC4AF7 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/HomeworkSubjects.swift;
+			sourceTree = "<group>";
+		};
+		098FEFA9BE442FA74124716D = {
+			isa = PBXBuildFile;
+			fileRef = A91D8366A3D0F5868ABC4AF7;
+		};
+		C7BD98AC57BB390EBC4ADFC3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/HomeworkView.swift;
+			sourceTree = "<group>";
+		};
+		B488227DCDD447A7CFB8F2C7 = {
+			isa = PBXBuildFile;
+			fileRef = C7BD98AC57BB390EBC4ADFC3;
+		};
+		AD74C0E8E18C91A4F6D32C29 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Homework/WorksheetImages.swift;
+			sourceTree = "<group>";
+		};
+		CB662346B9B628DFC2C1FA99 = {
+			isa = PBXBuildFile;
+			fileRef = AD74C0E8E18C91A4F6D32C29;
+		};
+		0479AE3321B199A782C7D3EB = {
+			isa = PBXGroup;
+			children = (
+				C2C09C19C14947E74432D1A4,
+				FB139EC82EE9279ABB7CE39D,
+				21699F11AB9C91969CEB3F8E,
+				A91D8366A3D0F5868ABC4AF7,
+				C7BD98AC57BB390EBC4ADFC3,
+				AD74C0E8E18C91A4F6D32C29,
+			);
+			name = Homework;
+			sourceTree = "<group>";
+		};
+		6583CA06CFD54A4CA54E29D3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/Collections.swift;
+			sourceTree = "<group>";
+		};
+		EED96FF1FEEDAA061E2E6F43 = {
+			isa = PBXBuildFile;
+			fileRef = 6583CA06CFD54A4CA54E29D3;
+		};
+		4EFF4D73A4919A505FFD9D7B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/Design.swift;
+			sourceTree = "<group>";
+		};
+		FFD6F4C7B1D28AFC1425EFC1 = {
+			isa = PBXBuildFile;
+			fileRef = 4EFF4D73A4919A505FFD9D7B;
+		};
+		17BB7B7662708B2E994B4122 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/DocumentEditor.swift;
+			sourceTree = "<group>";
+		};
+		967297FA3040DD4D2A3C1640 = {
+			isa = PBXBuildFile;
+			fileRef = 17BB7B7662708B2E994B4122;
+		};
+		AC1400000000000000000003 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/AccountView.swift;
+			sourceTree = "<group>";
+		};
+		AC1500000000000000000003 = {
+			isa = PBXBuildFile;
+			fileRef = AC1400000000000000000003;
+		};
+		33F7005E9FE85120AA374CFB = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/Home.swift;
+			sourceTree = "<group>";
+		};
+		83AA9E0E1F88171AA20D7C05 = {
+			isa = PBXBuildFile;
+			fileRef = 33F7005E9FE85120AA374CFB;
+		};
+		BFAFF12087872F064B1CE94A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Interface/StyleView.swift;
+			sourceTree = "<group>";
+		};
+		04E1DE5A7BD4DE62BC563F7E = {
+			isa = PBXBuildFile;
+			fileRef = BFAFF12087872F064B1CE94A;
+		};
+		788DAEC4F36EBD259F2D040E = {
+			isa = PBXGroup;
+			children = (
+				6583CA06CFD54A4CA54E29D3,
+				4EFF4D73A4919A505FFD9D7B,
+				17BB7B7662708B2E994B4122,
+				33F7005E9FE85120AA374CFB,
+				AC1400000000000000000003,
+				BFAFF12087872F064B1CE94A,
+			);
+			name = Interface;
+			sourceTree = "<group>";
+		};
+		2ADDA1F8EF5DDE357CC52FAF = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/CharacterReview.swift;
+			sourceTree = "<group>";
+		};
+		10609FB84F01E612102BC15D = {
+			isa = PBXBuildFile;
+			fileRef = 2ADDA1F8EF5DDE357CC52FAF;
+		};
+		429AB2433FE1C0FB9D61A6E3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/InkMask.swift;
+			sourceTree = "<group>";
+		};
+		DE5CB19259E24B75293688C0 = {
+			isa = PBXBuildFile;
+			fileRef = 429AB2433FE1C0FB9D61A6E3;
+		};
+		0A634F0B8629DC872EBA1435 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/NoteAnalysis.swift;
+			sourceTree = "<group>";
+		};
+		BB350A8BEF1A0F347D1769BC = {
+			isa = PBXBuildFile;
+			fileRef = 0A634F0B8629DC872EBA1435;
+		};
+		5F4954F65C96D28D415A100B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/NoteReview.swift;
+			sourceTree = "<group>";
+		};
+		FD1F3BA648A51ED9B3245D03 = {
+			isa = PBXBuildFile;
+			fileRef = 5F4954F65C96D28D415A100B;
+		};
+		7A789A49B3BC1595438ACFB9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/NoteStrip.swift;
+			sourceTree = "<group>";
+		};
+		478016FBFE2EBC67907D9865 = {
+			isa = PBXBuildFile;
+			fileRef = 7A789A49B3BC1595438ACFB9;
+		};
+		E2B008A4C757C9B8389386B5 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/ProfileData.swift;
+			sourceTree = "<group>";
+		};
+		6D8BE0491D07F9E18A80C7DF = {
+			isa = PBXBuildFile;
+			fileRef = E2B008A4C757C9B8389386B5;
+		};
+		2F8DAD98729D1F5C4CE37B6A = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/ProfileSetup.swift;
+			sourceTree = "<group>";
+		};
+		6CD9E4227390B451CAFF9E9B = {
+			isa = PBXBuildFile;
+			fileRef = 2F8DAD98729D1F5C4CE37B6A;
+		};
+		AECA6919004537FA1E437F01 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Profiles/ProfileWorkbook.swift;
+			sourceTree = "<group>";
+		};
+		8B927FC89FFE92FFC8C41EF0 = {
+			isa = PBXBuildFile;
+			fileRef = AECA6919004537FA1E437F01;
+		};
+		F55A1EBC75C0BE97C170E47F = {
+			isa = PBXGroup;
+			children = (
+				2ADDA1F8EF5DDE357CC52FAF,
+				429AB2433FE1C0FB9D61A6E3,
+				0A634F0B8629DC872EBA1435,
+				5F4954F65C96D28D415A100B,
+				7A789A49B3BC1595438ACFB9,
+				E2B008A4C757C9B8389386B5,
+				2F8DAD98729D1F5C4CE37B6A,
+				AECA6919004537FA1E437F01,
+			);
+			name = Profiles;
+			sourceTree = "<group>";
+		};
+		890EAA01AA2582E4DC12757F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/InkDesign.swift;
+			sourceTree = "<group>";
+		};
+		184E38168BD1B74BA90F2D34 = {
+			isa = PBXBuildFile;
+			fileRef = 890EAA01AA2582E4DC12757F;
+		};
+		45E722CA42052963F8E44EFC = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/InkFormula.swift;
+			sourceTree = "<group>";
+		};
+		A5340624A3CA5C41AD2B1DA7 = {
+			isa = PBXBuildFile;
+			fileRef = 45E722CA42052963F8E44EFC;
+		};
+		95A183B01D3F83DEE8431B33 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/InkLayout.swift;
+			sourceTree = "<group>";
+		};
+		B0E05AFD293699B2B11384C2 = {
+			isa = PBXBuildFile;
+			fileRef = 95A183B01D3F83DEE8431B33;
+		};
+		A813AF1ABC145AEBCE2C70A4 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/InkPainter.swift;
+			sourceTree = "<group>";
+		};
+		D4DC6C0EC115F91495615068 = {
+			isa = PBXBuildFile;
+			fileRef = A813AF1ABC145AEBCE2C70A4;
+		};
+		1B8F0FECF00950D7990EB208 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/PDFSource.swift;
+			sourceTree = "<group>";
+		};
+		EB3A18CDC5CBC81F876F9CF4 = {
+			isa = PBXBuildFile;
+			fileRef = 1B8F0FECF00950D7990EB208;
+		};
+		B46FB3EB3FF4FF8342A9D662 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = Handwriting/Rendering/WritingEngine.swift;
+			sourceTree = "<group>";
+		};
+		AC4F566CBC1F186D62BFB522 = {
+			isa = PBXBuildFile;
+			fileRef = B46FB3EB3FF4FF8342A9D662;
+		};
+		2D07E68099979BCEC147E565 = {
+			isa = PBXGroup;
+			children = (
+				890EAA01AA2582E4DC12757F,
+				45E722CA42052963F8E44EFC,
+				95A183B01D3F83DEE8431B33,
+				A813AF1ABC145AEBCE2C70A4,
+				1B8F0FECF00950D7990EB208,
+				B46FB3EB3FF4FF8342A9D662,
+			);
+			name = Rendering;
+			sourceTree = "<group>";
+		};
+		2C78747B602911592F89E17D = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = Handwriting/Info.plist;
+			sourceTree = "<group>";
+		};
+		AE5E7A9D591B14DA07F48EC3 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.strings;
+			path = Handwriting/Resources/de.lproj/InfoPlist.strings;
+			sourceTree = "<group>";
+			name = de;
+		};
+		E0AF8F292BAE7655C23E7C51 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.strings;
+			path = Handwriting/Resources/en.lproj/InfoPlist.strings;
+			sourceTree = "<group>";
+			name = en;
+		};
+		8EDFC00EA85DC3D6023D42B9 = {
+			isa = PBXVariantGroup;
+			children = (
+				AE5E7A9D591B14DA07F48EC3,
+				E0AF8F292BAE7655C23E7C51,
+			);
+			name = InfoPlist.strings;
+			sourceTree = "<group>";
+		};
+		D9FB6E98B1F0F0A2F3FFC4EA = {
+			isa = PBXBuildFile;
+			fileRef = 8EDFC00EA85DC3D6023D42B9;
+		};
+		25DE2C1B69682ED95F84F2CA = {
+			isa = PBXFileReference;
+			lastKnownFileType = folder.assetcatalog;
+			path = Handwriting/Resources/Assets.xcassets;
+			sourceTree = "<group>";
+		};
+		2B575CA2D215FF71BE7C3DB8 = {
+			isa = PBXBuildFile;
+			fileRef = 25DE2C1B69682ED95F84F2CA;
+		};
+		623A985C99D42CA95AC4C6D9 = {
+			isa = PBXFileReference;
+			lastKnownFileType = file;
+			path = Handwriting/Resources/caveat.ttf;
+			sourceTree = "<group>";
+		};
+		3C3F18139A334FAD576ADBC1 = {
+			isa = PBXBuildFile;
+			fileRef = 623A985C99D42CA95AC4C6D9;
+		};
+		25582410D9502C4FD12F0F35 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text;
+			path = "Handwriting/Resources/OFL-Caveat.txt";
+			sourceTree = "<group>";
+		};
+		7685198EC1F8A4A3DFC03033 = {
+			isa = PBXBuildFile;
+			fileRef = 25582410D9502C4FD12F0F35;
+		};
+		6FC492D1D18798C253D3188B = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			path = Handwriting/Resources/HandTraces.json;
+			sourceTree = "<group>";
+		};
+		DCF0E1853AAFE7742E910BC8 = {
+			isa = PBXBuildFile;
+			fileRef = 6FC492D1D18798C253D3188B;
+		};
+		5083D9EFBAEE01DCB62E51FB = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xml;
+			path = Handwriting/Resources/PrivacyInfo.xcprivacy;
+			sourceTree = "<group>";
+		};
+		AC1600000000000000000001 = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = (
+				"$(SRCROOT)/Scripts/prepare-account.sh",
+				"$(SRCROOT)/Handwriting/Resources/PrivacyInfo.xcprivacy",
+				"$(SRCROOT)/Handwriting/Resources/Accounts/PrivacyInfo.xcprivacy",
+			);
+			name = "Validate account settings and install privacy manifest";
+			outputPaths = ("$(TARGET_BUILD_DIR)/$(UNLOCALIZED_RESOURCES_FOLDER_PATH)/PrivacyInfo.xcprivacy",);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/bash;
+			shellScript = "/bin/bash \"$SRCROOT/Scripts/prepare-account.sh\"";
+			showEnvVarsInLog = 0;
+		};
+		FE6F50AD9E2423131FA5AE0F = {
+			isa = PBXGroup;
+			children = (
+				25DE2C1B69682ED95F84F2CA,
+				623A985C99D42CA95AC4C6D9,
+				25582410D9502C4FD12F0F35,
+				6FC492D1D18798C253D3188B,
+				5083D9EFBAEE01DCB62E51FB,
+			);
+			name = Resources;
+			sourceTree = "<group>";
+		};
+		16956EE4EE296B5F23CAC191 = {
+			isa = PBXGroup;
+			children = (
+				28C805F62AA882E059BF0070,
+				AC1400000000000000000002,
+				6F3B9417D72EAE02EA1C310C,
+				0479AE3321B199A782C7D3EB,
+				788DAEC4F36EBD259F2D040E,
+				F55A1EBC75C0BE97C170E47F,
+				2D07E68099979BCEC147E565,
+				2C78747B602911592F89E17D,
+				8EDFC00EA85DC3D6023D42B9,
+				FE6F50AD9E2423131FA5AE0F,
+			);
+			name = Handwriting;
+			sourceTree = "<group>";
+		};
+		78DE1CCD06416B322784B8AF = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E820D5B7D7733328AF62DED2,
+				F06D9DD0B6D78990A8625CD6,
+				2821FEF23C3D02007D3ACAF5,
+				AC1500000000000000000003,
+				AC1500000000000000000002,
+				AC1500000000000000000001,
+				AE1600000000000000000001,
+				AC1500000000000000000000,
+				C4C6B2E443508F02E290568C,
+				8027349A6A27ED7B7C7C19EA,
+				AA8D84FD388EA46A70E2E494,
+				098FEFA9BE442FA74124716D,
+				B488227DCDD447A7CFB8F2C7,
+				CB662346B9B628DFC2C1FA99,
+				EED96FF1FEEDAA061E2E6F43,
+				FFD6F4C7B1D28AFC1425EFC1,
+				967297FA3040DD4D2A3C1640,
+				83AA9E0E1F88171AA20D7C05,
+				04E1DE5A7BD4DE62BC563F7E,
+				10609FB84F01E612102BC15D,
+				DE5CB19259E24B75293688C0,
+				BB350A8BEF1A0F347D1769BC,
+				FD1F3BA648A51ED9B3245D03,
+				478016FBFE2EBC67907D9865,
+				6D8BE0491D07F9E18A80C7DF,
+				6CD9E4227390B451CAFF9E9B,
+				8B927FC89FFE92FFC8C41EF0,
+				184E38168BD1B74BA90F2D34,
+				A5340624A3CA5C41AD2B1DA7,
+				B0E05AFD293699B2B11384C2,
+				D4DC6C0EC115F91495615068,
+				EB3A18CDC5CBC81F876F9CF4,
+				AC4F566CBC1F186D62BFB522,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DF32063A0157773FC07FACB5 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		38CBF063E39D5BDACFB1E2D0 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D9FB6E98B1F0F0A2F3FFC4EA,
+				2B575CA2D215FF71BE7C3DB8,
+				3C3F18139A334FAD576ADBC1,
+				7685198EC1F8A4A3DFC03033,
+				DCF0E1853AAFE7742E910BC8,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E9DE43D33C8D6290919E29EE = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Handwriting/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+			};
+			name = Debug;
+		};
+		5F69D7A79F5781B319B47254 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_FILE = Handwriting/Info.plist;
+				GENERATE_INFOPLIST_FILE = NO;
+			};
+			name = Release;
+		};
+		483EB704D1D8121891F51472 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E9DE43D33C8D6290919E29EE,
+				5F69D7A79F5781B319B47254,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0BA79C34F8BB573CB5E260CA = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 483EB704D1D8121891F51472;
+			buildPhases = (
+				78DE1CCD06416B322784B8AF,
+				DF32063A0157773FC07FACB5,
+				38CBF063E39D5BDACFB1E2D0,
+				AC1600000000000000000001,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = Handwriting;
+			productName = Handwriting;
+			productReference = AB5CD43F1C92D0D28E24EEE9;
+			productType = "com.apple.product-type.application";
+		};
+		7FC468D766135DB60180581F = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = HandwritingTests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		C403054C81AAE23F97B60869 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/HomeworkTests.swift;
+			sourceTree = "<group>";
+		};
+		2CE0565EB475302242A57660 = {
+			isa = PBXBuildFile;
+			fileRef = C403054C81AAE23F97B60869;
+		};
+		AC1400000000000000000004 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/AccountTests.swift;
+			sourceTree = "<group>";
+		};
+		AD1600000000000000000004 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/InkVaultTests.swift;
+			sourceTree = "<group>";
+		};
+		AC1500000000000000000004 = {
+			isa = PBXBuildFile;
+			fileRef = AC1400000000000000000004;
+		};
+		AE1600000000000000000004 = {
+			isa = PBXBuildFile;
+			fileRef = AD1600000000000000000004;
+		};
+		4E917C22B1E4FB616764BD27 = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/LibraryTests.swift;
+			sourceTree = "<group>";
+		};
+		853360C717FFE434ED5E73C9 = {
+			isa = PBXBuildFile;
+			fileRef = 4E917C22B1E4FB616764BD27;
+		};
+		34E525F71F334E243CBB9C7B = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/ProfileTests.swift;
+			sourceTree = "<group>";
+		};
+		A3DB0C5E9E9C1D417DFE9036 = {
+			isa = PBXBuildFile;
+			fileRef = 34E525F71F334E243CBB9C7B;
+		};
+		05F8FE3DBCA9228748B725EF = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingTests/RenderingTests.swift;
+			sourceTree = "<group>";
+		};
+		D50BEA44724972706C7AC226 = {
+			isa = PBXBuildFile;
+			fileRef = 05F8FE3DBCA9228748B725EF;
+		};
+		12BC940A2E4E54A0E0704CC1 = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.pdf;
+			path = "HandwritingTests/Fixtures/B-Start.pdf";
+			sourceTree = "<group>";
+		};
+		60088DDCB460B81AC47841B3 = {
+			isa = PBXBuildFile;
+			fileRef = 12BC940A2E4E54A0E0704CC1;
+		};
+		9313946B2ECE8B8C50782BFD = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.pdf;
+			path = "HandwritingTests/Fixtures/C-Ergaenzen.pdf";
+			sourceTree = "<group>";
+		};
+		7A5C181D9EC9FE21AC167A60 = {
+			isa = PBXBuildFile;
+			fileRef = 9313946B2ECE8B8C50782BFD;
+		};
+		D4D875F9371B4E93D86786CB = {
+			isa = PBXFileReference;
+			lastKnownFileType = image.pdf;
+			path = HandwritingTests/Fixtures/positions.pdf;
+			sourceTree = "<group>";
+		};
+		AD1600000000000000000005 = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.json;
+			path = "HandwritingTests/Fixtures/Review-16.json";
+			sourceTree = "<group>";
+		};
+		0931B481BBD74B357EA9D87F = {
+			isa = PBXBuildFile;
+			fileRef = D4D875F9371B4E93D86786CB;
+		};
+		AE1600000000000000000005 = {
+			isa = PBXBuildFile;
+			fileRef = AD1600000000000000000005;
+		};
+		64B0CEAADD73BAFF50A6D54A = {
+			isa = PBXGroup;
+			children = (
+				12BC940A2E4E54A0E0704CC1,
+				9313946B2ECE8B8C50782BFD,
+				D4D875F9371B4E93D86786CB,
+				AD1600000000000000000005,
+			);
+			name = Fixtures;
+			sourceTree = "<group>";
+		};
+		791C85AEADD48065A87F2757 = {
+			isa = PBXGroup;
+			children = (
+				C403054C81AAE23F97B60869,
+				4E917C22B1E4FB616764BD27,
+				AC1400000000000000000004,
+				AD1600000000000000000004,
+				34E525F71F334E243CBB9C7B,
+				05F8FE3DBCA9228748B725EF,
+				64B0CEAADD73BAFF50A6D54A,
+			);
+			name = HandwritingTests;
+			sourceTree = "<group>";
+		};
+		5E8A1F454B086F93E946CFA8 = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				2CE0565EB475302242A57660,
+				853360C717FFE434ED5E73C9,
+				AC1500000000000000000004,
+				AE1600000000000000000004,
+				A3DB0C5E9E9C1D417DFE9036,
+				D50BEA44724972706C7AC226,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		17FDF85A0F4D591ABB8ABAB4 = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B81D53B1B83A7A0D33393B29 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				60088DDCB460B81AC47841B3,
+				7A5C181D9EC9FE21AC167A60,
+				0931B481BBD74B357EA9D87F,
+				AE1600000000000000000005,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		EA6D42C2AEB3B444FAE2606B = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46852EF49770E0342F9F3054;
+			proxyType = 1;
+			remoteGlobalIDString = 0BA79C34F8BB573CB5E260CA;
+			remoteInfo = Handwriting;
+		};
+		739BA1DC1BAD5F56B5AC1042 = {
+			isa = PBXTargetDependency;
+			target = 0BA79C34F8BB573CB5E260CA;
+			targetProxy = EA6D42C2AEB3B444FAE2606B;
+		};
+		D05780667AC9FDBD03D4E58A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				GENERATE_INFOPLIST_FILE = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Handwriting.app/Handwriting";
+			};
+			name = Debug;
+		};
+		9D4771E30A55C6FFCD19F232 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				GENERATE_INFOPLIST_FILE = YES;
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Handwriting.app/Handwriting";
+			};
+			name = Release;
+		};
+		D90F2951AA8A5E55E0E441B9 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D05780667AC9FDBD03D4E58A,
+				9D4771E30A55C6FFCD19F232,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7F209EAC8F34A2552725435D = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D90F2951AA8A5E55E0E441B9;
+			buildPhases = (
+				5E8A1F454B086F93E946CFA8,
+				17FDF85A0F4D591ABB8ABAB4,
+				B81D53B1B83A7A0D33393B29,
+			);
+			buildRules = ();
+			dependencies = (
+				739BA1DC1BAD5F56B5AC1042,
+			);
+			name = HandwritingTests;
+			productName = HandwritingTests;
+			productReference = 7FC468D766135DB60180581F;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		0A8300D4CB9417A04062358B = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.cfbundle;
+			includeInIndex = 0;
+			path = HandwritingUITests.xctest;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		D1B5D9B24A6D6EC318E0697F = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = HandwritingUITests/Flows.swift;
+			sourceTree = "<group>";
+		};
+		A0DD13C853D0549DE49BFF43 = {
+			isa = PBXBuildFile;
+			fileRef = D1B5D9B24A6D6EC318E0697F;
+		};
+		873509E6CDA8BDDBF889C6D2 = {
+			isa = PBXGroup;
+			children = (
+				D1B5D9B24A6D6EC318E0697F,
+			);
+			name = HandwritingUITests;
+			sourceTree = "<group>";
+		};
+		FFE3657131A116E5BBDCBE2C = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A0DD13C853D0549DE49BFF43,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5037BE688DBD3183D94C321B = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		65C205B77EE3E34791293C76 = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D7F54AF69BC96AA0E168AD83 = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 46852EF49770E0342F9F3054;
+			proxyType = 1;
+			remoteGlobalIDString = 0BA79C34F8BB573CB5E260CA;
+			remoteInfo = Handwriting;
+		};
+		4FACBB67834B457A634FF253 = {
+			isa = PBXTargetDependency;
+			target = 0BA79C34F8BB573CB5E260CA;
+			targetProxy = D7F54AF69BC96AA0E168AD83;
+		};
+		B0129ECEE1F9E7703A4B661A = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = Handwriting;
+			};
+			name = Debug;
+		};
+		E55F24E73822605EBB1B91A0 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				CURRENT_PROJECT_VERSION = 16;
+				MARKETING_VERSION = 1.0.2;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
+				GENERATE_INFOPLIST_FILE = YES;
+				TEST_TARGET_NAME = Handwriting;
+			};
+			name = Release;
+		};
+		02CDD5D06DD57739E4A58993 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B0129ECEE1F9E7703A4B661A,
+				E55F24E73822605EBB1B91A0,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C5DB081DFBB7CB4BCABB1CB2 = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 02CDD5D06DD57739E4A58993;
+			buildPhases = (
+				FFE3657131A116E5BBDCBE2C,
+				5037BE688DBD3183D94C321B,
+				65C205B77EE3E34791293C76,
+			);
+			buildRules = ();
+			dependencies = (
+				4FACBB67834B457A634FF253,
+			);
+			name = HandwritingUITests;
+			productName = HandwritingUITests;
+			productReference = 0A8300D4CB9417A04062358B;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+		DA7055373FBFC4C8DA35243F = {
+			isa = PBXGroup;
+			children = (
+				AB5CD43F1C92D0D28E24EEE9,
+				7FC468D766135DB60180581F,
+				0A8300D4CB9417A04062358B,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		5FBE8FF291674D670623F31F = {
+			isa = PBXGroup;
+			children = (
+				16956EE4EE296B5F23CAC191,
+				791C85AEADD48065A87F2757,
+				873509E6CDA8BDDBF889C6D2,
+				DA7055373FBFC4C8DA35243F,
+			);
+			sourceTree = "<group>";
+		};
+		858431A6DA3B47973FF2D6A9 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				ONLY_ACTIVE_ARCH = YES;
+			};
+			name = Debug;
+		};
+		6E2B1A17D825A7F3B4CF7E78 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_TESTABILITY = NO;
+				GCC_OPTIMIZATION_LEVEL = s;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_VERSION = 5.0;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A7A3D5DBFB77ED7F9F40C223 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				858431A6DA3B47973FF2D6A9,
+				6E2B1A17D825A7F3B4CF7E78,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		46852EF49770E0342F9F3054 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastSwiftUpdateCheck = 1540;
+				LastUpgradeCheck = 1540;
+				TargetAttributes = {
+					0BA79C34F8BB573CB5E260CA = {
+						CreatedOnToolsVersion = 15.4;
+					};
+					7F209EAC8F34A2552725435D = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = 0BA79C34F8BB573CB5E260CA;
+					};
+					C5DB081DFBB7CB4BCABB1CB2 = {
+						CreatedOnToolsVersion = 15.4;
+						TestTargetID = 0BA79C34F8BB573CB5E260CA;
+					};
+				};
+			};
+			buildConfigurationList = A7A3D5DBFB77ED7F9F40C223;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				de,
+				Base,
+			);
+			mainGroup = 5FBE8FF291674D670623F31F;
+			productRefGroup = DA7055373FBFC4C8DA35243F;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				0BA79C34F8BB573CB5E260CA,
+				7F209EAC8F34A2552725435D,
+				C5DB081DFBB7CB4BCABB1CB2,
+			);
+		};
+	};
+	rootObject = 46852EF49770E0342F9F3054;
+}

@@ -4,11 +4,11 @@
 
 For AI features, assess the random retry ID, its account-linked hash and answer mode as potential app activity. Requests can involve IP addresses, connection times and technical logs. Confirm purposes with providers, including whether anyone derives approximate location. Do not infer location collection from IP transmission alone.
 
-The current Play Billing client is a debug-only dependency. If enabled later, verification will submit proof of purchase to Google. The design includes a fingerprint, pseudonymous account mapping, product, base plan, entitlement period, status and usage limit per environment. Reassess purchase history, user IDs, usage, notifications and deletion before enabling it. The app protocol does not request payment card numbers. Optional account functionality does not make SDK collection optional.
+The current Play Billing client is a debug-only dependency. If enabled later, verification will submit proof of purchase to Google. The design includes a fingerprint, pseudonymous account mapping, product, base plan, entitlement period, status and usage limit per environment. Reassess purchase history, user IDs, usage, notifications and deletion before enabling it. The app protocol does not request payment card numbers. Assess SDK collection separately from mandatory sign-in.
 
 | Candidate Play category | Actual flow and purpose | Before release |
 |---|---|---|
-| Personal information, email, user IDs | Supabase Auth, registration, login, recovery and security | Collected for an optional account. Check separate name fields and email provider |
+| Personal information, email, user IDs | Supabase Auth, registration, login, recovery and security | Collected for mandatory sign-in and the online check at startup from version 15. Check separate name fields and email provider |
 | Files and documents, other user-generated content | Selected page text, exercises, page numbers, language hint and answer mode. Supabase and OpenAI for app functionality | Optional collection. Review the content even though the original PDF file is excluded |
 | Photos, other user-generated content | Approved page images from photos, screenshots and PDFs, plus handwriting crops for AI labelling | Optional collection, even when cropped |
 | App activity, interactions and other actions | Action type, counters, account-linked fingerprint, times, costs, token usage, status, run ID and report category in Supabase | Online features and voluntary reports, functionality and abuse prevention. Check per-account accounting records |

@@ -1,5 +1,11 @@
 # HANDWRITING
 
+**Apple-Build 16** · [Projekt und Schriftbibliothek](ios/README.md) · [Quellpaket](release/ios-16/HANDWRITING-iOS-16.zip) · [Apple-Prüfbericht](PROJECT_MANAGEMENT/reports/V07_APPLE_16.md). Auf iPhone und iPad gehören lokale Dokumente jeweils zu einem Konto. Ausgewählte Handschriften lassen sich nach ausdrücklicher Bestätigung über Supabase auf einem zweiten Gerät wiederherstellen. Die Funktion ist lokal geprüft und noch nicht veröffentlicht.
+
+**Kontopflicht ab Testfassung 15** · [Android mit lokalem Kontodienst](release/accounts-15/INSTALLATION.md) · [iPhone und iPad](ios/README.md) · [Prüfbericht](PROJECT_MANAGEMENT/reports/V07_KONTOPFLICHT_15.md). Die älteren Release-Pakete und Bilder dokumentieren ihren jeweiligen Stand.
+
+[Website öffnen](PROJECT_MANAGEMENT/marketing/site/index.html) · [English](PROJECT_MANAGEMENT/marketing/site/en.html) · [Website-ZIP 15](HANDWRITING-Website-15.zip) · [Website prüfen](PROJECT_MANAGEMENT/marketing/site/README.md)
+
 [Android RC 2 · Abnahme und Signierung](release/rc2/RELEASE.md) · [Play-Unterlagen RC 2](release/rc2/play/README.md) · [Archiv RC 1](release/rc1/RELEASE.md) · [Play-Unterlagen RC 1](release/rc1/play/Console.md) · [Marketing-Entwurf](release/play/README.md) · [Marketingbericht](MARKETING_BERICHT.md) · [Test mit eigener Handschrift](PILOT.md)
 
 Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale Ausgabe setzt Zeichen aus eigenen Proben neu zusammen. Sie ist digital erzeugt. Bitte keine Unterschriften eingeben oder nachbilden.
@@ -8,9 +14,9 @@ Native Android-App für persönliche Schriftprofile und A4-Dokumente. Die lokale
 
 ## Erste Schritte
 
-1. **Ohne Anmeldung starten** und **Handschrift einrichten** wählen. Ist die Schrift schon bereit, öffnet **Getippte PDF wählen** die Dateiauswahl. Bei einem begonnenen Profil führt **Schriftprobe ergänzen** direkt zu den beiden Importwegen.
+1. Anmelden oder ein Konto erstellen und die E-Mail-Adresse bestätigen. Anschließend **Handschrift einrichten** wählen. Ist die Schrift schon bereit, öffnet **Getippte PDF wählen** die Dateiauswahl. Bei einem begonnenen Profil führt **Schriftprobe ergänzen** direkt zu den beiden Importwegen.
 2. **Vorlage verwenden** öffnet [Allgemein](verification/Handwriting-Komplett.pdf) oder [Mathematik](verification/Handwriting-Mathe.pdf). Das Blatt speichern, außerhalb der App mit dunkler Tinte ausfüllen und als PDF importieren. Eckmarken und Seitencode frei lassen. Auch [V1](verification/template-v1.pdf) und [Schnellstart](verification/Handwriting-Start.pdf) bleiben importierbar. Alternativ **Eigene Notizen importieren** wählen.
-3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Bei einer bereits geteilten oder ausgewählten PDF startet die Umwandlung nach erfolgreicher Einrichtung automatisch. Eine bereits eingelesene PDF bleibt auch nach einem Neustart verfügbar. Bei fehlendem Zugriff vor dem Einlesen die Datei erneut wählen.
+3. Das Profil speichern. Bei einem begonnenen Profil fügt **Schriftprobe ergänzen** die neuen Zeichen der bisherigen Schrift hinzu. Unter **Erkennungsdetails** lassen sich die Ausschnitte prüfen. Vor der Anmeldung eingehende Dateien werden verworfen. Teile die PDF nach der Anmeldung erneut. Eine bereits eingelesene PDF bleibt auch nach einem Neustart verfügbar. Bei fehlendem Zugriff vor dem Einlesen die Datei erneut wählen.
 4. Eine **getippte PDF** wählen, falls noch keine vorliegt. Die Vorschau zeigt sofort das Originalformat. **PDF speichern** öffnet den Speicherort. Unter **Stil ändern** lassen sich Schrift, Variation, Tinte und Papier anpassen. Seitenhinweise vor der Ausgabe beachten. Ältere Dokumente bleiben unter **Zuletzt bearbeitet** verfügbar.
 
 Zum Testen ohne eigene Daten die synthetische [ausgefüllte Vorlage](verification/Demo.pdf) importieren, danach die [getippte Beispiel-PDF](verification/Ebenen-Eingabe.pdf) öffnen. Bei dieser Datei enthalten Seiten 1 und 3 umwandelbaren Text.
@@ -43,13 +49,15 @@ Ein persönliches „a“ und abtrennbare Punkte aus „ö“ oder „ü“ kön
 
 Reine Bild-PDFs eignen sich nur als Schriftprobe. Für die Ausgabe ist eine PDF mit verwertbarem Computertext nötig. Komplexe Schriftkodierungen, verdeckte Inhalte und Pfadbeschneidung können eine sichere Umwandlung verhindern. Bei Problemen aus der Ursprungsanwendung als einfache Text-PDF exportieren.
 
-## Konto · optional
+## Konto und Anmeldung
 
-Nur im konfigurierten Netzwerk-Build über **Mein Profil → Online-Konto** gelangst du zu Anmeldung, Registrierung und Passwort-Reset. Die App funktioniert weiterhin vollständig lokal ohne Konto. Das Standard-Release hat keine Netzwerkrechte. Der Netzwerk-Build benötigt `-PHW_AUTH=true`, eine HTTPS-URL und einen öffentlichen Supabase-Schlüssel. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Ansichten](Bilder_APP/index.html#konto). Die lokale Abnahme mit Mailpit, Android und PostgREST ist erfolgt. Für den Löschhandler lief Deno separat. Die Edge Runtime der CLI bleibt offen.
+Ein bestätigtes Supabase-Konto ist für die gesamte App einschließlich Beispielen, Vorlagen, Bibliothek und PDF-Export erforderlich. Zur Anmeldung und nach einem Kaltstart braucht die App eine Verbindung zum Kontodienst. Ohne Konfiguration bleibt der Zugang gesperrt. Abmelden schließt die Bibliothek. Unter Android 15 ist die Gerätebibliothek nach einem Kontowechsel wieder sichtbar. Apple 16 trennt sie pro Konto und überträgt ausschließlich ausdrücklich bestätigte Schriftprofile.
+
+Android verwendet die Gradle-Einstellungen `SUPABASE_URL` und `SUPABASE_PUBLISHABLE_KEY` der freigegebenen Instanz. `HW_AUTH=false` deaktiviert den Kontodienst und lässt das Studio gesperrt. [Kontokonfiguration und lokale Tests](supabase/README.md) · [Xcode-Einstellungen](ios/README.md)
 
 ## Lokal bauen
 
-Unter Windows mit Temurin 21, installiertem SDK 36 und lokalem SDK-Pfad in android/local.properties. Der erste Gradle-Lauf kann Abhängigkeiten herunterladen. Die Nutzung des Schriftkerns braucht kein Konto. Die Mindestversion ist API 26. Der RC wurde auf dem API-37-Emulator und in einer getrennten Testinstallation auf dem Galaxy A51 geprüft.
+Unter Windows mit Temurin 21, installiertem SDK 36 und lokalem SDK-Pfad in android/local.properties. Der erste Gradle-Lauf kann Abhängigkeiten herunterladen. Die Mindestversion ist API 26. Der RC wurde auf dem API-37-Emulator und in einer getrennten Testinstallation auf dem Galaxy A51 geprüft.
 
 ```powershell
 Set-Location C:\handwriting\android

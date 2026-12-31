@@ -1,0 +1,85 @@
+Swift version 6.0.3 (swift-6.0.3-RELEASE)
+Target: x86_64-unknown-linux-gnu
+Test Suite 'All tests' started at 2026-12-31 15:15:06.725
+Test Suite 'tmp.HU6j19Sgy7.xctest' started at 2026-12-31 15:15:06.742
+Test Suite 'AccountTests' started at 2026-12-31 15:15:06.742
+Test Case 'AccountTests.testPasswordAndAddress' started at 2026-12-31 15:15:06.742
+Test Case 'AccountTests.testPasswordAndAddress' passed (0.001 seconds)
+Test Case 'AccountTests.testConfigurationAndCallback' started at 2026-12-31 15:15:06.743
+Test Case 'AccountTests.testConfigurationAndCallback' passed (0.101 seconds)
+Test Case 'AccountTests.testOnlyVerifiedIdentity' started at 2026-12-31 15:15:06.844
+Test Case 'AccountTests.testOnlyVerifiedIdentity' passed (0.003 seconds)
+Test Case 'AccountTests.testRegistrationAndResend' started at 2026-12-31 15:15:06.847
+Test Case 'AccountTests.testRegistrationAndResend' passed (0.002 seconds)
+Test Case 'AccountTests.testInterruptedVerification' started at 2026-12-31 15:15:06.849
+Test Case 'AccountTests.testInterruptedVerification' passed (0.103 seconds)
+Test Case 'AccountTests.testRecoveryNeverRotates' started at 2026-12-31 15:15:06.952
+Test Case 'AccountTests.testRecoveryNeverRotates' passed (0.001 seconds)
+Test Case 'AccountTests.testRotationAndOfflineLogout' started at 2026-12-31 15:15:06.953
+Test Case 'AccountTests.testRotationAndOfflineLogout' passed (0.002 seconds)
+Test Case 'AccountTests.testWrongIdentityCannotDelete' started at 2026-12-31 15:15:06.955
+Test Case 'AccountTests.testWrongIdentityCannotDelete' passed (0.001 seconds)
+Test Case 'AccountTests.testStorageFailureDoesNotPublishSession' started at 2026-12-31 15:15:06.956
+Test Case 'AccountTests.testStorageFailureDoesNotPublishSession' passed (0.001 seconds)
+Test Case 'AccountTests.testNoSessionOnAutomaticConfirmation' started at 2026-12-31 15:15:06.957
+Test Case 'AccountTests.testNoSessionOnAutomaticConfirmation' passed (0.001 seconds)
+Test Suite 'AccountTests' passed at 2026-12-31 15:15:06.958
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.217 (0.217) seconds
+Test Suite 'ProfileTests' started at 2026-12-31 15:15:06.958
+Test Case 'ProfileTests.profileImport' started at 2026-12-31 15:15:06.959
+Test Case 'ProfileTests.profileImport' passed (0.001 seconds)
+Test Case 'ProfileTests.malformed' started at 2026-12-31 15:15:06.960
+Test Case 'ProfileTests.malformed' passed (0.001 seconds)
+Test Case 'ProfileTests.mathCoverage' started at 2026-12-31 15:15:06.961
+Test Case 'ProfileTests.mathCoverage' passed (0.101 seconds)
+Test Case 'ProfileTests.noise' started at 2026-12-31 15:15:07.062
+Test Case 'ProfileTests.noise' passed (0.006 seconds)
+Test Case 'ProfileTests.dots' started at 2026-12-31 15:15:07.068
+Test Case 'ProfileTests.dots' passed (0.0 seconds)
+Test Case 'ProfileTests.crop' started at 2026-12-31 15:15:07.068
+Test Case 'ProfileTests.crop' passed (0.007 seconds)
+Test Suite 'ProfileTests' passed at 2026-12-31 15:15:07.075
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.117 (0.117) seconds
+Test Suite 'RenderingTests' started at 2026-12-31 15:15:07.075
+Test Case 'RenderingTests.coverage' started at 2026-12-31 15:15:07.075
+Test Case 'RenderingTests.coverage' passed (0.01 seconds)
+Test Case 'RenderingTests.fineNib' started at 2026-12-31 15:15:07.085
+Test Case 'RenderingTests.fineNib' passed (0.004 seconds)
+Test Case 'RenderingTests.motion' started at 2026-12-31 15:15:07.089
+Test Case 'RenderingTests.motion' passed (0.112 seconds)
+Test Case 'RenderingTests.formulas' started at 2026-12-31 15:15:07.201
+Test Case 'RenderingTests.formulas' passed (0.005 seconds)
+Test Suite 'RenderingTests' passed at 2026-12-31 15:15:07.205
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.13 (0.13) seconds
+Test Suite 'HomeworkTests' started at 2026-12-31 15:15:07.205
+Test Case 'HomeworkTests.example' started at 2026-12-31 15:15:07.205
+Test Case 'HomeworkTests.example' passed (0.003 seconds)
+Test Case 'HomeworkTests.arithmetic' started at 2026-12-31 15:15:07.208
+Test Case 'HomeworkTests.arithmetic' passed (0.003 seconds)
+Test Case 'HomeworkTests.conflicts' started at 2026-12-31 15:15:07.211
+Test Case 'HomeworkTests.conflicts' passed (0.002 seconds)
+Test Case 'HomeworkTests.formattedOutput' started at 2026-12-31 15:15:07.212
+Test Case 'HomeworkTests.formattedOutput' passed (0.001 seconds)
+Test Case 'HomeworkTests.structured' started at 2026-12-31 15:15:07.214
+Test Case 'HomeworkTests.structured' passed (0.008 seconds)
+Test Case 'HomeworkTests.subjects' started at 2026-12-31 15:15:07.222
+Test Case 'HomeworkTests.subjects' passed (0.001 seconds)
+Test Case 'HomeworkTests.limits' started at 2026-12-31 15:15:07.223
+Test Case 'HomeworkTests.limits' passed (0.01 seconds)
+Test Suite 'HomeworkTests' passed at 2026-12-31 15:15:07.233
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.027 (0.027) seconds
+Test Suite 'LibraryTests' started at 2026-12-31 15:15:07.233
+Test Case 'LibraryTests.reopen' started at 2026-12-31 15:15:07.233
+Test Case 'LibraryTests.reopen' passed (0.014 seconds)
+Test Case 'LibraryTests.integrity' started at 2026-12-31 15:15:07.247
+Test Case 'LibraryTests.integrity' passed (0.002 seconds)
+Test Case 'LibraryTests.order' started at 2026-12-31 15:15:07.250
+Test Case 'LibraryTests.order' passed (0.005 seconds)
+Test Case 'LibraryTests.solution' started at 2026-12-31 15:15:07.255
+Test Case 'LibraryTests.solution' passed (0.014 seconds)
+Test Suite 'LibraryTests' passed at 2026-12-31 15:15:07.269
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.035 (0.035) seconds
+Test Suite 'tmp.HU6j19Sgy7.xctest' passed at 2026-12-31 15:15:07.269
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.526 (0.526) seconds
+Test Suite 'All tests' passed at 2026-12-31 15:15:07.269
+	 Executed 31 tests, with 0 failures (0 unexpected) in 0.526 (0.526) seconds

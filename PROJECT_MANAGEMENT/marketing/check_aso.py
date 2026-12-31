@@ -65,17 +65,23 @@ def check(lang):
     full = copy["full"].lower()
     page = " ".join(site.text)
     terms = (("handschrift","handschrift"),("vorlage","vorlage"),("markierbarem text","auswählbarem text"),
-             ("tintenfarbe","tintenfarbe"),("sechs bilder","sechs fotos"),("kein konto","ohne konto")) if de else (
+             ("tintenfarbe","tintenfarbe"),("sechs bilder","sechs fotos"),("bestätigtes konto","bestätigtes konto")) if de else (
              ("handwriting","handwriting"),("template","template"),("selectable text","selectable text"),
-             ("ink colour","ink colour"),("six images","six photos"),("no account","without an account"))
+             ("ink colour","ink colour"),("six images","six photos"),("confirmed account","confirmed account"))
     for left,right in terms:
         assert left in full and right in page, (lang,left,right)
     for service in ("openai","supabase"):
         assert service in copy["cloud"].lower() and service in page and service not in full
     assert "luna" not in full
-    assert copy["preview-8"] == copy["full"] + "\n\n" + copy["cloud"]
+    assert copy["preview-15"] == copy["full"] + "\n\n" + copy["cloud"]
+    assert len(copy["preview-15"]) <= 4000
     faq=(store / "FAQ.md").read_text("utf8")
-    assert all("1.0.0 (8)" in doc for doc in (copy["notes"], page, faq))
+    # Keep the older release notes, screenshots and preview text as historical evidence.
+    assert "preview-8" in copy and all("1.0.0 (8)" in doc for doc in (copy["notes"], page))
+    for doc in (full, page, faq.lower()):
+        assert "version 15" in doc
+        assert ("beim start" if de else "at startup") in doc
+        assert not any(term in doc for term in ("ohne konto", "kein konto", "no account", "without an account"))
     for doc in (copy["notes"],page,copy["cloud"],faq):
         assert "luna" in doc.lower() and ("abo" if de else "subscription") in doc.lower()
     print(lang.upper(), "OK. Shared heading, icon, five audit images, six feature terms and separate cloud text.")

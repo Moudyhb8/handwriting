@@ -40,6 +40,11 @@ internal fun fixture(name: String): Uri {
     return FileProvider.getUriForFile(ctx,ctx.packageName+".fileprovider",target)
 }
 
+internal fun previewStudio(activity: MainActivity): StudioModel {
+    check(activity.packageName == "com.handscript.app.authpreview" && BuildConfig.SUPABASE_URL == PREVIEW_ORIGIN)
+    return verifiedStudio(activity)
+}
+
 internal suspend fun localProfile(studio: StudioModel): HandwritingProfile {
     val samples = PdfInput(InstrumentationRegistry.getInstrumentation().targetContext)
         .samples(fixture("demo-accept.pdf")) { _, _ -> }
@@ -53,7 +58,7 @@ internal suspend fun localProfile(studio: StudioModel): HandwritingProfile {
 class PreviewUpdateTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
     private val auth by lazy { ui.runOnIdle { ViewModelProvider(ui.activity)[AccountModel::class.java].auth } }
-    private val studio by lazy { ui.runOnIdle { ViewModelProvider(ui.activity)[StudioModel::class.java] } }
+    private val studio by lazy { ui.runOnIdle { previewStudio(ui.activity) } }
 
     @Test fun before() = runBlocking {
         check(ui.activity.packageName == "com.handscript.app.authpreview" && BuildConfig.SUPABASE_URL == PREVIEW_ORIGIN)
@@ -74,8 +79,8 @@ class PreviewUpdateTest {
 
     @Test fun after() = runBlocking {
         val repository = auth
+        ui.waitUntil(20000) { repository.currentAccess() != null }
         val model = studio
-        ui.waitUntil(20000) { repository.currentSession() != null }
         check(repository.currentSession()!!.email.matches(Regex("auth02-[a-z0-9-]+@example.com")))
         for (i in 1..2) {
             var loaded = false

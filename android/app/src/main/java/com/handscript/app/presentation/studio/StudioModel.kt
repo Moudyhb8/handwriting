@@ -73,6 +73,13 @@ class StudioModel @Inject constructor(
     private val auth: AuthRepository,
     private val http: OkHttpClient,
 ): ViewModel() {
+    // This model and every delayed picker result belong to exactly one verified login.
+    private val grant = auth.currentAccess()
+    internal fun authorized() = grant != null && auth.currentAccess() === grant
+    internal fun requireAccess() {
+        if (!authorized()) throw CancellationException("Session ended")
+    }
+
     val luna=LunaFlow(RemoteAiSolver(auth,http))
     val lunaAvailable get() = com.handscript.app.BuildConfig.HW_LUNA && auth.isConfigured()
     val retryCloud=MutableStateFlow<Uri?>(null)
@@ -84,6 +91,7 @@ class StudioModel @Inject constructor(
 
     // Only the user's current selection survives an email round trip. Approval is never saved.
     fun rememberSheet(uri: Uri) {
+        if (!authorized()) return
         if (pendingSheet.value == uri) return
         forgetSheet()
         val flags = Intent.FLAG_GRANT_READ_URI_PERMISSION
@@ -141,6 +149,7 @@ class StudioModel @Inject constructor(
     val waitingMode get() = if(waitingDocument?.solution!=null) PdfMode.HOMEWORK else PdfMode.POSITIONED
 
     fun queuePdf(uri:Uri?) {
+        if (uri != null && !authorized()) return
         waitingDocument?.layerId?.let { layerFile(app,it).delete() }
         waitingDocument=null
         staged.delete()
@@ -149,6 +158,7 @@ class StudioModel @Inject constructor(
     }
 
     private suspend fun stage(doc:DocumentContent) = withContext(Dispatchers.IO) {
+        requireAccess()
         val bytes=doc.toJson().toByteArray()
         require(bytes.size<=2*1024*1024)
         val out=staged.startWrite()
@@ -181,16 +191,18 @@ class StudioModel @Inject constructor(
     val preview = draft.map { it?.let(::layoutKey) }.distinctUntilChanged()
         .combine(previewAttempt) { d, attempt -> d to attempt }
         .mapLatest { (key, attempt) ->
-            if (key == null) null else {
+            if (key == null || !authorized()) null else {
                 delay(180)
                 withContext(Dispatchers.Default) {
+                    requireAccess()
                     renderPreview(key, attempt) { preparePaper(key.doc, key.profile) }
                 }
             }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     // Finish cleanup before opening files. New imports must never race the orphan sweep.
-    private val startup=viewModelScope.async(Dispatchers.IO) {
+    private val startup=viewModelScope.async(Dispatchers.IO, start=CoroutineStart.LAZY) {
+        requireAccess()
         val waiting=runCatching {
             val file=staged.baseFile
             require(System.currentTimeMillis()-file.lastModified() in 0..86400000L)
@@ -212,7 +224,9 @@ class StudioModel @Inject constructor(
     }
     private var initialized=false
     suspend fun initialize() {
+        requireAccess()
         store.loadAll()
+        requireAccess()
         if(initialized) return
         val waiting=startup.await()
         if(initialized) return
@@ -230,10 +244,11 @@ class StudioModel @Inject constructor(
     }
 
     private fun task(label: UiMessage, run: suspend ()->Unit) {
+        if (!authorized()) return
         if (!busy.compareAndSet(null, Work(label))) return
         notice.value=null
         running=viewModelScope.launch {
-            try { run() }
+            try { requireAccess(); run() }
             catch (e: CancellationException) { notice.value=UiMessage("Abgebrochen","Cancelled"); throw e }
             catch (e: AiRemoteException) { luna.failure.value=e.code }
             catch (e: ImagePage) {
@@ -251,7 +266,10 @@ class StudioModel @Inject constructor(
             } finally { busy.value=null }
         }
     }
-    private fun progress(a: Int,b: Int) { busy.update { it?.copy(done=a,total=b) } }
+    private fun progress(a: Int,b: Int) {
+        requireAccess()
+        busy.update { it?.copy(done=a,total=b) }
+    }
     fun cancel() { running?.cancel() }
 
     fun discardWorksheet(uri:Uri?) {
@@ -498,6 +516,7 @@ class StudioModel @Inject constructor(
     }
 
     fun change(doc: DocumentContent,profile: HandwritingProfile?=null) {
+        if (!authorized()) return
         val before=draft.value ?: return
         if(doc.body!=before.doc.body || doc.originalLayout!=before.doc.originalLayout || doc.mathLatex!=before.doc.mathLatex) return
         if (doc.body.length>50000) {
@@ -547,6 +566,7 @@ class StudioModel @Inject constructor(
         flush()
     }
     fun history(back: Boolean) {
+        if (!authorized()) return
         val from=if(back) undo else redo
         if (from.isEmpty()) return
         (if(back) redo else undo).addLast(draft.value ?: return)
@@ -559,6 +579,7 @@ class StudioModel @Inject constructor(
         pending=viewModelScope.launch { delay(550); flush() }
     }
     private suspend fun persist(d: Draft,auto:Boolean=false) = writing.withLock {
+        requireAccess()
         if(auto && (draft.value!=d || !dirty)) return@withLock
         val old=dao.getById(d.id)
         val now=System.currentTimeMillis()
@@ -568,7 +589,7 @@ class StudioModel @Inject constructor(
         if (draft.value==d) dirty=false
     }
     fun flush() {
-        if (!dirty) return
+        if (!dirty || !authorized()) return
         val d=draft.value ?: return
         viewModelScope.launch {
             try { persist(d,auto=true) } catch (_: Exception) { notice.value=UiMessage("Speichern fehlgeschlagen","Save failed") }
@@ -580,8 +601,34 @@ class StudioModel @Inject constructor(
         done()
     }
 
-    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) = task(UiMessage("PDF vorbereiten","Preparing PDF")) {
-        if (paper!=null) {
+    // A previous process or signed-out user cannot authorize a persisted filename.
+    private var pendingPdf: File? = null
+    private val shared = mutableMapOf<Uri, File>()
+
+    override fun onCleared() {
+        running?.cancel()
+        pending?.cancel()
+        luna.discard()
+        pendingPdf?.delete()
+        pendingPdf = null
+        shared.forEach { (uri, file) ->
+            runCatching { app.revokeUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+            file.delete()
+        }
+        shared.clear()
+        forgetSheet()
+    }
+
+    fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) =
+        prepareExport(paper, choose, share, book, included, false)
+
+    fun publishExample(paper: Paper, choose: () -> Unit) =
+        prepareExport(paper, choose, null, Workbook.QUICK, null, true)
+
+    private fun prepareExport(paper: Paper?, choose: (() -> Unit)?, share: ((Intent)->Unit)?,
+                              book: Workbook, included: Set<Char>?, example: Boolean) = task(UiMessage("PDF vorbereiten","Preparing PDF")) {
+        if (pendingPdf != null) return@task
+        if (paper!=null && !example) {
             val d=requireNotNull(draft.value)
             val visible = preview.value
             require(visible != null && visible.key == layoutKey(d) &&
@@ -590,20 +637,24 @@ class StudioModel @Inject constructor(
             persist(d)
         }
         deliverTemporary(create = {
+            requireAccess()
             if (paper==null) {
                 val temp=File.createTempFile("sheet_",".pdf",directory)
-                try { temp.outputStream().use { CompactSheet.write(it,book,included) }; temp }
+                try { temp.outputStream().use { CompactSheet.write(it,book,included) }; requireAccess(); temp }
                 catch (e: Exception) { temp.delete(); throw e }
             } else PaperPainter(paper,app).export(directory,::progress)
         }, discard = {
-            saved.remove<String>("pendingPdf")
+            pendingPdf=null
             it.delete()
         }) { result ->
+            requireAccess()
             if (choose!=null) {
-                saved["pendingPdf"]=result.name
+                pendingPdf=result
                 choose()
             } else {
                 val content=FileProvider.getUriForFile(app,app.packageName+".fileprovider",result)
+                requireAccess()
+                shared[content] = result
                 requireNotNull(share).invoke(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                     type="application/pdf"
                     putExtra(Intent.EXTRA_STREAM,content)
@@ -618,21 +669,25 @@ class StudioModel @Inject constructor(
     fun finishSave(uri: Uri?) = finishSave(uri) {}
 
     fun finishSave(uri: Uri?, onSaved: () -> Unit) {
-        val name=saved.remove<String>("pendingPdf") ?: return
-        val file=File(directory,name)
-        if (uri==null) {
+        val file=pendingPdf ?: return
+        pendingPdf=null
+        if (uri==null || !authorized() || busy.value != null) {
             file.delete()
             return
         }
         task(writingFile) {
             try {
-                withContext(Dispatchers.IO+NonCancellable) {
+                withContext(Dispatchers.IO) {
+                    requireAccess()
                     require(app.isExternalDocument(uri))
-                    writeExport(file) { app.contentResolver.openOutputStream(uri,"wt") }
+                    val job = currentCoroutineContext()
+                    writeExport(file, { job.ensureActive(); requireAccess() }) { app.contentResolver.openOutputStream(uri,"wt") }
                 }
+                requireAccess()
                 notice.value=UiMessage("PDF gespeichert","PDF saved")
                 onSaved()
-            } catch(_:Exception) {
+            } catch(e: CancellationException) { throw e }
+            catch(_:Exception) {
                 notice.value=UiMessage("Speichern fehlgeschlagen. Wähle einen anderen Speicherort und versuche es erneut.",
                     "Could not save. Choose a different location and try again.")
             } finally { file.delete() }
@@ -640,10 +695,22 @@ class StudioModel @Inject constructor(
     }
 }
 
-internal fun writeExport(file:File,open:()->java.io.OutputStream?) {
+internal fun writeExport(file:File,checkAccess:()->Unit = {},open:()->java.io.OutputStream?) {
+    checkAccess()
     file.inputStream().use { source ->
+        checkAccess()
         requireNotNull(open()).use { dest ->
-            check(source.copyTo(dest)==file.length())
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            var written = 0L
+            while (true) {
+                val count = source.read(buffer)
+                if (count < 0) break
+                checkAccess()
+                dest.write(buffer,0,count)
+                written += count
+            }
+            checkAccess()
+            check(written==file.length())
             dest.flush()
         }
     }

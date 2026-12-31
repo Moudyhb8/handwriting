@@ -1,6 +1,6 @@
 # V11.3 · Auffindbarkeit und Wiedererkennung
 
-Stand 30. Dezember 2026 · Vorschau 1.0.0 (8). Grundlage sind die lokalen Store-Entwürfe, [die Marktbeobachtung](MARKT.md) und die auf dem Emulator aufgenommenen Abläufe. Die vorgeschlagenen Suchanfragen sind Hypothesen über die Absicht der Nutzer. Für Reichweite, Suchvolumen, Platzierung und Abschlussraten liegen noch keine Daten vor.
+Anmeldepflicht ab Version 15 · Bildnachweise aus Vorschau 1.0.0 (8). Grundlage sind die lokalen Store-Entwürfe, [die Marktbeobachtung](MARKT.md) und die auf dem Emulator aufgenommenen Abläufe. Die vorgeschlagenen Suchanfragen sind Hypothesen über die Absicht der Nutzer. Für Reichweite, Suchvolumen, Platzierung und Abschlussraten liegen noch keine Daten vor.
 
 ## Welche Suchanfragen zur App passen
 
@@ -20,11 +20,11 @@ Stand 30. Dezember 2026 · Vorschau 1.0.0 (8). Grundlage sind die lokalen Store-
 |---|---|---|
 | Titel | [Handwriting – Eigene Schrift](play-de/title.txt) | [Handwriting – Personal PDFs](play-en/title.txt) |
 | Kurztext | [Verwandle getippte PDFs mit deiner Handschrift in persönliche Lernblätter.](play-de/short.txt) | [Turn typed PDFs into personal study sheets in your own handwriting.](play-en/short.txt) |
-| Hauptteil | [Schriftprobe, markierbarer Text, neue Papierart, Tintenfarbe, bis zu sechs Bilder und lokale Nutzung ohne Konto](play-de/full.txt) | [Sample, selectable text, paper, ink colour, up to six images and local use without an account](play-en/full.txt) |
+| Hauptteil | [Schriftprobe, markierbarer Text, neue Papierart, Tintenfarbe, bis zu sechs Bilder und Anmeldung mit bestätigtem Konto](play-de/full.txt) | [Sample, selectable text, paper, ink colour, up to six images and sign-in with a confirmed account](play-en/full.txt) |
 | Leitmotiv auf Website und Store-Grafik | [Deine PDF. Deine Schrift.](site/index.html) · [Grafik](play-de/feature.png) | [Your PDF. Your writing.](site/en.html) · [Graphic](play-en/feature.png) |
 | Optionale Ergänzung | [Online-Funktionsbeschreibung](play-de/cloud.txt) | [Online feature copy](play-en/cloud.txt) |
 
-Beide Kurztexte nennen getippte PDFs und das persönliche Lernblatt. Die [deutsche FAQ](play-de/FAQ.md) und die [englische FAQ](play-en/FAQ.md) unterscheiden getippten Text für die Umwandlung von Scans für Aufgaben. Die Gesamtentwürfe [DE](play-de/preview-8.txt) und [EN](play-en/preview-8.txt) enthalten den Hinweis auf Freigabe und Verarbeitung der Online-Funktionen. Die aktuelle Vorschau hat kein Abonnement. Der produktive Stand von Luna bleibt auf Version 1, die geänderten Antwortmodi werden nicht beworben.
+Beide Kurztexte nennen getippte PDFs und das persönliche Lernblatt. Die [deutsche FAQ](play-de/FAQ.md) und die [englische FAQ](play-en/FAQ.md) unterscheiden getippten Text für die Umwandlung von Scans für Aufgaben. Die Gesamtentwürfe [DE](play-de/preview-15.txt) und [EN](play-en/preview-15.txt) enthalten den Hinweis auf Freigabe und Verarbeitung der Online-Funktionen. Die aktuelle Vorschau hat kein Abonnement. Der produktive Stand von Luna bleibt auf Version 1, die geänderten Antwortmodi werden nicht beworben.
 
 ## Einheitlicher Auftritt
 

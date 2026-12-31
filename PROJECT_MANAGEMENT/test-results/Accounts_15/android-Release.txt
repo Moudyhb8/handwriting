@@ -1,0 +1,1 @@
+﻿PASS JVM Release: 286/286 Tests, 35 Suiten, keine Fehler, keine ausgelassenen Tests.

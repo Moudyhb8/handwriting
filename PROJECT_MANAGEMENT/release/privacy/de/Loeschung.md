@@ -24,6 +24,6 @@ Bitte löscht mein HANDWRITING-Konto zu dieser E-Mail-Adresse und die zugehörig
 
 Bei bestätigter endgültiger Löschung sollen Auth-Konto, Online-Profil, Online-Einstellungen, Nutzungszähler, Vorgänge und Meldungen entfallen. Tageskosten ohne Kontokennung bleiben zur Budgetkontrolle erhalten. Löschdauer, Aufbewahrungspflichten, Anbieterprotokolle, Sitzungen und Sicherungen müssen vor Veröffentlichung mit Fristen angegeben werden. Anbieter verarbeiten bereits übertragene Daten nach eigenen bzw. vereinbarten Fristen.
 
-Lokale Dokumente und Schriftprofile bleiben. Entferne sie getrennt in der App oder lösche nach Sicherung gewünschter Dateien die App-Daten auf jedem Gerät. Exporte, Originaldateien und Kopien bei Empfängern bleiben außerhalb der App.
+Lokale Dokumente und Schriftprofile bleiben auf dem Gerät. Sichere benötigte Dateien und entferne bei Bedarf lokale Daten in der App vor der Kontolöschung. Ab Version 15 brauchst du danach wieder ein bestätigtes Konto, um die App zu nutzen. Über die Geräteeinstellungen kannst du die App-Daten auf jedem Gerät auch ohne Anmeldung vollständig löschen. Exporte, Originaldateien und Kopien bei Empfängern bleiben außerhalb der App.
 
 [Hilfe](Hilfe.md) · [Datenschutz](Datenschutz.md)

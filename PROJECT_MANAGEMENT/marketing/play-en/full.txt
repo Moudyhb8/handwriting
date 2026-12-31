@@ -1,4 +1,4 @@
-See what a typed page looks like in your handwriting. Turn a PDF into a personal study sheet for school, vocational training, university or work. Open the example to compare the two versions before you set up your profile.
+See what a typed page looks like in your handwriting. Turn a PDF into a personal study sheet for school, vocational training, university or work. From version 15, you must sign in with a confirmed account to use the app and create PDFs. Connect to the internet at startup so the app can check your session.
 
 Your sample
 Fill in the template in your digital notebook, for example with a stylus on a tablet. Import the completed PDF or a PDF of your own legible notes. Check which letters the app recognised and add missing ones later. The preview flags approximate shapes.
@@ -9,6 +9,6 @@ Choose a PDF with selectable text. Keep the original layout or reflow the text o
 For practice
 Open a worksheet or combine up to six images from the camera or photo picker. Rotate, crop and reorder the pages. Solve basic arithmetic, fractions and certain linear equations on your device. The app flags unclear exercises for review.
 
-No account is needed for local features. Save profiles and documents on your device. Search, sort, rename, copy and export documents again. The app supports English and German. Imported PDFs keep their original language.
+The app stores your profiles and documents on your device. Search, sort, rename, copy and export documents again. The app supports English and German. Imported PDFs keep their original language.
 
 Use only your own handwriting and check your results. This is a study aid. Follow your school's or university's rules.

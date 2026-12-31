@@ -99,6 +99,26 @@ class PdfOnlyTest {
         }
     }
 
+    @Test fun expiredGrantPreventsOpeningAndInterruptsPdfCopy() {
+        val source = java.io.File.createTempFile("test", ".pdf")
+        try {
+            source.writeBytes(ByteArray(DEFAULT_BUFFER_SIZE * 3))
+            val out = java.io.ByteArrayOutputStream()
+            val denied = { throw java.util.concurrent.CancellationException("Session expired") }
+            assertThrows(java.util.concurrent.CancellationException::class.java) {
+                com.handscript.app.presentation.studio.writeExport(source, denied) {
+                    error("Locked output was opened")
+                }
+            }
+            assertThrows(java.util.concurrent.CancellationException::class.java) {
+                com.handscript.app.presentation.studio.writeExport(source, {
+                    if (out.size() > 0) denied()
+                }) { out }
+            }
+            assertEquals(DEFAULT_BUFFER_SIZE, out.size())
+        } finally { source.delete() }
+    }
+
     @Test fun failedExportTargetPreservesSourceAndPermitsRetry() {
         val source=java.io.File.createTempFile("out",".pdf")
         try {

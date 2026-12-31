@@ -1,0 +1,15 @@
+HANDWRITING · Privacy for the version with online accounts
+Draft of 31 December 2026. The operator, address, support, privacy contact and public deletion route must be added before release.
+
+Your online account
+HANDWRITING requires a verified sign-in, including for examples, templates and PDF export. The app checks your session online on a cold start. If it expires while offline, access stays locked until verification succeeds. When you register or sign in, HANDWRITING connects to Supabase Auth over HTTPS. This service processes your email address, sign-in details, account ID and session. For password sign-in, Supabase stores a salted password hash. The app encrypts your session and pending verification requests on your device. If you choose optional Google sign-in, Supabase checks the sign-in token from Google. The email service receives the data needed to deliver account emails. Providers may process connection data such as your IP address.
+
+Under My profile → Online account → Account settings, you can edit the display name and account email language stored in Supabase, sign out other devices and manage your account. Your separate local display name stays on this device.
+
+Local files
+PDFs, handwriting, labels and solutions remain in private app storage independently of your account. Anyone using the same Android user profile can still see them when accounts change. Signing in does not upload your files. You can select up to six photos or screenshots for editing. The app removes discarded pages and completed working copies. For retries, it may retain working copies until you close the error dialog. At startup it checks for remaining working copies and export files older than 24 hours. If this version includes Google ML Kit, text recognition runs on the device. The SDK may process device, usage and diagnostic data and identifiers.
+
+Deletion and access
+Choose My profile → Online account → Account settings → Delete account. Verify your identity and confirm permanent deletion. This removes the account and its associated profile and settings. Local documents, handwriting profiles and exports remain. You can remove them in the app, in Android app settings or with your chosen storage or sharing provider. The app excludes its storage from Android backups.
+
+Depending on applicable law, you can request access, correction, erasure, restriction or transfer, object to processing or withdraw consent. Never send passwords or one-time links to support. Legal grounds, recipients, regions, retention and time limits for logs and backups must be confirmed before release.

@@ -45,7 +45,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
 @Composable
-fun Welcome(onGuest: ()->Unit, account: (() -> Unit)? = null) {
+fun Welcome(account: (() -> Unit)?) {
     val wash=if(!isSystemInDarkTheme()) listOf(Color(0xfff8faff),Color(0xffe6ebff),Color.White)
         else listOf(Color(0xff101426),Color(0xff252945),Color(0xff101118))
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(wash)).safeDrawingPadding(),
@@ -73,13 +73,16 @@ fun Welcome(onGuest: ()->Unit, account: (() -> Unit)? = null) {
                     color=muted,textAlign=TextAlign.Center,fontSize=16.sp,lineHeight=23.sp)
             }
             Column(Modifier.padding(top=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                Action(tr("Ohne Anmeldung starten","Start without signing in"),true,icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=onGuest)
-                FlowRow(horizontalArrangement=Arrangement.spacedBy(12.dp,Alignment.CenterHorizontally)) {
-                    ExampleSheet()
-                    if (account != null) TextButton(account,Modifier.heightIn(min=52.dp)) {
-                        Text(tr("Online-Konto", "Online account"))
-                    }
-                }
+                if (account != null) {
+                    Detail(tr("Melde dich mit einem bestätigten Konto an, um HANDWRITING zu verwenden.",
+                        "Sign in with a verified account to use HANDWRITING."))
+                    Spacer(Modifier.height(12.dp))
+                    Action(tr("Online-Konto", "Online account"),true,
+                        icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=account)
+                } else Detail(tr("Der Kontodienst ist in dieser Version nicht eingerichtet. Ohne Anmeldung bleiben die App und der PDF-Export gesperrt.",
+                    "Account services aren't configured in this build. The app and PDF export stay locked until you sign in."))
+                AccountPolicies()
+                LanguagePicker()
             }
         }
     }
@@ -171,7 +174,11 @@ internal fun PrivacyNotice() {
     TextButton({open=true}) { Text(tr("Datenschutz","Privacy policy")) }
     if(open) {
         val ctx=LocalContext.current
-        val file=if(com.handscript.app.BuildConfig.HW_LUNA) tr("luna-de.txt","luna-en.txt") else tr("privacy-de.txt","privacy-en.txt")
+        val file = when {
+            com.handscript.app.BuildConfig.HW_LUNA -> tr("luna-de.txt","luna-en.txt")
+            com.handscript.app.BuildConfig.HW_AUTH -> tr("account-de.txt","account-en.txt")
+            else -> tr("privacy-de.txt","privacy-en.txt")
+        }
         val body=remember(file) { ctx.assets.open(file).bufferedReader().use { it.readText() } }
         AlertDialog(onDismissRequest={open=false},title={Text(tr("Datenschutz","Privacy policy"))},
             text={Text(body,Modifier.verticalScroll(rememberScrollState()))},

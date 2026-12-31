@@ -1,0 +1,37 @@
+﻿POST /auth/v1/signup 200
+POST /auth/v1/token 200
+GET /auth/v1/user 200
+PUT /auth/v1/user 200
+GET /auth/v1/user 200
+POST /auth/v1/logout 204
+POST /auth/v1/token 200
+POST /auth/v1/logout 204
+PUT /auth/v1/user 200
+POST /auth/v1/logout 204
+POST /auth/v1/token 400
+POST /auth/v1/token 200
+POST /auth/v1/token 200
+POST /auth/v1/logout 204
+PUT /auth/v1/user 200
+First email change query contains a notice without credentials
+First email change fragment contains a notice without credentials
+POST /auth/v1/token 200
+GET /auth/v1/user 200
+POST /auth/v1/logout 204
+POST /auth/v1/logout 204
+POST /auth/v1/recover 200
+POST /auth/v1/token 200
+GET /auth/v1/user 200
+PUT /auth/v1/user 200
+POST /auth/v1/logout 204
+POST /auth/v1/token 200
+POST /auth/v1/token 400
+POST /auth/v1/token 200
+POST /auth/v1/logout 204
+POST /functions/v1/delete-account 200
+POST /auth/v1/token 400
+PASS Swift registration, real Mailpit confirmation, replay rejected, profile persisted, other sessions signed out
+PASS Password change, both email links, recovery restricted, reset, reauthentication and deletion
+PASS Studio locked before verification, before cold restore, during/after reset, after logout and after deletion
+PASS Verified session enables the studio. A later sign-in cannot revive an earlier export permit
+PASS No test identities left. Linux transport, S256 proof and storage injected. Apple SDK checks outstanding.

@@ -931,3 +931,33 @@ Abnahme: Einstieg, Profil, Vorlage, Aufgaben, PDF und Bibliothek auf dem isolier
 - Nachweis: reports/V06_KUNDENANSICHT.md
 - Offen: Die Prüfung gilt für die lokale Oberfläche im Emulator. Physisches Gerät, gesprochene TalkBack-Ausgabe, Nutzerpilot und Online-Betrieb ausstehend.
 - Nächster Schritt: Beim Pilot beobachten, ob Schreibende ohne Hilfe von der Probe zum gespeicherten Dokument gelangen.
+
+## V06-063 · Lokale Version 13 für iPhone und iPad
+
+P1 · TESTING · Teststatus: 21 portable Swift-Tests bestanden. 653 Zeichen im Geometrievergleich ohne Überlauf. Xcode-Dateien und 55 Archivdateien geprüft.
+
+Ziel: Die Bedienung und Offline-Funktionen der Android-Version 13 mit SwiftUI auf Apple-Geräte übertragen.
+
+Komponenten: ios  
+Abhängigkeiten: V06-062, V04-203
+
+Abnahme: Schriftprobe, PDF, Bibliothek, Aufgaben und Export in Deutsch und Englisch auf iPhone und iPad prüfen. Ausgaben mit Android vergleichen.
+
+- Nachweis: reports/IOS_13.md
+- Offen: Kein Apple-SDK unter Windows. Typprüfung mit Apple-Frameworks, PDFKit-Vergleich, Simulatoren und Gerät offen.
+- Nächster Schritt: Auf einem Mac im Ordner ios mit bash Scripts/test-apple.sh bauen und auf iPhone und iPad prüfen. PDF-Anhang und Bildschirmaufnahmen mit der Android-Version 13 vergleichen.
+
+## V06-064 · GitHub Actions für iOS lokal vorbereiten
+
+P1 · VERIFIED · Teststatus: Lokale Abnahme des entpackten Pakets bestanden. 60 Dateien abgeglichen, actionlint 1.7.12 und 10 Tests erfolgreich.
+
+Ziel: Einen manuell startbaren macOS-Build mit iPhone- und iPad-Tests sowie einem Simulatorpaket für Windows bereitstellen. Auf Nutzerwunsch nur lokal arbeiten.
+
+Komponenten: ios, .github/workflows  
+Abhängigkeiten: V06-063
+
+Abnahme: Workflow und isoliertes Quellpaket lokal prüfen. Keine Übertragung, keine automatischen GitHub-Läufe. Den echten macOS-Test getrennt unter V06-063 führen.
+
+- Nachweis: reports/IOS_GITHUB_13.md
+- Offen: V06-063 bleibt offen. Kein echter macOS-Build, kein Upload und kein externer Lauf.
+- Nächster Schritt: Nur lokal weiterarbeiten. Eine Übertragung und ein GitHub-Lauf brauchen eine neue Freigabe.

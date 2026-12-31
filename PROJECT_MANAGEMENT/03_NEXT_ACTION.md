@@ -1,5 +1,5 @@
 # Nächste Aktion
 
-Die nicht automatisch übernommene Einzelverwechslung bei H025 und die zusätzlichen Listen ohne Treffer untersuchen. Kandidaten vor einem weiteren Vergleich festlegen und eine bislang nicht ausgewertete Seite nur im erlaubten lokalen Bestand auswählen. H025 nicht als neue unabhängige Quelle zählen.
+Build 16 auf iPhone und iPad mit der freigegebenen Kontoumgebung abnehmen. Prüfzugang mit synthetischer Schrift und Datenschutzangaben vor der Apple-Einreichung prüfen.
 
-Get-Content PROJECT_MANAGEMENT/reports/V04_KONTROLLSEITEN.md
+Get-Content PROJECT_MANAGEMENT/reports/V07_APPLE_16.md -Encoding utf8

@@ -2,7 +2,7 @@
 
 Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen Zeitaufwand. Anforderungen und Prüfkriterien stehen auf den Phasenkarten.
 
-**479 von 674 Karten verifiziert.**
+**481 von 680 Karten verifiziert.**
 
 - [PM](phases/PM.md) · 2 VERIFIED
 - [AUDIT](phases/AUDIT.md) · 5 VERIFIED
@@ -63,12 +63,13 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V05-053 · Abnahme · V5.2 ANTWORTMODI · TESTING
   - V05-054 · Nur Ergebnis · TESTING
   - V05-056 · Ausführlich erklärt · TESTING
-- [V06_USER_EXPERIENCE](phases/V06_USER_EXPERIENCE.md) · 4 TESTING, 58 VERIFIED
+- [V06_USER_EXPERIENCE](phases/V06_USER_EXPERIENCE.md) · 5 TESTING, 59 VERIFIED
   - V06-001 · Abnahme · V6 – USER EXPERIENCE UND PRODUKTDESIGN · TESTING
   - V06-032 · Abnahme · V6.4 VERARBEITUNGSABLAUF · TESTING
   - V06-046 · Abnahme · V6.5 BEDIENBARKEIT · TESTING
   - V06-055 · TalkBack · TESTING
-- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 7 TESTING, 39 VERIFIED
+  - V06-063 · Lokale Version 13 für iPhone und iPad · TESTING
+- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 39 VERIFIED
   - V07-001 · Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND · TESTING
   - V07-017 · Abnahme · V7.2 SMTP · TESTING
   - V07-018 · Zustellbarkeit · TESTING
@@ -76,6 +77,9 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V07-023 · Domainverifizierung · TESTING
   - V07-028 · Abnahme · V7.3 BACKEND-STABILITÄT · TESTING
   - V07-046 · Datenschutzfreundliche Protokollierung · TESTING
+  - V07-047 · Supabase-Konten für Android, iPhone und iPad · TESTING
+  - V07-048 · Bestätigtes Konto für die gesamte App und alle PDFs · TESTING
+  - V07-049 · Persönliche Schriftbibliothek für iPhone und iPad · TESTING
 - [V08_MONETIZATION](phases/V08_MONETIZATION.md) · 22 TESTING, 43 VERIFIED
   - V08-001 · Abnahme · V8 – MONETARISIERUNG UND GOOGLE PLAY BILLING · TESTING
   - V08-003 · Ein Handschriftprofil · TESTING
@@ -138,7 +142,7 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V10-058 · Abgelaufenes Abonnement · TESTING
   - V10-059 · Abnahme · V10.3 PERFORMANCE · TESTING
   - V10-066 · Akkubelastung · BLOCKED
-- [V11_MARKETING](phases/V11_MARKETING.md) · 7 TESTING, 50 VERIFIED
+- [V11_MARKETING](phases/V11_MARKETING.md) · 7 TESTING, 51 VERIFIED
   - V11-001 · Abnahme · V11 – MARKETING UND PRODUKTPOSITIONIERUNG · TESTING
   - V11-014 · Abnahme · V11.2 BRANDING · TESTING
   - V11-015 · Endgültiger App-Name · TESTING

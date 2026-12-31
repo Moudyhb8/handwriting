@@ -1,4 +1,6 @@
-HANDWRITING · Offline · Entwicklungsstand vom 29. Dezember 2026
+HANDWRITING · Version ohne Kontodienst · 31. Dezember 2026
+
+Diese Variante hat keine Internetberechtigung. Ohne bestätigte Anmeldung sind die unten beschriebenen Dokumentfunktionen gesperrt. Für HANDWRITING einschließlich Beispiel, Vorlagen und PDF-Export brauchst du eine bestätigte Anmeldung. Beim Kaltstart wird die Sitzung online geprüft. Läuft sie ohne Verbindung ab, bleibt der Zugriff bis zur erneuten Prüfung gesperrt.
 
 Fotos und Screenshots
 Du wählst bis zu sechs Bilder über die Android-Bildauswahl, die Kamera-App oder das Teilen-Menü. Die App erstellt private Arbeitskopien für Zuschnitt, Seitenreihenfolge und Texterkennung. Entfernte Seiten und abgeschlossene Vorgänge werden bereinigt. Für einen erneuten Versuch kann die Arbeits-PDF bis zum Schließen des Fehlerdialogs erhalten bleiben. Beim nächsten Start prüft die App auf verbliebene Arbeitskopien, die älter als 24 Stunden sind. Ohne weiteren Start ist dafür keine feste Löschfrist garantiert. Die Originale und mögliche Kopien der Kamera-App verwaltest du dort selbst.

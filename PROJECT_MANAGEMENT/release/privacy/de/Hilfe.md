@@ -20,7 +20,9 @@
 
 **Was passiert auf anderen Geräten?** „Andere Geräte abmelden“ lässt dieses Gerät angemeldet. Bereits ausgestellte Zugriffstoken können bis zum Ablauf weiter gelten. Lokale Dokumente und Schriftprofile verbleiben auf dem jeweiligen Android-Profil.
 
-**Luna ist nicht erreichbar.** Die lokale PDF-Umwandlung funktioniert ohne Konto. Prüfe für Luna deine Verbindung und die Bestätigung deiner E-Mail-Adresse. Eine erneute Freigabe kann erneut auf das Kontingent angerechnet werden. Bei einem Serverfehler hilft der Support nach Einrichtung des Zugangskanals.
+**Wie starte ich die App?** Ab Version 15 brauchst du für alle App-Funktionen ein bestätigtes Konto. Das gilt auch für das Erstellen von PDFs. Bestätige deine E-Mail-Adresse und melde dich an. Beim Start prüft die App deine Sitzung online. Prüfe bei Problemen die Internetverbindung und versuche es erneut.
+
+**Luna ist nicht erreichbar.** Prüfe deine Verbindung. Eine erneute Freigabe kann erneut auf das Kontingent angerechnet werden. Bei einem Serverfehler hilft der Support nach Einrichtung des Zugangskanals.
 
 **Ich möchte eine Auskunft.** Verwende nach Freischaltung die bestätigte Kontaktadresse des Betreibers. Beschreibe dein Anliegen knapp und warte auf einen sicheren Weg zur Bestätigung. Gib keine Anmeldecodes weiter.
 

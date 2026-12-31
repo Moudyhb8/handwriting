@@ -1,0 +1,1 @@
+﻿PASS JVM Debug: 295/295 Tests, 36 Suiten, keine Fehler, keine ausgelassenen Tests.

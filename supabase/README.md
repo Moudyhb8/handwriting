@@ -1,6 +1,36 @@
 # HANDWRITING · Supabase
 
-Projekt rxdujzuesgdrbpaaztwu. Migrationen und Funktionen sind bereitgestellt. Konfiguration, Budgets, Auth und offene Abnahme stehen im [Produktionsstatus](../SUPABASE_PRODUCTION_STATUS.md). Die Anweisungen zum lokalen Kontotest weiter unten sind historisch.
+**Kontenstand vom 31.12.2026.** Projekt rxdujzuesgdrbpaaztwu. Der [frühere Produktionsstatus](../SUPABASE_PRODUCTION_STATUS.md) dokumentiert die ersten beiden Migrationen. Der [Abgleich vom 30.12.](../PROJECT_MANAGEMENT/reports/V07_KONTEN.md) führt sieben weitere Migrationen und den neuen Löschhandler als ausstehend. Die vollständige Kontenprüfung unten gilt für das lokale Labor mit allen neun Migrationen. Die Anweisungen vom 16.12. weiter unten sind historisch.
+
+## Schriften im Konto auf iPhone und iPad
+
+Die [zehnte Migration](migrations/20261231010000_ink_library.sql) ergänzt den lokalen Stand für [Apple 16](../PROJECT_MANAGEMENT/reports/V07_APPLE_16.md). Sie ist nicht produktiv ausgerollt. Auf einer frischen Datenbank wurden alle zehn Migrationen der Reihe nach getestet. Vor einer späteren Bereitstellung den tatsächlichen Migrationsstand und den Löschdienst der Zielumgebung prüfen.
+
+Das Schema `hw_ink` bleibt außerhalb der von der Data API veröffentlichten Schemas. Über `public.hw_ink_list`, `hw_ink_save`, `hw_ink_get` und `hw_ink_delete` kann die App die Metadaten eigener Schriftstände abrufen, einen Stand hinzufügen, einen einzelnen Stand laden oder löschen. Die Rechte hängen von einer aktiven, bestätigten Sitzung ab. Die Eigentümer-ID kommt aus Auth. RLS beschränkt Lese-, Schreib- und Löschzugriffe, die Benutzerlöschung entfernt die zugehörigen Stände per Fremdschlüssel. Die App übermittelt nach Bestätigung einen Namen und ein auf Zeichenformen und Einstellungen begrenztes JSON-Profil. Der Dienst speichert die Nutzdaten als Binärdaten. Zugriffsrechte schützen die Zuordnung, die Daten sind für den Betreiber technisch lesbar.
+
+[Integrationstest](tests/ink_vault.py) und [lokaler Nachweis](../PROJECT_MANAGEMENT/test-results/Apple_16/server.txt) verwenden zwei synthetische Konten in einem eigenen, kurzlebigen Prüfstand. Auf dem vorbereiteten Testrechner mit den angegebenen Werkzeugen und freien Laborports im Projektstamm `python -B supabase/tests/ink_vault.py --swift` aufrufen. Der Test sendet keine externe E-Mail.
+
+## Anmeldung und Kontoverwaltung
+
+[Ab Testfassung 15](../PROJECT_MANAGEMENT/reports/V07_KONTOPFLICHT_15.md) benötigen Android und Apple eine bestätigte Sitzung, auch für lokal erzeugte PDFs und Vorlagen. Ohne Supabase-Konfiguration bleibt die App gesperrt. Alte Anleitungen zum Gastzugang gelten nur für frühere Fassungen.
+
+- [Supabase Auth](https://supabase.com/docs/guides/auth/password-security) verwaltet die Passwörter mit bcrypt und zufälligem Salt. Die Clients senden das unveränderte Passwort über HTTPS an Auth. Eigene Tabellen enthalten weder Passwörter noch Passwort-Hashes. Profile und Einstellungen werden aus den freigegebenen Metadaten abgeleitet. Benutzer-Metadaten dürfen keine Tarif- oder Administratorrechte begründen.
+- Eine [RLS-Regel](https://supabase.com/docs/guides/database/postgres/row-level-security) begrenzt den Zugriff auf die eigene Zeile. Zusätzlich muss die [Sitzung](https://supabase.com/docs/guides/auth/sessions) noch existieren. Die App ruft zur Kontolöschung nach erneuter Anmeldung `POST /functions/v1/delete-account` auf. Die Funktion bezieht die ID aus Auth und prüft sie gegen die serverseitige Sitzung mit aktuellem Anmeldenachweis. Erst danach löscht sie über die dienstinterne Admin-Schnittstelle. Die App erhält ausschließlich einen öffentlichen Projektschlüssel.
+- Der [lesende Konfigurationsvergleich](../PROJECT_MANAGEMENT/test-results/Accounts_14/server-config.json) zeigt sechs Zeichen als Passwortminimum im verknüpften Projekt. E-Mail-Bestätigung und Bestätigung in beiden Postfächern bei Adressänderung sind aktiv. `secure_password_change` ist aus. Unter den geprüften Release-Pfaden fehlt die Freigabe für `/email`. Das ist kein Zustell- oder Anmeldetest im produktiven Projekt.
+- Vor externer Abnahme die serverseitige Mindestlänge an die Passwortvergabe der Clients anpassen. In der Testumgebung zuerst die erneute Bestätigung für ältere Sitzungen und die gesonderte Pflicht zum aktuellen Passwort beim regulären Wechsel prüfen. Ein Reset über einen bestätigten Wiederherstellungslink muss ohne bisheriges Passwort möglich bleiben. Die Einstellung `secure_password_change` allein weist die zweite Pflicht nicht nach. [Konfiguration der erneuten Bestätigung](https://supabase.com/docs/guides/local-development/cli/config#authemailsecure_password_change) · [Vorgehen für die Bereitstellung](../PROJECT_MANAGEMENT/AUTH_NIGHT_SHIFT/PRODUCTION_DEPLOYMENT.md)
+
+## Wiederholbarer Kontotest ohne Cloud
+
+Auf dem vorbereiteten Rechner mit dem [isolierten Auth02-Labor](../PROJECT_MANAGEMENT/AUTH_NIGHT_SHIFT/TEST_ACCOUNTS.md) GoTrue, lokale Datenbank, Mailpit und Deno starten. Bei bereits laufendem Labor genügen diese Befehle im Projektstamm.
+
+~~~powershell
+$env:HW_AUTH02_LAB = 'C:\hw-auth02\lab'
+python -B supabase/tests/account_lifecycle.py
+~~~
+
+Der Test erzeugt zwei neue Zufallsadressen und legt beide Konten mit demselben flüchtigen Zufallspasswort an. PostgreSQL gibt nur Wahrheitswerte zu bcrypt-Format, unterschiedlichen Salts und Zugriffsrechten aus. Die PKCE-Bestätigungen erfolgen über das lokale Postfach. Der Test wechselt Profil, Sprache und Passwort, widerruft andere Sitzungen und prüft eine Rücksetzung. Ein temporärer GoTrue-Dienst auf dem Loopback-Port 56328 prüft dabei strengere Passwortwechselregeln. Der Test räumt ausschließlich seine beiden Identitäten auf. [Kontolauf](../PROJECT_MANAGEMENT/test-results/Accounts_14/server-lifecycle.txt) · [Serverregressionen](../PROJECT_MANAGEMENT/test-results/Accounts_14/server-regressions.txt)
+
+Separat kann eine bereits autorisierte Supabase CLI mit `python -B supabase/tests/account_policy.py --cli PFAD_ZUR_CLI` die ausgewählten Einstellungen des verknüpften Projekts lesen. Dieser optionale Vergleich verwendet ausschließlich `config diff` mit temporären lokalen Vergleichswerten. Fehlende Angaben bleiben unbekannt. Die beiden Skripte geben keine Zugangsdaten, Hashes, Bestätigungslinks oder Postfachinhalte aus.
 
 ## Vertrag für POST /functions/v1/ai-solve
 

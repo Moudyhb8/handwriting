@@ -1,5 +1,13 @@
 # Was du für HANDWRITING noch entscheiden oder freigeben musst
 
+**Apple 16 · [Prüfzugang und Gerätewechsel](../ios/APP_REVIEW.md)**
+
+Vor der Einreichung die Schriftbibliothek in der freigegebenen Umgebung mit zwei Geräten und einem eigenen Testkonto abnehmen. In diesem Konto ein synthetisches Profil zur Wiederherstellung vorbereiten. Den Freigabestand der zehnten Datenbankmigration und die zusätzlichen Nutzerinhalte in der Datenschutzangabe berücksichtigen. [Ergebnisse](reports/V07_APPLE_16.md)
+
+**31.12.2026 · [Kontopflicht ab Stand 15](reports/V07_KONTOPFLICHT_15.md)**
+
+Für die Store-Prüfung ist ein funktionierender Zugang in der jeweiligen Testumgebung nötig. Prüfzugänge ausschließlich im dafür vorgesehenen geschützten Bereich des Stores hinterlegen. Vor der Apple-Einreichung klären, welche wesentlichen Funktionen tatsächlich ein Konto benötigen. [Apple 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) · [Google Play App-Zugriff](https://support.google.com/googleplay/android-developer/answer/9859455?hl=de)
+
 **Aktualisierung vom 30.12.2026** Die [Kontenvorschau 10](../release/accounts-10/INSTALLATION.md) ist mit dem lokalen Postfach getestet. Punkt 8 betrifft jetzt den tatsächlichen Versand an externe Adressen. Für Punkt 9 stehen [sieben Migrationen und die Prüfung der Funktionsversionen](reports/V07_DEPLOYMENT.md) aus. Ein Google-Login ist für die Anmeldung per E-Mail entbehrlich und braucht bei Aktivierung gesonderte Konfiguration.
 
 Stand 30.12.2026. [Bisher bestätigte Lücken](10_EXTERNAL_REQUIREMENTS.md) sind die fehlende Play-Einrichtung, ein bestätigtes Upload-Zertifikat und die Pilotgruppe. Bei den übrigen Punkten fehlt eine dokumentierte Entscheidung oder eine Berechtigung. Wenn etwas bereits existiert, genügt die Bestätigung. Bitte keine Passwörter, privaten Schlüssel, Ausweisbilder oder Testerdaten in den Chat stellen.

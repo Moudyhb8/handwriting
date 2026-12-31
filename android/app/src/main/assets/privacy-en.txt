@@ -1,4 +1,6 @@
-HANDWRITING · Offline · Development draft of 29 December 2026
+HANDWRITING · Version without an account service · 31 December 2026
+
+This version has no internet permission. The document features described below are locked without a verified sign-in. HANDWRITING requires a verified sign-in, including for examples, templates and PDF export. The app checks your session online on a cold start. If it expires while offline, access stays locked until verification succeeds.
 
 Photos and screenshots
 Choose up to six images using the Android photo picker, camera app or share menu. Private working copies are used for cropping, page order and text recognition. The app removes discarded pages and cleans up completed jobs. For retries it may retain the working PDF until the error dialog closes. On launch it checks for leftover working copies older than 24 hours. Without another launch, there is no fixed deletion deadline. You manage originals and any copies created by your camera app separately.

@@ -1,5 +1,13 @@
 # HANDWRITING · Morgenbericht zu Konten und Anmeldung
 
+**Apple 16 · [Schriften im Konto](../reports/V07_APPLE_16.md)**
+
+Die Apple-Fassung trennt lokale Daten pro Konto und unterstützt die bestätigte Sicherung einer Schrift für ein zweites Gerät. [Serverprüfung](../test-results/Apple_16/server.txt) mit zwei synthetischen Konten und zwei unabhängigen Swift-Sitzungen bestanden. Die neue Migration ist ausschließlich lokal getestet.
+
+**Nachtrag vom 31.12.2026 · [Kontopflicht ab Testfassung 15](../reports/V07_KONTOPFLICHT_15.md)**
+
+Die [neue Android-Vorschau](../../release/accounts-15/INSTALLATION.md) und der [Apple-Quellcode](../../ios/README.md) setzen eine bestätigte Anmeldung voraus. Die folgenden Ergebnisse und Aufnahmen zum Gastzugang gehören zur früheren Vorschau 9. [Nachweise für Stand 15](../test-results/Accounts_15/)
+
 30. Dezember 2026 · Nachtschicht 02
 
 **Die E-Mail-Anmeldung ist im lokalen Prüfstand einsatzbereit.** Auf Android funktionierten Registrierung, Bestätigung, erneute Anmeldung, Passwortwechsel, Rücksetzung, Adresswechsel und Kontolöschung auf Deutsch und Englisch. Die installierbare Vorschau arbeitet mit einer eigenen lokalen Supabase-Instanz. Die neuen Funktionen wurden nicht produktiv ausgerollt.

@@ -1,0 +1,13 @@
+﻿PASS Seven-character password rejected without creating an account
+PASS de signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS Supabase Auth stored two bcrypt records with distinct salts
+PASS Neither application role may read the password column
+PASS Profile and language synchronized, cross-account reads/writes denied, plan unchanged
+PASS Logout of other sessions revoked access to both tables, current refresh rotated
+PASS PUT with current_password accepted, new password accepted, previous password rejected
+PASS Strict GoTrue policy denied missing/wrong current_password and accepted a valid change
+PASS en recovery real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS Recovery with PKCE allowed a reset without the old password and could not delete
+PASS Only current accounts deleted, identities, sessions, refresh tokens, profiles and settings removed
+PASS No test identities left from this run. No external email or model calls.

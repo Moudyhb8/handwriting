@@ -29,7 +29,7 @@ class PreviewJourneyTest {
         check(ui.activity.packageName == "com.handscript.app.authpreview" && BuildConfig.SUPABASE_URL == PREVIEW_ORIGIN)
         ui.runOnIdle { ViewModelProvider(ui.activity)[AccountModel::class.java] }
     }
-    private val studio by lazy { ui.runOnIdle { ViewModelProvider(ui.activity)[StudioModel::class.java] } }
+    private val studio by lazy { ui.runOnIdle { previewStudio(ui.activity) } }
     private val auth get() = model.auth
     private fun waitFor(condition: () -> Boolean) = ui.waitUntil(25000,condition)
     private fun visible(text: String) = ui.onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty()
@@ -99,7 +99,11 @@ class PreviewJourneyTest {
         waitFor { !model.busy && auth.session.value == null }
     }
 
-    @Test fun suggestedLetterNeedsConfirmation() {
+    @Test fun suggestedLetterNeedsConfirmation() = runBlocking {
+        val password = UUID.randomUUID().toString()
+        val email = synthetic()
+        check(auth.register(email,password,"") is AuthResult.Notice)
+        check(auth.complete(mailLink(email,"signup")) is AuthResult.Success)
         val vm=studio
         val tile=NoteLine(1,32,40,ByteArray(32*40) { i ->
             val x=i%32
@@ -126,10 +130,12 @@ class PreviewJourneyTest {
         ui.onNodeWithText(save).assertIsEnabled()
         ui.onNodeWithText(confirm).performClick()
         ui.onNodeWithText(save).assertIsNotEnabled()
+        check(auth.change(AuthRepository.Change.DELETE,password) is AuthResult.Notice)
     }
 
     @Test fun registration() = runBlocking {
-        shown(tr("Ohne Anmeldung starten","Start without signing in"))
+        shown(tr("Online-Konto","Online account"))
+        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
         shot("welcome")
         openAccount()
         shot("login")
@@ -182,8 +188,8 @@ class PreviewJourneyTest {
         field("repeat", password)
         click("Passwort speichern","Save password")
         waitFor { !model.busy }
-        check(auth.currentSession()?.email == email)
-        logout()
+        check(auth.session.value == null && auth.currentAccess() == null)
+        ui.onNodeWithContentDescription(tr("Meine Dokumente","My documents")).assertDoesNotExist()
         login(email,password)
         click("Kontoeinstellungen","Account settings")
         click("Passwort ändern","Change password")
@@ -256,21 +262,25 @@ class PreviewJourneyTest {
         shot("expired")
     }
 
-    @Test fun guest() = runBlocking {
-        val vm = studio
-        check(auth.session.value == null)
-        click("Ohne Anmeldung starten","Start without signing in")
-        localProfile(vm)
-        val pdf = fixture("quality.pdf")
-        ui.runOnIdle { vm.rememberSheet(pdf) }
+    @Test fun guest() {
+        shown(tr("Online-Konto","Online account"))
+        check(auth.currentAccess() == null)
+        ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
+        ui.onNodeWithText(tr("PDF wählen","Choose PDF")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Beispiel ansehen","View example")).assertDoesNotExist()
+    }
+
+    private suspend fun confirmedStudio(): StudioModel {
+        check(auth.currentAccess() == null)
         val email = synthetic()
-        create(email,UUID.randomUUID().toString(),false)
-        follow(mailLink(email,"signup")) { auth.currentSession()?.email==email }
-        waitFor { vm.luna.disclosure.value != null }
-        check(vm.pendingSheet.value==pdf && vm.store.activeProfile()?.name == "Auth Preview")
-        shot("continue")
-        ui.onNodeWithText(tr("Abbrechen","Cancel")).performClick()
-        waitFor { vm.pendingSheet.value==null }
+        openAccount()
+        create(email, UUID.randomUUID().toString(), false)
+        check(auth.currentAccess() == null)
+        follow(mailLink(email,"signup")) { auth.currentSession()?.email == email }
+        click("Zurück zur App","Back to app")
+        val vm = studio
+        localProfile(vm)
+        return vm
     }
 
     @Test fun missingConfirmationAndSessionSettings() = runBlocking {
@@ -304,18 +314,13 @@ class PreviewJourneyTest {
     }
 
     @Test fun stalledHandshakeAndRetry() = runBlocking {
-        val vm=studio
         val args=InstrumentationRegistry.getArguments()
         check(args.getString("labNetwork")=="stall")
         val dir=InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val vm=confirmedStudio()
         val pdf=fixture("quality.pdf")
-        check(auth.session.value==null)
-        click("Ohne Anmeldung starten","Start without signing in")
-        localProfile(vm)
-        ui.runOnIdle { vm.rememberSheet(pdf) }
-        val email=synthetic()
-        create(email,UUID.randomUUID().toString(),false)
-        follow(mailLink(email,"signup")) { auth.currentSession()?.email==email }
+        fun read() = ui.runOnIdle { vm.read(pdf,PdfMode.HOMEWORK,true) {} }
+        read()
         waitFor { vm.luna.disclosure.value!=null }
         check(File(dir,"stall-ready").createNewFile())
         waitFor { File(dir,"stall-active").exists() }
@@ -332,7 +337,7 @@ class PreviewJourneyTest {
         check(vm.luna.failure.value==null && vm.pendingSheet.value==null)
         check(File(dir,"stall-cancelled").createNewFile())
         waitFor { File(dir,"stall-restored").exists() }
-        ui.runOnIdle { vm.rememberSheet(pdf) }
+        read()
         waitFor { vm.luna.disclosure.value!=null }
         check(!requireNotNull(vm.luna.disclosure.value).accepted.isCompleted)
         ui.onNode(hasText(tr("Jetzt senden","Send now")) and hasClickAction()).assertIsDisplayed().performClick()
@@ -343,15 +348,9 @@ class PreviewJourneyTest {
     }
 
     @Test fun reportFromSolution() = runBlocking {
-        val vm = studio
-        check(auth.session.value == null)
-        click("Ohne Anmeldung starten","Start without signing in")
-        localProfile(vm)
+        val vm = confirmedStudio()
         val pdf = fixture("quality.pdf")
-        ui.runOnIdle { vm.rememberSheet(pdf) }
-        val email = synthetic()
-        create(email, UUID.randomUUID().toString(), false)
-        follow(mailLink(email,"signup")) { auth.currentSession()?.email == email }
+        ui.runOnIdle { vm.read(pdf, PdfMode.HOMEWORK, true) {} }
         waitFor { vm.luna.disclosure.value != null }
         val plan = requireNotNull(vm.luna.disclosure.value)
         check(!plan.accepted.isCompleted)
@@ -384,14 +383,17 @@ class PreviewJourneyTest {
         waitFor { !account.busy }
         val session = requireNotNull(auth.currentSession())
         check(session.email.matches(Regex("auth02-[a-z0-9-]+@example.com")))
-        studio.store.loadAll()
-        check(studio.store.activeProfile()?.name == "Auth Preview")
+        val original = studio
+        original.store.loadAll()
+        check(original.store.activeProfile()?.name == "Auth Preview")
         check(auth.signOut() is AuthResult.Notice)
         check(auth.requestPasswordReset(session.email) is AuthResult.Notice)
         check(auth.complete(mailLink(session.email,"recovery")) is AuthResult.Success)
         val password = UUID.randomUUID().toString()
         check(auth.changePassword(password) is AuthResult.Notice)
+        check(auth.session.value == null && auth.currentAccess() == null)
+        check(auth.signIn(session.email,password) is AuthResult.Success)
         check(auth.change(AuthRepository.Change.DELETE,password) is AuthResult.Notice)
-        check(studio.store.activeProfile()?.name == "Auth Preview")
+        check(!original.authorized() && original.store.activeProfile()?.name == "Auth Preview")
     }
 }

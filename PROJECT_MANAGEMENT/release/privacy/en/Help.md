@@ -20,7 +20,9 @@
 
 **What happens on my other devices?** “Sign out other devices” keeps this device signed in. Existing access tokens may remain valid until they expire. Local documents and handwriting profiles remain on each Android profile.
 
-**Luna is unavailable.** Local PDF conversion works without an account. For Luna, check connectivity and email verification. Approving a new request can count towards your quota again. Support will assist with service errors once the channel is set up.
+**How do I start the app?** From version 15, every app feature requires a confirmed account, including PDF creation. Confirm your email address and sign in. The app checks your session online at startup. If this fails, check your internet connection and try again.
+
+**Luna is unavailable.** Check your connection. Approving a new request can count towards your quota again. Support will assist with service errors once the channel is set up.
 
 **I want to request access to my data.** Once available, use the operator’s confirmed contact address. Briefly explain the request and wait for a secure verification process. Never send login codes.
 

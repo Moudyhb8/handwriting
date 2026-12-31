@@ -77,6 +77,110 @@ class AuthTest {
 
     @Before @After fun clearRecord() { prefs.edit().clear().commit() }
 
+    @Test fun forbiddenIdentityCheckImmediatelyLocksActiveStudio() = runBlocking {
+        val auth = repo()
+        assertTrue(auth.signIn("a@example.invalid","legacy") is AuthResult.Success)
+        assertNotNull(auth.currentAccess())
+        responseStatus = 403
+        assertTrue((auth.restoreSession() as AuthResult.Error).expired)
+        assertNull(auth.currentAccess())
+        assertNull(auth.session.value)
+        assertTrue(prefs.all.isEmpty())
+    }
+
+    @Test fun absoluteExpiryCanShortenButNeverExtendTheGrant() = runBlocking {
+        var deadline = time-1
+        val dated = client.newBuilder().apply {
+            interceptors().add(0,Interceptor { chain ->
+                chain.proceed(chain.request()).newBuilder()
+                    .body((tokens.dropLast(1) + ""","expires_at":$deadline}""").toResponseBody()).build()
+            })
+        }.build()
+        val auth = AuthRepository(context,dated,"https://example.invalid","sb_publishable_test",alias) { time }
+        assertTrue(auth.signIn("a@example.invalid","legacy") is AuthResult.Error)
+        assertNull(auth.currentAccess())
+        deadline = time + 30
+        assertTrue(auth.signIn("a@example.invalid","legacy") is AuthResult.Success)
+        assertEquals(deadline,requireNotNull(auth.currentSession()).expiresAtEpochSec)
+        deadline = time + 600
+        assertTrue(auth.signIn("a@example.invalid","legacy") is AuthResult.Success)
+        assertEquals(time+120,requireNotNull(auth.currentSession()).expiresAtEpochSec)
+    }
+
+    @Test fun expiredAddressExchangeCannotUnlockPreviousVaultSession() = runBlocking {
+        val previous = AuthSession("previous","refresh","test-id","a@example.invalid",time+100)
+        val candidate = AuthSession("pending","refresh","test-id","b@example.invalid",time-1)
+        SessionVault(context,"https://example.invalid",alias).write(StoredAuth(previous,
+            PendingLink("email","",time,candidate.email,candidate.userId,candidate)))
+        val auth = repo()
+        assertTrue(auth.restoreSession() is AuthResult.Error)
+        assertNull(auth.currentAccess())
+        assertNull(auth.currentSession())
+        assertEquals(0,count)
+    }
+
+    @Test fun expiredRestorationCannotUnlockStudioUntilIdentityIsChecked() = runBlocking {
+        assertTrue(repo().signIn("a@example.invalid", "legacy") is AuthResult.Success)
+        time += 121
+        val interrupted = client.newBuilder().apply {
+            interceptors().add(0,Interceptor { chain ->
+                if (chain.request().url.encodedPath.endsWith("/user")) throw java.io.IOException()
+                chain.proceed(chain.request())
+            })
+        }.build()
+        val auth = AuthRepository(context,interrupted,"https://example.invalid","sb_publishable_test",alias) { time }
+        assertTrue(auth.restoreSession() is AuthResult.Error)
+        assertEquals(1,refresh)
+        assertNull(auth.currentAccess())
+        assertNull(auth.session.value)
+        assertTrue(auth.canRetryRestore.value)
+        val resumed = repo()
+        assertTrue(resumed.restoreSession() is AuthResult.Success)
+        assertNotNull(resumed.currentAccess())
+        assertEquals(1,refresh)
+    }
+
+    @Test fun renewalKeepsAccessButExpiryAndReentryInvalidateOldWork() = runBlocking {
+        val auth = repo()
+        assertNull(auth.currentAccess())
+        assertTrue(auth.signIn("a@example.invalid","legacy") is AuthResult.Success)
+        val first = requireNotNull(auth.currentAccess())
+        time += 65
+        assertTrue(auth.restoreSession() is AuthResult.Success)
+        assertSame(first,auth.currentAccess())
+        val refreshed = requireNotNull(auth.currentSession())
+        responseStatus = 503
+        assertTrue(auth.restoreSession() is AuthResult.Error)
+        assertSame(first,auth.currentAccess())
+        time += 120
+        assertNull(auth.currentAccess())
+        assertTrue(auth.expireIfDue(refreshed))
+        assertNull(auth.access.value)
+        responseStatus = 200
+        assertTrue(auth.restoreSession() is AuthResult.Success)
+        assertNotSame(first,auth.currentAccess())
+        auth.signOut()
+        assertNull(auth.currentAccess())
+    }
+
+    @Test fun passwordPolicyRunsBeforeRequestsAndDoesNotLockOutExistingAccounts() = runBlocking {
+        val auth = repo()
+        val tooLong = "💡".repeat(18) + "a"
+        assertTrue(auth.register("a@example.invalid", tooLong, "") is AuthResult.Error)
+        assertTrue(auth.register("a@example.invalid", "💡".repeat(7), "") is AuthResult.Error)
+        assertEquals(0, count)
+        assertTrue(auth.signIn("a@example.invalid", "legacy") is AuthResult.Success)
+        assertTrue(auth.change(AuthRepository.Change.PASSWORD, "legacy", tooLong) is AuthResult.Error)
+        assertEquals(1, count)
+        auth.signOut()
+        auth.requestPasswordReset("a@example.invalid")
+        assertTrue(auth.complete(Uri.parse(redirect + "reset?code=one")) is AuthResult.Success)
+        val before = count
+        assertTrue(auth.changePassword(tooLong) is AuthResult.Error)
+        assertEquals(before, count)
+        assertTrue(auth.changePassword("new password") is AuthResult.Notice)
+    }
+
     @Test fun verificationAndRecovery() = runBlocking {
         var r = repo()
         assertTrue(r.register("a@example.invalid", "password", "") is AuthResult.Notice)
@@ -101,9 +205,12 @@ class AuthTest {
         assertTrue(r.complete(reset) is AuthResult.Success)
         assertTrue(r.session.value!!.recovery)
         assertNull(r.currentSession())
+        assertNull(r.currentAccess())
         assertTrue(r.deleteAccount() is AuthResult.Error)
         assertTrue(r.changePassword("new password") is AuthResult.Notice)
-        assertNotNull(r.currentSession())
+        assertNull(r.currentSession())
+        assertNull(r.currentAccess())
+        assertTrue(prefs.all.isEmpty())
     }
 
     @Test fun restartRefreshAndDelete() = runBlocking {
@@ -347,7 +454,8 @@ class AuthTest {
         assertTrue(restarted.signOutOthers() is AuthResult.Error)
         assertTrue(restarted.changePassword("weak") is AuthResult.Error)
         assertTrue(restarted.changePassword("new password") is AuthResult.Notice)
-        assertNotNull(restarted.currentSession())
+        assertNull(restarted.currentSession())
+        assertNull(restarted.currentAccess())
     }
 
     @Test fun staleExchangeNeverBecomesAnActiveLogin() = runBlocking {

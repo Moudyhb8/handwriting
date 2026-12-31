@@ -11,14 +11,19 @@ plugins {
 
 val lunaEnabled = providers.gradleProperty("HW_LUNA").orNull == "true"
 val ocrEnabled = lunaEnabled || providers.gradleProperty("HW_OCR").orNull == "true"
-val authEnabled = lunaEnabled || providers.gradleProperty("HW_AUTH").orNull == "true"
+// A build without an account service remains locked. Never enable a guest fallback.
+val authEnabled = lunaEnabled || providers.gradleProperty("HW_AUTH").orNull != "false"
 val googleSdk = authEnabled && providers.gradleProperty("HW_GOOGLE").orNull == "true"
 val googleWebClientId = if (googleSdk) providers.gradleProperty("HW_GOOGLE_WEB_CLIENT_ID").orNull.orEmpty() else ""
 require(googleWebClientId.isEmpty() || googleWebClientId.matches(
     Regex("[0-9]+-[a-zA-Z0-9_-]+[.]apps[.]googleusercontent[.]com")
 )) { "Use the public Google OAuth web client ID" }
 val authUrl = if (authEnabled) providers.gradleProperty("SUPABASE_URL").orNull.orEmpty().trimEnd('/') else ""
-val publicKey = if (authEnabled) providers.gradleProperty("SUPABASE_ANON_KEY").orNull.orEmpty() else ""
+val publicKey = if (authEnabled) providers.gradleProperty("SUPABASE_PUBLISHABLE_KEY")
+    .orElse(providers.gradleProperty("SUPABASE_ANON_KEY")).orNull.orEmpty() else ""
+require(authUrl.isEmpty() == publicKey.isEmpty()) {
+    "Set both SUPABASE_URL and a public Supabase key when configuring accounts"
+}
 require(authUrl.isEmpty() || authUrl.matches(Regex("https://[a-zA-Z0-9.-]+(:[0-9]{1,5})?"))) {
     "SUPABASE_URL must be an HTTPS origin"
 }
@@ -43,6 +48,7 @@ android {
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("boolean", "HW_AUTH", authEnabled.toString())
         buildConfigField("boolean","HW_LUNA",lunaEnabled.toString())
         buildConfigField("String", "SUPABASE_URL", "\"$authUrl\"")
         buildConfigField("String", "SUPABASE_ANON_KEY", "\"$publicKey\"")

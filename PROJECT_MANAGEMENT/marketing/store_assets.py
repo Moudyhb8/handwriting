@@ -72,7 +72,7 @@ with sync_playwright() as pw:
         for name,limit in (("title",30),("short",80),("full",4000),("notes",500)):
             assert 0<len(read(name))<=limit
         assert len(read("full")+"\n\n"+read("cloud"))<=4000
-        (directory/"preview-8.txt").write_text(read("full")+"\n\n"+read("cloud")+"\n","utf8")
+        (directory/"preview-15.txt").write_text(read("full")+"\n\n"+read("cloud")+"\n","utf8")
         assert "\n" not in read("short")
         html=directory/"feature.html"
         html.write_text(f"""<!doctype html><html lang="{lang}"><meta charset="utf-8">

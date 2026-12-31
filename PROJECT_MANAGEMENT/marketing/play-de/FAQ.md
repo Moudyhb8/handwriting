@@ -26,7 +26,7 @@ Nenne App-Version, Android-Version, betroffene Funktion und Arbeitsschritte. Sen
 
 ## Brauche ich ein Konto oder ein Abo?
 
-Für die lokale Umwandlung und einfache Rechnungen brauchst du kein Konto. In der Vorschau 1.0.0 (8) gibt es keine Abos.
+Ab Version 15 brauchst du für alle App-Funktionen ein bestätigtes Konto. Melde dich an, bevor du PDFs erstellst oder Aufgaben löst. Beim Start prüft die App deine Sitzung online. Deine Dateien bleiben lokal. Für diese Testversion brauchst du kein Abo.
 
 ## Was passiert bei Luna?
 

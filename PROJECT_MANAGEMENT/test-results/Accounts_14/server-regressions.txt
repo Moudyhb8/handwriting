@@ -1,0 +1,4 @@
+﻿deno test --cached-only --no-lock --quiet supabase/tests
+ok | 192 passed | 0 failed (2s)
+deno run --cached-only --no-lock supabase/tests/delete-account.mjs
+10 delete-account scenarios passed (mock fetch)

@@ -1,0 +1,11 @@
+﻿PASS both compiled backup resources referenced
+PASS nine legacy exclusions
+PASS nine cloud and nine transfer exclusions
+PASS private FileProvider
+PASS two private cache shares
+PASS private isolated service
+PASS no broad file, media, camera or billing permission
+Signed debug APK com.handscript.app.authpreview 15. Callback paths, TLS policy, backup and cleartext flags OK.
+Static alignment checks OK for 8 native libraries and APK. Runtime page size on Auth02: 4096.
+ZIP integrity OK. Localhost target present. No private-key header, service secret pattern, OpenAI key, JWT, hosted ref, UI test class or seeded address detected.
+APK SHA-256 a5ba571cf5436ecee8c793396ab8abf9abf3aed1d7725621ba6738a447f77ff4

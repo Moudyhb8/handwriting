@@ -4,7 +4,7 @@
 
 | Mögliche Play-Kategorie | Tatsächlicher Fluss und Zweck | Einordnung vor Freigabe |
 |---|---|---|
-| Personenbezogene Daten, E-Mail, Nutzer-IDs | Supabase Auth, Kontoerstellung, Login, Wiederherstellung und Sicherheit | Erhoben, Konto optional. Abgleich der separaten Namensfelder und des Maildienstes ausstehend |
+| Personenbezogene Daten, E-Mail, Nutzer-IDs | Supabase Auth, Kontoerstellung, Login, Wiederherstellung und Sicherheit | Erhebung für die ab Version 15 erforderliche Anmeldung und Online-Prüfung beim Start. Abgleich der separaten Namensfelder und des Maildienstes ausstehend |
 | Dateien und Dokumente, sonstige nutzergenerierte Inhalte | Ausgewählter Seitentext, Aufgaben, Nummern, Sprachhinweis und Antwortmodus. Supabase und OpenAI für die App-Funktion | Optional erhoben, Inhalt abgleichen. Auch ohne Original-PDF relevant |
 | Fotos, sonstige nutzergenerierte Inhalte | Freigegebene Seitenbilder aus Fotos, Screenshots und PDFs sowie Schriftbilder für KI-Zuordnung | Optional erhoben, auch nach Zuschnitt |
 | App-Aktivität, Interaktionen und andere Aktionen | Anfrageart, Zähler, kontobezogener Fingerabdruck, Zeiten, Kosten, Token, Status, Vorgangs-ID und Meldekategorie in Supabase | Online-Nutzung und freiwillige Meldungen, Funktion und Missbrauchsschutz. Abrechnungsdaten je Konto prüfen |
@@ -15,7 +15,7 @@
 
 Für die KI-Funktion die zufällige Wiederholungskennung, ihren kontogebundenen Prüfwert und den Antwortmodus als mögliche App-Aktivität erfassen. Bei Kontozugriff und Dienstanfragen können IP-Adresse, Verbindungszeit und technische Protokolle anfallen. Die Zweckbindung einschließlich etwaiger Ableitung eines ungefähren Standorts mit allen Anbietern prüfen. Keine Standortbestimmung aus einer IP-Adresse unterstellen.
 
-Das aktuelle Release bindet den Play-Billing-Client nur im Debug-Quellensatz ein. Die vorbereitete Kaufprüfung erhält bei späterer Aktivierung den Kaufnachweis und prüft diesen bei Google. Vorgesehen sind unter anderem Prüfwert, pseudonyme Konto-Zuordnung, Produkt, Basisplan, Laufzeit, Status und Budget je Umgebung. Vor Aktivierung „Kaufverlauf“, Konto-IDs, Nutzungsdaten, mögliche Benachrichtigungen und Löschwege erneut bewerten. Eine Zahlungs- oder Kartennummer ist im eigenen Protokoll nicht vorgesehen. Bei optionalem Sammeln prüfen, ob eine echte Wahl besteht. Eine optionale Kontofunktion bedeutet keine frei abschaltbare SDK-Erfassung.
+Das aktuelle Release bindet den Play-Billing-Client nur im Debug-Quellensatz ein. Die vorbereitete Kaufprüfung erhält bei späterer Aktivierung den Kaufnachweis und prüft diesen bei Google. Vorgesehen sind unter anderem Prüfwert, pseudonyme Konto-Zuordnung, Produkt, Basisplan, Laufzeit, Status und Budget je Umgebung. Vor Aktivierung „Kaufverlauf“, Konto-IDs, Nutzungsdaten, mögliche Benachrichtigungen und Löschwege erneut bewerten. Eine Zahlungs- oder Kartennummer ist im eigenen Protokoll nicht vorgesehen. Bei optionalem Sammeln prüfen, ob eine echte Wahl besteht. Die Erfassung durch das SDK ist getrennt von der verpflichtenden Anmeldung zu bewerten.
 
 ## Offene Antworten
 

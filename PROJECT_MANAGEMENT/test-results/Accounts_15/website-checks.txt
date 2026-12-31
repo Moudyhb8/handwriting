@@ -1,0 +1,18 @@
+﻿320 light 10 pages, contact, language and local links OK
+900 dark 10 pages, contact, language and local links OK
+de OK, six sizes, light/dark, demo and PNG export, comparison, gallery, FAQ, help and language
+en OK, six sizes, light/dark, demo and PNG export, comparison, gallery, FAQ, help and language
+DE mobile touch emulation OK
+OK, no external requests or browser errors
+HANDWRITING-Website-15.zip (36 files)
+de OK, six sizes, light/dark, demo and PNG export, comparison, gallery, FAQ, help and language
+en OK, six sizes, light/dark, demo and PNG export, comparison, gallery, FAQ, help and language
+DE mobile touch emulation OK
+OK, no external requests or browser errors
+e58d411a6c67c43a196a8022ddfa255b892f2485ef07ae79aa275782b7bce7d0
+Generated app statements and both site pages up to date
+10 local DE/EN pages up to date
+DE OK. Shared heading, icon, five audit images, six feature terms and separate cloud text.
+title 28 | short 74 | full 1613 | notes 297 | cloud 370
+EN OK. Shared heading, icon, five audit images, six feature terms and separate cloud text.
+title 27 | short 67 | full 1383 | notes 245 | cloud 354

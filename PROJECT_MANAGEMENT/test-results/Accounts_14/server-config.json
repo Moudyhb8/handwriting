@@ -1,0 +1,13 @@
+﻿{
+  "method": "Supabase CLI config diff, read only",
+  "auth.minimum_password_length": 6,
+  "auth.enable_signup": true,
+  "auth.enable_anonymous_sign_ins": false,
+  "auth.email.enable_signup": true,
+  "auth.email.enable_confirmations": true,
+  "auth.email.double_confirm_changes": true,
+  "auth.email.secure_password_change": false,
+  "redirect_confirm": true,
+  "redirect_reset": true,
+  "redirect_email": false
+}

@@ -1,0 +1,23 @@
+﻿PASS both compiled backup resources referenced
+PASS nine legacy exclusions
+PASS nine cloud and nine transfer exclusions
+PASS private FileProvider
+PASS two private cache shares
+PASS private isolated service
+PASS no broad file, media, camera or billing permission
+Signed debug APK com.handscript.app.authpreview 14. Callback paths, TLS policy, backup and cleartext flags OK.
+Static alignment checks OK for 8 native libraries and APK. Runtime page size on Auth02: 4096.
+ZIP integrity OK. Localhost target present. No private-key header, service secret pattern, OpenAI key, JWT, hosted ref, UI test class or seeded address detected.
+APK SHA-256 77e94bf99859042b21a3db3003a2b37d66dec36c02073ce1673f2997897cf3aa
+
+31.12.2026 · Konten 14 · App mit lokalem Supabase-Dienst
+Die Prüfung verwendete die bestehende Paketprüfung für Konten 10 mit angepasstem Zielpfad und Versionscode. Die früheren Skripte und APKs blieben unverändert. Modes im erzeugten BuildConfig bestätigt. HW_AUTH=true, HW_LUNA=false, HW_GOOGLE=false im Build-Aufruf. Die lokale Brücke verwendet einen separaten Vertrauensanker für localhost. Das öffentliche Laborzertifikat endet am 29.01.2027 um 00:54 UTC.
+PASS preview.ps1 check und connect mit Auth02 im temporären Emulatorbetrieb -read-only -no-snapshot, Flugmodus, kein Netzwerkweg außerhalb der lokalen ADB-Portweiterleitungen. Die vorige Installation auf dem dauerhaften Gerät blieb unverändert. Änderungen am temporären Gerätezustand wurden verworfen.
+PASS SHA-256 der installierten APK und der Datei in release/accounts-14 identisch, Versionscode 14, Paket com.handscript.app.authpreview.
+PASS PreviewJourneyTest#registration Deutsch 12,474 s und Englisch 10,966 s
+PASS PreviewJourneyTest#settings Deutsch 6,200 s und Englisch 5,739 s
+PASS PreviewJourneyTest#resetAndDelete Deutsch 17,213 s und Englisch 16,374 s
+Insgesamt sechs Android-Ausführungen mit dem echten lokalen Auth-Dienst. Je Sprache ein neues synthetisches Konto per Formular, kein Zugang vor Bestätigung. Echte Nachricht aus dem lokalen Mailpit-Postfach, Weiterleitung über Android-Intent, Ablehnung der erneuten Verwendung. Kontoprofil und Sprache gespeichert und nach erneutem Start geprüft. Passwort-Reset, Abmeldung, Anmeldung mit neuem Passwort und reguläre Änderung nach erneuter Anmeldung geprüft. Altes Passwort abgewiesen. Beide Adressen beim Wechsel bestätigt, alte Adresse abgewiesen. Konto in der App gelöscht und erneute Anmeldung abgelehnt.
+Postfach und Prüf-Link wurden automatisiert aufgerufen. Browserdialog, externe Zustellung, physische Geräte und Produktionsbetrieb sind in diesen sechs Läufen nicht enthalten. Die auf 4-KiB-Seitengröße laufende Installation ersetzt keine Laufzeitabnahme mit 16 KiB.
+PASS Vor dem ersten und nach dem letzten Test je 19 Identitäten im Labor. Zwischenzeitlich lief ein getrennter Swift-Test. Beide über Android angelegten Konten wurden durch die App selbst entfernt.
+PASS Nach der Prüfung Auth02 beendet, TLS-Brücke zurück auf serve, Testzugriff für Postfach abgewiesen mit HTTP 404. Der Stopp aller Dienste erfolgt getrennt durch die Hauptentwicklung.

@@ -1,0 +1,10 @@
+PASS release/ios-15 all 1 recorded checksums match delivery
+PASS release/accounts-15 all 4 recorded checksums match delivery
+PASS iOS sources identical, 141 unique Xcode objects, references resolved, all Swift files listed, scheme scoped by bundle ID, no ATS override
+PASS HANDWRITING-iOS-Konten-15.zip ZIP integrity, 66 entries, SHA256 6e68f706b8473525baca803fcb71555533489454586ad6b0f08b1bd6caf82f6f
+PASS HANDWRITING-Website-15.zip ZIP integrity, 36 entries, SHA256 e58d411a6c67c43a196a8022ddfa255b892f2485ef07ae79aa275782b7bce7d0
+PASS HANDWRITING-Konten-15.apk ZIP integrity, 358 entries, SHA256 a5ba571cf5436ecee8c793396ab8abf9abf3aed1d7725621ba6738a447f77ff4
+PASS 11 CI checks in extracted iOS source package, 37 Swift tests, server-backed Swift lifecycle including protected recovery and deletion
+PASS Swift 6.0.3 Linux plutil project, Info.plist and both privacy manifests. Swift frontend syntax of 38 files, coordinator typecheck with framework stubs
+PASS No matches for private-key headers, JWTs, secret keys or long action-token URLs in text evidence and scanned package contents
+Scope: isolated tests. No Xcode, real Apple Keychain, Apple UI, mobile Apple signing, store approval, production release or external delivery.

@@ -197,7 +197,8 @@ internal class WorksheetImages(
         return strong < max(24,b.width*b.height/2500)
     }
 
-    suspend fun pdf(pages: List<WorksheetPhoto>): Uri {
+    suspend fun pdf(pages: List<WorksheetPhoto>, checkAccess: () -> Unit = {}): Uri {
+        checkAccess()
         require(pages.size in 1..MAX_PAGES)
         PDFBoxResourceLoader.init(context.applicationContext)
         val file = newFile(".pdf")
@@ -207,6 +208,7 @@ internal class WorksheetImages(
                 var required = 64L * 1024
                 for (source in pages) {
                     currentCoroutineContext().ensureActive()
+                    checkAccess()
                     val original = preview(source).bitmap
                     val bytes = try {
                         val box = source.crop(original.width,original.height)
@@ -230,6 +232,8 @@ internal class WorksheetImages(
                     doc.addPage(page)
                     PDPageContentStream(doc,page).use { it.drawImage(image,0f,0f,size.width,size.height) }
                 }
+                currentCoroutineContext().ensureActive()
+                checkAccess()
                 doc.save(file)
             }
             require(file.length() in 1..32L*1024*1024)

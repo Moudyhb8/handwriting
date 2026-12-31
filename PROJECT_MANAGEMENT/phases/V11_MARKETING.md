@@ -856,3 +856,18 @@ Abnahme: Conversion-Optimierung: mit reproduzierbarem Nachweis gegen die Vorgabe
 - Nachweis: reports/V11_STORE.md
 - Offen: Planung. Keine Kampagne, Conversiondaten oder bezahlte Werbung.
 - Nächster Schritt: Vor Release unter realen Bedingungen nachprüfen.
+
+## V11-058 · Interaktive Website für die lokale Android-App
+
+P1 · VERIFIED · Teststatus: Lokale Seite und entpacktes Archiv mit je 24 Browserkonfigurationen bestanden. Touch-Emulation, PNG-Export, PDF-Vergleich, Galerie, FAQ und Hilfeseiten geprüft.
+
+Ziel: PDF und Handschrift mit einer Webdemo und echten Beispieldateien verständlich machen.
+
+Komponenten: PROJECT_MANAGEMENT/marketing/site  
+Abhängigkeiten: V11-038, V04-203
+
+Abnahme: Demo, echte PDFs, App-Bilder, FAQ und Hilfeseiten lokal auf Deutsch und Englisch auf Mobilgeräten und Desktop im Browser prüfen.
+
+- Nachweis: marketing/site/README.md
+- Offen: Mobilansichten im Browser emuliert. Betreiberangaben, Supportkontakt und externe Freigabe ausstehend.
+- Nächster Schritt: Vor öffentlichem Betrieb Rechtstexte und App-Verfügbarkeit prüfen und Betreiberfreigabe einholen.

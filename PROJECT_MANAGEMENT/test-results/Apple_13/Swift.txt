@@ -1,0 +1,63 @@
+<unknown>:0: warning: libc not found for 'x86_64-unknown-linux-gnu'; C stdlib may be unavailable
+warning: Could not read SDKSettings.json for SDK at: /tmp/handwriting-13-dev/sysroot
+warning: Could not read SDKSettings.json for SDK at: /tmp/handwriting-13-dev/sysroot
+Test Suite 'All tests' started at 2026-12-31 15:43:52.593
+Test Suite 'tmp.ZDB1lKu8JM.xctest' started at 2026-12-31 15:43:52.621
+Test Suite 'ProfileTests' started at 2026-12-31 15:43:52.621
+Test Case 'ProfileTests.profileImport' started at 2026-12-31 15:43:52.621
+Test Case 'ProfileTests.profileImport' passed (0.003 seconds)
+Test Case 'ProfileTests.malformed' started at 2026-12-31 15:43:52.624
+Test Case 'ProfileTests.malformed' passed (0.001 seconds)
+Test Case 'ProfileTests.mathCoverage' started at 2026-12-31 15:43:52.625
+Test Case 'ProfileTests.mathCoverage' passed (0.001 seconds)
+Test Case 'ProfileTests.noise' started at 2026-12-31 15:43:52.626
+Test Case 'ProfileTests.noise' passed (0.005 seconds)
+Test Case 'ProfileTests.dots' started at 2026-12-31 15:43:52.631
+Test Case 'ProfileTests.dots' passed (0.0 seconds)
+Test Case 'ProfileTests.crop' started at 2026-12-31 15:43:52.631
+Test Case 'ProfileTests.crop' passed (0.006 seconds)
+Test Suite 'ProfileTests' passed at 2026-12-31 15:43:52.637
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.017 (0.017) seconds
+Test Suite 'RenderingTests' started at 2026-12-31 15:43:52.637
+Test Case 'RenderingTests.coverage' started at 2026-12-31 15:43:52.637
+Test Case 'RenderingTests.coverage' passed (0.012 seconds)
+Test Case 'RenderingTests.fineNib' started at 2026-12-31 15:43:52.649
+Test Case 'RenderingTests.fineNib' passed (0.004 seconds)
+Test Case 'RenderingTests.motion' started at 2026-12-31 15:43:52.653
+Test Case 'RenderingTests.motion' passed (0.011 seconds)
+Test Case 'RenderingTests.formulas' started at 2026-12-31 15:43:52.664
+Test Case 'RenderingTests.formulas' passed (0.004 seconds)
+Test Suite 'RenderingTests' passed at 2026-12-31 15:43:52.668
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.03 (0.03) seconds
+Test Suite 'HomeworkTests' started at 2026-12-31 15:43:52.668
+Test Case 'HomeworkTests.example' started at 2026-12-31 15:43:52.668
+Test Case 'HomeworkTests.example' passed (0.002 seconds)
+Test Case 'HomeworkTests.arithmetic' started at 2026-12-31 15:43:52.670
+Test Case 'HomeworkTests.arithmetic' passed (0.002 seconds)
+Test Case 'HomeworkTests.conflicts' started at 2026-12-31 15:43:52.673
+Test Case 'HomeworkTests.conflicts' passed (0.001 seconds)
+Test Case 'HomeworkTests.formattedOutput' started at 2026-12-31 15:43:52.674
+Test Case 'HomeworkTests.formattedOutput' passed (0.001 seconds)
+Test Case 'HomeworkTests.structured' started at 2026-12-31 15:43:52.675
+Test Case 'HomeworkTests.structured' passed (0.007 seconds)
+Test Case 'HomeworkTests.subjects' started at 2026-12-31 15:43:52.682
+Test Case 'HomeworkTests.subjects' passed (0.001 seconds)
+Test Case 'HomeworkTests.limits' started at 2026-12-31 15:43:52.683
+Test Case 'HomeworkTests.limits' passed (0.007 seconds)
+Test Suite 'HomeworkTests' passed at 2026-12-31 15:43:52.690
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.022 (0.022) seconds
+Test Suite 'LibraryTests' started at 2026-12-31 15:43:52.690
+Test Case 'LibraryTests.reopen' started at 2026-12-31 15:43:52.690
+Test Case 'LibraryTests.reopen' passed (0.047 seconds)
+Test Case 'LibraryTests.integrity' started at 2026-12-31 15:43:52.737
+Test Case 'LibraryTests.integrity' passed (0.012 seconds)
+Test Case 'LibraryTests.order' started at 2026-12-31 15:43:52.748
+Test Case 'LibraryTests.order' passed (0.0 seconds)
+Test Case 'LibraryTests.solution' started at 2026-12-31 15:43:52.749
+Test Case 'LibraryTests.solution' passed (0.022 seconds)
+Test Suite 'LibraryTests' passed at 2026-12-31 15:43:52.771
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.081 (0.081) seconds
+Test Suite 'tmp.ZDB1lKu8JM.xctest' passed at 2026-12-31 15:43:52.771
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.15 (0.15) seconds
+Test Suite 'All tests' passed at 2026-12-31 15:43:52.771
+	 Executed 21 tests, with 0 failures (0 unexpected) in 0.15 (0.15) seconds

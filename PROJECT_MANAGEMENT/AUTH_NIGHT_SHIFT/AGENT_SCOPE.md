@@ -1,5 +1,9 @@
 # Zuständigkeit der zweiten Nachtschicht
 
+**Apple-Build 16** · [V07-049](../reports/V07_APPLE_16.md) umfasst die iOS-Bibliothek, App-Oberfläche, Freigabeprüfung, Datenschutzmanifest und Tests, die neue Migration unter `supabase/migrations`, den zugehörigen lokalen Server- und Swift-Test, [Prüfanleitung](../../ios/APP_REVIEW.md) und `release/ios-16`. Android bleibt auf Stand 15.
+
+**Ergänzung vom 31.12.2026** · [V07-048](../reports/V07_KONTOPFLICHT_15.md) umfasst die Anmeldepflicht in Android und Apple, Sitzungsprüfung, lokale Bibliotheks- und PDF-Zugriffe, Testziele, DE/EN-Unterlagen und Pakete unter `release/accounts-15` und `release/ios-15`. Die Dateiliste unten dokumentiert den historischen Umfang der ursprünglichen Nachtschicht.
+
 Arbeitsstand am 30.12.2026 auf `ai_mode` ab `570713d253f691ec8add3321a80247ca2775c898`. Der Ausgangsstand enthielt ungesicherte lokale Änderungen. Vor dem Eingriff wurden Branch, Status, Diff, laufende Arbeiten, Emulatoren und Container geprüft. Die getrennte Kopie unter `C:\hw-auth02` übernahm den vorhandenen Android- und Supabase-Quellstand einschließlich lokaler Änderungen. Für die eigenen Builds und Tests kamen dort der AVD Auth02 auf 5592, eigene Container und synthetische Daten zum Einsatz.
 
 Der Auftrag umfasst Kontozugang, Rückkehr zur gewählten Datei, Sitzung, Einstellungen, Mailvorlagen, optionales Google-Login, Datenbankrechte, Löschung sowie deren Tests und Dokumentation. Keine Änderung an vorhandenen Nutzerprofilen, Referenzen, früheren Releases oder am zentralen Aufgabenstand. Keine Bereitstellung, kein externer Mailversand, kein kostenpflichtiger Aufruf und kein Git-Push.

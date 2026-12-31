@@ -2,7 +2,7 @@
 
 **Entwurf zur rechtlichen Prüfung. Vertragspartner, Geltungsbereich, Altersvoraussetzungen und Inkrafttreten fehlen.**
 
-1. HANDWRITING wandelt geeignete Unterlagen in eine Darstellung deiner Handschrift um. Die lokalen Funktionen stehen ohne Online-Konto zur Verfügung. Online-Funktionen brauchen ein bestätigtes Konto und unterliegen Nutzungsgrenzen.
+1. HANDWRITING wandelt geeignete Unterlagen in eine Darstellung deiner Handschrift um. Ab Version 15 musst du dich mit einem bestätigten Konto anmelden, um die App zu nutzen und PDFs zu erstellen. Beim Start prüft die App deine Sitzung online. Für Luna gelten Nutzungsgrenzen.
 2. Verwende ausschließlich Inhalte, die du verarbeiten und gegebenenfalls übermitteln darfst. Nutze deine eigene Schrift. Erstelle keine Unterschriften, gefälschten Nachweise oder irreführenden Darstellungen fremder Personen.
 3. Nutze Lernlösungen zum Verstehen und Prüfen. Beachte die Regeln deiner Bildungseinrichtung zur Kennzeichnung fremder Hilfe. Prüfe Zahlen, Formeln, Aussagen und Schriftzuordnungen selbst. Bei problematischen Antworten kannst du die Meldefunktion in der App verwenden.
 4. Schütze Zugangsdaten und sichere benötigte Dateien vor dem Löschen. Die Kontolöschung entfernt keine separat exportierten Dateien. Näheres steht in der [Datenschutzerklärung](Datenschutz.md).

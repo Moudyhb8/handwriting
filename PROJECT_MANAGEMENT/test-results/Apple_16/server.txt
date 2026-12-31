@@ -1,0 +1,43 @@
+HANDWRITING 16 · Schriftbibliothek im Konto · 31.12.2026
+
+Lokaler Integrationstest mit zwei synthetischen Konten, echtem GoTrue, Mailpit, PostgreSQL,
+PostgREST und der lokalen Deno-Funktion delete-account. Alle zehn Migrationen wurden auf
+einer frischen Datenbank ausgeführt. Die Testdienste liefen kurzzeitig auf localhost.
+Vorhandene Dienste, Benutzer und Produktionsdaten blieben unverändert.
+
+Der Swift-Kern lief unter Linux mit zwei getrennten Passwortsitzungen desselben Kontos.
+Ein Python-Testadapter setzte ausschließlich für erlaubte lokale Aufrufe die zugehörigen
+Sitzungsdaten ein. Geprüft wurden Speicher- und Wiederherstellungsvorgänge mit einem
+synthetischen Profil. Apple-Geräte, TLS des späteren Projekts und Store-Abnahme sind offen.
+
+Wiederholung im Projektstamm mit vorbereiteten Docker-Images und freien Laborports
+HW_AUTH02_LAB auf das Verzeichnis mit libs/PyJWT und HW_DENO auf die lokale Deno-Datei setzen.
+python -B supabase/tests/ink_vault.py --swift
+
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Local Auth, PostgreSQL and Mailpit ready on loopback.
+PASS de signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS Swift clients in two sessions, real PostgREST save, list, restore, delete, local copy retained.
+PASS Swift integration completed, no versions left by the Swift client
+PASS two real accounts, independent sessions, metadata only, byte roundtrip and two-way foreign denials
+PASS direct RLS and grants, cross-account isolation, no unconfirmed, anonymous or banned account
+PASS invalid names, invalid Base64, oversize, exact 2 MiB Base64 boundary, deletion and stale ids
+PASS 26 competing writes for 19 free slots, 19 saved, 7 rejected, deletion frees a slot
+PASS de recovery real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS anonymous caller, logged-out token, recovery and refreshed recovery denied on all four RPCs
+PASS first email change link alone grants no session and preserves old address
+PASS en email_change real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS same owner can access the version after both email confirmations
+PASS local Deno delete-account handler for both users
+PASS deletion cascades to the owner's versions only. No test accounts or versions left.
+PASS isolated containers, test volumes and networks removed

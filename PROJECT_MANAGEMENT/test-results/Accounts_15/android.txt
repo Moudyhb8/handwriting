@@ -1,0 +1,32 @@
+HANDWRITING 15 · Konto vor dem Android-Studio und der PDF-Erstellung
+31.12.2026 · Lokale Prüfung · Keine Veröffentlichung
+
+Lokale Testdatei im Arbeitsbaum
+release/accounts-15/HANDWRITING-Konten-15.apk
+com.handscript.app.authpreview · Versionscode 15 · Debug-Signatur
+SHA-256 a5ba571cf5436ecee8c793396ab8abf9abf3aed1d7725621ba6738a447f77ff4
+Der Hash der über preview.ps1 connect installierten Datei stimmt überein. Paketprüfung in android-apk.txt.
+Die lokale Testbrücke nutzt HTTPS zu localhost mit Testzertifikat. Google und Luna sind im Paket deaktiviert.
+
+Geltungsbereich
+Das Studio samt Profilen und Bibliothek wird nach bestätigter Anmeldung angelegt. Beim Kaltstart wartet die App auf die erfolgreiche Identitätsprüfung durch den Dienst. Die verschlüsselt gespeicherte Sitzung allein öffnet das Studio nicht. Abgelehnte oder abgelaufene Zugänge schließen es wieder. Bei einem vorübergehenden Verbindungsfehler gilt eine bereits geprüfte Sitzung höchstens bis zum Ablauf des aktuellen Zugangstokens. Die Passwortwiederherstellung erlaubt nur die Passwortvergabe. Anschließend wird die Sitzung lokal verworfen, der serverseitige Widerruf angefordert und eine neue Anmeldung verlangt.
+Ein Kontowechsel oder eine erneute Anmeldung macht frühere Dateidialoge unbrauchbar. Beim Export wird die Freigabe vor dem Öffnen, beim Schreiben und vor der Erfolgsmeldung geprüft. Beim Verlust des Zugangs werden laufende Aufträge beendet und vorbereitete PDF-Dateien entfernt. Teilweise geschriebene externe Zieldateien und früher gespeicherte oder geteilte Kopien können bestehen bleiben.
+Die lokale Bibliothek bleibt an dasselbe Android-Benutzerprofil gebunden. Auch ein anderes verifiziertes Konto im selben Android-Benutzerprofil sieht diesen Bestand. Für eine Trennung sind eigene Android-Benutzerprofile erforderlich.
+
+Prüfungen
+PASS Gradle offline. 295/295 JVM-Tests im Debug-Build und 286/286 im Release-Build. Darunter der Abbruch beim Kopieren einer PDF nach Verlust der Freigabe. Siehe android-Debug.txt und android-Release.txt.
+PASS Separater Build ohne konfigurierten Dienst in DE und EN. Android UI Automator bestätigt den Sperrhinweis und den Zugang zu den Datenschutzinformationen. Kein Gastzugang, kein Beispiel und keine Bibliothek.
+PASS AuthTest 29/29 auf dem Gerät. Kontrollierter HTTP-Transport und Android Keystore. Einschließlich 401/403, abgelaufener oder fehlender Bestätigung, kaltem Adresswechsel, fehlgeschlagener Wiederherstellung, kürzerem expires_at, Wechsel des Zugangs und Ablauf der Sitzung.
+PASS CustomerUiTest 5/5.
+PASS PreviewAccessTest 2/2 jeweils auf Deutsch und Englisch mit lokalem Supabase Auth. Gesperrte externe PDF- und Bildfreigabe einschließlich Zurück-Navigation, bestätigtes Testkonto, Beispiel-PDF mit gültigem Header am Ziel, Vorlagenausgabe mit noch ausstehender Zielwahl. Abmelden sperrt Beispiel, Vorlage und Freigabe. Nach erneuter Anmeldung bleibt die zuvor gewählte Ziel-PDF beim verspäteten Aufruf unverändert.
+PASS PreviewJourneyTest Registrierung, Einstellungen sowie Reset und Löschen 3/3 jeweils auf Deutsch und Englisch in getrennten Testprozessen. Echte lokale Bestätigungsmail, benutzter Link, gespeichertes Profil nach Neustart, Passwort-Reset mit nachfolgender Anmeldung, Passwortwechsel, beide Bestätigungen beim Adresswechsel und Kontolöschung. Anmeldung mit alten Daten jeweils abgelehnt.
+PASS SmokeNavigationTest 1/1 sowie PreviewJourneyTest#guest 1/1 jeweils in DE und EN. Beide prüfen ausschließlich die Sperre ohne Sitzung.
+PASS PreviewNavigationTest 4/4 je Sprache. Für jede Prüfung wurden ein eigenes lokales Konto bestätigt und anschließend gelöscht. Geprüft wurden Bibliothek und Vorlagen, verlorene Zugriffsrechte, Textfreigabe und ausdrückliche Auswahl vor dem optionalen Senden. Es wurde kein KI-Dienst aufgerufen.
+PASS PreviewPickerTest 1/1 je Sprache. Vor der Bestätigung ist die Auswahl gesperrt. Nach Registrierung, Bestätigung und Import einer synthetischen Schriftprobe ließ sich eine synthetische PDF im Systemdialog DocumentsUI öffnen und als Entwurf dem Profil zuordnen.
+PASS Insgesamt 58 bestandene Instrumentierungstests einschließlich beider Sprachläufe. Die Prüfung des separaten Builds ohne Konfiguration kommt hinzu.
+PASS Startbildschirme ohne Kontodaten als android-de.png und android-en.png gespeichert und visuell geprüft.
+PASS Statische Datenschutzprüfungen 36/36. Git-Diff-Prüfung für Android ohne Fehler.
+
+Abgrenzung und Aufräumen
+Temporärer, schreibgeschützter Auth02-Emulator auf API 37 im Flugmodus. Der AVD-Ausgangsbestand, ältere APKs und andere Geräte blieben unangetastet. Alle neu erzeugten Testidentitäten wurden gelöscht. 19 vorhandene Identitäten vor und nach den Tests. Emulator und lokale Labordienste anschließend beendet.
+Die Mailweiterleitung wurde automatisiert an die App übergeben. Die Browserauswahl des Betriebssystems, Produktionsanmeldung, externe Mailzustellung, Google, Luna, physische Geräte und eine Store-Freigabe wurden nicht geprüft. Keine externen Konten oder kostenpflichtigen Dienste verwendet.

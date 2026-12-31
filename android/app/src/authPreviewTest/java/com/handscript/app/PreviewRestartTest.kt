@@ -83,7 +83,7 @@ class PreviewRestartTest {
         check(session.recovery && auth.currentSession()==null)
         val password = " " + UUID.randomUUID().toString() + " "
         check(auth.changePassword(password) is AuthResult.Notice)
-        check(auth.signOut() is AuthResult.Notice)
+        check(auth.session.value == null && auth.currentAccess() == null)
         check(auth.signIn(session.email,password.trim()) is AuthResult.Error)
         check(auth.signIn(session.email,password) is AuthResult.Success)
         check(auth.change(AuthRepository.Change.DELETE, UUID.randomUUID().toString()) is AuthResult.Error)

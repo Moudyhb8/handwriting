@@ -1,0 +1,15 @@
+HANDWRITING · Datenschutz für die Version mit Online-Konto
+Entwurf vom 31. Dezember 2026. Betreiber, Anschrift, Support, Datenschutzkontakt und öffentlicher Löschweg sind vor Veröffentlichung zu ergänzen.
+
+Dein Online-Konto
+Für HANDWRITING einschließlich Beispiel, Vorlagen und PDF-Export brauchst du eine bestätigte Anmeldung. Beim Kaltstart wird die Sitzung online geprüft. Läuft sie ohne Verbindung ab, bleibt der Zugriff bis zur erneuten Prüfung gesperrt. Bei Registrierung und Anmeldung verbindet sich HANDWRITING über HTTPS mit Supabase Auth. Der Dienst verarbeitet deine E-Mail-Adresse, die Anmeldedaten, eine Kontokennung und die Sitzung. Bei einem Passwort speichert Supabase einen gesalzenen Passwort-Hash. Die App speichert die Sitzung und offene Bestätigungsanfragen verschlüsselt auf dem Gerät. Wenn du die optionale Google-Anmeldung wählst, prüft Supabase den Anmeldenachweis von Google. Der Versanddienst erhält die notwendigen Daten für Kontomails. Dabei können bei den beteiligten Diensten Verbindungsdaten wie die IP-Adresse anfallen.
+
+Unter „Mein Profil“ → „Online-Konto“ → „Kontoeinstellungen“ kannst du den bei Supabase gespeicherten Anzeigenamen und die Sprache der Kontomails ändern, andere Geräte abmelden und dein Konto verwalten. Der lokale Anzeigename ist separat und bleibt auf dem Gerät.
+
+Lokale Dateien
+PDFs, Handschriften, Zuordnungen und Lösungen bleiben unabhängig von deinem Konto im privaten App-Speicher. Wer dasselbe Android-Benutzerprofil verwendet, kann sie auch nach einem Kontowechsel sehen. Das Anmelden lädt deine Dateien nicht hoch. Du kannst bis zu sechs Fotos oder Screenshots zum Bearbeiten auswählen. Die App entfernt verworfene Seiten und erledigte Arbeitskopien. Für Wiederholungen können Arbeitskopien bis zum Schließen des Fehlerdialogs erhalten bleiben. Beim Start prüft die App auf verbliebene Arbeitskopien und Exportdateien, die älter als 24 Stunden sind. Falls die Version Google ML Kit enthält, läuft die Texterkennung auf dem Gerät. Das SDK kann Geräte-, Nutzungs- und Diagnosedaten sowie Kennungen verarbeiten.
+
+Löschung und Auskunft
+Wähle „Mein Profil“ → „Online-Konto“ → „Kontoeinstellungen“ → „Konto löschen“. Bestätige deine Identität und die endgültige Löschung. Die Löschung entfernt das Konto mit den zugehörigen Profildaten und Einstellungen. Lokale Dokumente, Schriftprofile und Exporte bleiben erhalten. Lösche sie bei Bedarf in der App, in den Android-App-Einstellungen oder beim gewählten Speicher- oder Versanddienst. Die App schließt ihren Speicher von Android-Backups aus.
+
+Je nach anwendbarem Recht kannst du Auskunft, Berichtigung, Löschung, Einschränkung oder Übertragung verlangen, widersprechen oder eine Einwilligung widerrufen. Gib keine Passwörter oder Einmallinks an den Support weiter. Rechtsgrundlagen, Empfänger, Regionen, Aufbewahrung und Fristen für Protokolle und Sicherungen müssen vor Veröffentlichung bestätigt werden.
