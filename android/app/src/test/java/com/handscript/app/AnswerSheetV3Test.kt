@@ -16,6 +16,13 @@ class AnswerSheetV3Test {
         assertEquals("a)  8 ÷ 2 = 4\nKI-Lernhilfe",sheet(exercise("Calculate", "8 ÷ 2 = 4","4","8\\div2=4")))
     }
 
+    @Test fun generalRulePrecedesASubstitutionSuppliedAsProse() {
+        val speed=exercise("Speed","v = 12 km / 0,4 h = 30 km/h","30 km/h").copy(finalMathLatex="v = s / t")
+        val text=sheet(speed)
+        assertTrue(text.indexOf("v = s / t") in 0 until text.indexOf("v = 12 km"))
+        assertEquals(1,text.split("v = s / t").size-1)
+    }
+
     @Test fun generalRulePrecedesItsNumericSubstitutionOnlyOnce() {
         val speed=exercise("Speed", "Average speed", "30 km/h", "v=12 km / 0.4 h=30 km/h")
             .copy(finalMathLatex="v=s/t")

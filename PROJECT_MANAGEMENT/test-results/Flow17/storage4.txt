@@ -1,0 +1,23 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+Applying 20270101020000_private_files.sql
+PASS local storage-api ready
+PASS private storage schema installed
+PASS de signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS corrupt PDF, checksum, unpublished reference, other owner/document, direct storage and admin operations rejected
+PASS immutable upload/retry, atomic publish, original bytes and SHA-256 on second login
+PASS abort, expiry, old revision kept, document purge and worker retry
+PASS deletion requires recent reauthentication
+PASS cancel, expired transfer, account cascade, document deletion, idempotent cleanup through Storage API
+PASS local Deno delete-account handler for both users
+PASS isolated containers, test volumes and networks removed

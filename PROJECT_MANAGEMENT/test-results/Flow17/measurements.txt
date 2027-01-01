@@ -1,0 +1,9 @@
+Read-only Auth02 emulator. Debug instrumentation, synthetic PDF assets. Sampled process PSS, not a hard peak.
+PositionTest uses layers.pdf, geometry.pdf and special.pdf, five pages each. Combined duration includes assertions.
+PositionTest#keepBackground passed, whole instrumentation including process start 5052 ms, PSS samples 7, maximum sampled KiB 264818
+PositionTest#specialCases passed, whole instrumentation including process start 2495 ms, PSS samples 3, maximum sampled KiB 191296
+PositionTest#cropRotationAndBlank passed, whole instrumentation including process start 2434 ms, PSS samples 3, maximum sampled KiB 191407
+AcceptanceTest#longerDocument passed, whole instrumentation including process start 8915 ms, PSS samples 14, maximum sampled KiB 205222
+pages24.pdf, renderVersion 2, off-screen first bitmap, no first-visible-frame measurement
+importMs=3350 previewFromStartMs=4629 exportMs=977 layerBytes=17903 outputBytes=279214
+PASS independent PDF reader rendered 24 nonblank pages. Aborted import and interrupted export left no temporary parts.

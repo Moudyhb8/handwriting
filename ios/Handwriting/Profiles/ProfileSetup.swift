@@ -160,11 +160,6 @@ struct ProfileSetup: View {
             Button { route.append(.examples) } label: {
                 Label(tr("Zeichen prüfen", "Review samples"), systemImage: "square.grid.3x3")
             }
-            if !missing.isEmpty, let first = suggestions.first, missing.contains(String(first)) {
-                Button { route.append(.pad) } label: {
-                    Label(tr("Fehlende Zeichen ergänzen", "Add missing characters"), systemImage: "pencil.tip")
-                }.buttonStyle(SecondaryButton())
-            }
             Divider()
         }
     }
@@ -181,22 +176,14 @@ struct ProfileSetup: View {
                 }.buttonStyle(SecondaryButton())
             }
             VStack(spacing: 0) {
-                option("square.grid.3x3", tr("Vorlage verwenden", "Use a template"),
+                option("square.grid.3x3", tr("Vorlage ausfüllen", "Fill in a template"),
                        tr("Zum Start empfohlen. Fülle eine PDF aus.", "Recommended for getting started. Fill in a PDF.")) {
                     route.append(.template)
                 }
                 Divider().padding(.leading, 50)
-                option("doc.text", tr("Eigene Notizen importieren", "Import my notes"),
+                option("doc.text", tr("Eigene Mitschrift hochladen", "Upload my notes"),
                        tr("Wähle eine PDF mit bis zu sechs Seiten.", "Choose a PDF with up to six pages.")) { choose(.notes) }
-                Divider().padding(.leading, 50)
-                option("pencil.tip", tr("Direkt schreiben", "Write here"),
-                       tr("Einzelne Zeichen mit Finger oder Stift hinzufügen.", "Add a character with your finger or stylus.")) {
-                    route.append(.pad)
-                }
             }.padding(.horizontal, 12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
-            Button { choose(.trace) } label: {
-                Label(tr("Schriftprofil importieren", "Import writing profile"), systemImage: "square.and.arrow.down")
-            }.frame(minHeight: 44)
         }
     }
 

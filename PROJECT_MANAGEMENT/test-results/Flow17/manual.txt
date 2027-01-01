@@ -1,0 +1,1 @@
+PASS packaged debug APKs launched with manual mode and clean personal state. No manual account created.

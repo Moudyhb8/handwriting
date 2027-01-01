@@ -1,0 +1,307 @@
+2027-01-01 17:38:24 com.handscript.app.authpreview SHA256 42a71c4b201f8fb64ac49b5989592d88699bd3cbcfd7a7b8338b88b44c8feaae installed
+2027-01-01 17:38:24 com.handscript.app.authpreview.test SHA256 39c65ec6346492cf0539405ee7b25a9cdbfee5dd170b587186bab1480e01f026 installed
+2027-01-01 17:38:33 CustomerUiTest FAILED 8.7s
+2027-01-01 17:41:36 com.handscript.app.authpreview SHA256 4db7c3ee943346b186780bdb6fcf1fda58f72d7e99528f82bce67566ea94fe4e installed
+2027-01-01 17:41:37 com.handscript.app.authpreview.test SHA256 39c65ec6346492cf0539405ee7b25a9cdbfee5dd170b587186bab1480e01f026 installed
+2027-01-01 17:41:48 CustomerUiTest OK (5 tests) 11.3s
+2027-01-01 17:41:49 Language de
+2027-01-01 17:42:39 PreviewJourneyTest#productFlow FAILED 50.4s
+2027-01-01 17:46:43 com.handscript.app.authpreview SHA256 b38ea3269250002a96ef9926db70baf3d49e30b3be927db114281b9e13fbbf92 installed
+2027-01-01 17:46:44 com.handscript.app.authpreview.test SHA256 889723175e75efd9e71fabb1710d0adb6e4efb5032dbd1743a59edb4ec9527da installed
+2027-01-01 17:46:46 FlowRevisionTest OK (1 test) 1.9s
+2027-01-01 17:46:46 Language de
+2027-01-01 17:47:35 PreviewJourneyTest#productFlow FAILED 48.1s
+2027-01-01 17:49:27 com.handscript.app.authpreview SHA256 ed28c59e64b8000fa66635a4cd86b6ed6f8ff4ed400a3d152f47f5e50a3fca25 installed
+2027-01-01 17:49:28 com.handscript.app.authpreview.test SHA256 f86c421c4abba561b9d8874bf8b105988da82a7a2f1c5d10c2861fd36393bb58 installed
+2027-01-01 17:49:30 FlowRevisionTest OK (1 test) 1.8s
+2027-01-01 17:49:30 Language de
+2027-01-01 17:50:24 PreviewJourneyTest#productFlow FAILED 51.4s
+2027-01-01 17:51:36 com.handscript.app.authpreview SHA256 739b4297ef587afe7ce59ce8aec6388b4f8002e58dd825fee908c3de68a48685 installed
+2027-01-01 17:51:37 com.handscript.app.authpreview.test SHA256 9d34e68057a38c1148d7cd0962fb1f718ca0efc04b028c83207512e6d64c410e installed
+2027-01-01 17:51:45 CustomerUiTest OK (5 tests) 7.9s
+2027-01-01 17:51:47 FlowRevisionTest OK (1 test) 1.6s
+2027-01-01 17:51:47 Language de
+2027-01-01 17:51:56 PreviewJourneyTest#productFlow OK (1 test) 6.8s
+2027-01-01 17:51:56 Language en
+2027-01-01 17:52:05 PreviewJourneyTest#productFlow OK (1 test) 6.8s
+2027-01-01 17:54:46 com.handscript.app.authpreview SHA256 89c17d4c970e1f23ac1efdd8452c6ccafae41b66e969fd37ab6b1974d6ed3cee installed
+2027-01-01 17:54:47 com.handscript.app.authpreview.test SHA256 e0ef5493bb20b79a689616094b6a52a87fb39b80d20a0314007242abf93f3e26 installed
+2027-01-01 17:54:48 Language de
+2027-01-01 17:54:57 PreviewJourneyTest#productFlow OK (1 test) 6.9s
+2027-01-01 17:55:29 PreviewJourneyTest#adjustment FAILED 31.9s
+2027-01-01 17:55:59 com.handscript.app.authpreview SHA256 11c72bf05ef43e718baa086aa0298741f74083afe54195afec4cecba135a7b6a installed
+2027-01-01 17:56:00 com.handscript.app.authpreview.test SHA256 e0ef5493bb20b79a689616094b6a52a87fb39b80d20a0314007242abf93f3e26 installed
+2027-01-01 17:56:00 Language de
+2027-01-01 17:56:09 PreviewJourneyTest#productFlow OK (1 test) 6.9s
+2027-01-01 17:56:45 PreviewJourneyTest#adjustment FAILED 35.5s
+2027-01-01 17:59:48 com.handscript.app.authpreview SHA256 442858faf0d4b93fa2d0cf5298cfb7218b4b96915a44e007413920a679d792e5 installed
+2027-01-01 17:59:48 com.handscript.app.authpreview.test SHA256 e0ef5493bb20b79a689616094b6a52a87fb39b80d20a0314007242abf93f3e26 installed
+2027-01-01 17:59:49 Language de
+2027-01-01 17:59:58 PreviewJourneyTest#productFlow OK (1 test) 6.9s
+2027-01-01 18:00:11 PreviewJourneyTest#adjustment OK (1 test) 13.0s
+2027-01-01 18:00:12 Language en
+2027-01-01 18:00:22 PreviewJourneyTest#productFlow OK (1 test) 7.8s
+2027-01-01 18:00:37 PreviewJourneyTest#adjustment OK (1 test) 14.9s
+2027-01-01 18:02:43 Tablet viewport 1600x1200 at 240 dpi
+2027-01-01 18:02:48 com.handscript.app.authpreview SHA256 569356b1845eea0e53a9e2f6e13f366af104a330b2fadfd0e177f8be28ce5663 installed
+2027-01-01 18:02:49 com.handscript.app.authpreview.test SHA256 ce9e9878c742677843aa7e0f2a44f437b4489a82a5b2068c9dc0b57fd9c5ed24 installed
+2027-01-01 18:02:58 CustomerUiTest OK (5 tests) 8.6s
+2027-01-01 18:02:58 Language de
+2027-01-01 18:03:10 PreviewJourneyTest#productFlow OK (1 test) 9.5s
+2027-01-01 18:03:26 PreviewJourneyTest#adjustment OK (1 test) 15.3s
+2027-01-01 18:03:27 Language en
+2027-01-01 18:03:42 PreviewJourneyTest#productFlow OK (1 test) 12.7s
+2027-01-01 18:04:02 PreviewJourneyTest#adjustment OK (1 test) 19.5s
+2027-01-01 18:05:08 com.handscript.app.authpreview SHA256 569356b1845eea0e53a9e2f6e13f366af104a330b2fadfd0e177f8be28ce5663 installed
+2027-01-01 18:05:09 com.handscript.app.authpreview.test SHA256 a21d13c898fa4080207e61b52b9d7621611f6da4294044ffdb46acdb43915aed installed
+2027-01-01 18:05:22 CustomerUiTest OK (5 tests) 13.0s
+2027-01-01 18:05:25 FlowRevisionTest OK (1 test) 2.1s
+2027-01-01 18:05:25 Language de
+2027-01-01 18:05:38 PreviewJourneyTest#productFlow OK (1 test) 10.8s
+2027-01-01 18:05:57 PreviewJourneyTest#adjustment OK (1 test) 18.0s
+2027-01-01 18:07:39 com.handscript.app.authpreview SHA256 569356b1845eea0e53a9e2f6e13f366af104a330b2fadfd0e177f8be28ce5663 installed
+2027-01-01 18:07:40 com.handscript.app.authpreview.test SHA256 a21d13c898fa4080207e61b52b9d7621611f6da4294044ffdb46acdb43915aed installed
+2027-01-01 18:07:40 Language de
+2027-01-01 18:07:49 PreviewJourneyTest#productFlow OK (1 test) 7.3s
+2027-01-01 18:08:03 PreviewJourneyTest#adjustment OK (1 test) 13.1s
+2027-01-01 18:09:27 com.handscript.app.authpreview SHA256 569356b1845eea0e53a9e2f6e13f366af104a330b2fadfd0e177f8be28ce5663 installed
+2027-01-01 18:09:28 com.handscript.app.authpreview.test SHA256 a374cc73df953f5e2845e4a4338033304091b58a0cd0bf441525dbc71ae0dc5f installed
+2027-01-01 18:09:36 CustomerUiTest OK (5 tests) 8.0s
+2027-01-01 18:09:37 FlowRevisionTest OK (1 test) 1.6s
+2027-01-01 18:09:38 Language de
+2027-01-01 18:09:47 PreviewJourneyTest#productFlow OK (1 test) 7.0s
+2027-01-01 18:10:00 PreviewJourneyTest#adjustment OK (1 test) 13.0s
+2027-01-01 18:10:10 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.3s
+2027-01-01 18:10:11 Language en
+2027-01-01 18:10:20 PreviewJourneyTest#productFlow OK (1 test) 7.2s
+2027-01-01 18:10:34 PreviewJourneyTest#adjustment OK (1 test) 12.9s
+2027-01-01 18:10:44 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.6s
+2027-01-01 18:12:50 com.handscript.app.authpreview SHA256 c3b3ad3379902372205e1f61db16e138ed8980a82d4a4413006a510ee33e13f6 installed
+2027-01-01 18:12:51 com.handscript.app.authpreview.test SHA256 07497041ccb30ee04f5b18f88b6446c205ec412b5d7c378f6ab7864ac7275b4e installed
+2027-01-01 18:12:59 CustomerUiTest OK (5 tests) 7.8s
+2027-01-01 18:13:01 FlowRevisionTest OK (1 test) 1.8s
+2027-01-01 18:13:02 Language de
+2027-01-01 18:13:11 PreviewJourneyTest#productFlow OK (1 test) 7.0s
+2027-01-01 18:13:20 PreviewJourneyTest#adjustment FAILED 8.8s
+2027-01-01 18:14:47 com.handscript.app.authpreview SHA256 04e7199d92052fa7913da567c862eeef870256bd001e8deb4c87898ab8e00aa3 installed
+2027-01-01 18:14:47 com.handscript.app.authpreview.test SHA256 b37a53469736dd52f29f07b3dccfa8c50b9385cad6d4172b9a00180dbd67c2ad installed
+2027-01-01 18:14:49 FlowRevisionTest OK (1 test) 2.1s
+2027-01-01 18:14:50 Language de
+2027-01-01 18:14:59 PreviewJourneyTest#productFlow OK (1 test) 7.1s
+2027-01-01 18:15:08 PreviewJourneyTest#adjustment FAILED 8.5s
+2027-01-01 18:17:32 com.handscript.app.authpreview SHA256 05eb0fee8154f4c62097cfb8687d141a5e0258adc488e1e62deb97737fe49b6b installed
+2027-01-01 18:17:33 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:17:40 CustomerUiTest OK (5 tests) 7.7s
+2027-01-01 18:17:42 FlowRevisionTest OK (1 test) 1.7s
+2027-01-01 18:17:43 Language de
+2027-01-01 18:17:52 PreviewJourneyTest#productFlow OK (1 test) 7.4s
+2027-01-01 18:18:14 PreviewJourneyTest#adjustment OK (1 test) 21.3s
+2027-01-01 18:18:25 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.7s
+2027-01-01 18:18:30 PreviewJourneyTest#accountFile FAILED 4.7s
+2027-01-01 18:19:12 com.handscript.app.authpreview SHA256 05eb0fee8154f4c62097cfb8687d141a5e0258adc488e1e62deb97737fe49b6b installed
+2027-01-01 18:19:13 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:19:21 CustomerUiTest OK (5 tests) 7.8s
+2027-01-01 18:19:23 FlowRevisionTest OK (1 test) 1.8s
+2027-01-01 18:19:24 Language de
+2027-01-01 18:19:33 PreviewJourneyTest#productFlow OK (1 test) 7.1s
+2027-01-01 18:19:57 PreviewJourneyTest#adjustment OK (1 test) 23.5s
+2027-01-01 18:20:12 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 7.3s
+2027-01-01 18:20:19 PreviewJourneyTest#accountFile FAILED 7.4s
+2027-01-01 18:21:19 com.handscript.app.authpreview SHA256 05eb0fee8154f4c62097cfb8687d141a5e0258adc488e1e62deb97737fe49b6b installed
+2027-01-01 18:21:20 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:21:31 CustomerUiTest OK (5 tests) 10.8s
+2027-01-01 18:21:33 FlowRevisionTest OK (1 test) 2.3s
+2027-01-01 18:21:34 Language de
+2027-01-01 18:21:45 PreviewJourneyTest#productFlow OK (1 test) 8.9s
+2027-01-01 18:22:14 PreviewJourneyTest#adjustment OK (1 test) 28.1s
+2027-01-01 18:22:34 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 7.9s
+2027-01-01 18:22:44 PreviewJourneyTest#accountFile OK (1 test) 9.9s
+2027-01-01 18:22:55 PreviewJourneyTest#reopenFile OK (1 test) 10.8s
+2027-01-01 18:22:57 Language en
+2027-01-01 18:23:15 PreviewJourneyTest#productFlow OK (1 test) 16.3s
+2027-01-01 18:23:46 PreviewJourneyTest#adjustment OK (1 test) 30.1s
+2027-01-01 18:24:04 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 9.0s
+2027-01-01 18:24:11 PreviewJourneyTest#accountFile OK (1 test) 6.4s
+2027-01-01 18:24:16 PreviewJourneyTest#reopenFile OK (1 test) 5.0s
+2027-01-01 18:25:17 Tablet viewport 1600x1200 at 240 dpi
+2027-01-01 18:25:23 com.handscript.app.authpreview SHA256 d3a85cd4397136eca3965775976dfe17ae15d8055457513438e1856cd2cc5548 installed
+2027-01-01 18:25:24 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:25:35 CustomerUiTest OK (5 tests) 10.9s
+2027-01-01 18:25:38 FlowRevisionTest OK (1 test) 2.5s
+2027-01-01 18:25:39 Language de
+2027-01-01 18:25:51 PreviewJourneyTest#productFlow OK (1 test) 9.7s
+2027-01-01 18:26:20 PreviewJourneyTest#adjustment OK (1 test) 28.2s
+2027-01-01 18:26:35 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 6.1s
+2027-01-01 18:26:40 PreviewJourneyTest#accountFile OK (1 test) 5.8s
+2027-01-01 18:26:46 PreviewJourneyTest#reopenFile OK (1 test) 5.4s
+2027-01-01 18:26:47 Language en
+2027-01-01 18:26:58 PreviewJourneyTest#productFlow OK (1 test) 9.2s
+2027-01-01 18:27:33 PreviewJourneyTest#adjustment OK (1 test) 34.5s
+2027-01-01 18:27:51 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 8.9s
+2027-01-01 18:28:01 PreviewJourneyTest#accountFile OK (1 test) 9.9s
+2027-01-01 18:28:07 PreviewJourneyTest#reopenFile OK (1 test) 6.7s
+2027-01-01 18:28:53 com.handscript.app.authpreview SHA256 d3a85cd4397136eca3965775976dfe17ae15d8055457513438e1856cd2cc5548 installed
+2027-01-01 18:28:54 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:29:03 CustomerUiTest OK (5 tests) 8.9s
+2027-01-01 18:29:05 FlowRevisionTest OK (1 test) 1.8s
+2027-01-01 18:29:06 Language de
+2027-01-01 18:29:15 PreviewJourneyTest#productFlow OK (1 test) 7.4s
+2027-01-01 18:29:38 PreviewJourneyTest#adjustment OK (1 test) 21.9s
+2027-01-01 18:29:48 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.4s
+2027-01-01 18:29:53 PreviewJourneyTest#accountFile OK (1 test) 4.9s
+2027-01-01 18:29:57 PreviewJourneyTest#reopenFile OK (1 test) 4.5s
+2027-01-01 18:29:58 Language en
+2027-01-01 18:30:07 PreviewJourneyTest#productFlow OK (1 test) 7.3s
+2027-01-01 18:30:30 PreviewJourneyTest#adjustment OK (1 test) 21.6s
+2027-01-01 18:30:40 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.4s
+2027-01-01 18:30:45 PreviewJourneyTest#accountFile OK (1 test) 4.8s
+2027-01-01 18:30:49 PreviewJourneyTest#reopenFile OK (1 test) 4.5s
+2027-01-01 18:33:06 com.handscript.app.authpreview SHA256 d3a85cd4397136eca3965775976dfe17ae15d8055457513438e1856cd2cc5548 installed
+2027-01-01 18:33:07 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:33:07 Language de
+2027-01-01 18:33:17 PreviewJourneyTest#productFlow OK (1 test) 7.5s
+2027-01-01 18:33:39 PreviewJourneyTest#adjustment OK (1 test) 21.8s
+2027-01-01 18:34:31 com.handscript.app.authpreview SHA256 d3a85cd4397136eca3965775976dfe17ae15d8055457513438e1856cd2cc5548 installed
+2027-01-01 18:34:31 com.handscript.app.authpreview.test SHA256 df6c26e100611a48cb147bf97a592badfcbdbbb38134fab00d1aee02ee290c8d installed
+2027-01-01 18:34:32 Language de
+2027-01-01 18:44:54 com.handscript.app.authpreview SHA256 87e7022ee113c5463e6091edfa61ad1e3051bfffd964d0e456cd08380190716c installed
+2027-01-01 18:44:55 com.handscript.app.authpreview.test SHA256 91b0a9133a031376ea9c79e02fd98f5e172274843e0070b4565613aeb52f5a56 installed
+2027-01-01 18:44:55 Language de
+2027-01-01 18:45:06 PreviewJourneyTest#productFlow OK (1 test) 9.2s
+2027-01-01 18:45:29 PreviewJourneyTest#adjustment OK (1 test) 22.1s
+2027-01-01 18:45:41 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 5.0s
+2027-01-01 18:45:46 PreviewJourneyTest#accountFile OK (1 test) 5.0s
+2027-01-01 18:45:51 PreviewJourneyTest#reopenFile OK (1 test) 5.0s
+2027-01-01 18:45:59 PreviewJourneyTest#conflictWhileEditing FAILED 8.6s
+2027-01-01 18:49:01 com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+2027-01-01 18:49:02 com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+2027-01-01 18:49:18 CustomerUiTest OK (5 tests) 15.5s
+2027-01-01 18:49:20 FlowRevisionTest OK (1 test) 1.9s
+2027-01-01 18:49:20 Language de
+2027-01-01 18:49:31 PreviewJourneyTest#productFlow OK (1 test) 8.7s
+2027-01-01 18:49:55 PreviewJourneyTest#adjustment OK (1 test) 23.8s
+2027-01-01 18:50:07 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 5.3s
+2027-01-01 18:50:12 PreviewJourneyTest#accountFile OK (1 test) 5.0s
+2027-01-01 18:50:17 PreviewJourneyTest#reopenFile OK (1 test) 5.1s
+2027-01-01 18:50:25 PreviewJourneyTest#conflictWhileEditing OK (1 test) 7.4s
+2027-01-01 18:50:30 PreviewJourneyTest#recoverConflict OK (1 test) 5.6s
+2027-01-01 18:50:37 PreviewJourneyTest#reopenConflictCopy OK (1 test) 6.2s
+2027-01-01 18:50:38 Language en
+2027-01-01 18:50:48 PreviewJourneyTest#productFlow OK (1 test) 7.9s
+2027-01-01 18:51:10 PreviewJourneyTest#adjustment OK (1 test) 22.0s
+2027-01-01 18:51:20 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.4s
+2027-01-01 18:51:25 PreviewJourneyTest#accountFile OK (1 test) 4.6s
+2027-01-01 18:51:30 PreviewJourneyTest#reopenFile OK (1 test) 4.4s
+2027-01-01 18:51:36 PreviewJourneyTest#conflictWhileEditing OK (1 test) 6.3s
+2027-01-01 18:51:40 PreviewJourneyTest#recoverConflict OK (1 test) 4.5s
+2027-01-01 18:51:45 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.7s
+2027-01-01 18:52:19 Tablet viewport 1600x1200 at 240 dpi
+2027-01-01 18:52:24 com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+2027-01-01 18:52:25 com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+2027-01-01 18:52:33 CustomerUiTest OK (5 tests) 8.0s
+2027-01-01 18:52:34 FlowRevisionTest OK (1 test) 1.7s
+2027-01-01 18:52:35 Language de
+2027-01-01 18:52:45 PreviewJourneyTest#productFlow OK (1 test) 7.9s
+2027-01-01 18:53:07 PreviewJourneyTest#adjustment OK (1 test) 21.4s
+2027-01-01 18:53:17 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.6s
+2027-01-01 18:53:22 PreviewJourneyTest#accountFile OK (1 test) 4.9s
+2027-01-01 18:53:27 PreviewJourneyTest#reopenFile OK (1 test) 4.7s
+2027-01-01 18:53:33 PreviewJourneyTest#conflictWhileEditing OK (1 test) 6.4s
+2027-01-01 18:53:38 PreviewJourneyTest#recoverConflict OK (1 test) 4.8s
+2027-01-01 18:53:43 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.6s
+2027-01-01 18:53:43 Language en
+2027-01-01 18:53:53 PreviewJourneyTest#productFlow OK (1 test) 7.3s
+2027-01-01 18:54:15 PreviewJourneyTest#adjustment OK (1 test) 21.4s
+2027-01-01 18:54:24 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.2s
+2027-01-01 18:54:29 PreviewJourneyTest#accountFile OK (1 test) 4.6s
+2027-01-01 18:54:33 PreviewJourneyTest#reopenFile OK (1 test) 4.3s
+2027-01-01 18:54:39 PreviewJourneyTest#conflictWhileEditing OK (1 test) 6.0s
+2027-01-01 18:54:44 PreviewJourneyTest#recoverConflict OK (1 test) 4.2s
+2027-01-01 18:54:48 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.4s
+2027-01-01 18:56:15 com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+2027-01-01 18:56:15 com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+2027-01-01 18:56:16 Language de
+2027-01-01 18:56:52 com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+2027-01-01 18:56:52 com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+2027-01-01 18:56:53 Language de
+2027-01-01 18:57:04 PreviewJourneyTest#productFlow OK (1 test) 9.4s
+2027-01-01 18:57:27 PreviewJourneyTest#adjustment OK (1 test) 22.9s
+2027-01-01 18:58:45 com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+2027-01-01 18:58:45 com.handscript.app.authpreview.test SHA256 331ddeb3f75fc5c3c9412b1f98f0d6d24a664fac00ad991b67269ec13ec590aa installed
+2027-01-01 18:58:46 Language de
+2027-01-01 18:59:00 PreviewJourneyTest#fullTemplate FAILED 12.2s
+2027-01-01 19:02:18 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:02:19 com.handscript.app.authpreview.test SHA256 41aab38c0946028dd7455498d9e3e50b04503ae5b8ce98205d166320db4d24af installed
+2027-01-01 19:02:35 CustomerUiTest OK (5 tests) 15.8s
+2027-01-01 19:02:38 FlowRevisionTest OK (1 test) 2.5s
+2027-01-01 19:02:38 Language de
+2027-01-01 19:03:03 PreviewJourneyTest#fullTemplate OK (1 test) 22.5s
+2027-01-01 19:03:42 PreviewJourneyTest#adjustment OK (1 test) 37.8s
+2027-01-01 19:03:57 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 7.4s
+2027-01-01 19:04:05 PreviewJourneyTest#accountFile OK (1 test) 7.3s
+2027-01-01 19:04:13 PreviewJourneyTest#reopenFile OK (1 test) 8.7s
+2027-01-01 19:04:31 PreviewJourneyTest#conflictWhileEditing OK (1 test) 17.8s
+2027-01-01 19:04:41 PreviewJourneyTest#recoverConflict OK (1 test) 9.4s
+2027-01-01 19:04:49 PreviewJourneyTest#reopenConflictCopy OK (1 test) 7.7s
+2027-01-01 19:04:56 PreviewJourneyTest#templateConversion FAILED 6.3s
+2027-01-01 19:06:15 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:06:16 com.handscript.app.authpreview.test SHA256 b3271dc7731e255e6d9524c4da712b9098eff3e1d918700f44311ef7091755ab installed
+2027-01-01 19:06:29 CustomerUiTest OK (5 tests) 12.4s
+2027-01-01 19:06:31 FlowRevisionTest OK (1 test) 1.9s
+2027-01-01 19:06:31 Language de
+2027-01-01 19:06:47 PreviewJourneyTest#fullTemplate OK (1 test) 13.6s
+2027-01-01 19:06:55 PreviewJourneyTest#templateConversion OK (1 test) 7.1s
+2027-01-01 19:07:28 PreviewJourneyTest#adjustment OK (1 test) 32.4s
+2027-01-01 19:07:39 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 5.1s
+2027-01-01 19:07:46 PreviewJourneyTest#accountFile OK (1 test) 6.3s
+2027-01-01 19:07:51 PreviewJourneyTest#reopenFile OK (1 test) 5.2s
+2027-01-01 19:07:59 PreviewJourneyTest#conflictWhileEditing OK (1 test) 8.1s
+2027-01-01 19:08:04 PreviewJourneyTest#recoverConflict OK (1 test) 4.9s
+2027-01-01 19:08:09 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.9s
+2027-01-01 19:08:10 Language en
+2027-01-01 19:08:24 PreviewJourneyTest#fullTemplate OK (1 test) 11.5s
+2027-01-01 19:08:32 PreviewJourneyTest#templateConversion OK (1 test) 7.2s
+2027-01-01 19:09:04 PreviewJourneyTest#adjustment OK (1 test) 31.4s
+2027-01-01 19:09:14 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.9s
+2027-01-01 19:09:19 PreviewJourneyTest#accountFile OK (1 test) 5.5s
+2027-01-01 19:09:24 PreviewJourneyTest#reopenFile OK (1 test) 4.8s
+2027-01-01 19:09:32 PreviewJourneyTest#conflictWhileEditing OK (1 test) 7.6s
+2027-01-01 19:09:37 PreviewJourneyTest#recoverConflict OK (1 test) 4.5s
+2027-01-01 19:09:41 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.7s
+2027-01-01 19:10:13 Tablet viewport 1600x1200 at 240 dpi
+2027-01-01 19:10:18 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:10:19 com.handscript.app.authpreview.test SHA256 b3271dc7731e255e6d9524c4da712b9098eff3e1d918700f44311ef7091755ab installed
+2027-01-01 19:10:28 CustomerUiTest OK (5 tests) 9.0s
+2027-01-01 19:10:30 FlowRevisionTest OK (1 test) 1.7s
+2027-01-01 19:10:30 Language de
+2027-01-01 19:10:44 PreviewJourneyTest#fullTemplate OK (1 test) 12.1s
+2027-01-01 19:10:52 PreviewJourneyTest#templateConversion OK (1 test) 7.0s
+2027-01-01 19:11:20 PreviewJourneyTest#adjustment OK (1 test) 27.0s
+2027-01-01 19:11:31 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 5.1s
+2027-01-01 19:11:37 PreviewJourneyTest#accountFile OK (1 test) 6.0s
+2027-01-01 19:11:42 PreviewJourneyTest#reopenFile OK (1 test) 5.0s
+2027-01-01 19:11:50 PreviewJourneyTest#conflictWhileEditing OK (1 test) 7.5s
+2027-01-01 19:11:54 PreviewJourneyTest#recoverConflict OK (1 test) 4.8s
+2027-01-01 19:11:59 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.9s
+2027-01-01 19:12:00 Language en
+2027-01-01 19:12:14 PreviewJourneyTest#fullTemplate OK (1 test) 11.4s
+2027-01-01 19:12:21 PreviewJourneyTest#templateConversion OK (1 test) 6.6s
+2027-01-01 19:12:47 PreviewJourneyTest#adjustment OK (1 test) 25.0s
+2027-01-01 19:12:57 PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.7s
+2027-01-01 19:13:02 PreviewJourneyTest#accountFile OK (1 test) 5.4s
+2027-01-01 19:13:07 PreviewJourneyTest#reopenFile OK (1 test) 4.6s
+2027-01-01 19:13:14 PreviewJourneyTest#conflictWhileEditing OK (1 test) 6.8s
+2027-01-01 19:13:18 PreviewJourneyTest#recoverConflict OK (1 test) 4.3s
+2027-01-01 19:13:23 PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.5s
+2027-01-01 19:14:48 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:14:49 com.handscript.app.authpreview.test SHA256 b3271dc7731e255e6d9524c4da712b9098eff3e1d918700f44311ef7091755ab installed
+2027-01-01 19:14:50 Language de
+2027-01-01 19:15:26 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:15:27 com.handscript.app.authpreview.test SHA256 b3271dc7731e255e6d9524c4da712b9098eff3e1d918700f44311ef7091755ab installed
+2027-01-01 19:15:27 Language de
+2027-01-01 19:15:42 PreviewJourneyTest#fullTemplate OK (1 test) 12.7s
+2027-01-01 19:16:11 PreviewJourneyTest#adjustment OK (1 test) 29.1s
+2027-01-01 19:16:26 PositionTest#keepBackground OK (1 test) 5.0s
+2027-01-01 19:16:28 PositionTest#specialCases OK (1 test) 2.4s
+2027-01-01 19:16:31 PositionTest#cropRotationAndBlank OK (1 test) 2.3s
+2027-01-01 19:16:41 AcceptanceTest#longerDocument OK (1 test) 8.8s

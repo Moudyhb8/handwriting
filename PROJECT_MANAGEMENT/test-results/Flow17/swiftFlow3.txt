@@ -1,0 +1,16 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+PASS de signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS en signup real SMTP, Mailpit, PKCE callback, used link and code denied
+PASS Swift clients, shared profile, note, second-device edit and reload via PostgREST
+PASS GoTrue admin deletion in the disposable stack (edge handler omitted)
+PASS isolated containers, test volumes and networks removed

@@ -1,7 +1,6 @@
 package com.handscript.app.presentation.studio
 
 import android.content.*
-import com.handscript.app.ai.local.LocalWorksheetSolver
 import com.handscript.app.ai.remote.AiRemoteException
 import com.handscript.app.ai.local.sheet
 import com.handscript.app.ai.local.recalculateLocal
@@ -26,6 +25,8 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.sync.*
 import java.io.File
 import java.util.UUID
+import kotlinx.serialization.json.*
+import com.handscript.app.auth.FlowFailure
 import javax.inject.Inject
 
 fun tr(de: String,en: String) = if (com.handscript.app.i18n.AppLanguage.german) de else en
@@ -66,24 +67,33 @@ data class Draft(val id:String,val doc:DocumentContent,val profile:HandwritingPr
 
 @HiltViewModel
 class StudioModel @Inject constructor(
-    @ApplicationContext private val app: Context,
-    val store: HandwritingProfileStore,
-    private val dao: DocumentDao,
+    @ApplicationContext context: Context,
+    preferences: com.handscript.app.data.prefs.AppPreferences,
     private val saved: SavedStateHandle,
     private val auth: AuthRepository,
     private val http: OkHttpClient,
 ): ViewModel() {
     // This model and every delayed picker result belong to exactly one verified login.
     private val grant = auth.currentAccess()
+    // A previous installation's unbound database and its layer files remain untouched.
+    internal val owner = UUID.fromString(requireNotNull(auth.currentSession()).userId).toString()
+    internal val app = object : android.content.ContextWrapper(context) {
+        override fun getFilesDir(): File = File(context.noBackupFilesDir,"accounts/$owner").apply { mkdirs() }
+    }
+    private val database = androidx.room.Room.databaseBuilder(context,
+        com.handscript.app.data.local.HandScriptDatabase::class.java,"account-$owner.db").build()
+    val store = HandwritingProfileStore(app, preferences, database, ".$owner")
+    private val dao = database.documentDao()
     internal fun authorized() = grant != null && auth.currentAccess() === grant
     internal fun requireAccess() {
         if (!authorized()) throw CancellationException("Session ended")
     }
 
-    val luna=LunaFlow(RemoteAiSolver(auth,http))
+    private val remote=RemoteAiSolver(auth,http)
+    val luna=LunaFlow(remote)
     val lunaAvailable get() = com.handscript.app.BuildConfig.HW_LUNA && auth.isConfigured()
     val retryCloud=MutableStateFlow<Uri?>(null)
-    private val resume = app.getSharedPreferences("worksheet-login", Context.MODE_PRIVATE)
+    private val resume = app.getSharedPreferences("worksheet-login-$owner", Context.MODE_PRIVATE)
     val pendingSheet = MutableStateFlow(resume.getString("uri", null)?.let(Uri::parse))
     init {
         if (System.currentTimeMillis() - resume.getLong("created", 0) !in 0L..3600000L) forgetSheet()
@@ -223,6 +233,49 @@ class StudioModel @Inject constructor(
         waiting
     }
     private var initialized=false
+    private val replica by lazy { AccountReplica(app,owner,auth,requireNotNull(grant),store,dao) }
+    internal val conflict get()=replica.conflict
+    internal val comparison=MutableStateFlow<Pair<String,DocumentContent?>?>(null)
+    internal fun deferConflict(item:DocumentConflict):Boolean {
+        if (!authorized() || !conflict.compareAndSet(item,null)) return false
+        comparison.value=null
+        if (draft.value?.id!=item.id) return false
+        pending?.cancel()
+        dirty=false
+        saved.remove<String>("draft")
+        draft.value=null
+        undo.clear()
+        redo.clear()
+        proposal.value=null
+        return true
+    }
+
+    internal fun compareConflict(item:DocumentConflict)=task(UiMessage("Vergleichen","Compare")) {
+        val latest=replica.compare(item)
+        requireAccess()
+        comparison.value=item.copyId to latest
+    }
+
+    internal fun saveConflict(item:DocumentConflict)=task(UiMessage("Kopie speichern","Saving copy")) {
+        writing.withLock {
+            pending?.cancel()
+            replica.keepCopy(item)
+            requireAccess()
+            comparison.value=null
+            if (draft.value?.id==item.id) {
+                val doc=item.asCopy()
+                val profile=doc.selectedProfileId?.let { store.get(it,doc.profileRevision) } ?: standard
+                replace(Draft(item.copyId,doc,profile))
+            }
+        }
+        notice.value=UiMessage("Kopie im Konto gespeichert","Copy saved to your account")
+    }
+
+    internal suspend fun refresh(index:AccountIndex) {
+        requireAccess()
+        writing.withLock { replica.pull(index, draft.value?.id) }
+        requireAccess()
+    }
     suspend fun initialize() {
         requireAccess()
         store.loadAll()
@@ -251,6 +304,18 @@ class StudioModel @Inject constructor(
             try { requireAccess(); run() }
             catch (e: CancellationException) { notice.value=UiMessage("Abgebrochen","Cancelled"); throw e }
             catch (e: AiRemoteException) { luna.failure.value=e.code }
+            catch (e: FlowFailure) {
+                notice.value=if (conflict.value!=null && e.status in listOf(409,410))
+                    UiMessage("Änderung noch nicht gespeichert.","Change not saved yet.")
+                else if (e.status==413) UiMessage(
+                    "PDF oder Kontospeicher zu groß. Verkleinere das Dokument oder schaffe Platz.",
+                    "PDF or account storage limit reached. Reduce the file size or free up space.")
+                else if (e.status==409 || e.status==410)
+                    UiMessage("Auf dem anderen Gerät wurde eine neuere Fassung gespeichert.",
+                        "A newer version was saved on the other device.")
+                else UiMessage("Noch nicht im Konto gespeichert. Verbindung prüfen und erneut versuchen.",
+                    "Not saved to your account yet. Check the connection and try again.")
+            }
             catch (e: ImagePage) {
                 notice.value=UiMessage("Eine getippte PDF mit auswählbarem Text wählen.",
                     "Choose a typed PDF with selectable text.")
@@ -314,12 +379,9 @@ class StudioModel @Inject constructor(
                             throw e
                         }
                     } else {
-                        val pages=input.worksheet(uri,::progress)
-                        busy.value=Work(UiMessage("Lokal lösen und prüfen","Solving and checking locally"))
-                        withContext(Dispatchers.Default) {
-                            LocalWorksheetSolver().solve(pages,languageHint=com.handscript.app.i18n.AppLanguage.current,progress=::progress)
-                        }
+                        throw AiRemoteException("not_configured")
                     }
+                    cooldown()
                     val sheet=result.copy(documentId=id).sheet(UUID.randomUUID().leastSignificantBits)
                     if(cloud && sheet.body.length>50000) throw AiRemoteException("limit_size")
                     sheet
@@ -414,7 +476,11 @@ class StudioModel @Inject constructor(
 
     private suspend fun completeProfile(p:HandwritingProfile,save:Boolean=false):HandwritingProfile {
         val enriched=withContext(Dispatchers.Default) { LetterDrafts.complete(app,p) }
-        return if(save || enriched!=p) store.save(enriched) else p
+        // An enrichment during rendering never creates an unconfirmed profile revision.
+        if (!save) return enriched
+        replica.publish(enriched)
+        requireAccess()
+        return store.save(enriched)
     }
 
     fun importProfile(uri:Uri,done:()->Unit) = task(UiMessage("Schriftprofil","Writing profile")) {
@@ -437,6 +503,7 @@ class StudioModel @Inject constructor(
     fun saveProfile(profile:HandwritingProfile,done:()->Unit) = task(UiMessage("Speichern","Saving")) {
         val updated=try { completeProfile(profile,true) }
             catch(e:CancellationException) { throw e }
+            catch(e:FlowFailure) { throw e }
             catch(e:Exception) {
                 if(luna.preview.value!=null) throw AiRemoteException("profile_failed")
                 throw e
@@ -447,6 +514,7 @@ class StudioModel @Inject constructor(
     }
 
     fun removeProfile(id: String) = task(UiMessage("Löschen","Deleting")) {
+        replica.remove(id)
         store.delete(id)
         draft.value?.let { d ->
             if (d.profile.id==id) {
@@ -456,7 +524,7 @@ class StudioModel @Inject constructor(
         undo.removeAll { it.profile.id==id }
         redo.removeAll { it.profile.id==id }
     }
-    fun select(id: String) = task(UiMessage("Schrift","Writing")) { store.setActiveAsync(id) }
+    fun select(id: String) = task(UiMessage("Schrift","Writing")) { replica.activate(id); store.setActiveAsync(id) }
     fun rename(id:String,title:String) = task(UiMessage("Umbenennen","Renaming")) {
         writing.withLock {
             val label=validTitle(title)
@@ -464,7 +532,9 @@ class StudioModel @Inject constructor(
             val current=draft.value?.takeIf { it.id==id }
             val content=current?.doc ?: DocumentContent.fromJson(row.contentJson)
             val updated=content.copy(title=label)
-            dao.update(row.copy(title=label,contentJson=updated.toJson(),updatedAtEpochMs=System.currentTimeMillis()))
+            val renamed=row.copy(title=label,contentJson=updated.toJson(),updatedAtEpochMs=System.currentTimeMillis())
+            if (updated.newPaper && updated.layerId==null && updated.originalLayout==null) replica.publish(renamed,updated)
+            dao.update(renamed)
             if(current!=null) {
                 pending?.cancel()
                 replace(current.copy(doc=updated))
@@ -477,12 +547,18 @@ class StudioModel @Inject constructor(
         writing.withLock {
             val row=requireNotNull(dao.getById(id))
             val name=tr("Kopie von ","Copy of ")+row.title
-            withContext(Dispatchers.IO) { duplicateDocument(app,dao,row,name.take(100)) }
+            if (replica.showIfUnresolved(id)) return@task
+            val copyId=withContext(Dispatchers.IO) { duplicateDocument(app,dao,row,name.take(100)) }
+            val copy=requireNotNull(dao.getById(copyId))
+            val content=DocumentContent.fromJson(copy.contentJson)
+            if (content.newPaper && content.originalLayout==null && content.layerId==null)
+                replica.publish(copy,content)
         }
         notice.value=UiMessage("Kopie gespeichert","Copy saved")
     }
 
     fun remove(id: String) = task(UiMessage("Löschen","Deleting")) { writing.withLock {
+        replica.remove(id)
         if (draft.value?.id==id) {
             pending?.cancel()
             draft.value=null
@@ -494,7 +570,17 @@ class StudioModel @Inject constructor(
     } }
 
     fun open(id: String,done: ()->Unit) = task(UiMessage("Öffnen","Opening")) {
-        val row=requireNotNull(dao.getById(id))
+        // Preserve unsaved changes before replacing the editor. A different device may
+        // have advanced this exact document since the last background refresh.
+        if (replica.showIfUnresolved(id)) return@task
+        if (dirty) persist(requireNotNull(draft.value))
+        val row=writing.withLock {
+            val current=AccountIndex.decode(auth.flowRequest(requireNotNull(grant),"state"),owner)
+            requireAccess()
+            replica.pull(current,null)
+            requireAccess()
+            requireNotNull(dao.getById(id))
+        }
         val stored=DocumentContent.fromJson(row.contentJson)
         val cloudSolution=stored.solution?.takeIf { it.cloudRunId.isNotBlank() && stored.newPaper }
         val doc=cloudSolution?.let { stored.copy(body=it.sheet(stored.seed).body) } ?: stored
@@ -508,6 +594,7 @@ class StudioModel @Inject constructor(
     }
 
     private fun replace(d: Draft) {
+        proposal.value=null
         draft.value=d
         saved["draft"]=d.id
         undo.clear()
@@ -560,6 +647,40 @@ class StudioModel @Inject constructor(
             )
         }
 
+    internal val proposal=MutableStateFlow<com.handscript.app.ai.remote.ExerciseReply?>(null)
+    internal val nextReviewAt = MutableStateFlow(0L)
+    private fun cooldown() { nextReviewAt.value=android.os.SystemClock.elapsedRealtime()+5_100L }
+    internal fun revision(id:String)=replica.base(id)
+    internal fun review(source:Draft,key:String,question:String,revise:Boolean) =
+        task(UiMessage("Aufgabe prüfen","Checking exercise")) {
+            if (draft.value !== source || !lunaAvailable || android.os.SystemClock.elapsedRealtime()<nextReviewAt.value) return@task
+            if (dirty) persist(source,auto=true)
+            val basis=revision(source.id)
+            if (basis<=0 || draft.value !== source) return@task
+            val result=remote.review(owner,source.id,basis,key,question,revise,
+                com.handscript.app.i18n.AppLanguage.current)
+            requireAccess()
+            cooldown()
+            if (draft.value === source && basis==revision(source.id)) proposal.value=result
+        }
+
+    internal fun accept(source:Draft,answer:com.handscript.app.ai.remote.ExerciseReply,done:()->Unit) =
+        task(UiMessage("Im Konto speichern","Saving to account")) {
+            if (draft.value !== source || proposal.value !== answer) return@task
+            val next=source.copy(doc=answer.preview(source.doc,revision(source.id)))
+            pending?.cancel()
+            persist(next,proposalOnly=true)
+            requireAccess()
+            if (draft.value !== source) return@task
+            undo.addLast(source)
+            redo.clear()
+            draft.value=next
+            dirty=false
+            proposal.value=null
+            done()
+            notice.value=UiMessage("Im Konto gespeichert","Saved to your account")
+        }
+
     fun shuffle() {
         val d=draft.value ?: return
         change(d.doc.copy(seed=UUID.randomUUID().leastSignificantBits))
@@ -578,26 +699,38 @@ class StudioModel @Inject constructor(
         pending?.cancel()
         pending=viewModelScope.launch { delay(550); flush() }
     }
-    private suspend fun persist(d: Draft,auto:Boolean=false) = writing.withLock {
+    private suspend fun persist(d: Draft,auto:Boolean=false,proposalOnly:Boolean=false) = writing.withLock {
         requireAccess()
         if(auto && (draft.value!=d || !dirty)) return@withLock
         val old=dao.getById(d.id)
         val now=System.currentTimeMillis()
         val label=d.doc.title.ifBlank { d.doc.body.lineSequence().first().take(55).ifBlank { "A4" } }
         val row=DocumentEntity(d.id,label,old?.sourceType ?: "local","edited",d.doc.toJson(),d.profile.id,old?.createdAtEpochMs ?: now,now)
+        val portable=d.doc.layerId == null && d.doc.originalLayout == null && d.doc.newPaper
+        if (proposalOnly) {
+            require(portable)
+            replica.publish(row,d.doc)
+            requireAccess()
+        }
         if (old==null) dao.upsert(row) else dao.update(row)
+        if (portable && !proposalOnly) replica.publish(row,d.doc)
         if (draft.value==d) dirty=false
     }
     fun flush() {
         if (!dirty || !authorized()) return
         val d=draft.value ?: return
         viewModelScope.launch {
-            try { persist(d,auto=true) } catch (_: Exception) { notice.value=UiMessage("Speichern fehlgeschlagen","Save failed") }
+            try { persist(d,auto=true) }
+            catch(e:CancellationException) { throw e }
+            catch (_: Exception) {
+                if (conflict.value?.id!=d.id) notice.value=UiMessage("Speichern fehlgeschlagen","Save failed")
+            }
         }
     }
     fun save(done: ()->Unit) = task(UiMessage("Speichern","Saving")) {
         persist(requireNotNull(draft.value))
-        notice.value=UiMessage("Lokal gespeichert","Saved locally")
+        notice.value=if (draft.value?.doc?.let { it.newPaper && it.layerId==null && it.originalLayout==null }==true)
+            UiMessage("Im Konto gespeichert","Saved to your account") else UiMessage("Lokal gespeichert","Saved locally")
         done()
     }
 
@@ -617,7 +750,35 @@ class StudioModel @Inject constructor(
         }
         shared.clear()
         forgetSheet()
+        database.close()
     }
+
+    internal fun hasSavedPdf(id:String)=authorized() && replica.hasPdf(id)
+    internal suspend fun attachExport(d:Draft,file:File,basis:Int) = writing.withLock {
+        requireAccess()
+        if (d!==draft.value || dirty) throw FlowFailure(409)
+        replica.attach(d.id,basis,file)
+    }
+    internal suspend fun downloadExport(d:Draft,target:File) {
+        requireAccess()
+        check(d===draft.value)
+        replica.download(d.id,target)
+        requireAccess()
+    }
+    internal fun saveExistingPdf(d:Draft,choose:()->Unit) =
+        task(UiMessage("PDF laden","Loading PDF")) {
+            if (pendingPdf!=null || d!==draft.value) return@task
+            val target=File.createTempFile("paper_",".pdf",directory)
+            try {
+                downloadExport(d,target)
+                pendingPdf=target
+                choose()
+            } catch (e:Exception) {
+                pendingPdf=null
+                target.delete()
+                throw e
+            }
+        }
 
     fun publish(paper: Paper?,choose: (() -> Unit)?=null,share: ((Intent)->Unit)?=null,book: Workbook=Workbook.QUICK,included:Set<Char>?=null) =
         prepareExport(paper, choose, share, book, included, false)
@@ -628,6 +789,8 @@ class StudioModel @Inject constructor(
     private fun prepareExport(paper: Paper?, choose: (() -> Unit)?, share: ((Intent)->Unit)?,
                               book: Workbook, included: Set<Char>?, example: Boolean) = task(UiMessage("PDF vorbereiten","Preparing PDF")) {
         if (pendingPdf != null) return@task
+        val selected=draft.value?.takeIf { paper!=null && !example && it.doc.newPaper &&
+            it.doc.layerId==null && it.doc.originalLayout==null }
         if (paper!=null && !example) {
             val d=requireNotNull(draft.value)
             val visible = preview.value
@@ -636,13 +799,23 @@ class StudioModel @Inject constructor(
             require(paper.missing.isEmpty())
             persist(d)
         }
+        val basis=selected?.let { revision(it.id) }
         deliverTemporary(create = {
             requireAccess()
             if (paper==null) {
                 val temp=File.createTempFile("sheet_",".pdf",directory)
                 try { temp.outputStream().use { CompactSheet.write(it,book,included) }; requireAccess(); temp }
                 catch (e: Exception) { temp.delete(); throw e }
-            } else PaperPainter(paper,app).export(directory,::progress)
+            } else {
+                val result=PaperPainter(paper,app).export(directory,::progress)
+                try {
+                    if (selected!=null) attachExport(selected,result,requireNotNull(basis))
+                    result
+                } catch (e:Exception) {
+                    result.delete()
+                    throw e
+                }
+            }
         }, discard = {
             pendingPdf=null
             it.delete()

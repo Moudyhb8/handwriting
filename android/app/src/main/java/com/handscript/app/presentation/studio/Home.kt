@@ -31,7 +31,7 @@ import com.handscript.app.data.model.DocumentContent
 
 @Composable
 fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: String,account: ()->Unit,profiles: ()->Unit,
-         editor: ()->Unit,documents: ()->Unit,typed: ()->Unit,luna: ()->Unit,homework: ()->Unit) {
+         editor: ()->Unit,documents: ()->Unit,typed: ()->Unit,luna: ()->Unit) {
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val scale = LocalDensity.current.fontScale
         val wide = maxWidth >= 700.dp && scale < 1.5f
@@ -45,8 +45,10 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
                 Row(Modifier.fillMaxWidth(), verticalAlignment=Alignment.CenterVertically) {
                     Logo(markOnly)
                     Spacer(Modifier.weight(1f))
-                    RoundButton(Icons.Outlined.FolderOpen,tr("Meine Dokumente","My documents"),documents)
-                    Spacer(Modifier.width(8.dp))
+                    if (compact) {
+                        RoundButton(Icons.Outlined.FolderOpen,tr("Meine Dokumente","My documents"),documents)
+                        Spacer(Modifier.width(8.dp))
+                    }
                     ProfileShortcut(name, account)
                 }
             }
@@ -54,19 +56,75 @@ fun Home(vm: StudioModel,p: HandwritingProfile?,canChoosePdf:Boolean,name: Strin
                 Text(tr("Hallo, $name","Hi, $name"), fontSize=24.sp, lineHeight=30.sp,
                     fontWeight=FontWeight.Bold,maxLines=2,overflow=TextOverflow.Ellipsis)
             }
-            if (wide) item {
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Column(Modifier.weight(1.1f)) { PdfStart(p,canChoosePdf,compact,profiles,typed) }
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(16.dp)) {
-                        HomeworkChoices(vm.lunaAvailable,luna,homework)
-                        RecentDocuments(vm,editor,documents)
+            item {
+                if (canChoosePdf && p != null) {
+                    OutlinedButton(profiles, Modifier.fillMaxWidth()) {
+                        Icon(Icons.Outlined.Gesture,null)
+                        Spacer(Modifier.width(10.dp))
+                        Text(tr("Meine Handschrift","My handwriting") + " · " + p.name)
                     }
+                } else Action(if (p == null) tr("Handschrift anlegen","Set up handwriting")
+                    else tr("Handschrift fertigstellen","Finish handwriting setup"), true,
+                    icon=Icons.Outlined.Gesture,onClick=profiles)
+            }
+            if (wide) item {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    WorkflowCard(true,luna,Modifier.weight(1f))
+                    WorkflowCard(false,typed,Modifier.weight(1f))
                 }
             } else {
-                item { PdfStart(p,canChoosePdf,compact,profiles,typed) }
-                item { HomeworkChoices(vm.lunaAvailable,luna,homework) }
-                item { RecentDocuments(vm,editor,documents) }
+                item { WorkflowCard(true,luna) }
+                item { WorkflowCard(false,typed) }
             }
+            item {
+                val label=tr("Meine Dokumente","My documents")
+                TextButton(documents,Modifier.fillMaxWidth().semantics { if (!compact) contentDescription=label }) {
+                    Icon(Icons.Outlined.FolderOpen,null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(label)
+                }
+            }
+            item { RecentDocuments(vm,editor,documents) }
+        }
+    }
+}
+
+@Composable
+internal fun WorkflowCard(solve:Boolean, start:()->Unit, modifier:Modifier=Modifier, preview:Boolean=false) {
+    Card(onClick=start,modifier=modifier.fillMaxWidth(),shape=RoundedCornerShape(22.dp),
+        colors=CardDefaults.cardColors(containerColor=if(solve) scheme.primaryContainer else scheme.surfaceContainerHigh)) {
+        Column(Modifier.padding(20.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+            Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                Icon(if (solve) Icons.Outlined.Functions else Icons.Outlined.PictureAsPdf,null)
+                Text(if(solve) tr("Aufgaben lösen","Solve homework") else tr("PDF umwandeln","Convert a PDF"),
+                    Modifier.weight(1f),style=MaterialTheme.typography.titleLarge,fontWeight=FontWeight.Bold)
+                Icon(Icons.Outlined.ChevronRight,null)
+            }
+            Text(if(solve) tr("Lade dein Aufgabenblatt hoch. Die KI erklärt den Lösungsweg und du bekommst eine PDF in deiner Handschrift.",
+                "Upload a worksheet. AI explains the steps and you get a PDF in your handwriting.")
+                else tr("Verwandle getippten oder handgeschriebenen Text aus einer PDF in deine eigene Handschrift.",
+                    "Turn typed or handwritten text in a PDF into your own handwriting."))
+            if(preview) {
+                val line=if(solve) tr("2x + 4 = 10   also x = 3","2x + 4 = 10   so x = 3") else tr("Heute ist es sonnig.","Today is sunny.")
+                val sample=remember(line) { preparePaper(DocumentContent(body=line,renderVersion=4,
+                    sizePt=30f,marginMm=10f,pageNumbers=false,naturalness=.8f),standard) }
+                Box(Modifier.clip(RoundedCornerShape(12.dp))) { PageView(sample,0,true) }
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Introduction(start:(Boolean)->Unit, finish:()->Unit) {
+    Box(Modifier.fillMaxSize().safeDrawingPadding(),contentAlignment=Alignment.TopCenter) {
+        Column(Modifier.widthIn(max=620.dp).verticalScroll(rememberScrollState()).padding(20.dp),
+            verticalArrangement=Arrangement.spacedBy(16.dp)) {
+            Heading(tr("So geht’s","How it works"),28)
+            Detail(tr("Beispiele mit einer Musterschrift","Examples using sample handwriting"))
+            WorkflowCard(true,{ start(true) },preview=true)
+            WorkflowCard(false,{ start(false) },preview=true)
+            Action(tr("Weiter","Continue"),true,onClick=finish)
+            TextButton(finish,Modifier.fillMaxWidth()) { Text(tr("Überspringen","Skip")) }
         }
     }
 }
@@ -99,72 +157,6 @@ internal fun ProfileShortcut(name: String, onClick: () -> Unit) {
             Modifier.clearAndSetSemantics {}, color = accent, fontWeight = FontWeight.Bold,
             fontSize = 19.sp, maxLines = 1
         )
-    }
-}
-
-@Composable
-private fun PdfStart(p: HandwritingProfile?, ready: Boolean, compact: Boolean,
-                      profiles: () -> Unit, typed: () -> Unit) {
-    val coverage=remember(p) { p?.coverage() }
-    val dark=isSystemInDarkTheme()
-    val wash=if(dark) listOf(Color(0xff242e50),Color(0xff34324f))
-        else listOf(Color(0xffe0eaff),Color(0xffebe6ff))
-    Column(Modifier.fillMaxWidth().clip(panel).background(Brush.linearGradient(wash))
-        .padding(if(compact) 14.dp else 18.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
-        if (!compact || !ready) Row(verticalAlignment=Alignment.CenterVertically) {
-            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(6.dp)) {
-                SectionTitle(tr("PDF in deiner Schrift","PDF in your handwriting"))
-                when {
-                    ready && !compact -> Detail(tr("Wähle eine PDF mit markierbarem Text.","Choose a PDF with selectable text."))
-                    !ready && coverage!=null -> Detail(progressLabel(coverage))
-                    !ready -> Detail(tr("Erst die Schriftprobe, dann die getippte PDF.",
-                        "Add a handwriting sample, then choose a typed PDF."))
-                }
-            }
-            if(p==null && !compact && LocalDensity.current.fontScale<1.2f)
-                Stationery(Modifier.fillMaxWidth(.34f).height(90.dp))
-        }
-        if(ready && p!=null && !compact) {
-            val sample=remember(p,com.handscript.app.i18n.AppLanguage.current) {
-                val phrase=listOf(tr("Meine Notizen","My notes"),tr("Am See ist es still.","A star is in sight."),tr("so sieht es aus","a sample")).firstOrNull {
-                    p.missingCharacters(it.toList()).isEmpty()
-                } ?: p.glyphs.values.mapNotNull { it.firstOrNull()?.char }.take(12).joinToString(" ")
-                preparePaper(DocumentContent(body=phrase,renderVersion=4,sizePt=34f,marginMm=10f,pageNumbers=false,naturalness=.8f),p)
-            }
-            Box(Modifier.clip(RoundedCornerShape(14.dp))) { PageView(sample,0,true) }
-        }
-        when {
-            ready -> Action(tr("Getippte PDF wählen","Choose typed PDF"),true,icon=Icons.Outlined.PictureAsPdf,onClick=typed)
-            p==null -> Action(tr("Handschrift einrichten","Set up handwriting"),true,icon=Icons.Outlined.Gesture,onClick=typed)
-            else -> Action(tr("Schriftprobe ergänzen","Add handwriting sample"),true,icon=Icons.Outlined.Add,onClick=typed)
-        }
-        if(ready && p!=null) {
-            Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .clickable(role=Role.Button,onClick=profiles).heightIn(min=48.dp).padding(horizontal=6.dp),
-                verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(10.dp)) {
-                Icon(Icons.Outlined.Gesture,null,tint=scheme.onSurface)
-                Column(Modifier.weight(1f)) {
-                    Text(tr("Meine Handschrift","My handwriting"),fontWeight=FontWeight.SemiBold)
-                    Text(p.name,style=MaterialTheme.typography.bodyMedium,color=muted,maxLines=1,overflow=TextOverflow.Ellipsis)
-                }
-                Icon(Icons.Outlined.ChevronRight,null,tint=muted)
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeworkChoices(online:Boolean,luna: () -> Unit, homework: () -> Unit) {
-    Group {
-        Option(Icons.Outlined.Calculate, if(online) tr("Lokal rechnen","Solve offline")
-            else tr("Hausaufgaben lösen","Solve homework"),
-            tr("Rechenaufgaben aus PDF oder Foto","Math problems from a PDF or photo"),onClick=homework)
-        if(online) {
-            Rule()
-            Option(Icons.Outlined.AutoAwesome,tr("Hausaufgaben mit Luna lösen","Solve with Luna"),
-                tr("Mit Konto · Senden an OpenAI erst nach Freigabe",
-                   "Account required · Review before sending to OpenAI"),onClick=luna)
-        }
     }
 }
 

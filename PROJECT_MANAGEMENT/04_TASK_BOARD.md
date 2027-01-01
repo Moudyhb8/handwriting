@@ -2,7 +2,7 @@
 
 Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen Zeitaufwand. Anforderungen und Prüfkriterien stehen auf den Phasenkarten.
 
-**481 von 680 Karten verifiziert.**
+**482 von 687 Karten verifiziert.**
 
 - [PM](phases/PM.md) · 2 VERIFIED
 - [AUDIT](phases/AUDIT.md) · 5 VERIFIED
@@ -69,7 +69,7 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V06-046 · Abnahme · V6.5 BEDIENBARKEIT · TESTING
   - V06-055 · TalkBack · TESTING
   - V06-063 · Lokale Version 13 für iPhone und iPad · TESTING
-- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 39 VERIFIED
+- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 40 VERIFIED, 6 IN_PROGRESS
   - V07-001 · Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND · TESTING
   - V07-017 · Abnahme · V7.2 SMTP · TESTING
   - V07-018 · Zustellbarkeit · TESTING
@@ -80,6 +80,12 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V07-047 · Supabase-Konten für Android, iPhone und iPad · TESTING
   - V07-048 · Bestätigtes Konto für die gesamte App und alle PDFs · TESTING
   - V07-049 · Persönliche Schriftbibliothek für iPhone und iPad · TESTING
+  - V07-050 · Onlinepflicht, Wiederanmeldung und Zugangssperre auf Android, iOS und iPadOS · IN_PROGRESS
+  - V07-051 · Privater Kontospeicher, revisionssichere Dokumente und Schriftwechsel · IN_PROGRESS
+  - V07-052 · Einführung, zwei Hauptaktionen und Schriftfreigabe · IN_PROGRESS
+  - V07-053 · Arbeitsblatt bis zur PDF und verlustarme Umwandlung · IN_PROGRESS
+  - V07-054 · Korrekturdialog, Verbrauch und Versionswechsel · IN_PROGRESS
+  - V07-055 · Vier Geräteklassen, Store-Vorbereitung und Gesamtabnahme · IN_PROGRESS
 - [V08_MONETIZATION](phases/V08_MONETIZATION.md) · 22 TESTING, 43 VERIFIED
   - V08-001 · Abnahme · V8 – MONETARISIERUNG UND GOOGLE PLAY BILLING · TESTING
   - V08-003 · Ein Handschriftprofil · TESTING

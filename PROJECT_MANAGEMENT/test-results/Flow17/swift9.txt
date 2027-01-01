@@ -1,0 +1,110 @@
+Test Suite 'All tests' started at 2027-01-01 17:50:27.701
+Test Case 'AccountTests.testWorksheetOnlySendsSelection' started at 2027-01-01 17:50:27.715
+Test Case 'AccountTests.testWorksheetOnlySendsSelection' passed (0.006 seconds)
+Test Case 'AccountTests.testSingleExerciseReview' started at 2027-01-01 17:50:27.721
+Test Case 'AccountTests.testSingleExerciseReview' passed (0.003 seconds)
+Test Case 'AccountTests.testPasswordAndAddress' started at 2027-01-01 17:50:27.724
+Test Case 'AccountTests.testPasswordAndAddress' passed (0.101 seconds)
+Test Case 'AccountTests.testConfigurationAndCallback' started at 2027-01-01 17:50:27.825
+Test Case 'AccountTests.testConfigurationAndCallback' passed (0.101 seconds)
+Test Case 'AccountTests.testOnlyVerifiedIdentity' started at 2027-01-01 17:50:27.926
+Test Case 'AccountTests.testOnlyVerifiedIdentity' passed (0.002 seconds)
+Test Case 'AccountTests.testRegistrationAndResend' started at 2027-01-01 17:50:27.928
+Test Case 'AccountTests.testRegistrationAndResend' passed (0.002 seconds)
+Test Case 'AccountTests.testInterruptedVerification' started at 2027-01-01 17:50:27.929
+Test Case 'AccountTests.testInterruptedVerification' passed (0.003 seconds)
+Test Case 'AccountTests.testRecoveryNeverRotates' started at 2027-01-01 17:50:27.932
+Test Case 'AccountTests.testRecoveryNeverRotates' passed (0.001 seconds)
+Test Case 'AccountTests.testStoredSessionCannotUnlockOffline' started at 2027-01-01 17:50:27.933
+Test Case 'AccountTests.testStoredSessionCannotUnlockOffline' passed (0.004 seconds)
+Test Case 'AccountTests.testAccessExpiresWithoutAnotherRequest' started at 2027-01-01 17:50:27.937
+Test Case 'AccountTests.testAccessExpiresWithoutAnotherRequest' passed (1.102 seconds)
+Test Case 'AccountTests.testDeniedUserCheckLocksStudio' started at 2027-01-01 17:50:29.039
+Test Case 'AccountTests.testDeniedUserCheckLocksStudio' passed (0.003 seconds)
+Test Case 'AccountTests.testRecoveryCannotOpenStudio' started at 2027-01-01 17:50:29.042
+Test Case 'AccountTests.testRecoveryCannotOpenStudio' passed (0.003 seconds)
+Test Case 'AccountTests.testLogoutPermanentlyClosesOldLibraryAndExports' started at 2027-01-01 17:50:29.044
+Test Case 'AccountTests.testLogoutPermanentlyClosesOldLibraryAndExports' passed (0.006 seconds)
+Test Case 'AccountTests.testDeletedAccountClosesStudio' started at 2027-01-01 17:50:29.050
+Test Case 'AccountTests.testDeletedAccountClosesStudio' passed (0.002 seconds)
+Test Case 'AccountTests.testRotationAndOfflineLogout' started at 2027-01-01 17:50:29.052
+Test Case 'AccountTests.testRotationAndOfflineLogout' passed (0.002 seconds)
+Test Case 'AccountTests.testWrongIdentityCannotDelete' started at 2027-01-01 17:50:29.054
+Test Case 'AccountTests.testWrongIdentityCannotDelete' passed (0.001 seconds)
+Test Case 'AccountTests.testStorageFailureDoesNotPublishSession' started at 2027-01-01 17:50:29.055
+Test Case 'AccountTests.testStorageFailureDoesNotPublishSession' passed (0.001 seconds)
+Test Case 'AccountTests.testNoSessionOnAutomaticConfirmation' started at 2027-01-01 17:50:29.056
+Test Case 'AccountTests.testNoSessionOnAutomaticConfirmation' passed (0.001 seconds)
+	 Executed 18 tests, with 0 failures (0 unexpected) in 1.341 (1.341) seconds
+Test Case 'ProfileTests.profileImport' started at 2027-01-01 17:50:29.057
+Test Case 'ProfileTests.profileImport' passed (0.001 seconds)
+Test Case 'ProfileTests.malformed' started at 2027-01-01 17:50:29.058
+Test Case 'ProfileTests.malformed' passed (0.001 seconds)
+Test Case 'ProfileTests.mathCoverage' started at 2027-01-01 17:50:29.059
+Test Case 'ProfileTests.mathCoverage' passed (0.001 seconds)
+Test Case 'ProfileTests.noise' started at 2027-01-01 17:50:29.060
+Test Case 'ProfileTests.noise' passed (0.005 seconds)
+Test Case 'ProfileTests.dots' started at 2027-01-01 17:50:29.065
+Test Case 'ProfileTests.dots' passed (0.0 seconds)
+Test Case 'ProfileTests.crop' started at 2027-01-01 17:50:29.065
+Test Case 'ProfileTests.crop' passed (0.007 seconds)
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.016 (0.016) seconds
+Test Case 'RenderingTests.coverage' started at 2027-01-01 17:50:29.073
+Test Case 'RenderingTests.coverage' passed (0.01 seconds)
+Test Case 'RenderingTests.fineNib' started at 2027-01-01 17:50:29.083
+Test Case 'RenderingTests.fineNib' passed (0.004 seconds)
+Test Case 'RenderingTests.motion' started at 2027-01-01 17:50:29.087
+Test Case 'RenderingTests.motion' passed (0.012 seconds)
+Test Case 'RenderingTests.formulas' started at 2027-01-01 17:50:29.099
+Test Case 'RenderingTests.formulas' passed (0.005 seconds)
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.031 (0.031) seconds
+Test Case 'HomeworkTests.example' started at 2027-01-01 17:50:29.104
+Test Case 'HomeworkTests.example' passed (0.002 seconds)
+Test Case 'HomeworkTests.arithmetic' started at 2027-01-01 17:50:29.107
+Test Case 'HomeworkTests.arithmetic' passed (0.003 seconds)
+Test Case 'HomeworkTests.conflicts' started at 2027-01-01 17:50:29.110
+Test Case 'HomeworkTests.conflicts' passed (0.001 seconds)
+Test Case 'HomeworkTests.formattedOutput' started at 2027-01-01 17:50:29.111
+Test Case 'HomeworkTests.formattedOutput' passed (0.001 seconds)
+Test Case 'HomeworkTests.structured' started at 2027-01-01 17:50:29.112
+Test Case 'HomeworkTests.structured' passed (0.007 seconds)
+Test Case 'HomeworkTests.subjects' started at 2027-01-01 17:50:29.119
+Test Case 'HomeworkTests.subjects' passed (0.001 seconds)
+Test Case 'HomeworkTests.limits' started at 2027-01-01 17:50:29.120
+Test Case 'HomeworkTests.limits' passed (0.007 seconds)
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Case 'InkVaultTests.testSnapshotsContainOnlyChosenInk' started at 2027-01-01 17:50:29.127
+Test Case 'InkVaultTests.testSnapshotsContainOnlyChosenInk' passed (0.003 seconds)
+Test Case 'InkVaultTests.testRejectedAndIncompleteOperations' started at 2027-01-01 17:50:29.130
+Test Case 'InkVaultTests.testRejectedAndIncompleteOperations' passed (0.002 seconds)
+Test Case 'InkVaultTests.testLogoutDuringDownloadAndStaleUpload' started at 2027-01-01 17:50:29.132
+Test Case 'InkVaultTests.testLogoutDuringDownloadAndStaleUpload' passed (0.002 seconds)
+Test Case 'InkVaultTests.invalidSnapshot' started at 2027-01-01 17:50:29.134
+Test Case 'InkVaultTests.invalidSnapshot' passed (0.001 seconds)
+Test Case 'InkVaultTests.flowV1' started at 2027-01-01 17:50:29.136
+Test Case 'InkVaultTests.flowV1' passed (0.003 seconds)
+Test Case 'InkVaultTests.reviewProfile' started at 2027-01-01 17:50:29.138
+Test Case 'InkVaultTests.reviewProfile' passed (0.012 seconds)
+	 Executed 6 tests, with 0 failures (0 unexpected) in 0.023 (0.023) seconds
+Test Case 'LibraryTests.testPersonalLibrariesAreIsolated' started at 2027-01-01 17:50:29.151
+Test Case 'LibraryTests.testPersonalLibrariesAreIsolated' passed (0.007 seconds)
+Test Case 'LibraryTests.testLegacyAdoptionRequiresConsentAndOneOwner' started at 2027-01-01 17:50:29.158
+Test Case 'LibraryTests.testLegacyAdoptionRequiresConsentAndOneOwner' passed (0.009 seconds)
+Test Case 'LibraryTests.testInterruptedAdoptionCanResumeForSameAccount' started at 2027-01-01 17:50:29.167
+Test Case 'LibraryTests.testInterruptedAdoptionCanResumeForSameAccount' passed (0.01 seconds)
+Test Case 'LibraryTests.testLegacyAdoptionPreservesCurrentLibrary' started at 2027-01-01 17:50:29.177
+Test Case 'LibraryTests.testLegacyAdoptionPreservesCurrentLibrary' passed (0.01 seconds)
+Test Case 'LibraryTests.testSignedOutCannotAdoptLegacy' started at 2027-01-01 17:50:29.187
+Test Case 'LibraryTests.testSignedOutCannotAdoptLegacy' passed (0.005 seconds)
+Test Case 'LibraryTests.reopen' started at 2027-01-01 17:50:29.192
+Test Case 'LibraryTests.reopen' passed (0.013 seconds)
+Test Case 'LibraryTests.integrity' started at 2027-01-01 17:50:29.205
+Test Case 'LibraryTests.integrity' passed (0.003 seconds)
+Test Case 'LibraryTests.order' started at 2027-01-01 17:50:29.208
+Test Case 'LibraryTests.order' passed (0.0 seconds)
+Test Case 'LibraryTests.solution' started at 2027-01-01 17:50:29.209
+Test Case 'LibraryTests.solution' passed (0.014 seconds)
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.072 (0.072) seconds
+	 Executed 50 tests, with 0 failures (0 unexpected) in 1.506 (1.506) seconds
+Test Suite 'All tests' passed at 2027-01-01 17:50:29.223
+	 Executed 50 tests, with 0 failures (0 unexpected) in 1.506 (1.506) seconds

@@ -13,7 +13,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import java.io.File
 
-class HandwritingProfileStore(context: Context, private val preferences: AppPreferences, private val db: HandScriptDatabase) {
+class HandwritingProfileStore(context: Context, private val preferences: AppPreferences, private val db: HandScriptDatabase, private val scope: String = "") {
     private val root = File(context.filesDir,"handwriting/profiles").apply { mkdirs() }
     private val revisions = File(root,"versions").apply { mkdirs() }
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
@@ -47,7 +47,7 @@ class HandwritingProfileStore(context: Context, private val preferences: AppPref
             }
             val all = heads.all()
             current.value = all.mapNotNull { decode(file(it.id,it.revision)) }
-            val persisted = preferences.activeProfileId.first()
+            val persisted = preferences.activeProfile(scope).first()
             active.value = current.value.find { it.id == persisted }?.id ?: current.value.firstOrNull()?.id
             // Collect only after a restart. An open editor may still hold the previous revision.
             val keep = all.mapTo(mutableSetOf()) { file(it.id,it.revision) }
@@ -87,6 +87,17 @@ class HandwritingProfileStore(context: Context, private val preferences: AppPref
         }
     }
 
+    // Verified server revisions may skip intermediate versions on a newly enrolled device.
+    internal suspend fun restore(profile: HandwritingProfile) = withContext(Dispatchers.IO) {
+        lock.withLock {
+            require(profile.revision > 0)
+            val head = heads.all().find { it.id == profile.id }
+            if ((head?.revision ?: 0) >= profile.revision && current.value.any { it.id == profile.id }) return@withLock
+            val restored = publish(profile,profile.revision)
+            current.value = listOf(restored) + current.value.filterNot { it.id == restored.id }
+        }
+    }
+
     suspend fun delete(profileId: String) = withContext(Dispatchers.IO) {
         require(valid.matches(profileId))
         lock.withLock {
@@ -96,7 +107,7 @@ class HandwritingProfileStore(context: Context, private val preferences: AppPref
             File(root,"$profileId.json").delete()
             if (active.value==profileId) {
                 active.value = current.value.firstOrNull()?.id
-                preferences.setActiveProfileId(active.value)
+                preferences.setActiveProfileId(active.value,scope)
             }
         }
     }
@@ -108,7 +119,7 @@ class HandwritingProfileStore(context: Context, private val preferences: AppPref
 
     fun setActive(profileId: String) { active.value=profileId }
     suspend fun setActiveAsync(profileId: String) {
-        preferences.setActiveProfileId(profileId)
+        preferences.setActiveProfileId(profileId,scope)
         setActive(profileId)
     }
     fun activeProfile() = current.value.find { it.id==active.value } ?: current.value.firstOrNull()

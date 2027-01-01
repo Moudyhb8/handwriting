@@ -90,7 +90,7 @@ final class AccountService {
         return result
     }
 
-    private func lockStudio() {
+    func lockStudio() {
         access?.revoke()
         access = nil
     }
@@ -148,6 +148,7 @@ final class AccountService {
             }
             return result
         } catch {
+            if case .restore = action { lockStudio() }
             if state.session == nil || state.session?.recovery == true ||
                 (error as? AccountFailure) == .storage || (error as? AccountFailure) == .expired ||
                 access?.valid == false {

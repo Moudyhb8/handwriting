@@ -208,7 +208,11 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
                 style.rhythm(key,0,wordIndex,wordIndex+pos) else style.pose(glyph.char,key,wordIndex,wordIndex+pos)
             val advance = if (glyph==null) widths.getOrPut(value) { measure(value,size) } + .03f*size
                 else (glyph.advanceWidth+glyph.width*(pose.width-1f))*size/100f + (.035f+pose.spacing+if(modern) options.tracking/100f else 0f)*size
-            val drawn=if(modern && rotate && profile.stylePreferences.enableVariantRotation && value.length==1 && glyph!=null) style.contour(glyph,doc.seed,offset+pos) else glyph
+            // Absolute offsets shift when an earlier exercise grows or shrinks.
+            // Keep the text offset for linguistic context and the local one for pen movement.
+            val drawn=if(modern && rotate && profile.stylePreferences.enableVariantRotation && value.length==1 && glyph!=null)
+                if (solution) style.contour(glyph,key,wordIndex+pos) else style.contour(glyph,doc.seed,offset+pos)
+            else glyph
             // The same visible margins as the anchored PDF, including transformed scans.
             // A fixed subtraction used to let neighbouring lowercase stems overlap.
             if (modern && drawn != null && value.length == 1 && drawn.char.isLetter() &&
@@ -248,6 +252,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
     val tokens = Regex("""\s+|\d+(?:[:,.]\d+)*\s+(?i:Uhr|Minuten?|minutes?|Stunden?|hours?|min|km/h|km|cm|kg|m|h)\b[.,;!?]?|\S+""")
     val verbatimRows=doc.solution?.exercises.orEmpty().flatMap { ex -> ex.steps.flatMap { it.explanation.lines() } }.filter { '\t' in it }.map { it.trimStart() }.toSet()
     val paragraphs=text.split('\n')
+    val labels=doc.solution?.exercises.orEmpty().map { it.exerciseId.trimEnd('.',')') }.toSet()
+    var exerciseSeed=0L
     var skipRows=0
     paragraphs.forEachIndexed { index, paragraph ->
         val paragraphStart=lineStart
@@ -259,6 +265,14 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         }
         if (index>0 && (!cards || x>left())) nextLine()
         style.startParagraph()
+        if (solution && modern) {
+            val label=paragraph.substringBefore(")  ","")
+            if (label in labels) {
+                exerciseSeed=label.hashCode().toLong()*0x482c01bL
+                occurrences.clear()
+                style.startExercise()
+            }
+        }
         if (solution && Regex("""^(?:\d+[A-Za-z]?|\?)\.  """).containsMatchIn(paragraph) &&
             y+2*pitch>bottom() && (line.isNotEmpty() || mathGlyphs.isNotEmpty())) nextArea()
         if (solution && '\t' in paragraph && paragraph.trimStart() !in verbatimRows) {
@@ -268,7 +282,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             }
             if (rectangular && (modern || rows.any { row -> row.any { it.length > 8 || it.any(Char::isWhitespace) } })) {
                 val blocks = wrapTable(rows, paragraphStart, size, right()-left(), pitch, bottom()-top()-size) { word, offset ->
-                    shapeWord(word, doc.seed xor offset.toLong(), offset, offset)
+                    val relative=if (modern) offset-paragraphStart else offset
+                    shapeWord(word, doc.seed xor exerciseSeed xor relative.toLong(), offset, relative)
                 }
                 for ((part,block) in blocks.withIndex()) {
                     if (part > 0) nextLine()
@@ -328,7 +343,8 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
             }
         }
         if(doc.newPaper && paragraph.trimStart().startsWith("\\[")) {
-            val formula=displayFormula(paragraph,profile,size,doc.seed xor index.toLong())
+            val formulaKey=if (solution && modern) exerciseSeed xor paragraph.hashCode().toLong() else index.toLong()
+            val formula=displayFormula(paragraph,profile,size,doc.seed xor formulaKey)
             if(formula!=null) {
                 val boxes=formula.glyphs.map { it.bounds }+formula.structuralStrokes.map { it.bounds() }
                 val box=boxes.reduce { a,b -> a.union(b) }
@@ -351,7 +367,7 @@ fun HandwritingEngine.layout(doc: DocumentContent, profile: HandwritingProfile,
         }
         val occurrence=occurrences[paragraph] ?: 0
         occurrences[paragraph]=occurrence+1
-        val key = doc.seed xor (paragraph.hashCode().toLong() shl 16) xor
+        val key = doc.seed xor exerciseSeed xor (paragraph.hashCode().toLong() shl 16) xor
             (if (doc.naturalness>0 || forms!=null) occurrence.toLong()*0x482c01bL else 0L)
         for (token in tokens.findAll(paragraph)) {
             if (token.value.first().isWhitespace()) {

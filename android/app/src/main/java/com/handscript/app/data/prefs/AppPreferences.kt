@@ -16,12 +16,15 @@ private val Context.appDataStore by preferencesDataStore("handscript_prefs")
 class AppPreferences @Inject constructor(
     @ApplicationContext private val context: Context,
 ) {
-    private val activeProfileKey = stringPreferencesKey("active_profile_id")
+    private fun activeKey(scope: String) = stringPreferencesKey("active_profile_id" + scope)
+
+    fun activeProfile(scope: String) = context.appDataStore.data.map { it[activeKey(scope)] }
 
     val activeProfileId: Flow<String?> =
-        context.appDataStore.data.map { it[activeProfileKey] }
+        activeProfile("")
 
-    suspend fun setActiveProfileId(id: String?) {
+    suspend fun setActiveProfileId(id: String?, scope: String = "") {
+        val activeProfileKey = activeKey(scope)
         context.appDataStore.edit { prefs ->
             if (id.isNullOrBlank()) prefs.remove(activeProfileKey)
             else prefs[activeProfileKey] = id

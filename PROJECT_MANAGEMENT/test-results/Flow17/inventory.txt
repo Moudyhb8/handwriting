@@ -1,0 +1,10 @@
+testDebugUnitTest {'tests': 301, 'failures': 0, 'errors': 0, 'skipped': 0}
+testReleaseUnitTest {'tests': 292, 'failures': 0, 'errors': 0, 'skipped': 0}
+0 errors, 44 warnings
+Counter({'UseKtx': 39, 'TrustAllX509TrustManager': 3, 'UnusedAttribute': 1, 'StaticFieldLeak': 1})
+bundle/release/app-release.aab clean ZIP, no JAR signature and no laboratory certificate or key files by name
+apk/release/app-release-unsigned.apk clean ZIP, no JAR signature and no laboratory certificate or key files by name
+Apple archive 71 files compared to workspace, valid ZIP and no duplicate names.
+SHA256 verified HANDWRITING-17.apk
+SHA256 verified Test-17.apk
+SHA256 verified HANDWRITING-Apple-17.zip

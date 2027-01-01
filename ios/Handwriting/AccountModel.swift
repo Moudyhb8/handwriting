@@ -1,6 +1,8 @@
 import Combine
 import Foundation
 import Security
+import CryptoKit
+import Network
 
 /// One non-synchronizing, device-only record ties the active session and the outstanding
 /// email flow to a single Supabase project. Updating it does not delete the old item first.
@@ -51,6 +53,14 @@ struct AccountKeychain: AccountStore {
 
 @MainActor
 final class AccountModel: ObservableObject {
+    enum Connection { case loading, ready, offline, unavailable }
+    @Published private(set) var connection: Connection = .loading
+    @Published private(set) var index: AccountIndex?
+    @Published var registering = false
+    private var introSeen: UUID?
+    private var generation = 0
+    private var reachable = true
+    private let network = NWPathMonitor()
     @Published var presented = false
     @Published private(set) var busy = false
     @Published private(set) var message: String?
@@ -91,6 +101,78 @@ final class AccountModel: ObservableObject {
         }
         service = AccountService(api: AccountAPI(config: config, transport: AccountHTTP()),
                                  store: AccountKeychain(origin: config.origin), proof: AccountProof.new)
+        network.pathUpdateHandler = { [weak self] path in
+            let available = path.status == .satisfied
+            Task { @MainActor in
+                guard let self, self.reachable != available else { return }
+                self.reachable = available
+                if !available { self.suspendAccess(.offline) }
+                else { await self.restore() }
+            }
+        }
+        network.start(queue: DispatchQueue(label: "handwriting.connection"))
+    }
+
+    private func suspendAccess(_ reason: Connection) {
+        generation += 1
+        service?.lockStudio()
+        access = nil
+        index = nil
+        user = nil
+        connection = reason
+    }
+
+    func completeIntro() {
+        guard let access, let service else { return }
+        introSeen = access.id
+        index?.intro = 1
+        Task {
+            _ = try? await service.flow("intro", ["operation": UUID().uuidString], access: access)
+        }
+    }
+
+    func refreshIndex() async throws {
+        guard let service, let login = service.access else { throw AccountFailure.expired }
+        var next = try await service.index(login)
+        guard login.valid, login === service.access, reachable else { throw AccountFailure.offline }
+        if introSeen == login.id { next.intro = 1 }
+        if index?.owner != next.owner || next.cursor >= (index?.cursor ?? 0) { index = next }
+    }
+
+    func download(_ row: AccountIndex.Entry, login: StudioAccess) async throws -> InkProfile {
+        try await inkService(for: login).downloadProfile(row, access: login)
+    }
+
+    func transferPDF(id:UUID, revision:Int, upload:Data?, operation:UUID, login:StudioAccess) async throws -> (data:Data,revision:Int) {
+        try await inkService(for:login).accountPDF(id:id,revision:revision,upload:upload,operation:operation,access:login) { data in
+            SHA256.hash(data:data).map { String(format:"%02x",$0) }.joined()
+        }
+    }
+
+    func review(_ book: Notebook, revision: Int, block: ReviewBlock, instruction: String, revise: Bool,
+                operation: UUID, consent: Bool, login: StudioAccess) async throws -> ReviewReply {
+        try await inkService(for:login).review(book,revision:revision,block:block,instruction:instruction,
+            revise:revise,english:tr("de","en")=="en",operation:operation,consent:consent,access:login)
+    }
+
+    func solve(_ pages: [Int: Data], english: Bool, resultsOnly: Bool, operation: UUID,
+               login: StudioAccess) async throws -> Notebook {
+        try await inkService(for: login).solve(pages, english: english, resultsOnly: resultsOnly,
+                                               operation: operation, access: login)
+    }
+
+    func downloadNote(_ row: AccountIndex.Entry, login: StudioAccess) async throws -> Notebook {
+        let data = try await inkService(for: login).flow("get",
+            ["id": row.id.uuidString, "revision": row.revision], access: login)
+        return try AccountNote.decode(data, item: row)
+    }
+
+    func mutate(_ action: String, id: UUID, revision: Int, operation: UUID,
+                fields: AccountAPI.Object = [:], login: StudioAccess) async throws -> Int {
+        let result = try await inkService(for: login).changeFlow(action, id: id, revision: revision,
+            operation: operation, fields: fields, access: login)
+        try await refreshIndex()
+        return result
     }
 
     func clearMessage() { message = nil }
@@ -108,8 +190,9 @@ final class AccountModel: ObservableObject {
         await execute(.callback(url))
     }
 
-    func restore() async {
-        guard configured, !busy else { return }
+    func restore(quiet: Bool = false) async {
+        guard configured, !busy, reachable else { return }
+        if !quiet { connection = .loading }
         if !unlocked { access = nil }
         await execute(.restore, quiet: true)
     }
@@ -118,7 +201,7 @@ final class AccountModel: ObservableObject {
         guard let service, !busy else { return }
         let expiry = service.state.session?.expires.timeIntervalSinceNow
         let overdue = service.state.link.map { Date().timeIntervalSince($0.sent) >= 3600 } ?? false
-        if overdue || (expiry ?? .infinity) <= (recovery ? 0 : 60) { await restore() }
+        if unlocked || overdue || (expiry ?? .infinity) <= (recovery ? 0 : 60) { await restore(quiet: true) }
     }
 
     func signIn(email: String, password: String) async { await execute(.signIn(email, password)) }
@@ -164,6 +247,7 @@ final class AccountModel: ObservableObject {
     private func execute(_ action: AccountAction, quiet: Bool = false) async -> Bool {
         guard let service, !busy else { return false }
         let wasUnlocked = unlocked
+        let ticket = generation
         busy = true
         if !quiet { message = nil }
         defer {
@@ -178,8 +262,24 @@ final class AccountModel: ObservableObject {
             } else if quiet, service.state.session != nil {
                 message = nil
             }
+            guard ticket == generation && reachable else {
+                suspendAccess(reachable ? .unavailable : .offline)
+                return false
+            }
+            if service.access != nil {
+                do { try await refreshIndex() }
+                catch {
+                    suspendAccess(reachable ? .unavailable : .offline)
+                    throw error
+                }
+            } else { index = nil }
+            connection = .ready
             return true
         } catch {
+            if case .restore = action {
+                if service.state.session != nil { suspendAccess(reachable ? .unavailable : .offline) }
+                else { connection = reachable ? .ready : .offline }
+            }
             message = explanation(error as? AccountFailure ?? .server)
             return false
         }
@@ -189,7 +289,7 @@ final class AccountModel: ObservableObject {
         let state = service.state
         recovery = state.session?.recovery == true
         hasStoredSession = state.session != nil && !recovery
-        access = service.access?.valid == true ? service.access : nil
+        access = service.access?.valid == true && index?.owner == service.access?.owner && connection == .ready ? service.access : nil
         user = unlocked ? state.session?.user : nil
         expiryTask?.cancel()
         if let access {

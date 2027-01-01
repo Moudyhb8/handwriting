@@ -1,0 +1,105 @@
+{
+  "state": {
+    "schema": 1,
+    "owner": "00000000-0000-0000-0000-000000000001",
+    "active": "00000000-0000-0000-0000-000000000002",
+    "intro": 1,
+    "cursor": 3,
+    "items": [
+      {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "kind": "document",
+        "revision": 2,
+        "title": "Bus",
+        "deleted": false,
+        "cursor": 3
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "kind": "profile",
+        "revision": 1,
+        "title": "Vorlage",
+        "deleted": false,
+        "cursor": 1
+      }
+    ]
+  },
+  "wrongOwner": {
+    "schema": 1,
+    "owner": "00000000-0000-0000-0000-000000000063",
+    "active": "00000000-0000-0000-0000-000000000002",
+    "intro": 1,
+    "cursor": 3,
+    "items": [
+      {
+        "id": "00000000-0000-0000-0000-000000000003",
+        "kind": "document",
+        "revision": 2,
+        "title": "Bus",
+        "deleted": false,
+        "cursor": 3
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "kind": "profile",
+        "revision": 1,
+        "title": "Vorlage",
+        "deleted": false,
+        "cursor": 1
+      }
+    ]
+  },
+  "duplicate": {
+    "schema": 1,
+    "owner": "00000000-0000-0000-0000-000000000001",
+    "active": "00000000-0000-0000-0000-000000000002",
+    "intro": 1,
+    "cursor": 3,
+    "items": [
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "kind": "profile",
+        "revision": 1,
+        "title": "Vorlage",
+        "deleted": false,
+        "cursor": 1
+      },
+      {
+        "id": "00000000-0000-0000-0000-000000000002",
+        "kind": "profile",
+        "revision": 1,
+        "title": "Vorlage",
+        "deleted": false,
+        "cursor": 1
+      }
+    ]
+  },
+  "ink": "eyJ2ZXJzaW9uIjoxLCJzbGFudCI6MC4xLCJnYXAiOjEwLCJzcGFjZSI6NTIsImZvcm1zIjp7ImEiOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sImIiOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sImMiOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sImQiOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sImUiOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sImciOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sIm4iOlt7InN0cm9rZXMiOltbeyJ4IjowLCJ5IjowLCJwcmVzc3VyZSI6MX0seyJ4IjoyMCwieSI6NzAsInByZXNzdXJlIjoxfV1dLCJ3aWR0aCI6MjAsImhlaWdodCI6NzAsImJhc2VsaW5lIjo3MCwicGVuIjo3LCJlc3RpbWF0ZWQiOmZhbHNlfV0sIsOkIjpbeyJzdHJva2VzIjpbW3sieCI6MCwieSI6MCwicHJlc3N1cmUiOjF9LHsieCI6MjAsInkiOjcwLCJwcmVzc3VyZSI6MX1dXSwid2lkdGgiOjIwLCJoZWlnaHQiOjcwLCJiYXNlbGluZSI6NzAsInBlbiI6NywiZXN0aW1hdGVkIjpmYWxzZX1dLCJ6IjpbeyJzdHJva2VzIjpbW3sieCI6MCwieSI6MCwicHJlc3N1cmUiOjF9LHsieCI6MjAsInkiOjcwLCJwcmVzc3VyZSI6MX1dXSwid2lkdGgiOjIwLCJoZWlnaHQiOjcwLCJiYXNlbGluZSI6NzAsInBlbiI6NywiZXN0aW1hdGVkIjp0cnVlfV19fQ==",
+  "note": {
+    "id": "00000000-0000-0000-0000-000000000003",
+    "revision": 2,
+    "content": {
+      "format": "note/1",
+      "text": "b) 30 km/h",
+      "solution": true,
+      "seed": "-9223372036854775807",
+      "profile": "00000000-0000-0000-0000-000000000002",
+      "profileRevision": 1,
+      "size": 18,
+      "margin": 16,
+      "numbers": true,
+      "paper": "LINED",
+      "naturalness": 0.8
+    }
+  },
+  "errors": [
+    {
+      "code": 409,
+      "message": "revision_conflict"
+    },
+    {
+      "code": 410,
+      "message": "deleted"
+    }
+  ]
+}

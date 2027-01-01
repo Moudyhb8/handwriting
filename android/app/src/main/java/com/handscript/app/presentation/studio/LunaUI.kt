@@ -60,12 +60,14 @@ internal fun LunaDialogs(vm:StudioModel, plan:Disclosure?, login:(Uri?)->Unit, r
 }
 
 private fun cloudMessage(code:String?)=when(code) {
+    "revision_conflict"->tr("Auf dem anderen Gerät wurde eine neuere Fassung gespeichert. Öffne das Dokument erneut.",
+        "A newer version was saved on the other device. Reopen this document.")
     "duplicate_request"->tr("Dieser Auftrag wurde bereits angenommen. Für die Wiederholung wird keine weitere Anfrage berechnet.",
         "This request was already accepted. The duplicate won’t be charged again.")
     "unauthorized"->tr("Für Luna mit einem bestätigten Konto anmelden. Für Meldungen das ursprüngliche Konto verwenden.",
         "Sign in with a confirmed account for Luna. Use the original account for reports.")
-    "not_configured"->tr("Luna ist in dieser Version nicht verfügbar. Du kannst offline weiterarbeiten.",
-        "Luna isn’t available in this version. You can keep working offline.")
+    "not_configured"->tr("Der KI-Dienst ist in dieser Version nicht eingerichtet.",
+        "The AI service is not configured in this version.")
     "missing_secret","provider_key"->tr("Luna kann gerade keine Anfragen bearbeiten. Bitte kontaktiere den Support.",
         "Luna can’t handle requests right now. Please contact support.")
     "image_failed"->tr("Bildvorschau fehlgeschlagen. Wähle eine andere Seite oder Probe.",
@@ -148,8 +150,8 @@ private fun Consent(plan:Disclosure,cancel:()->Unit,onFailure:()->Unit) {
     }) {
         Text(if(sheet!=null) tr("OpenAI erhält den Text der gewählten Seiten, die markierten ganzen Seitenbilder und deinen Antwortwunsch.",
             "OpenAI receives the text of selected pages, checked full-page images and your answer preference.")
-        else tr("OpenAI erhält die markierten Ausschnitte zur Zuordnung. Dein Schriftprofil bleibt auf dem Gerät.",
-            "OpenAI receives the selected samples for labeling. Your handwriting profile stays on your device."))
+        else tr("OpenAI erhält die markierten Ausschnitte zur Zuordnung. Dein gespeichertes Profil wird nicht mitgesendet.",
+            "OpenAI receives the selected samples for labeling. Your saved profile is not included."))
         Detail(tr("Supabase prüft dein Konto, zählt Anfragen und leitet die Auswahl mit Sprache und Seiten- oder Bildnummern weiter.",
             "Supabase checks your account, counts requests and forwards your selection with language and page or image numbers."))
         Text(tr("Keine Namen, Unterschriften oder fremden Daten senden. Der Versand lässt sich nicht rückgängig machen.",

@@ -1,3 +1,4 @@
+import { reviewPayload, reviewRequest, reviewResult } from "./review.ts"
 import { boundary, homeworkPrompt } from "./prompt.ts"
 import { format, type Input, normalize, requestSchema, Unsafe, valid } from "./schema.ts"
 
@@ -73,24 +74,42 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
     const raw=await bounded(request,4500000,signal).catch(()=>null)
     signal.throwIfAborted()
     const parsed=requestSchema.safeParse(raw)
-    if(!parsed.success) return fail(400,"invalid_input")
-    const data=parsed.data
+    const review=reviewRequest.safeParse(raw)
+    if(!parsed.success && !review.success) return fail(400,"invalid_input")
+    const data=review.success?review.data:parsed.data!
+    const getSelection=async()=>{
+      if(!review.success) throw Error()
+      const {documentId,baseRevision,taskId}=review.data
+      const response=await send(origin+"/rest/v1/rpc/hw_flow",{method:"POST",redirect:"error",signal,
+        headers:{apikey:serviceKey,Authorization:auth,"Content-Type":"application/json"},
+        body:JSON.stringify({p_action:"review",p_input:{id:documentId,baseRevision,taskId}})})
+      if(response.status===409||response.status===404||response.status===403) return null
+      if(!response.ok) throw Error()
+      return bounded(response,16000,signal)
+    }
     if(data.action==="report"){
       const saved=await rpc("flag_ai",{p_run:data.runId,p_category:data.category})
       return saved===true?ok({reported:true}):fail(403,"wrong_account")
     }
-    if(!valid(data)) return fail(400,"invalid_input")
+    if(parsed.success && parsed.data.action!=="report" && !valid(parsed.data)) return fail(400,"invalid_input")
+    let selected:unknown=null
+    if(review.success){
+      if(!request.headers.has("Idempotency-Key")) return fail(400,"invalid_input")
+      selected=await getSelection()
+      if(!selected) return fail(409,"revision_conflict")
+      try { reviewPayload(review.data,selected) } catch { return fail(400,"invalid_input") }
+    }
     if(!modelKey.trim()) return fail(503,"missing_secret")
     // Omission and explicit selection of the default mode are the same request.
     const material=data.action==="homework" && data.answerMode==="working" ? {...data,answerMode:undefined} : data
     const key=request.headers.get("Idempotency-Key")?.toLowerCase()
     if(key!==undefined && (!uuid.test(key) || key[14]!=="4" || !/[89ab]/.test(key[19]))) return fail(400,"invalid_input")
-    const args={p_action:data.action,p_fingerprint:await digestFields([user.id,material])}
+    const args={p_action:review.success?"homework":data.action,p_fingerprint:await digestFields([user.id,material])}
     const requestHash=key===undefined?null:await digestFields([user.id,key])
     let runId
-    if(data.action==="homework" && planEnvironment) {
+    if((data.action==="homework" || review.success) && planEnvironment) {
       if(!["license-test","production"].includes(planEnvironment)) return fail(503,"service_unavailable")
-      runId=await rpc("reserve_homework",{p_environment:planEnvironment,p_pages:data.pages.length,
+      runId=await rpc("reserve_homework",{p_environment:planEnvironment,p_pages:data.action==="homework"?data.pages.length:1,
         p_fingerprint:args.p_fingerprint,p_request_hash:requestHash})
     }else{
       runId=requestHash===null ? await rpc("reserve_ai",args) :
@@ -102,7 +121,7 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
     let inputTokens:number|null=null, outputTokens:number|null=null, completed=false
     try {
       const response=await send("https://api.openai.com/v1/responses",{method:"POST",redirect:"error",signal,
-        headers:{"Content-Type":"application/json",Authorization:"Bearer "+modelKey},body:JSON.stringify(payload(data))})
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+modelKey},body:JSON.stringify(review.success?reviewPayload(review.data,selected):payload(data as Input))})
       if(response.status===401) return fail(503,"provider_key")
       if(!response.ok) return fail(503,"provider_unavailable")
       const result=await bounded(response,900000,signal).catch(()=>null)
@@ -119,7 +138,9 @@ export async function solveWorksheet(request:Request,origin:string,serviceKey:st
       if(parts.length!==1||parts[0]?.type!=="output_text"||typeof parts[0].text!=="string"||parts[0].text.length>64000)
         return fail(502,"invalid_output")
       try {
-        const value=normalize(data,JSON.parse(parts[0].text),runId)
+        const output=JSON.parse(parts[0].text)
+        const value=review.success?reviewResult(review.data,output,runId):normalize(data as Input,output,runId)
+        if(review.success && !(await getSelection())) return fail(409,"revision_conflict")
         if(JSON.stringify(value).length>48000) return fail(502,"incomplete")
         completed=true
         return ok(value)

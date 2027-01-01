@@ -1,0 +1,14 @@
+running 5 tests from ./supabase/tests/access_v78.test.ts
+running 50 tests from ./supabase/tests/failures_v10.test.ts
+running 3 tests from ./supabase/tests/flow_review.test.ts
+running 3 tests from ./supabase/tests/idempotency.test.ts
+running 31 tests from ./supabase/tests/language_v3.test.ts
+running 2 tests from ./supabase/tests/maths_v5.test.ts
+running 3 tests from ./supabase/tests/play_acknowledge.test.ts
+running 6 tests from ./supabase/tests/play_binding.test.ts
+running 9 tests from ./supabase/tests/play_publisher.test.ts
+running 7 tests from ./supabase/tests/play_rtdn.test.ts
+running 51 tests from ./supabase/tests/play_subscription.test.ts
+running 7 tests from ./supabase/tests/stability.test.ts
+running 17 tests from ./supabase/tests/v3.test.ts
+ok | 195 passed | 0 failed (2s)

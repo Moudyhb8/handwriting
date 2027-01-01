@@ -41,3 +41,13 @@ Der zweite Befehl nimmt als optionales Argument den Pfad zur ausgefüllten, gesc
 Neun lokale Tests bestanden. Sie prüfen die leere Vorlage, Spaltenfehler, beide Sprachen, Mediane, fehlende Werte, die Erfolgsquote, Wertebereiche, widersprüchliche Angaben, doppelte Codes und unterschiedliche Versionen. Die Standardauswertung meldet null Teilnehmende und keinen Versionscode. Es liegen keine Pilotbewertungen vor.
 
 Erst nach echten Rückmeldungen Probleme priorisieren. Bei Datenverlust, ungewollter Übertragung oder unzulässigen Kosten den betroffenen Ablauf stoppen. Blockierende Import-, Lösungs- oder Exportfehler vor kosmetischen Problemen behandeln. Für jedes reproduzierbare Problem neutrale Eingabe, Build, Schritte, Soll, Ist und Häufigkeit festhalten. Ursache beheben, Regressionstest ergänzen und mit demselben Testfall wiederholen. RC2 erst nach belegter Abnahme erstellen.
+
+
+## Zusatzprüfung für Stand 17
+
+Noch keine Teilnehmenden. [Leeres Erfassungsblatt](flow17.csv) für 30 freiwillige Personen. Pro Person und geprüftem Gerät nur eine zufällige Kennung, keine Mail, PDF, Schriftbilder oder Dialogtexte. Vorab Einwilligung, Minderjährigenschutz und gesonderte Entscheidung zur KI-Verarbeitung klären. Der bestehende Fragebogen bleibt erhalten. Das neue Blatt ergänzt ihn unabhängig von der bisherigen Auswertung.
+
+1. Zehn Android-Telefone, fünf Android-Tablets, zehn iPhones und fünf iPads als vorgeschlagene Verteilung der Erstgeräte. Zusätzlich pro Person nach Möglichkeit mit demselben Konto auf die jeweils andere Plattform wechseln. Deutsch und Englisch abdecken. Die Plattformspalte unterscheidet Erst- und Zweitmessung. Auswertung pro Person entdoppeln.
+2. Ohne Hilfe eine Schrift anlegen. Erfolgsquote aus gespeicherten Profilen je begonnenem Versuch. Falsch bestätigte Zeichen durch Zahl aller bestätigten Zeichen teilen. Jeweils 1 bis 5 für Lesbarkeit und Wiedererkennbarkeit erfassen. 1 bedeutet unlesbar beziehungsweise fremd, 5 sehr gut lesbar beziehungsweise eindeutig meine Schrift.
+3. Test 03 öffnen, erklären, ändern, zurücknehmen und als PDF speichern. Zahl der manuellen Korrekturen und Zeit in Sekunden vom ersten Start bis zum ersten erfolgreich abgeschlossenen Export erfassen. Zusätzlich Öffnungszeit bis zur ersten sichtbaren Seite und Exportzeit messen. Bei Abbruch keine Nullzeit eintragen.
+4. Kontostand auf zweitem Gerät, Verlust der Verbindung und erneute Freigabe prüfen. Modellaufrufe und tatsächliche USD ausschließlich aus freigegebener serverseitiger Messung eintragen. Fehlende Werte leer lassen. Simulationen getrennt halten. Keine externe Einladung und kein Pilotstart ohne Freigabe.

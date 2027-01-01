@@ -1,0 +1,68 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+Tablet viewport 1600x1200 at 240 dpi
+com.handscript.app.authpreview SHA256 569356b1845eea0e53a9e2f6e13f366af104a330b2fadfd0e177f8be28ce5663 installed
+com.handscript.app.authpreview.test SHA256 ce9e9878c742677843aa7e0f2a44f437b4489a82a5b2068c9dc0b57fd9c5ed24 installed
+CustomerUiTest OK (5 tests) 8.6s
+Language de
+POST /auth/v1/signup 200 359215.7
+POST /auth/v1/token 200 359216.1
+GET /auth/v1/user 200 359216.2
+POST /rest/v1/rpc/hw_flow 200 359216.4
+POST /rest/v1/rpc/hw_flow 200 359217.1
+GET /auth/v1/user 200 359217.9
+POST /rest/v1/rpc/hw_flow 200 359217.9
+POST /rest/v1/rpc/hw_flow 200 359218.1
+GET /auth/v1/user 200 359218.1
+POST /rest/v1/rpc/hw_flow 200 359218.2
+POST /rest/v1/rpc/hw_flow 200 359218.2
+PreviewJourneyTest#productFlow OK (1 test) 9.5s
+GET /auth/v1/user 200 359223.3
+POST /rest/v1/rpc/hw_flow 200 359223.4
+POST /rest/v1/rpc/hw_flow 200 359223.5
+GET /auth/v1/user 200 359223.6
+POST /rest/v1/rpc/hw_flow 200 359223.7
+POST /rest/v1/rpc/hw_flow 200 359224.1
+POST /rest/v1/rpc/hw_flow 200 359224.7
+POST /functions/v1/ai-solve 200 359227.0
+POST /functions/v1/ai-solve 200 359232.4
+POST /rest/v1/rpc/hw_flow 200 359233.3
+POST /rest/v1/rpc/hw_flow 200 359234.5
+PreviewJourneyTest#adjustment OK (1 test) 15.3s
+PASS two simulated requests, no additional model run on preview, save or undo
+Language en
+POST /auth/v1/signup 200 359247.0
+POST /auth/v1/token 200 359247.5
+GET /auth/v1/user 200 359247.6
+POST /rest/v1/rpc/hw_flow 200 359247.8
+POST /rest/v1/rpc/hw_flow 200 359249.0
+GET /auth/v1/user 200 359250.1
+POST /rest/v1/rpc/hw_flow 200 359250.2
+POST /rest/v1/rpc/hw_flow 200 359250.4
+GET /auth/v1/user 200 359250.5
+POST /rest/v1/rpc/hw_flow 200 359250.6
+POST /rest/v1/rpc/hw_flow 200 359250.6
+PreviewJourneyTest#productFlow OK (1 test) 12.7s
+GET /auth/v1/user 200 359257.4
+POST /rest/v1/rpc/hw_flow 200 359257.6
+POST /rest/v1/rpc/hw_flow 200 359257.7
+GET /auth/v1/user 200 359257.9
+POST /rest/v1/rpc/hw_flow 200 359258.0
+POST /rest/v1/rpc/hw_flow 200 359258.2
+POST /rest/v1/rpc/hw_flow 200 359260.2
+POST /functions/v1/ai-solve 200 359263.8
+POST /functions/v1/ai-solve 200 359269.6
+POST /rest/v1/rpc/hw_flow 200 359270.4
+POST /rest/v1/rpc/hw_flow 200 359271.2
+PreviewJourneyTest#adjustment OK (1 test) 19.5s
+PASS two simulated requests, no additional model run on preview, save or undo
+PASS isolated containers, test volumes and networks removed

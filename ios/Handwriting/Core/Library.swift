@@ -9,6 +9,9 @@ struct Notebook: Identifiable, Codable, Equatable, Sendable {
     var hasOriginal = false
     var text = ""
     var solution = false
+    var profileRevision: Int?
+    var solutionStructure: Data?
+    var structuredText: String?
 
     enum Order { case recent, oldest, title }
 

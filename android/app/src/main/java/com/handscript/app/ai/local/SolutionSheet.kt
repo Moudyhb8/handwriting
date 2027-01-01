@@ -86,15 +86,24 @@ fun SolutionDocument.sheet(seed: Long): DocumentContent {
         for (step in item.steps) {
             val prose=step.explanation
             val equation=step.mathLatex?.let { if(cloud) sheetFormula(it) else "\\[$it\\]" }
-            val redundant = compact && CompactWorking.duplicateIntro(prose, equation, rule?.value)
-            if (!cloud || (!redundant && prose!=answer && prose!=item.finalResult &&
-                    prose!=step.mathLatex && prose!=equation)) emit(prose)
-            if (equation!=null) {
-                if (!formulaShown && rule!=null && equation.startsWith(rule.groupValues[1]+" = ") &&
-                    equation.any { it.isDigit() } && equation.contains(rule.groupValues[2])) {
+            // Some structured replies put the substitution in explanation instead of mathLatex.
+            // Use the same rule for either field and keep preliminary unit conversions first.
+            fun beforeSubstitution(value: String) {
+                if (!formulaShown && rule!=null && value.startsWith(rule.groupValues[1]+" = ") &&
+                    value.any { it.isDigit() } && value.contains(rule.groupValues[2])) {
                     emit(rule.value)
                     formulaShown=true
                 }
+            }
+            val redundant = compact && CompactWorking.duplicateIntro(prose, equation, rule?.value)
+            if (!cloud || (!redundant && prose!=answer && prose!=item.finalResult &&
+                    prose!=step.mathLatex && prose!=equation)) {
+                beforeSubstitution(prose.trim())
+                emit(prose)
+                if (prose.trim()==finalFormula) formulaShown=true
+            }
+            if (equation!=null) {
+                beforeSubstitution(equation)
                 emit(equation)
                 if (equation==finalFormula) formulaShown=true
             }

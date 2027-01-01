@@ -79,7 +79,7 @@ internal fun DocumentRow(vm:StudioModel,row:DocumentSummary,open:()->Unit) {
     var rename by rememberSaveable { mutableStateOf(false) }
     var remove by rememberSaveable { mutableStateOf(false) }
     var title by rememberSaveable(row.title) { mutableStateOf(row.title) }
-    if(remove) Confirm(tr("„${row.title}“ löschen?","Delete “${row.title}”?"),{remove=false}) {
+    if(remove) Confirm(tr("Auf allen Geräten löschen?\n„${row.title}“","Delete on all devices?\n“${row.title}”"),{remove=false}) {
         remove=false
         vm.remove(row.id)
     }

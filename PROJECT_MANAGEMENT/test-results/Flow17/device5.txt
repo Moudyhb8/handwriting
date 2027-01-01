@@ -1,0 +1,42 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+com.handscript.app.authpreview SHA256 739b4297ef587afe7ce59ce8aec6388b4f8002e58dd825fee908c3de68a48685 installed
+com.handscript.app.authpreview.test SHA256 9d34e68057a38c1148d7cd0962fb1f718ca0efc04b028c83207512e6d64c410e installed
+CustomerUiTest OK (5 tests) 7.9s
+FlowRevisionTest OK (1 test) 1.6s
+Language de
+POST /auth/v1/signup 200
+POST /auth/v1/token 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+PreviewJourneyTest#productFlow OK (1 test) 6.8s
+Language en
+POST /auth/v1/signup 200
+POST /auth/v1/token 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+GET /auth/v1/user 200
+POST /rest/v1/rpc/hw_flow 200
+POST /rest/v1/rpc/hw_flow 200
+PreviewJourneyTest#productFlow OK (1 test) 6.8s
+PASS isolated containers, test volumes and networks removed

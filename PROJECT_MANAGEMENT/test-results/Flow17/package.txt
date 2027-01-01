@@ -1,0 +1,2 @@
+HANDWRITING-17.apk / verified debug APK / package: name='com.handscript.app.authpreview' versionCode='10' versionName='1.0.0-debug' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'
+Test-17.apk / verified debug APK / package: name='com.handscript.app.authpreview.test' versionCode='' versionName='' platformBuildVersionName='16' platformBuildVersionCode='36' compileSdkVersion='36' compileSdkVersionCodename='16'

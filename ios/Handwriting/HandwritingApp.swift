@@ -38,16 +38,41 @@ final class Studio: ObservableObject {
         let support = URL.applicationSupportDirectory.appendingPathComponent("Handwriting", isDirectory: true)
         library = Library.personal(access: access, root: support)
     }
-    func load() async {
-        guard access.valid, !loaded else { return }
+    private weak var account: AccountModel?
+    private var revisions = [UUID: Int]()
+    private var activeID: UUID?
+    private var updating = false
+    func load(_ model: AccountModel) async {
+        guard access.valid, !updating else { return }
+        account = model
+        updating = true
+        defer { updating = false }
         loadFailed = false
         do {
-            let snapshot = try await library.open()
+            guard let index = model.index, index.owner == access.owner else { throw AccountFailure.expired }
+            var snapshot = try await library.open()
+            let delta = index.items.filter { $0.kind != "sample" && revisions[$0.id] != $0.revision }
+            var changes: [LibraryChange] = []
+            for item in delta {
+                if item.kind == "document" {
+                    if item.deleted { changes.append(.remove(item.id)) }
+                    else { changes.append(.store(try await model.downloadNote(item, login: access), nil)) }
+                } else if item.deleted {
+                    if snapshot.profiles.contains(where: { $0.id == item.id }) { changes.append(.removeProfile(item.id)) }
+                } else {
+                    changes.append(.profile(try await model.download(item, login: access)))
+                }
+            }
+            if let active = index.active, snapshot.activeID != active || !changes.isEmpty { changes.append(.select(active)) }
+            for change in changes { snapshot = try await library.apply(change) }
+            for row in delta { revisions[row.id] = row.revision }
+            activeID = index.active
             legacyAvailable = (try? await library.legacyAvailable()) == true
             try access.check()
             if snapshot.revision >= archive.revision { archive = snapshot }
             loaded = true
         } catch {
+            loaded = false
             loadFailed = true
             problem = tr("Deine Bibliothek konnte nicht geöffnet werden. Entsperre dein Gerät und versuche es erneut.",
                          "Your library could not be opened. Unlock your device and try again.")
@@ -69,8 +94,92 @@ final class Studio: ObservableObject {
         if snapshot.revision >= archive.revision { archive = snapshot }
         legacyAvailable = false
     }
-    func save(_ change: LibraryChange) async throws {
+    func revision(_ id: UUID) -> Int { revisions[id] ?? 0 }
+
+    func transferPDF(_ id:UUID, upload:Data?, operation:UUID) async throws -> Data {
         try access.check()
+        guard !updating, let account, let basis=revisions[id] else { throw SyncFailure.conflict }
+        updating=true
+        defer { updating=false }
+        let result=try await account.transferPDF(id:id,revision:basis,upload:upload,operation:operation,login:access)
+        try access.check()
+        revisions[id]=result.revision
+        if result.revision != basis { try await account.refreshIndex() }
+        return result.data
+    }
+
+    func review(_ book: Notebook, revision: Int, block: ReviewBlock, instruction: String, revise: Bool,
+                operation: UUID, consent: Bool) async throws -> ReviewReply {
+        try access.check()
+        guard let account, revisions[book.id] == revision, !updating else { throw SyncFailure.conflict }
+        let reply = try await account.review(book,revision:revision,block:block,instruction:instruction,
+            revise:revise,operation:operation,consent:consent,login:access)
+        try access.check()
+        guard revisions[book.id] == revision else { throw SyncFailure.conflict }
+        return reply
+    }
+
+    func latestNote(_ id:UUID) async throws -> Notebook? {
+        try access.check()
+        guard let account, !updating else { throw AccountFailure.busy }
+        try await account.refreshIndex()
+        try access.check()
+        guard let index=account.index, index.owner==access.owner,
+              let item=index.items.first(where: { $0.id==id && $0.kind=="document" })
+        else { throw SyncFailure.unsupported }
+        if item.deleted { return nil }
+        let note=try await account.downloadNote(item,login:access)
+        try access.check()
+        return note
+    }
+
+    private func sendNote(_ book: Notebook, _ account: AccountModel, operation:UUID=UUID()) async throws {
+        let profileVersion = book.profileID.flatMap { revisions[$0] } ?? 0
+        let content = try AccountNote.content(book, revision: profileVersion)
+        let fields: [String: Any] = ["kind": "document", "title": book.title, "content": content]
+        revisions[book.id] = try await account.mutate("put", id: book.id,
+            revision: revisions[book.id] ?? 0, operation: operation, fields: fields, login: access)
+    }
+
+    func save(_ requested: LibraryChange, expected:Int?=nil, operation:UUID=UUID()) async throws {
+        try access.check()
+        guard !updating, let account else { throw AccountFailure.busy }
+        updating = true
+        defer { updating = false }
+        let baseActive: Any = activeID.map { $0.uuidString as Any } ?? NSNull()
+        let change: LibraryChange
+        if case .duplicate(let id,let title)=requested,
+           let source=archive.notebooks.first(where: { $0.id==id }), !source.hasOriginal {
+            change = .store(try AccountNote.independent(source,id:UUID(),title:title),nil)
+        } else { change=requested }
+        switch change {
+        case .store(let book, _) where !book.hasOriginal:
+            if let expected, revision(book.id) != expected { throw SyncFailure.conflict }
+            try await sendNote(book, account, operation:operation)
+        case .rename(let id, let title) where revisions[id] != nil:
+            guard var book = archive.notebooks.first(where: { $0.id == id }) else { throw SyncFailure.conflict }
+            book.title = title
+            try await sendNote(book, account)
+        case .remove(let id) where revisions[id] != nil:
+            revisions[id] = try await account.mutate("delete", id: id,
+                revision: revisions[id] ?? 0, operation: UUID(), login: access)
+        case .profile(let profile):
+            let encoded = try InkSnapshot(profile).encoded()
+            let fields: [String: Any] = ["kind": "profile", "title": try InkSnapshot.checkedName(profile.name),
+                "content": ["ink": encoded], "makeActive": true, "baseActive": baseActive]
+            revisions[profile.id] = try await account.mutate("put", id: profile.id,
+                revision: revisions[profile.id] ?? 0, operation: UUID(), fields: fields, login: access)
+            activeID = profile.id
+        case .select(let id) where revisions[id] != nil:
+            _ = try await account.mutate("activate", id: id, revision: revisions[id] ?? 0, operation: UUID(),
+                fields: ["baseActive": baseActive], login: access)
+            activeID = id
+        case .removeProfile(let id) where revisions[id] != nil:
+            revisions[id] = try await account.mutate("delete", id: id,
+                revision: revisions[id] ?? 0, operation: UUID(), login: access)
+            if activeID == id { activeID = nil }
+        default: break
+        }
         let snapshot = try await library.apply(change)
         try access.check()
         if snapshot.revision >= archive.revision { archive = snapshot }
@@ -96,6 +205,7 @@ private enum Panel: Identifiable {
 struct Workspace: Identifiable {
     var book: Notebook
     var source: Data?
+    var basis = 0
     var id: UUID { book.id }
 }
 
@@ -110,7 +220,25 @@ private struct StartView: View {
 
     var body: some View {
         Group {
-            if let access = account.access, access.valid {
+            if account.configured && (account.connection != .ready || scenePhase == .background) {
+                VStack(spacing: 20) {
+                    if account.connection == .loading || scenePhase == .background {
+                        ProgressView(tr("Dein Konto wird geladen …", "Loading your account…"))
+                    } else {
+                        Text(account.connection == .offline
+                             ? tr("Du brauchst eine Internetverbindung, um HANDWRITING zu nutzen.",
+                                  "You need an internet connection to use HANDWRITING.")
+                             : tr("Der Kontodienst ist gerade nicht erreichbar.",
+                                  "The account service is currently unavailable."))
+                            .font(.title2.bold()).multilineTextAlignment(.center)
+                        Button(tr("Erneut versuchen", "Try again")) { Task { await account.restore() } }
+                            .buttonStyle(PrimaryButton())
+                        if account.hasStoredSession {
+                            Button(tr("Hier abmelden", "Sign out here")) { Task { await account.signOut() } }
+                        }
+                    }
+                }.padding().frame(maxWidth: 480)
+            } else if let access = account.access, access.valid {
                 // A new sign-in must never inherit a previous editor, picker, or presented document.
                 SignedInStudio(access: access).id(access.id)
             } else {
@@ -147,6 +275,7 @@ private struct SignedInStudio: View {
     @State private var staged: URL?
     @State private var incoming: URL?
     @State private var waitingForProfile: URL?
+    @State private var waitingForHomework = false
     @State private var busy = false
     @State private var savingProfile = false
     @State private var setupError: String?
@@ -158,12 +287,15 @@ private struct SignedInStudio: View {
         Group {
             if !studio.loaded {
                 if !studio.loadFailed { ProgressView() }
-                else { Button(tr("Erneut versuchen", "Try again")) { Task { await studio.load(); presentIncoming() } } }
+                else { Button(tr("Erneut versuchen", "Try again")) { Task { await studio.load(account); presentIncoming() } } }
             } else {
                 HomeView(example: { panel = .example }, personal: { panel = .personal },
                          profiles: { panel = .profiles }, inkLibrary: { panel = .inkLibrary },
                          documents: { panel = .documents },
-                         homework: { panel = .homework([]) }, typed: { startPDF(nil) },
+                         homework: {
+                             if active?.ready == true { panel = .homework([]) }
+                             else { waitingForHomework = true; panel = .setup(nil) }
+                         }, typed: { waitingForHomework = false; startPDF(nil) },
                          open: { run(.open($0)) })
                     .safeAreaInset(edge: .bottom) {
                         if studio.legacyAvailable {
@@ -196,8 +328,9 @@ private struct SignedInStudio: View {
                     "Transfer only your own documents, handwriting and name. Once you unlock this device, the earlier data on it will be permanently assigned to \(address), even if you have to retry. Nothing is uploaded."))
         }
         .overlay { if busy { ProgressView().padding(24).background(.regularMaterial, in: Capsule()) } }
-        .task {
-            await studio.load()
+        .task(id: account.index?.cursor) {
+            guard editor == nil && panel == nil else { return }
+            await studio.load(account)
             presentIncoming()
         }
         .sheet(isPresented: Binding(
@@ -214,13 +347,9 @@ private struct SignedInStudio: View {
             case .inkLibrary: InkLibraryView()
             case .documents: DocumentsView { queue(.open($0)) }
             case .homework(let urls):
-                HomeworkView(incoming: urls) { text in
-                    var book = Notebook(title: tr("Hausaufgaben", "Homework"), profileID: active?.id)
-                    book.style.original = false
-                    book.style.size = 18
-                    book.style.margin = 16
-                    book.text = text
-                    book.solution = true
+                HomeworkView(incoming: urls) { result in
+                    var book = result
+                    book.profileID = active?.id
                     queue(.edit(Workspace(book: book)))
                 }
             case .setup(let url):
@@ -232,7 +361,8 @@ private struct SignedInStudio: View {
                         do {
                             try await studio.save(.profile(profile))
                             if profile.ready {
-                                if let waitingForProfile { queue(.pdf(waitingForProfile)) }
+                                if waitingForHomework { waitingForHomework = false; queue(.panel(.homework([]))) }
+                                else if let waitingForProfile { queue(.pdf(waitingForProfile)) }
                                 else { queue(.picker) }
                             } else { panel = nil }
                         } catch { setupError = error.localizedDescription }
@@ -294,7 +424,17 @@ private struct SignedInStudio: View {
             run(action)
         } else {
             cleanStage()
-            presentIncoming()
+            Task {
+                do {
+                    try await account.refreshIndex()
+                    guard panel == nil, editor == nil else { return }
+                    await studio.load(account)
+                    presentIncoming()
+                } catch {
+                    studio.problem = tr("Deine Dokumente konnten nicht aktualisiert werden.",
+                                        "Your documents could not be refreshed.")
+                }
+            }
         }
     }
 
@@ -332,9 +472,13 @@ private struct SignedInStudio: View {
                 defer { busy = false; cleanStage() }
                 do {
                     if case .open(let book) = action {
+                        guard studio.archive.notebooks.first(where: { $0.id==book.id })==book else {
+                            throw SyncFailure.conflict
+                        }
+                        let basis=studio.revision(book.id)
                         let data = try await studio.library.read(book)
                         try studio.access.check()
-                        editor = Workspace(book: book, source: data)
+                        editor = Workspace(book: book, source: data, basis:basis)
                     } else if case .pdf(let url) = action {
                         let access = studio.access
                         let data = try await Task.detached { try LocalImport.read(url, access: access) }.value

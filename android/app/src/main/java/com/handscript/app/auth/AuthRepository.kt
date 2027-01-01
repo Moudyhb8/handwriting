@@ -18,6 +18,8 @@ import kotlinx.serialization.json.*
 import okhttp3.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
+import okhttp3.RequestBody.Companion.asRequestBody
+import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -52,6 +54,7 @@ sealed interface AuthResult {
     data class Notice(val message: String) : AuthResult
 }
 
+internal class FlowFailure(val status: Int) : IOException()
 private class Rejected(val status: Int, val reason: String? = null) : Exception()
 private const val MAX_AUTH_BYTES = 256L * 1024
 private fun JsonObject.field(key: String) =
@@ -75,7 +78,8 @@ class AuthRepository internal constructor(
     val session = current.asStateFlow()
     private val grant = MutableStateFlow<StudioAccess?>(null)
     internal val access = grant.asStateFlow()
-    internal fun currentAccess() = grant.value?.takeIf { currentSession() != null }
+    @Volatile internal var paused = false
+    internal fun currentAccess() = grant.value?.takeIf { !paused && currentSession() != null }
     internal val waiting = MutableStateFlow<PendingLink?>(null)
     private val restoreUnavailable = MutableStateFlow(false)
     val canRetryRestore = restoreUnavailable.asStateFlow()
@@ -144,8 +148,8 @@ class AuthRepository internal constructor(
     }
 
     private fun call(path: String, body: JsonObject? = null, token: String? = null,
-                     method: String = "POST", edge: Boolean = false): JsonObject {
-        val base = if (edge) "/functions/v1/" else "/auth/v1/"
+                     method: String = "POST", edge: Boolean = false, flow: Boolean = false): JsonObject {
+        val base = if (flow) "/rest/v1/rpc/" else if (edge) "/functions/v1/" else "/auth/v1/"
         val request = Request.Builder().url(origin + base + path).header("apikey", publicKey)
         if (token != null) request.header("Authorization", "Bearer $token")
         request.method(method, if (method == "GET") null else
@@ -162,7 +166,7 @@ class AuthRepository internal constructor(
             val text = response.body?.let {
                 // Bound bytes after decompression, including responses without Content-Length.
                 val source = it.source()
-                require(!source.request(MAX_AUTH_BYTES + 1))
+                require(!source.request(if (flow) 2_500_001L else MAX_AUTH_BYTES + 1))
                 source.readUtf8()
             }.orEmpty()
             Json.parseToJsonElement(text.ifBlank { "{}" }).jsonObject
@@ -251,10 +255,82 @@ class AuthRepository internal constructor(
     // The mutex serializes rotation with logout. An in-flight job must keep the original owner.
     suspend fun forRequest(owner: String): AuthSession? = withContext(Dispatchers.IO) {
         lock.withLock {
-            val s = current.value?.takeIf { it.userId == owner && !it.recovery } ?: return@withLock null
+            val s = current.value?.takeIf { !paused && it.userId == owner && !it.recovery } ?: return@withLock null
             try { fresh(s) } catch (e: Rejected) {
                 if (e.status in listOf(400, 401, 403)) { save(); null } else throw IOException()
             }
+        }
+    }
+
+    /** Only the account Edge Function handles binary data. No signed or public URLs. */
+    internal suspend fun transferPdf(access:StudioAccess,document:String,id:String,digest:String,
+                                     path:File,upload:Boolean) = withContext(Dispatchers.IO) {
+        val login=requireNotNull(currentSession())
+        check(currentAccess()===access && isConfigured())
+        val limit=16L*1024*1024
+        require(digest.matches(Regex("[a-f0-9]{64}")))
+        val request=Request.Builder().url("$origin/functions/v1/account-file")
+            .header("apikey",publicKey).header("Authorization","Bearer "+login.accessToken)
+            .header("x-document-id",document).header("x-file-id",id)
+            .header("x-content-sha256",digest).header("Cache-Control","no-store")
+        if (upload) {
+            if (path.length() !in 12..limit) throw FlowFailure(413)
+            request.post(path.asRequestBody("application/pdf".toMediaType()))
+        }
+        try {
+            val call=http.newCall(request.build())
+            call.timeout().timeout(65,TimeUnit.SECONDS)
+            call.execute().use { result ->
+                if (result.code!=200) throw FlowFailure(result.code)
+                val body=requireNotNull(result.body)
+                if (upload) {
+                    require(!body.source().request(4097))
+                    val receipt=Json.parseToJsonElement(body.string()).jsonObject
+                    check(receipt.field("sha256")==digest && receipt.field("file")==id &&
+                        receipt.getValue("bytes").jsonPrimitive.long==path.length())
+                } else {
+                    check(result.header("x-content-sha256")==digest && body.contentType()?.subtype=="pdf")
+                    val hash=MessageDigest.getInstance("SHA-256")
+                    var size=0L
+                    val input=body.byteStream()
+                    path.outputStream().use { output ->
+                        val buffer=ByteArray(32768)
+                        while (true) {
+                            ensureActive()
+                            check(currentAccess()===access)
+                            val count=input.read(buffer)
+                            if (count<0) break
+                            size+=count
+                            if (size>limit) throw FlowFailure(413)
+                            hash.update(buffer,0,count)
+                            output.write(buffer,0,count)
+                        }
+                    }
+                    check(size>=12L && hash.digest().joinToString("") { "%02x".format(it) }==digest)
+                }
+            }
+            ensureActive()
+            check(currentAccess()===access && currentSession()===login)
+        } catch (failure:Exception) {
+            if (!upload) path.delete()
+            throw failure
+        }
+    }
+
+    internal suspend fun flowRequest(access: StudioAccess, action: String,
+                                     input: JsonObject = buildJsonObject {}): JsonObject = withContext(Dispatchers.IO) {
+        lock.withLock {
+            check(grant.value === access && (action == "state" || !paused))
+            val login = requireNotNull(currentSession())
+            val result = try {
+                call("hw_flow", buildJsonObject { put("p_action", action); put("p_input",input) },
+                    token=login.accessToken, flow=true)
+            } catch (e: Rejected) {
+                if (e.status == 401 || e.status == 403) save()
+                throw FlowFailure(e.status)
+            }
+            check(grant.value === access && login === currentSession())
+            result
         }
     }
 

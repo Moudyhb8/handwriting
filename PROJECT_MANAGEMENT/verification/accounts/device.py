@@ -39,6 +39,9 @@ def run(test):
     record(test+' '+(passed[0] if passed else 'FAILED')+' '+str(round(time.monotonic()-start,1))+'s')
     if not passed:
         for line in output.splitlines():
+            if test=="PreviewJourneyTest#productFlow":
+                summary = re.search(r"Expected exactly [0-9]+ node|but [0-9]+ were found|Failed to perform|ComposeTimeoutException|[A-Za-z]+Test[.]kt:[0-9]+|Condition still not satisfied|No compose hierarchies|Waited for idle",line)
+                if summary: print(summary[0])
             if re.match(r'^\s*at com\.handscript\.app\..*\.kt:\d+\)',line):print(line[:175])
             elif re.match(r'^[a-zA-Z.]+(Exception|Error):',line):print(line.split(':')[0])
         sys.exit(1)

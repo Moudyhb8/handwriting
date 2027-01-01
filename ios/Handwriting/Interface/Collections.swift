@@ -77,7 +77,7 @@ struct DocumentsView: View {
                 if let id = selection?.id { change(copying ? .duplicate(id, name) : .rename(id, name)) }
             }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 100)
         }
-        .confirmationDialog(tr("Dokument löschen?", "Delete document?"), isPresented: $removing, titleVisibility: .visible) {
+        .confirmationDialog(tr("Auf allen Geräten löschen?", "Delete on all devices?"), isPresented: $removing, titleVisibility: .visible) {
             Button(tr("Löschen", "Delete"), role: .destructive) {
                 if let id = selection?.id { change(.remove(id)) }
             }
@@ -189,7 +189,7 @@ struct ProfilesView: View {
                 }
             }.disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || name.count > 60)
         }
-        .confirmationDialog(tr("Handschrift auf diesem Gerät löschen?", "Delete handwriting from this device?"),
+        .confirmationDialog(tr("Handschrift auf allen Geräten löschen?", "Delete handwriting on all devices?"),
                             isPresented: $remove, titleVisibility: .visible) {
             Button(tr("Löschen", "Delete"), role: .destructive) {
                 if let id = studio.archive.activeID { change(.removeProfile(id)) }

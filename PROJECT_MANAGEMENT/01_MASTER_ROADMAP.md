@@ -1,5 +1,9 @@
 # HANDWRITING – MASTER DEVELOPMENT & RELEASE ROADMAP
 
+## 01.01.2027 · Verbindlicher Onlinebetrieb
+
+[Produktauftrag](PRODUCT_FLOW.md) hat Vorrang. V07-050 bis V07-055 ersetzen Gastbetrieb, Offline-Zugang und freiwillige Gerätesicherung. Frühere Abnahmen bleiben historische Befunde.
+
 ## Fortschreibung vom 30.12.2026 · Konten im Hauptprojekt
 
 Die lokale Freigabe für V07-002 ist mit [Konten 10](reports/V07_KONTEN.md) abgeschlossen. V07-001, V07-017 und V07-028 bleiben für die tatsächliche Umgebung offen. Nach der Kontoabnahme folgten die [Korrektur für aktive Kaufprüfungen](reports/V08_RTDN.md), der [Durchlauf mit 100 PDF-Dateien](test-results/accounts/corpus.json), [Schrifterkennung](reports/V04_KONTROLLSEITEN.md), [Fachaufgaben](reports/V05_FACHBLAETTER.md), Speichermangel, Netzabbruch und Bedienflächen. Die [Test-APK](../release/accounts-10/INSTALLATION.md) ist eine lokale Laborversion. Die vorliegende [lokale Kontovorschau 9](AUTH_NIGHT_SHIFT/TEST_RESULTS.md) ist Arbeitsgrundlage. Ihre Dateien sind bereits im Hauptprojekt. Für den weiteren Stand gelten zentral [Aufgaben](04_TASK_BOARD.md), [Übergabe](14_SESSION_HANDOVER.md) und [Betreiberentscheidungen](MOUDY_TODO.md). Die Reihenfolge für die Abnahme ist der lokale E-Mail-Ablauf mit echter Auth- und Postfachsoftware, anschließend die getrennte Betriebsfreigabe für SMTP und Zielsystem. Die bisherigen Freigabe- und Kostengrenzen gelten fort.

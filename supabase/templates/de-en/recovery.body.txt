@@ -1,0 +1,14 @@
+HANDWRITING
+
+Passwort zurücksetzen
+
+Öffne den Link auf dem Gerät, auf dem du ein neues Passwort angefordert hast. Wähle anschließend ein neues Passwort in HANDWRITING.
+Du hast das nicht angefordert? Ignoriere diese Nachricht. Dein Passwort bleibt unverändert.
+
+Reset your password
+
+Open the link on the device where you requested a reset. Choose a new password in HANDWRITING.
+If you did not request a reset, ignore this message. Your password stays the same.
+
+Neues Passwort wählen / Choose a new password
+{{ .ConfirmationURL }}

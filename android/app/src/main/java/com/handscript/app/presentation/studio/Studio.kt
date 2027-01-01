@@ -47,6 +47,9 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     val profile=all.find { it.id==active } ?: all.firstOrNull()
     val snackbar=remember { SnackbarHostState() }
     var creating by rememberSaveable { mutableStateOf(false) }
+    var solveAfterSetup by rememberSaveable { mutableStateOf(false) }
+    var sharedPdf by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var chosenPdf by rememberSaveable { mutableStateOf<Uri?>(null) }
     var fromPreview by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(false) }
     val needsText by vm.needsText.collectAsState()
@@ -56,6 +59,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         if (route=="notes") { vm.luna.discard(); vm.notes.value=emptyList() }
         if (route==Routes.Handwriting) {
             creating=false
+            solveAfterSetup=false
+            chosenPdf=null
             fromPreview=false
             vm.queuePdf(null)
         }
@@ -137,14 +142,18 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             fromPreview=false
         } else setup()
     }
-    val profileFile=rememberLauncherForActivityResult(OpenDocument()) { uri ->
-        if(uri!=null) vm.importProfile(uri,::completed)
-    }
     // Wait until the profile write has finished before starting another import.
     LaunchedEffect(route,work,creating,active,all,needsText,pdf) {
         if(route==Routes.Handwriting && creating && work==null && vm.readyProfile()!=null) {
             creating=false
-            if(pdf!=null) read(pdf!!,vm.waitingMode)
+            val chosen=chosenPdf
+            chosenPdf=null
+            if (solveAfterSetup) {
+                solveAfterSetup=false
+                nav.popBackStack(Routes.Home,false)
+                if (chosen!=null) reviewSheet(chosen) else lunaPicker.launch(arrayOf("application/pdf"))
+            } else if (chosen!=null) read(chosen,PdfMode.POSITIONED)
+            else if(pdf!=null) read(pdf!!,vm.waitingMode)
             else {
                 nav.popBackStack(Routes.Home,false)
                 typed.launch(arrayOf("application/pdf"))
@@ -172,7 +181,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             vm.notice.value=null
         }
     }
-    val prefs=remember { context.getSharedPreferences("entry",0) }
+    val prefs=remember { context.getSharedPreferences("entry-"+vm.owner,0) }
     var name by remember { mutableStateOf(prefs.getString("name","").orEmpty()) }
     var screen by rememberSaveable { mutableStateOf("app") }
     var worksheetCloud by rememberSaveable { mutableStateOf<Boolean?>(null) }
@@ -202,13 +211,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
                 vm.notice.value=UiMessage("Teile ein bis sechs Bilder.","Share one to six images.")
             } else {
                 sharedImages=ArrayList(sources)
-                worksheetCloud=false
+                worksheetCloud=true
             }
         } else if (i.action==Intent.ACTION_SEND) {
             when(i.type) {
                 "application/pdf" -> {
                     val uri=context.sharedDocuments(i,1).singleOrNull()
-                    if (uri!=null) read(uri,PdfMode.POSITIONED)
+                    if (uri!=null) sharedPdf=uri
                     else vm.notice.value=UiMessage("Teile eine lesbare PDF.","Share a readable PDF.")
                 }
                 else -> vm.notice.value=UiMessage("Bitte eine getippte PDF teilen.","Share a typed PDF.")
@@ -229,6 +238,13 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         },confirmButton={if(!copying) TextButton(vm::cancel) { Text(tr("Abbrechen","Cancel")) }})
     }
 
+    val collision by vm.conflict.collectAsState()
+    if (work==null && disclosure==null) collision?.let { item ->
+        ConflictDialog(vm,item) {
+            if (vm.deferConflict(item) && route=="studio-editor") nav.popBackStack()
+        }
+    }
+
     fun enter(value: String) {
         name=value
         prefs.edit().putString("name",value).apply()
@@ -236,9 +252,28 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
     }
     fun chooseLunaWorksheet() {
         when {
-            !account.auth.isConfigured() -> vm.luna.failure.value="not_configured"
+            !vm.lunaAvailable -> vm.luna.failure.value="not_configured"
             else -> worksheetCloud=true
         }
+    }
+    fun start(solve:Boolean, source:Uri?=null) {
+        account.manifest?.takeIf { it.intro==0 }?.let { account.finishIntro() }
+        sharedPdf=null
+        if(vm.readyProfile()==null) {
+            creating=true
+            solveAfterSetup=solve
+            chosenPdf=source
+            setup(profile!=null)
+        } else if(solve && source!=null) reviewSheet(source)
+        else if(solve) chooseLunaWorksheet()
+        else if(source!=null) read(source,PdfMode.POSITIONED)
+        else create()
+    }
+    sharedPdf?.let { source ->
+        AlertDialog(onDismissRequest={sharedPdf=null},
+            title={Text(tr("Was möchtest du mit der PDF machen?","What would you like to do with this PDF?"))},
+            confirmButton={ TextButton({start(true,source)}) {Text(tr("Aufgaben lösen","Solve homework"))} },
+            dismissButton={ TextButton({start(false,source)}) {Text(tr("PDF umwandeln","Convert a PDF"))} })
     }
     fun collectSheet() { collect.launch(arrayOf("application/pdf")) }
     LaunchedEffect(route) {
@@ -257,6 +292,8 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             "Once your handwriting is ready, you’ll return to the preview.")
         pdf!=null -> tr("Deine PDF wartet. Sobald die Schrift passt, öffnet sich die Vorschau automatisch.",
             "Your PDF is waiting. The preview opens automatically when your handwriting is ready.")
+        creating && solveAfterSetup -> tr("Nach deiner Schriftprobe geht es mit dem Aufgabenblatt weiter.",
+            "After your writing sample, continue with the worksheet.")
         creating && route=="review" -> tr("Nach dem Speichern wählst du die getippte PDF mit deinem Text.",
             "After saving, choose the typed PDF with your text.")
         creating && route==Routes.Handwriting -> tr("Wähle eine Schriftprobe. Danach öffnest du die getippte PDF.",
@@ -285,9 +322,9 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
         NavHost(nav,Routes.Home,Modifier.padding(padding).imePadding()) {
             composable(Routes.Home) {
                 val ready=vm.readyProfile()
-                Home(vm,ready ?: profile,ready!=null,name,{screen="personal"},{setup(profile?.usable()==false)},{go("studio-editor")},{go("library")},::create,::chooseLunaWorksheet) {
-                    worksheetCloud=false
-                }
+                if (account.manifest?.intro == 0) Introduction({start(it)},account::finishIntro)
+                else Home(vm,ready ?: profile,ready!=null,name,{screen="personal"},{setup(profile?.usable()==false)},
+                    {go("studio-editor")},{go("library")},{start(false)},{start(true)})
             }
             composable("library") {
                 BackHandler { back() }
@@ -301,7 +338,7 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             composable(Routes.Handwriting) {
                 BackHandler { back() }
                 Profiles(vm,profile,all,nextStep,expanded,{go("sheets")},
-                    { notebook.launch(arrayOf("application/pdf")) },::create) { profileFile.launch(arrayOf("application/json","text/plain","application/octet-stream")) }
+                    { notebook.launch(arrayOf("application/pdf")) },::create)
             }
             composable("notes") {
                 BackHandler { back() }
@@ -322,6 +359,48 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             }
         }
     }
+}
+
+@Composable
+private fun ConflictDialog(vm:StudioModel,item:DocumentConflict, close:()->Unit) {
+    val result by vm.comparison.collectAsState()
+    val comparison=result?.takeIf { it.first==item.copyId }
+    val headline=tr("Auf dem anderen Gerät wurde eine neuere Fassung gespeichert.",
+        "A newer version was saved on the other device.")
+    AlertDialog(onDismissRequest=close,
+        title={Text(if(comparison==null) tr("Zwei Fassungen","Two versions") else tr("Vergleichen","Compare"))},
+        text={
+            Column(Modifier.verticalScroll(rememberScrollState()),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                if(comparison==null) {
+                    Text(item.local.title,fontWeight=FontWeight.Bold)
+                    Text(headline)
+                    Text(tr("Deine Änderungen sind auf diesem Gerät gesichert. Eine Kopie lässt die andere Fassung unverändert.",
+                        "Your changes are safe on this device. A copy leaves the other version untouched."))
+                    OutlinedButton({vm.compareConflict(item)},Modifier.fillMaxWidth()) { Text(tr("Vergleichen","Compare")) }
+                } else {
+                    val remote=comparison.second
+                    if(remote==null) Text(tr("Auf dem anderen Gerät gelöscht.","Deleted on the other device."))
+                    val sides=listOfNotNull(tr("Dieses Gerät","This device") to item.local,
+                        remote?.let { tr("Anderes Gerät","Other device") to it })
+                    for((label,doc) in sides) {
+                        Text(label,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
+                        Text(doc.title,fontWeight=FontWeight.Medium)
+                        Text(doc.pageSize+" · "+doc.sizePt.toString()+" pt · "+tr("Rand ","Margin ")+doc.marginMm+" mm",
+                            style=MaterialTheme.typography.bodyMedium)
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Box(Modifier.size(16.dp).background(Color(doc.inkArgb)))
+                            Spacer(Modifier.width(8.dp))
+                            Text(tr("Zeichenabstand ","Letter spacing ")+doc.writing.tracking)
+                        }
+                        if(remote!=null && remote.body!=item.local.body) Text(doc.body)
+                        HorizontalDivider()
+                    }
+                    if(remote!=null && remote.body==item.local.body) Text(tr("Gleicher Text","Identical text"))
+                }
+            }
+        },
+        confirmButton={Button({vm.saveConflict(item)}) { Text(tr("Als Kopie behalten","Keep as a copy")) }},
+        dismissButton={TextButton(close) { Text(tr("Später","Later")) }})
 }
 
 @Composable

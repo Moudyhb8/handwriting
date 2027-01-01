@@ -19,6 +19,9 @@ import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
+import kotlinx.serialization.json.*
+import com.handscript.app.handwriting.model.AccountInk
+import com.handscript.app.handwriting.model.coverage
 import okhttp3.RequestBody.Companion.toRequestBody
 import org.junit.Rule
 import org.junit.Test
@@ -97,6 +100,369 @@ class PreviewJourneyTest {
     private fun logout() {
         click("Abmelden","Sign out")
         waitFor { !model.busy && auth.session.value == null }
+    }
+
+    // Only the isolated synthetic fixtures. The application's FLAG_SECURE stays on.
+    private fun captureFlow(name: String) {
+        check(name in setOf("intro","home","setup","paused","compare","blank","filled"))
+        ui.waitForIdle()
+        if(name=="compare") {
+            check(studio.conflict.value?.local?.title=="Test 03 Swift")
+            check(studio.comparison.value?.second?.title=="Test 03 Remote")
+            SystemClock.sleep(450)
+        }
+        val bitmap=ui.runOnIdle {
+            val main=ui.activity.window.decorView
+            val root=if (name=="compare" && android.os.Build.VERSION.SDK_INT>=29)
+                android.view.inspector.WindowInspector.getGlobalWindowViews().single {
+                    it!==main && it.hasWindowFocus() && it.context.packageName==ui.activity.packageName
+                } else main
+            Bitmap.createBitmap(root.width,root.height,Bitmap.Config.ARGB_8888).also {
+                root.draw(android.graphics.Canvas(it))
+            }
+        }
+        try {
+            val file=File(InstrumentationRegistry.getInstrumentation().targetContext.cacheDir,"flow-$name.png")
+            file.outputStream().use { check(bitmap.compress(Bitmap.CompressFormat.PNG,100,it)) }
+        } finally { bitmap.recycle() }
+    }
+
+    private fun freshStudio():StudioModel {
+        val email = synthetic()
+        check(BuildConfig.DEBUG && BuildConfig.SUPABASE_URL == PREVIEW_ORIGIN)
+        val request=okhttp3.Request.Builder().url("$PREVIEW_ORIGIN/fixture/new")
+            .post("".toRequestBody()).build()
+        val password=okhttp3.OkHttpClient().newCall(request).execute().use {
+            check(it.isSuccessful)
+            requireNotNull(it.body).string().also { pw -> check(pw.length==36) }
+        }
+        shown(tr("Deine PDFs in deiner Handschrift","Your PDFs in your handwriting"))
+        create(email,password,false)
+        follow(runBlocking { mailLink(email,"signup") }) { auth.currentSession()!=null }
+        shown(tr("So geht’s","How it works"))
+        captureFlow("intro")
+        click("Überspringen","Skip")
+        shown(tr("Handschrift anlegen","Set up handwriting"))
+        check(visible(tr("Aufgaben lösen","Solve homework")) && visible(tr("PDF umwandeln","Convert a PDF")))
+        captureFlow("home")
+        click("Aufgaben lösen","Solve homework")
+        shown(tr("Vorlage ausfüllen","Fill in a template"))
+        check(visible(tr("Eigene Mitschrift hochladen","Upload my notes")))
+        captureFlow("setup")
+        check(!visible(tr("Schriftprofil importieren","Import writing profile")))
+        val vm=studio
+        val current=model
+        ui.runOnIdle { current.networkChanged(false) }
+        shown(tr("Du brauchst eine Internetverbindung, um HANDWRITING zu nutzen.",
+            "You need an internet connection to use HANDWRITING."))
+        captureFlow("paused")
+        check(!vm.authorized() && auth.session.value!=null)
+        check(!visible(tr("Aufgaben lösen","Solve homework")))
+        click("Erneut versuchen","Try again")
+        shown(tr("Vorlage ausfüllen","Fill in a template"))
+        check(vm.authorized() && model.manifest?.intro==1)
+        return vm
+    }
+
+    @Test fun templateEncoding() = runBlocking {
+        val ctx=InstrumentationRegistry.getInstrumentation().targetContext
+        check(ctx.packageName.endsWith(".authpreview"))
+        val file=File(File(ctx.cacheDir,"exports").apply { mkdirs() },"test-form.pdf")
+        try {
+            writeDemoSheet(ctx,file)
+            val uri=androidx.core.content.FileProvider.getUriForFile(ctx,ctx.packageName+".fileprovider",file)
+            val fields=PdfInput(ctx).samples(uri) { _,_ -> }
+            val profile=HandwritingProfile.create("Test")
+                .addSamples(fields.mapNotNull { it.glyph })
+            val ink=AccountInk.from(LetterDrafts.complete(ctx,profile))
+            check(ink.forms.containsKey(";"))
+            check(AccountInk.decode(ink.encode())==ink)
+        } finally { file.delete() }
+    }
+
+    @Test fun fullTemplate() {
+        val vm=freshStudio()
+        val activity=ui.activity
+        val context=InstrumentationRegistry.getInstrumentation().targetContext
+        val directory=File(context.cacheDir,"exports").apply { mkdirs() }
+        val template=File(directory,"template-synthetic.pdf")
+        fun collect(filled:Boolean) {
+            if(filled) writeDemoSheet(context,template)
+            else template.outputStream().use { CompactSheet.write(it,Workbook.QUICK) }
+            val uri=androidx.core.content.FileProvider.getUriForFile(context,context.packageName+".fileprovider",template)
+            val finished=java.util.concurrent.atomic.AtomicBoolean()
+            ui.runOnIdle { vm.read(uri,PdfMode.SAMPLE) { finished.set(true) } }
+            ui.waitUntil(75000) { vm.busy.value==null }
+            check(finished.get() && vm.review.value.isNotEmpty())
+        }
+        try {
+            collect(false)
+            check(vm.imported().coverage().real.isEmpty())
+            ui.runOnUiThread {
+                activity.setContent {
+                    androidx.compose.material3.MaterialTheme {
+                        androidx.compose.material3.Surface {
+                            Review(vm,null) {}
+                        }
+                    }
+                }
+            }
+            val save=tr("Profil speichern","Save profile")
+            shown(save)
+            ui.onNodeWithText(save).performScrollTo().assertIsNotEnabled()
+            captureFlow("blank")
+            check(vm.store.activeProfile()==null)
+            collect(true)
+            ui.waitForIdle()
+            check(vm.imported().coverage().letters>=24)
+            ui.onNodeWithText(save).performScrollTo().assertIsEnabled()
+            captureFlow("filled")
+            ui.onNodeWithText(save).performClick()
+            ui.waitUntil(75000) { vm.busy.value==null }
+            val profile=requireNotNull(vm.readyProfile(true))
+            check(profile.coverage().letters>=24 && vm.revision(profile.id)==1)
+            check(vm.review.value.isEmpty())
+        } finally { template.delete() }
+    }
+
+    @Test fun templateExport() {
+        val current=model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        val vm=studio
+        val login=requireNotNull(auth.currentAccess())
+        val state=runBlocking { AccountIndex.decode(auth.flowRequest(login,"state"),vm.owner) }
+        val row=state.items.single { it.kind=="document" && !it.deleted }
+        click("Meine Dokumente","My documents")
+        click(row.title,row.title)
+        waitFor { vm.draft.value?.id==row.id && vm.busy.value==null }
+        val draft=requireNotNull(vm.draft.value)
+        check(draft.profile.id==state.active && draft.profile.coverage().letters>=24)
+        val paper=com.handscript.app.document.pdf.preparePaper(draft.doc,draft.profile)
+        check(paper.missing.isEmpty())
+        val cache=InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        runBlocking {
+            val file=com.handscript.app.document.pdf.PaperPainter(paper,vm.app).export(cache) { _,_ -> }
+            try {
+                check(row.revision==3)
+                vm.attachExport(draft,file,row.revision)
+                check(vm.hasSavedPdf(draft.id) && vm.revision(draft.id)==4)
+                val target=File(cache,"template-export.pdf")
+                vm.downloadExport(draft,target)
+                check(file.length()>1024 && target.readBytes().contentEquals(file.readBytes()))
+            } finally { file.delete() }
+        }
+    }
+
+    @Test fun templateConversion() {
+        val current=model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        val vm=studio
+        shown(tr("Meine Dokumente","My documents"))
+        waitFor { vm.readyProfile(true)?.id==current.manifest?.active && vm.readyProfile(true)!=null }
+        val before=requireNotNull(vm.readyProfile(true))
+        val pdf=fixture("flow17.pdf")
+        val complete=java.util.concurrent.atomic.AtomicBoolean()
+        ui.runOnIdle { vm.read(pdf,PdfMode.POSITIONED) { complete.set(true) } }
+        ui.waitUntil(75000) { vm.busy.value==null }
+        check(complete.get() && vm.luna.disclosure.value==null)
+        val d=requireNotNull(vm.draft.value)
+        check(d.doc.solution==null && d.doc.originalLayout!=null && d.doc.layerId==d.id)
+        check(d.doc.body.contains("07:38") && !d.doc.body.contains("30 km/h"))
+        check(d.profile.id==before.id && d.profile.revision==before.revision)
+        check(vm.store.activeProfile()==before)
+        val paper=com.handscript.app.document.pdf.preparePaper(d.doc,d.profile)
+        check(paper.missing.isEmpty())
+        val cache=InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        runBlocking {
+            val file=com.handscript.app.document.pdf.PaperPainter(paper,vm.app).export(cache) { _,_ -> }
+            try { file.copyTo(File(cache,"template-convert.pdf"),overwrite=true) }
+            finally { file.delete() }
+        }
+        check(vm.store.activeProfile()==before)
+    }
+
+    @Test fun productFlow() {
+        val vm=freshStudio()
+        val current=model
+        // Simulate a second writer using the same real account, then refresh via the app.
+        val profileId=UUID.randomUUID().toString()
+        val forms="abcdefgö".associate { letter ->
+            letter.toString() to listOf(AccountInk.Form(20f,70f,70f,6f,false,
+                listOf(listOf(AccountInk.Point(0f,0f,1f),AccountInk.Point(20f,70f,1f)))))
+        }
+        val payload=AccountInk(1,.1f,10f,52f,forms).encode()
+        val login=requireNotNull(auth.currentAccess())
+        runBlocking {
+            auth.flowRequest(login,"put",buildJsonObject {
+                put("id",profileId);put("kind","profile");put("title","Probe")
+                put("baseRevision",0);put("operation",UUID.randomUUID().toString())
+                put("content",buildJsonObject { put("ink",payload) })
+            })
+        }
+        ui.runOnIdle { current.refreshIfNeeded() }
+        waitFor { vm.store.activeProfile()?.id==profileId }
+        check(vm.readyProfile(true)?.coverage()?.letters==8)
+    }
+
+    @Test fun adjustment() {
+        val current = model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        shown(tr("Meine Dokumente","My documents"))
+        val vm=studio
+        val pdf=fixture("flow17.pdf")
+        ui.runOnIdle { vm.read(pdf,PdfMode.HOMEWORK,true) {} }
+        waitFor { vm.luna.disclosure.value!=null || vm.busy.value==null }
+        val plan=requireNotNull(vm.luna.disclosure.value)
+        check(!plan.accepted.isCompleted && plan.worksheet?.pages?.size==1)
+        val label=tr("Jetzt senden","Send now")
+        shown(label)
+        val send=ui.onNode(hasText(label) and hasClickAction()).assertIsEnabled()
+        val tap=requireNotNull(send.fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsActions.OnClick].action)
+        ui.runOnIdle { check(tap()); check(tap()) }
+        waitFor { vm.busy.value==null && vm.luna.disclosure.value==null }
+        check(vm.luna.failure.value==null)
+        val imported=requireNotNull(vm.draft.value)
+        val id=imported.id
+        val solution=requireNotNull(imported.doc.solution)
+        check(vm.revision(id)==1)
+        check(solution.exercises.size>1)
+        check(solution.exercises.size==3)
+        check(solution.exercises.map { it.exerciseId }==listOf("a","b","c"))
+        check(solution.exercises[0].finalResult=="08:28")
+        check(solution.exercises[1].finalResult=="30 km/h")
+        check(solution.exercises[2].finalResult=="08:37")
+        click("Meine Dokumente","My documents")
+        click(imported.doc.title,imported.doc.title)
+        click("Lösung anpassen","Adjust solution")
+        click("b)","b)")
+        field("review.question",tr("Warum 0,4?","Why 0.4?"))
+        tick("review.consent")
+        click("Frage senden","Send question")
+        shown(tr("24 geteilt durch 60 sind 0,4 Stunden.","24 divided by 60 equals 0.4 hours."))
+        check(vm.revision(id)==1)
+        click("Weiter anpassen","Adjust again")
+        click("Lösung ändern","Revise answer")
+        field("review.question",tr("Mit Dreisatz","Use unit rate"))
+        tick("review.consent")
+        click("Vorschlag anfordern","Request proposal")
+        shown(tr("Dreisatz","Unit rate"))
+        click("Übernehmen","Apply")
+        waitFor { vm.revision(id)==2 && vm.busy.value==null }
+        check(vm.draft.value?.doc?.solution?.exercises?.get(1)?.steps?.size==3)
+        click("Rückgängig","Undo")
+        waitFor { vm.revision(id)==3 && vm.busy.value==null }
+        check(vm.draft.value?.doc?.solution?.exercises==solution.exercises)
+    }
+
+    @Test fun reopenSwiftRevision() {
+        val current = model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        click("Meine Dokumente","My documents")
+        click("Test 03 Swift","Test 03 Swift")
+        val vm=studio
+        waitFor { vm.draft.value?.doc?.title=="Test 03 Swift" && vm.busy.value==null }
+        val row=requireNotNull(vm.draft.value)
+        check(vm.revision(row.id)==4 && row.doc.marginMm==22f)
+        check(row.doc.inkArgb==0xff204198.toInt() && row.doc.pageSize=="LETTER" &&
+            row.doc.pageBackground=="SQUARED" && row.doc.writing.tracking==3)
+        check(current.manifest?.active==row.profile.id)
+        if (File(vm.app.cacheDir,"flow-filled.png").exists()) check(row.profile.coverage().letters>=24)
+        else check(row.profile.coverage().letters==8)
+        check(row.doc.solution?.exercises?.map { it.finalResult }==listOf("08:28","30 km/h","08:37"))
+    }
+
+    private fun openAccountSolution(): Draft {
+        val current = model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        click("Meine Dokumente","My documents")
+        click("Test 03 Swift","Test 03 Swift")
+        val vm=studio
+        waitFor { vm.draft.value?.doc?.title=="Test 03 Swift" && vm.busy.value==null }
+        return requireNotNull(vm.draft.value)
+    }
+
+    @Test fun accountFile() {
+        val d=openAccountSolution()
+        val vm=studio
+        check(vm.revision(d.id)==4)
+        val cache=InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val realTemplate=File(cache,"flow-filled.png").exists()
+        if(realTemplate) check(d.profile.coverage().letters>=24)
+        val paper=com.handscript.app.document.pdf.preparePaper(d.doc,if(realTemplate) d.profile else standard)
+        check(paper.missing.isEmpty())
+        runBlocking {
+            val file=com.handscript.app.document.pdf.PaperPainter(paper,vm.app).export(cache) { _,_ -> }
+            try {
+                file.copyTo(File(cache,"compare-pdf.bin"),overwrite=true)
+                vm.attachExport(d,file,4)
+                check(vm.hasSavedPdf(d.id) && vm.revision(d.id)==5)
+                vm.attachExport(d,file,5)
+                check(vm.revision(d.id)==5)
+            } finally { file.delete() }
+        }
+    }
+
+    @Test fun reopenFile() {
+        val d=openAccountSolution()
+        val vm=studio
+        check(vm.hasSavedPdf(d.id) && vm.revision(d.id)==5)
+        val cache=InstrumentationRegistry.getInstrumentation().targetContext.cacheDir
+        val source=File(cache,"compare-pdf.bin")
+        val result=File(cache,"received-pdf.bin")
+        try {
+            runBlocking { vm.downloadExport(d,result) }
+            check(result.length()>1024 && result.readBytes().contentEquals(source.readBytes()))
+            if(File(cache,"flow-filled.png").exists()) result.copyTo(File(cache,"template-export.pdf"),overwrite=true)
+        } finally { source.delete(); result.delete() }
+    }
+
+    @Test fun conflictWhileEditing() {
+        val d=openAccountSolution()
+        val vm=studio
+        check(vm.revision(d.id)==5 && d.doc.marginMm==22f)
+        check(BuildConfig.DEBUG && BuildConfig.SUPABASE_URL==PREVIEW_ORIGIN)
+        val request=okhttp3.Request.Builder().url("$PREVIEW_ORIGIN/fixture/race")
+            .post("".toRequestBody()).build()
+        okhttp3.OkHttpClient().newCall(request).execute().use { check(it.isSuccessful) }
+        ui.runOnIdle { vm.change(d.doc.copy(marginMm=19f)) }
+        shown(tr("Als Kopie behalten","Keep as a copy"))
+        check(vm.conflict.value?.local?.marginMm==19f && vm.revision(d.id)==5)
+        click("Vergleichen","Compare")
+        shown(tr("Anderes Gerät","Other device"))
+        check(vm.comparison.value?.second?.marginMm==24f)
+        captureFlow("compare")
+        ui.onNodeWithText(tr("Später","Later")).assertIsDisplayed().performClick()
+        ui.waitForIdle()
+        check(vm.conflict.value==null)
+    }
+
+    @Test fun recoverConflict() {
+        val current=model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        shown(tr("Als Kopie behalten","Keep as a copy"))
+        val vm=studio
+        val conflict=requireNotNull(vm.conflict.value)
+        check(conflict.local.marginMm==19f)
+        ui.onNodeWithText(tr("Als Kopie behalten","Keep as a copy")).assertIsDisplayed().performClick()
+        waitFor { vm.busy.value==null && vm.conflict.value==null }
+        check(vm.revision(conflict.id)==6 && vm.revision(conflict.copyId)==1)
+    }
+
+    @Test fun reopenConflictCopy() {
+        val current=model
+        waitFor { current.manifest?.active!=null && auth.currentAccess()!=null }
+        click("Meine Dokumente","My documents")
+        val vm=studio
+        check(vm.conflict.value==null)
+        val copyName=tr("Kopie von Test 03 Swift","Copy of Test 03 Swift")
+        shown("Test 03 Remote")
+        click(copyName,copyName)
+        waitFor { vm.draft.value?.doc?.title==copyName && vm.busy.value==null }
+        val copy=requireNotNull(vm.draft.value)
+        check(copy.doc.marginMm==19f && vm.revision(copy.id)==1)
+        check(copy.doc.solution?.documentId==copy.id && copy.doc.solution?.exercises?.size==3)
+        check(copy.profile.id==current.manifest?.active)
+        check(!vm.hasSavedPdf(copy.id))
     }
 
     @Test fun suggestedLetterNeedsConfirmation() = runBlocking {

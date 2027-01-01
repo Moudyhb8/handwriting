@@ -1,0 +1,144 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+Applying 20270101020000_private_files.sql
+PASS local storage-api ready
+com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+CustomerUiTest OK (5 tests) 15.5s
+FlowRevisionTest OK (1 test) 1.9s
+Language de
+POST /auth/v1/signup 200 361997.6
+POST /auth/v1/token 200 361998.0
+GET /auth/v1/user 200 361998.0
+POST /rest/v1/rpc/hw_flow 200 361998.1
+POST /rest/v1/rpc/hw_flow 200 361998.6
+GET /auth/v1/user 200 361999.2
+POST /rest/v1/rpc/hw_flow 200 361999.2
+POST /rest/v1/rpc/hw_flow 200 361999.4
+GET /auth/v1/user 200 361999.4
+POST /rest/v1/rpc/hw_flow 200 361999.5
+POST /rest/v1/rpc/hw_flow 200 361999.5
+PreviewJourneyTest#productFlow OK (1 test) 8.7s
+GET /auth/v1/user 200 362003.0
+POST /rest/v1/rpc/hw_flow 200 362003.7
+POST /functions/v1/ai-solve 200 362010.2
+POST /rest/v1/rpc/hw_flow 200 362010.3
+POST /rest/v1/rpc/hw_flow 200 362010.7
+POST /functions/v1/ai-solve 200 362015.4
+POST /functions/v1/ai-solve 200 362020.8
+POST /rest/v1/rpc/hw_flow 200 362022.6
+POST /rest/v1/rpc/hw_flow 200 362024.1
+PreviewJourneyTest#adjustment OK (1 test) 23.8s
+PASS Swift read Android ink and solution and saved an edited revision
+GET /auth/v1/user 200 362034.0
+POST /rest/v1/rpc/hw_flow 200 362034.1
+POST /rest/v1/rpc/hw_flow 200 362034.3
+POST /rest/v1/rpc/hw_flow 200 362035.2
+PreviewJourneyTest#reopenSwiftRevision OK (1 test) 5.3s
+PASS Android reopened Swift revision 4 with the same profile and structured exercises
+GET /auth/v1/user 200 362038.2
+POST /rest/v1/rpc/hw_flow 200 362038.8
+POST /rest/v1/rpc/hw_flow 200 362040.2
+POST /rest/v1/rpc/hw_flow 200 362040.5
+POST account-file 200
+POST /rest/v1/rpc/hw_flow 200 362040.7
+PreviewJourneyTest#accountFile OK (1 test) 5.0s
+GET /auth/v1/user 200 362043.3
+POST /rest/v1/rpc/hw_flow 200 362044.0
+POST /rest/v1/rpc/hw_flow 200 362045.5
+GET account-file 200
+PreviewJourneyTest#reopenFile OK (1 test) 5.1s
+PASS Android private PDF upload, repeat, restart and byte-for-byte download
+GET /auth/v1/user 200 362049.5
+POST /rest/v1/rpc/hw_flow 200 362049.8
+POST /rest/v1/rpc/hw_flow 200 362050.9
+POST /rest/v1/rpc/hw_flow 409 362051.9
+POST /rest/v1/rpc/hw_flow 200 362052.3
+POST /rest/v1/rpc/hw_flow 200 362052.5
+PreviewJourneyTest#conflictWhileEditing OK (1 test) 7.4s
+GET /auth/v1/user 200 362057.4
+POST /rest/v1/rpc/hw_flow 200 362057.6
+POST /rest/v1/rpc/hw_flow 200 362058.9
+POST /rest/v1/rpc/hw_flow 200 362058.9
+POST /rest/v1/rpc/hw_flow 200 362059.0
+POST /rest/v1/rpc/hw_flow 200 362059.0
+PreviewJourneyTest#recoverConflict OK (1 test) 5.6s
+GET /auth/v1/user 200 362063.6
+POST /rest/v1/rpc/hw_flow 200 362063.6
+POST /rest/v1/rpc/hw_flow 200 362064.9
+PreviewJourneyTest#reopenConflictCopy OK (1 test) 6.2s
+PASS remote revision 6 unchanged and separate copy at 1 after two restarts
+PASS three simulated requests (worksheet double tap, question, revision), none for preview, save, undo or sync
+Language en
+POST /auth/v1/signup 200 362074.6
+POST /auth/v1/token 200 362074.9
+GET /auth/v1/user 200 362075.0
+POST /rest/v1/rpc/hw_flow 200 362075.0
+POST /rest/v1/rpc/hw_flow 200 362075.6
+GET /auth/v1/user 200 362076.1
+POST /rest/v1/rpc/hw_flow 200 362076.2
+POST /rest/v1/rpc/hw_flow 200 362076.3
+GET /auth/v1/user 200 362076.4
+POST /rest/v1/rpc/hw_flow 200 362076.4
+POST /rest/v1/rpc/hw_flow 200 362076.4
+PreviewJourneyTest#productFlow OK (1 test) 7.9s
+GET /auth/v1/user 200 362080.2
+POST /rest/v1/rpc/hw_flow 200 362080.3
+POST /functions/v1/ai-solve 200 362085.8
+POST /rest/v1/rpc/hw_flow 200 362085.9
+POST /rest/v1/rpc/hw_flow 200 362086.3
+POST /functions/v1/ai-solve 200 362091.0
+POST /functions/v1/ai-solve 200 362096.4
+POST /rest/v1/rpc/hw_flow 200 362098.0
+POST /rest/v1/rpc/hw_flow 200 362099.1
+PreviewJourneyTest#adjustment OK (1 test) 22.0s
+PASS Swift read Android ink and solution and saved an edited revision
+GET /auth/v1/user 200 362107.2
+POST /rest/v1/rpc/hw_flow 200 362107.8
+POST /rest/v1/rpc/hw_flow 200 362108.1
+POST /rest/v1/rpc/hw_flow 200 362109.1
+PreviewJourneyTest#reopenSwiftRevision OK (1 test) 4.4s
+PASS Android reopened Swift revision 4 with the same profile and structured exercises
+GET /auth/v1/user 200 362111.8
+POST /rest/v1/rpc/hw_flow 200 362112.4
+POST /rest/v1/rpc/hw_flow 200 362113.5
+POST /rest/v1/rpc/hw_flow 200 362114.0
+POST account-file 200
+POST /rest/v1/rpc/hw_flow 200 362114.1
+PreviewJourneyTest#accountFile OK (1 test) 4.6s
+GET /auth/v1/user 200 362117.1
+POST /rest/v1/rpc/hw_flow 200 362117.2
+POST /rest/v1/rpc/hw_flow 200 362118.2
+GET account-file 200
+PreviewJourneyTest#reopenFile OK (1 test) 4.4s
+PASS Android private PDF upload, repeat, restart and byte-for-byte download
+GET /auth/v1/user 200 362121.5
+POST /rest/v1/rpc/hw_flow 200 362121.6
+POST /rest/v1/rpc/hw_flow 200 362122.6
+POST /rest/v1/rpc/hw_flow 409 362123.5
+POST /rest/v1/rpc/hw_flow 200 362123.8
+POST /rest/v1/rpc/hw_flow 200 362123.9
+PreviewJourneyTest#conflictWhileEditing OK (1 test) 6.3s
+GET /auth/v1/user 200 362128.0
+POST /rest/v1/rpc/hw_flow 200 362128.1
+POST /rest/v1/rpc/hw_flow 200 362129.2
+POST /rest/v1/rpc/hw_flow 200 362129.2
+POST /rest/v1/rpc/hw_flow 200 362129.3
+POST /rest/v1/rpc/hw_flow 200 362129.3
+PreviewJourneyTest#recoverConflict OK (1 test) 4.5s
+GET /auth/v1/user 200 362132.6
+POST /rest/v1/rpc/hw_flow 200 362132.7
+POST /rest/v1/rpc/hw_flow 200 362133.8
+PreviewJourneyTest#reopenConflictCopy OK (1 test) 4.7s
+PASS remote revision 6 unchanged and separate copy at 1 after two restarts
+PASS three simulated requests (worksheet double tap, question, revision), none for preview, save, undo or sync
+PASS isolated containers, test volumes and networks removed

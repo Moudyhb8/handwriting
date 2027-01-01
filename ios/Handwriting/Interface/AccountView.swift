@@ -15,8 +15,8 @@ struct AccountPrivacy: View {
         }
         Text(Self.deviceNotice)
         if account.configured {
-            Text(tr("Dokumente bleiben auf dem Gerät. Erst wenn du eine Sicherung bestätigst, erhält Supabase den Profilnamen, die Schrifteinstellungen und Zeichenformen, einschließlich eventuell gespeicherter Wörter. Unter „Schriften im Konto“ kannst du die Sicherungen einzeln löschen.",
-                    "Documents stay on your device. Supabase receives the profile name, writing settings and letter shapes, including any saved words, only when you confirm a backup. You can delete each backup under Saved handwriting."))
+            Text(tr("Beim Speichern einer Handschrift erhält Supabase die Zeichenformen, Wörter und Schrifteinstellungen. Die Probenseite wird dabei nicht übertragen. Löschen betrifft alle Geräte.",
+                    "When saving handwriting, Supabase receives character shapes, words and style settings. The sample page is not sent. Deleting a profile affects all devices."))
         }
         if let url = account.privacyURL, url.scheme?.lowercased() == "https" {
             Link(tr("Datenschutzerklärung", "Privacy policy"), destination: url)
@@ -114,6 +114,10 @@ struct AccountView: View {
             }
         }
         .interactiveDismissDisabled(busy)
+        .onAppear {
+            if account.registering && account.user == nil { page = .signUp }
+            account.registering = false
+        }
         .onChange(of: account.user?.id) { _, _ in resetPage() }
         .onChange(of: account.unlocked) { _, unlocked in if !unlocked { resetPage() } }
         .onChange(of: account.pending) { _, _ in resetPage() }

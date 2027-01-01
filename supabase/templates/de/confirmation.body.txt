@@ -1,0 +1,9 @@
+HANDWRITING
+
+Bestätige deine E-Mail-Adresse
+
+Öffne den Link auf dem Gerät, auf dem du dein HANDWRITING-Konto erstellt hast.
+Du hast dich nicht registriert? Ignoriere diese Nachricht.
+
+Adresse bestätigen
+{{ .ConfirmationURL }}

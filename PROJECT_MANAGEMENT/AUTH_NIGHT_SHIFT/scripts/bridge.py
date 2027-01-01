@@ -79,13 +79,14 @@ class Bridge(http.server.BaseHTTPRequestHandler):
             if self.server.tests and path.startswith("/mail/") and self.command=="POST":
                 return self.send_data(200,mail(data.decode(),path.split("/")[-1]))
             if path in ("/functions/v1/delete-account","/functions/v1/ai-solve"): port=56331
+            elif self.server.tests and path=="/rest/v1/rpc/hw_flow" and self.command=="POST": port=56321
             elif re.fullmatch(r"/auth/v1/(signup|token|user|logout|recover|resend)",path): port=56321
             else: return self.send_data(404)
             headers={"Content-Type":"application/json","apikey":self.server.public}
             for h in ("Authorization","Idempotency-Key"):
                 if h in self.headers: headers[h]=self.headers[h]
             status,content,_=fetch(port,self.path,self.command,data,headers)
-            print(self.command,path,status,flush=True)
+            print(self.command,path,status,round(time.monotonic(),1),flush=True)
             self.send_data(status,content)
         except Exception as exc:
             print("Local request failed",type(exc).__name__,flush=True)

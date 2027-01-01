@@ -1,26 +1,26 @@
-# App Review für iPhone und iPad · Build 16
+# App Review für iPhone und iPad · Arbeitsstand 17
 
 ## Vor der Einreichung
 
-Der lokale Teststand ist keine Einreichung. Die Apple-Prüfung benötigt einen funktionierenden, von außen erreichbaren Dienst, eine dauerhaft erreichbare Datenschutzerklärung und ein bereits bestätigtes Testkonto. Die bisherigen Links zum lokalen Labor sind auf einem Apple-Prüfgerät nicht nutzbar.
+Dieser Entwurf ist gesperrt. Die portable Swift-Prüfung deckt weder die Apple-Oberfläche noch Signierung oder Zustellung außerhalb des Labors ab. Die aktuelle Kontopflicht soll ein persönliches Schriftprofil, bearbeitbare Dokumente und bestätigte Fassungen auf weiteren Geräten verfügbar machen. Die vollständige Geräteabnahme und Prüfung der Kontopflicht stehen aus.
 
-1. In der freigegebenen Umgebung die vorangegangenen Kontomigrationen, den aktuellen Löschdienst und die [Migration für die Schriftbibliothek](../supabase/migrations/20261231010000_ink_library.sql) prüfen. Die Tabelle im Schema `hw_ink` bleibt privat. Die App nutzt vier Funktionen im Schema `public`. Registrierung, Wiederherstellung, Widerruf, Konto- und Profillöschung mit Testkonten auf echten Geräten ausprobieren.
-2. Ein eigenes bestätigtes Prüfkonto mit E-Mail und Passwort bereitstellen. Auf dem iPhone **Handschrift einrichten → Schriftprofil importieren** wählen, die [synthetische Schrift](HandwritingTests/Fixtures/Review-16.json) aus „Dateien“ laden und das Profil speichern. Die Dateiauswahl für die getippte PDF kann abgebrochen werden. **Schriften im Konto → Handschrift sichern → Review 16** öffnen und das Zielkonto bestätigen. Die Datei enthält zehn künstlich gezeichnete Buchstaben. Sie wird nur dem Testziel hinzugefügt.
-3. Auf einem zweiten Gerät mit diesem Konto anmelden, den gesicherten Stand als Kopie übernehmen, eine getippte PDF öffnen und exportieren. Die App muss weiterhin den auf dem zweiten Gerät gespeicherten Stand verwenden können, nachdem eine Kontokopie gelöscht wurde. Den Stand „Review 16“ wieder bereitstellen. Mit einem separaten zweiten Testkonto kontrollieren, dass keine Dokumente, Schriftproben oder Sicherungen sichtbar sind. Den Löschablauf mit einem entbehrlichen Konto prüfen.
-4. Ausschließlich die dafür vorgesehenen Felder in App Store Connect mit den Anmeldedaten des Testkontos befüllen. Den folgenden englischen Text erst nach erfolgreicher Prüfung des eingereichten Builds und der bereitgestellten Sicherung verwenden. Keine verborgene Freischaltung, kein Gerätefilter und keine Sonderrechte für Reviewer.
+1. Alle zwölf Migrationen, den privaten Dateidienst und die serverseitige Bereinigung auf einer genehmigten Testumgebung prüfen. Supabase-Konto und separat bestätigte KI-Aufträge müssen dieselbe verifizierte Identität verwenden. Keine lokalen URLs in die Einreichung übernehmen.
+2. Ein bestätigtes Prüfkonto mit synthetischer Schrift, Aufgabe und Text-PDF bereitstellen. Zusätzlich eine leere Identität für das Anlegen der Schrift und eine entbehrliche Identität für den Löschtest vorsehen. Keine echten Schulunterlagen. Zugangsdaten nur im vorgesehenen geschützten Feld von App Store Connect eintragen.
+3. Der Prüfzugang verwendet die normale Anmeldung ohne versteckten Gastmodus. Eine separat freigegebene, begrenzte Kontingentzuteilung muss beide Wege bis zum Export ermöglichen. Erreichbarkeit, Verbrauchsgrenzen, Abmeldung und Widerruf auf iPhone und iPad vor Einreichung überprüfen. Eine Simulation muss als solche erkennbar bleiben.
 
-## Review Notes
+## Review Notes · Draft pending device validation
 
-Handwriting uses a verified email account to keep each person's writing profiles and documents separate and to retrieve saved handwriting on another iPhone or iPad. A handwriting profile contains the character shapes that the app uses to render the user's typed PDFs. PDFs are processed on the device. Saving a handwriting profile to the account is an explicit action.
+Handwriting needs an internet connection and a confirmed account. The account stores your writing profile and supported documents so that you can continue on a second device. Opening the library does not request an AI response.
 
-1. Tap **Sign in or create an account**. Use the verified account provided in App Store Connect. No access to an email inbox is needed for this sign-in.
-2. On the home screen, tap **Saved handwriting**. Under **In your account**, choose **Review 16 → Use a copy**. This creates a separate local profile and selects it for PDF conversion.
-3. Close the library. Tap **Choose typed PDF** and open a PDF with selectable text. Review the preview and use **Save PDF**. The sample profile covers the ten letters in “abendlicht”.
-4. To test transfer, open **Saved handwriting → Back up handwriting**, choose the local profile, check the destination account and confirm. Sign in on a second device with the same account and refresh **Saved handwriting**. Each backup can be deleted individually with the trash button.
-5. For account deletion, open **My profile → Online account → Delete account**, enter the current password and confirm. This removes the account and all its saved handwriting from the service. Local documents become inaccessible. Previously exported copies remain with their file providers.
+1. Sign in with the provided review account. Open My documents and select the supplied worksheet. Verify that your writing profile is available after signing in on the second device.
+2. Choose Solve homework. Inspect the selected test page before consenting to send it for processing. In Adjust solution, select b), ask why the answer uses hours, then request an alternative method. Compare the preview before applying or discarding the change.
+3. Choose Convert a PDF for the selectable-text example. Change paper and ink, then save an independent copy to Files. Conversion must not solve the exercises.
+4. To test deletion with a disposable account, open My profile, then Online account and Delete account. Reauthenticate and confirm. Check that the other device loses access. Exported copies in Files are independent of the account.
 
 ## Datenschutz und Grenzen
 
 - In App Store Connect die verknüpften Daten E-Mail-Adresse, gegebenenfalls Name, Benutzer-ID und sonstige Nutzerinhalte für App-Funktionen mit dem tatsächlichen Dienst abgleichen. Auch gesicherte Schriftformen, Einstellungen und eventuell gespeicherte Wörter berücksichtigen. Keine Verwendung zum Tracking vorgesehen. [Apple App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) und [Datentypen im Datenschutzmanifest](https://developer.apple.com/documentation/bundleresources/app-privacy-configuration/nsprivacycollecteddatatypes/nsprivacycollecteddatatype)
 - Den Betreiber, die Speicherregion, Verarbeitung durch Supabase, Zugriffsmöglichkeiten, Widerruf, Löschfristen und den Umgang mit Sicherungskopien in der veröffentlichten Datenschutzerklärung angeben. Die Schriftstände sind mit dem Konto verknüpft und serverseitig lesbar. Die App schützt die Übertragung mit HTTPS. Die Kodierung der Profildaten ist keine Ende-zu-Ende-Verschlüsselung.
 - Die konkrete Entscheidung, ob die Funktionen wesentlich genug für eine verpflichtende Anmeldung sind, trifft Apple. [App Review Guidelines 2.1 und 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/) und [Kontolöschung](https://developer.apple.com/support/offering-account-deletion-in-your-app/)
+
+- Ergänzend die Kategorien für Dokumente, Bilder, Fragen, Antworten, Bearbeitungsdaten und Meldungen sowie den tatsächlichen Verwendungszweck mit dem produktiven Datenfluss abgleichen. Verarbeitungsfristen und Anbieterbedingungen vor der Abgabe freigeben. Stand 17 enthält einen KI-Dialog. Ein Anbieteraufruf wurde im lokalen Test nie bezahlt oder tatsächlich abgesendet.

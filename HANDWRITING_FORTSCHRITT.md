@@ -1,5 +1,9 @@
 # HANDWRITING · Fortschritt
 
+## 01.01.2027 · Kontobetrieb 17
+
+[Auftrag](PROJECT_MANAGEMENT/PRODUCT_FLOW.md) · [Abnahme](PROJECT_MANAGEMENT/reports/PRODUCT_FLOW_ABNAHME.md). Historische Pakete bleiben erhalten.
+
 ## 31.12.2026 · Schriften im Konto auf iPhone und iPad
 
 [Apple 16](PROJECT_MANAGEMENT/reports/V07_APPLE_16.md) · [Quellpaket](release/ios-16/HANDWRITING-iOS-16.zip) · [Review-Anleitung](ios/APP_REVIEW.md). Konten trennen lokale Bibliotheken und ermöglichen die ausdrücklich bestätigte Übernahme von Schriftprofilen auf andere Apple-Geräte. Erprobt mit zwei getrennten Swift-Sitzungen und lokalem Supabase. 47 Swift-Tests und zwölf Paketprüfungen bestanden. Keine produktive Bereitstellung. Geräteabnahme und Entscheidung von Apple stehen aus.
@@ -704,3 +708,7 @@ Im isolierten Handwriting01 wurde ein Profil mit einem Buchstaben über eine ind
 ## 30. Dezember 2026 · Fortsetzung 02, erste Prüfungen
 
 [Android](PROJECT_MANAGEMENT/test-results/continuation/android-audit.txt) mit 50 bestandenen Tests, [Wiederholung V4](PROJECT_MANAGEMENT/comparisons/continuation/revised/metrics.json) und V3-Neusatz im Flugmodus. Die Auswahllisten helfen auf der getrennten Seite deutlich häufiger, die Zahl der Einzelvorschläge sank. Weiter mit unabhängiger Drittseite und Prüfung der installierbaren Preview.
+
+## 01.01.2027 · Prüfpaket 17
+
+Zwei Auth02-Ansichten, 48 Instrumentierungsprüfungen, 593 Android-Unit-Tests, 195 Deno-Tests, 50 portable Swift-Tests und 12 lokale Prüfungen der Apple-Buildskripte bestanden. Private Dateien und Versionswechsel im isolierten Backend mit Android und Swift unter Linux geprüft. Ausgefüllte synthetische Vorlage importiert, [beide PDF-Wege](PROJECT_MANAGEMENT/test-results/Flow17/index.html) und [Konfliktkopie nach Neustart](PROJECT_MANAGEMENT/test-results/Flow17/phone-de-compare.png) geprüft. Der App-Renderer hat die [Vorher-Fassung](PROJECT_MANAGEMENT/test-results/Flow17/Vorher.pdf) und den [Dreisatz](PROJECT_MANAGEMENT/test-results/Flow17/Dreisatz.pdf) erzeugt. Null echte Modellaufrufe und keine Veröffentlichung. Apple-Hardware, vollständige Übernahme, Anbieter und weitere Produktpfade offen. [Bericht und nächste Schritte](PROJECT_MANAGEMENT/reports/PRODUCT_FLOW_ABNAHME.md) · [Labor und Mac](release/flow-17/ANLEITUNG.md).

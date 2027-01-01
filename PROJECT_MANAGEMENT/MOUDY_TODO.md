@@ -1,5 +1,12 @@
 # Was du für HANDWRITING noch entscheiden oder freigeben musst
 
+**01.01.2027 · Freigaben für Stand 17**
+
+- In den Google- und Apple-Entwicklerkonten App-IDs, Signaturzuordnung und zulässige Rücksprünge für die Testumgebung freigeben. Erfolg ist die Rückkehr zur App mit der erwarteten Konto-ID. Für Apple Web den Verantwortlichen für die sechsmonatige Erneuerung festlegen.
+- In Supabase Auth die Testdomain und den eigenen SMTP-Dienst autorisieren. Bestätigung und Passwortwechsel müssen im freigegebenen externen Testpostfach ankommen. Zugangsdaten ausschließlich in der jeweiligen Anbieteroberfläche verwalten.
+- Vor echter KI-Nutzung in den Anbieter- und Projektverwaltungen die Ersetzung aller früher offengelegten Schlüssel und die zulässige Datenverarbeitung bestätigen. Reale Tests brauchen eine separate ausdrückliche Kostenfreigabe. Bis dahin bleibt das freigegebene Budget null.
+- In App Store Connect und Play Console erst nach lokaler Abnahme die Datenschutzauskünfte, Betreiberangaben, Kontolöschseite und den Prüfzugang genehmigen. Eine Veröffentlichung bedarf eigener Freigabe. [Stand 17](AUTH_AND_PLATFORM_STATUS.md)
+
 **Apple 16 · [Prüfzugang und Gerätewechsel](../ios/APP_REVIEW.md)**
 
 Vor der Einreichung die Schriftbibliothek in der freigegebenen Umgebung mit zwei Geräten und einem eigenen Testkonto abnehmen. In diesem Konto ein synthetisches Profil zur Wiederherstellung vorbereiten. Den Freigabestand der zehnten Datenbankmigration und die zusätzlichen Nutzerinhalte in der Datenschutzangabe berücksichtigen. [Ergebnisse](reports/V07_APPLE_16.md)

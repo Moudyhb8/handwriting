@@ -1,0 +1,3 @@
+PASS 360 px, 28 selections, local links and images, no horizontal overflow
+PASS 1280 px, 28 selections, local links and images, no horizontal overflow
+PASS no external requests and no page errors

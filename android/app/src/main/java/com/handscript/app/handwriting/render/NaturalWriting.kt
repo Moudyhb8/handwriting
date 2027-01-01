@@ -22,6 +22,12 @@ class NaturalWriting(profile: HandwritingProfile, level: Float) {
     private var lastPos=-2
 
     fun startParagraph() { lastPos=-2 }
+    fun startExercise() {
+        lastChar=-1
+        lastVariant=""
+        lastPos=-2
+        recent.clear()
+    }
 
     private val recent = mutableMapOf<Int, ArrayDeque<String>>()
 

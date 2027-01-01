@@ -1,0 +1,60 @@
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+Applying 20270101020000_private_files.sql
+PASS local storage-api ready
+com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+Language de
+PASS signed local APK pair and manual launch
+PASS isolated containers, test volumes and networks removed
+Applying 20261216010000_accounts.sql
+Applying 20261226010000_luna.sql
+Applying 20261229010000_play_binding.sql
+Applying 20261229020000_ai_request_id.sql
+Applying 20261229030000_play_verify.sql
+Applying 20261230010000_play_access.sql
+Applying 20261230020000_play_notifications.sql
+Applying 20261230030000_account_preferences.sql
+Applying 20261230040000_account_sessions.sql
+Applying 20261231010000_ink_library.sql
+Applying 20270101010000_account_flow.sql
+Applying 20270101020000_private_files.sql
+PASS local storage-api ready
+com.handscript.app.authpreview SHA256 261314a34ef5effb67b7ae0588e20bccaea71fc09db98d3a1fcb610b3728afa1 installed
+com.handscript.app.authpreview.test SHA256 0d0a69aff37e3a3d03e52d4388a4513128f9674a53801e9abdc768d602181319 installed
+Language de
+POST /auth/v1/signup 200 362450.8
+POST /auth/v1/token 200 362451.2
+GET /auth/v1/user 200 362451.2
+POST /rest/v1/rpc/hw_flow 200 362451.3
+POST /rest/v1/rpc/hw_flow 200 362451.8
+GET /auth/v1/user 200 362452.4
+POST /rest/v1/rpc/hw_flow 200 362452.5
+POST /rest/v1/rpc/hw_flow 200 362452.6
+GET /auth/v1/user 200 362452.7
+POST /rest/v1/rpc/hw_flow 200 362452.7
+POST /rest/v1/rpc/hw_flow 200 362452.7
+PreviewJourneyTest#productFlow OK (1 test) 9.4s
+GET /auth/v1/user 200 362455.7
+POST /rest/v1/rpc/hw_flow 200 362456.4
+POST /functions/v1/ai-solve 200 362462.0
+POST /rest/v1/rpc/hw_flow 200 362462.1
+POST /rest/v1/rpc/hw_flow 200 362462.5
+POST /functions/v1/ai-solve 200 362467.3
+POST /functions/v1/ai-solve 200 362472.6
+POST /rest/v1/rpc/hw_flow 200 362474.6
+POST /rest/v1/rpc/hw_flow 200 362475.8
+PreviewJourneyTest#adjustment OK (1 test) 22.9s
+GET /auth/v1/user 200 362477.8
+POST /rest/v1/rpc/hw_flow 200 362478.4
+PASS signed local APK pair, sample sign-in and interactive entry point
+PASS isolated containers, test volumes and networks removed

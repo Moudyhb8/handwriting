@@ -15,6 +15,8 @@ cat > "$tmp/main.swift" <<'SWIFT'
 import XCTest
 XCTMain([
     testCase([
+        ("testWorksheetOnlySendsSelection", asyncTest(AccountTests.testWorksheetOnlySendsSelection)),
+        ("testSingleExerciseReview", asyncTest(AccountTests.testSingleExerciseReview)),
         ("testPasswordAndAddress", AccountTests.testPasswordAndAddress),
         ("testConfigurationAndCallback", AccountTests.testConfigurationAndCallback),
         ("testOnlyVerifiedIdentity", AccountTests.testOnlyVerifiedIdentity),
@@ -60,6 +62,7 @@ XCTMain([
         ("testRejectedAndIncompleteOperations", asyncTest(InkVaultTests.testRejectedAndIncompleteOperations)),
         ("testLogoutDuringDownloadAndStaleUpload", asyncTest(InkVaultTests.testLogoutDuringDownloadAndStaleUpload)),
         ("invalidSnapshot", InkVaultTests.testInvalidMeasurementsAndUnsupportedSnapshots),
+        ("flowV1", InkVaultTests.testSharedFlowContract),
         ("reviewProfile", InkVaultTests.testReviewProfileCanBeUsedAfterTransfer)
     ]),
     testCase([

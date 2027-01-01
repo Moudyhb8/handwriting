@@ -1,0 +1,2 @@
+PASS A4, single page, 72 dpi, changed rows 242 311 only within the three changed steps of b. Identical pixels in a, result, c and footer.
+PASS A4, single page, 144 dpi, changed rows 485 623 only within the three changed steps of b. Identical pixels in a, result, c and footer.

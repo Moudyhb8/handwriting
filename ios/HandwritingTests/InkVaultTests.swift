@@ -2,6 +2,50 @@ import XCTest
 @testable import Handwriting
 
 final class InkVaultTests: XCTestCase {
+    func testSharedFlowContract() throws {
+        #if os(Linux)
+        let url = URL(fileURLWithPath: "HandwritingTests/Fixtures/Flow-v1.json")
+        #else
+        let url = try XCTUnwrap(Bundle(for: InkVaultTests.self).url(forResource: "Flow-v1", withExtension: "json"))
+        #endif
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        func bytes(_ key: String) throws -> Data {
+            try JSONSerialization.data(withJSONObject: XCTUnwrap(json[key]))
+        }
+        let owner = try XCTUnwrap(UUID(uuidString: "00000000-0000-0000-0000-000000000001"))
+        let state = try AccountIndex.decode(bytes("state"), for: owner)
+        XCTAssertEqual(state.cursor, 3)
+        XCTAssertThrowsError(try AccountIndex.decode(bytes("wrongOwner"), for: owner))
+        XCTAssertThrowsError(try AccountIndex.decode(bytes("duplicate"), for: owner))
+        let ink = try InkSnapshot.restore(name: "Vorlage", payload: XCTUnwrap(json["ink"] as? String))
+        XCTAssertEqual(ink.letterCount, 8)
+        XCTAssertFalse(ink.realCharacters.contains("z"))
+        let book = try AccountNote.decode(bytes("note"), item: state.items[0])
+        XCTAssertEqual(book.profileID, state.active)
+        XCTAssertEqual(book.style.seed, -9223372036854775807)
+        XCTAssertEqual(book.style.paper, .lined)
+        XCTAssertTrue(JSONSerialization.isValidJSONObject(try AccountNote.content(book, revision: 5)))
+        XCTAssertEqual(try AccountNote.content(book, revision: 5)["profileRevision"] as? Int, 1)
+        var source=book
+        source.solution=true
+        source.structuredText=book.text
+        source.solutionStructure=try JSONSerialization.data(withJSONObject:[
+            "documentId":book.id.uuidString, "cloudRunId":book.id.uuidString,
+            "exercises":[["exerciseId":"b","recognizedQuestion":"12 km","finalResult":"30 km/h"]]
+        ] as [String:Any])
+        let target=UUID()
+        let copy=try AccountNote.independent(source,id:target,title:"Kopie")
+        XCTAssertEqual(copy,try AccountNote.independent(source,id:target,title:"Kopie"))
+        XCTAssertEqual(copy.profileRevision,source.profileRevision)
+        XCTAssertEqual(copy.style,source.style)
+        XCTAssertEqual(try ReviewBlock.blocks(copy).first?.answer,"30 km/h")
+        XCTAssertEqual(try ReviewBlock.blocks(source).first?.answer,"30 km/h")
+        XCTAssertThrowsError(try AccountNote.independent(source,id:source.id,title:"Gleich"))
+        XCTAssertThrowsError(try AccountNote.independent(source,id:target,title:" "))
+        source.hasOriginal=true
+        XCTAssertThrowsError(try AccountNote.independent(source,id:target,title:"Hintergrund"))
+    }
+
     func testReviewProfileCanBeUsedAfterTransfer() throws {
         #if os(Linux)
         let url = URL(fileURLWithPath: "HandwritingTests/Fixtures/Review-16.json")

@@ -73,6 +73,22 @@ class RemoteAiSolver @Inject constructor(
         }
     }
 
+    suspend fun review(owner:String,documentId:String,revision:Int,taskId:String,instruction:String,
+                       revise:Boolean,language:String):ExerciseReply = withContext(Dispatchers.IO) {
+        val raw=post(owner,buildJsonObject {
+            put("action",if (revise) "revise" else "ask")
+            put("language",language); put("consent",true); put("documentId",documentId)
+            put("baseRevision",revision); put("taskId",taskId); put("instruction",instruction)
+        })
+        decode {
+            Json.decodeFromString<ExerciseReply>(raw).also {
+                require(it.taskId==taskId && it.documentId==documentId && it.baseRevision==revision)
+                require(it.kind=="clarify" || it.kind==(if (revise) "proposal" else "explanation"))
+                it.validate()
+            }
+        }
+    }
+
     suspend fun report(run:String,category:String)=withContext(Dispatchers.IO) {
         val raw=post(account(),buildJsonObject {
             put("action","report");put("runId",run);put("category",category)
@@ -146,7 +162,7 @@ class AiRemoteException(val code:String,override val message:String=code,overrid
 
 // One ID per confirmed submission. The immutable request retains it on transport replay.
 internal fun Request.Builder.modelRequestKey(action: String?): Request.Builder = apply {
-    if (action == "homework" || action == "handwriting") {
+    if (action in setOf("homework","handwriting","ask","revise")) {
         header("Idempotency-Key", UUID.randomUUID().toString())
     }
 }

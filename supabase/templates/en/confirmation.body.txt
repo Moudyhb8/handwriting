@@ -1,0 +1,9 @@
+HANDWRITING
+
+Confirm your email address
+
+Open the link on the device where you signed up for HANDWRITING.
+If you did not sign up, ignore this message.
+
+Confirm address
+{{ .ConfirmationURL }}

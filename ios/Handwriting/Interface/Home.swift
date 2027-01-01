@@ -53,7 +53,7 @@ struct WelcomeView: View {
         if account.recovery { return tr("Neues Passwort wählen", "Choose a new password") }
         if account.canResume || needsCheck { return tr("Konto prüfen", "Verify account") }
         if account.pending != nil { return tr("Posteingang prüfen", "Check your inbox") }
-        return tr("Willkommen", "Welcome")
+        return tr("Deine PDFs in deiner Handschrift", "Your PDFs in your handwriting")
     }
 
     private var instructions: String {
@@ -86,7 +86,16 @@ struct WelcomeView: View {
                 Button(tr("Hier abmelden", "Sign out here")) { Task { await account.signOut() } }
                     .buttonStyle(SecondaryButton()).accessibilityIdentifier("welcome.signOut")
             }
-            if !needsCheck || account.pending != nil {
+            if !needsCheck && account.pending == nil && !account.recovery {
+                Button(tr("Konto erstellen", "Create account")) {
+                    account.registering = true
+                    account.presented = true
+                }.buttonStyle(PrimaryButton())
+                Button(tr("Ich habe schon ein Konto – Anmelden", "I already have an account – Sign in")) {
+                    account.registering = false
+                    account.presented = true
+                }.buttonStyle(SecondaryButton()).accessibilityIdentifier("welcome.account")
+            } else if !needsCheck || account.pending != nil {
                 Button(accountAction) { account.presented = true }
                     .buttonStyle(PrimaryButton()).accessibilityIdentifier("welcome.account")
             }
@@ -111,6 +120,7 @@ struct HomeView: View {
     let typed: () -> Void
     let open: (Notebook) -> Void
     @EnvironmentObject private var studio: Studio
+    @EnvironmentObject private var account: AccountModel
     @Environment(\.colorScheme) private var colors
     @Environment(\.dynamicTypeSize) private var type
     private var archive: Archive { studio.archive }
@@ -134,73 +144,67 @@ struct HomeView: View {
                     if !archive.name.isEmpty && !compact {
                         Text(tr("Hallo, ", "Hi, ") + archive.name).font(.title2.bold()).lineLimit(2)
                     }
-                    if wide {
-                        HStack(alignment: .top, spacing: 20) {
-                            pdfCard(compact)
-                            otherActions
-                        }
+                    let intro = account.index?.intro == 0
+                    if intro {
+                        Text(tr("Beispiele mit einer Musterschrift", "Examples using sample handwriting"))
+                            .foregroundStyle(Color.hwMuted)
+                    } else if let profile = archive.active, profile.ready {
+                        Button(action: profiles) {
+                            OptionRow(symbol: "signature", title: tr("Meine Handschrift", "My handwriting"), detail: profile.name)
+                        }.buttonStyle(.plain)
+                        if !compact { SampleCard(profile: profile) }
                     } else {
-                        pdfCard(compact)
-                        otherActions
+                        Button(action: typed) {
+                            Label(archive.active == nil ? tr("Handschrift anlegen","Set up handwriting") :
+                                  tr("Handschrift fertigstellen","Finish handwriting setup"), systemImage: "signature")
+                        }.buttonStyle(PrimaryButton())
+                        Text(tr("Deine Handschrift und deine Dokumente werden in deinem Konto gespeichert. So kannst du auf deinen anderen Geräten weiterarbeiten.",
+                                "Your handwriting and documents are saved to your account so you can continue on your other devices."))
+                            .font(.subheadline).foregroundStyle(Color.hwMuted)
                     }
+                    if wide {
+                        HStack(alignment: .top, spacing: 20) { route(true, intro); route(false, intro) }
+                    } else {
+                        route(true, intro)
+                        route(false, intro)
+                    }
+                    if intro {
+                        Button(tr("Weiter","Continue"), action: account.completeIntro).buttonStyle(PrimaryButton())
+                        Button(tr("Überspringen","Skip"), action: account.completeIntro).buttonStyle(SecondaryButton())
+                    } else { otherActions }
                 }.padding(.horizontal, geo.size.width < 360 ? 14 : 20).padding(.vertical, 12)
                     .frame(maxWidth: wide ? 1024 : 600).frame(maxWidth: .infinity)
             }
         }.background((colors == .dark ? Color(rgb: 0x101118) : Color(rgb: 0xf5f6fb)).ignoresSafeArea())
     }
 
-    private func pdfCard(_ compact: Bool) -> some View {
-        let profile = archive.active
-        let ready = profile?.ready == true
-        let wash = colors == .dark ? [0x242e50, 0x34324f] : [0xe0eaff, 0xebe6ff]
-        return VStack(alignment: .leading, spacing: 14) {
-            HStack {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(tr("PDF in deiner Schrift", "PDF in your handwriting"))
-                        .font(.title2.bold()).tracking(-0.5).accessibilityAddTraits(.isHeader)
-                    if !ready || !compact {
-                        Text(ready ? tr("Wähle eine PDF mit markierbarem Text.", "Choose a PDF with selectable text.") :
-                             profile?.readiness ?? tr("Erst die Schriftprobe, dann die getippte PDF.",
-                                                      "Add a handwriting sample, then choose a typed PDF."))
-                            .foregroundStyle(Color.hwMuted).font(.subheadline)
-                    }
-                }.frame(maxWidth: .infinity, alignment: .leading)
-                if profile == nil && !compact && type < .xxLarge { Stationery().frame(width: 104, height: 90) }
-            }
-            if ready, let profile, !compact { SampleCard(profile: profile) }
-            Button(action: typed) {
-                if ready { Label(tr("Getippte PDF wählen", "Choose typed PDF"), systemImage: "doc.text") }
-                else if profile == nil { Label(tr("Handschrift einrichten", "Set up handwriting"), systemImage: "signature") }
-                else { Label(tr("Schriftprobe ergänzen", "Add handwriting sample"), systemImage: "plus") }
-            }.buttonStyle(PrimaryButton()).accessibilityIdentifier("home.pdf")
-            Button(action: example) {
-                Label(tr("Beispiel ansehen", "View example"), systemImage: "doc.text.magnifyingglass")
-                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle())
-            }.accessibilityIdentifier("home.example")
-            if let profile {
-                Button(action: profiles) {
-                    OptionRow(symbol: "signature", title: tr("Meine Handschrift", "My handwriting"), detail: profile.name)
-                }.buttonStyle(.plain)
-            }
-        }.padding(compact ? 14 : 18).frame(maxWidth: .infinity)
-            .background(LinearGradient(colors: wash.map { Color(rgb: $0) }, startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 24))
+    private func route(_ solve: Bool, _ intro: Bool) -> some View {
+        Button {
+            if intro { account.completeIntro() }
+            if solve { homework() } else { typed() }
+        } label: {
+            VStack(alignment: .leading, spacing: 14) {
+                Label(solve ? tr("Aufgaben lösen","Solve homework") : tr("PDF umwandeln","Convert a PDF"),
+                      systemImage: solve ? "function" : "doc.text")
+                    .font(.title2.bold())
+                Text(solve
+                     ? tr("Lade dein Aufgabenblatt hoch. Die KI erklärt den Lösungsweg und du bekommst eine PDF in deiner Handschrift.",
+                          "Upload a worksheet. AI explains the steps and you get a PDF in your handwriting.")
+                     : tr("Verwandle getippten oder handgeschriebenen Text aus einer PDF in deine eigene Handschrift.",
+                          "Turn typed or handwritten text in a PDF into your own handwriting."))
+                if intro {
+                    Text(solve ? tr("2x + 4 = 10   also x = 3", "2x + 4 = 10   so x = 3") : tr("Heute ist es sonnig.", "Today is sunny."))
+                        .font(.custom("Noteworthy", size: 23)).padding().frame(maxWidth: .infinity)
+                        .background(Color.card, in: RoundedRectangle(cornerRadius: 12))
+                }
+            }.multilineTextAlignment(.leading).padding(20).frame(maxWidth: .infinity, alignment: .leading)
+                .background(solve ? Color.hwAccent.opacity(0.12) : Color.card, in: RoundedRectangle(cornerRadius: 22))
+        }.buttonStyle(.plain).accessibilityIdentifier(solve ? "home.homework" : "home.pdf")
     }
 
     private var otherActions: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button(action: inkLibrary) {
-                OptionRow(symbol: "ipad.and.iphone", title: tr("Schriften im Konto", "Saved handwriting"),
-                          detail: archive.profiles.isEmpty
-                            ? tr("Eine gesicherte Handschrift auf diesem Gerät nutzen", "Use a saved handwriting profile on this device")
-                            : tr("Handschriften sichern und auf anderen Geräten nutzen", "Save handwriting profiles for your other devices"))
-                    .padding(16).background(Color.card, in: RoundedRectangle(cornerRadius: 24))
-            }.buttonStyle(.plain).accessibilityIdentifier("home.inkLibrary")
-            Button(action: homework) {
-                OptionRow(symbol: "function", title: tr("Hausaufgaben lösen", "Solve homework"),
-                          detail: tr("Rechenaufgaben aus PDF oder Foto", "Math problems from a PDF or photo"))
-                    .padding(16).background(Color.card, in: RoundedRectangle(cornerRadius: 24))
-            }.buttonStyle(.plain).accessibilityIdentifier("home.homework")
+            Button(tr("Meine Dokumente","My documents"), action: documents).frame(maxWidth: .infinity, minHeight: 48)
             if !archive.notebooks.isEmpty {
                 Text(tr("Zuletzt bearbeitet", "Recently edited")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 ForEach(archive.recent.prefix(3)) { book in
@@ -318,8 +322,8 @@ struct PersonalView: View {
                 }
                 Section {
                     DisclosureGroup(tr("Datenschutz", "Privacy")) {
-                        Text(tr("Handwriting verarbeitet Schriftproben, PDFs und Aufgaben auf diesem Gerät. Du kannst Profile und Dokumente in der App löschen. Die App sendet keine Inhalte an einen KI-Dienst. Beim Export bestimmst du, welche App oder welcher Speicherort die Datei erhält.",
-                                "Handwriting processes handwriting samples, PDFs and exercises on this device. You can delete profiles and documents in the app. No content is sent to an AI service. When exporting, you choose the destination or app that receives the file."))
+                        Text(tr("Profile und Textlösungen werden mit deinem Konto abgeglichen. PDFs mit Originalhintergrund bleiben derzeit auf diesem Gerät. Nur nach deiner Bestätigung werden ausgewählte Seiten an OpenAI gesendet.",
+                                "Profiles and text solutions sync with your account. PDFs with original backgrounds currently stay on this device. Selected pages are sent to OpenAI only after your confirmation."))
                         AccountPrivacy()
                     }
                 }

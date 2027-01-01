@@ -1,11 +1,11 @@
 # Stand
 
-2026-12-31T17:11:10+01:00 · ai_mode · 97548a0a09
+2027-01-01T19:17:26+01:00 · main · 3a0d8c360d
 
-V07_BACKEND_AUTH · V07-049 · TESTING
+V07_BACKEND_AUTH · V07-053 · IN_PROGRESS
 
-Kontogetrennte iOS-Bibliotheken und Schriftübernahme auf ein zweites Gerät lokal verifiziert. Prüfung durch Apple steht aus.
+In android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt bei prepareInput die Behandlung reiner Bildseiten vom Lösungsweg trennen. Zuerst in PreviewJourneyTest.kt mit synthetischer Scan-PDF prüfen, dass vor Zustimmung kein Auftrag entsteht und das eigene Schriftprofil unverändert bleibt.
 
-481/680 Karten verifiziert.
+482/687 Karten verifiziert.
 
-Letzter Nachweis: V06-064.
+Letzter Nachweis: V07-056.

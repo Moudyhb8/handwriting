@@ -1,0 +1,10 @@
+flow17.pdf 1850 bytes 595 x 842 pt, 7466 dark pixels
+phone-de-template.pdf 289992 bytes 612 x 792 pt, 1704 dark pixels
+phone-de-convert.pdf 1199292 bytes 595 x 842 pt, 704 dark pixels
+phone-en-template.pdf 290009 bytes 612 x 792 pt, 1729 dark pixels
+phone-en-convert.pdf 1199603 bytes 595 x 842 pt, 719 dark pixels
+tablet-de-template.pdf 289778 bytes 612 x 792 pt, 1727 dark pixels
+tablet-de-convert.pdf 1199018 bytes 595 x 842 pt, 723 dark pixels
+tablet-en-template.pdf 290026 bytes 612 x 792 pt, 1708 dark pixels
+tablet-en-convert.pdf 1200023 bytes 595 x 842 pt, 739 dark pixels
+PASS 8 readable, single-page Android PDFs. Each pair distinct from each other and the input in bytes and pixels.

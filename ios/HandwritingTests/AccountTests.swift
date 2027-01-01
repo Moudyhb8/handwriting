@@ -70,6 +70,83 @@ final class AccountTests: XCTestCase {
                               now: { now })
     }
 
+    @MainActor func testWorksheetOnlySendsSelection() async throws {
+        memory.state.session = try AccountAPI.session(grant,now:clock)
+        let account = client()
+        let id = UUID()
+        let exercise: AccountAPI.Object = ["exerciseId":"b","recognizedQuestion":"12 km in 24 min",
+            "sourcePage":2,"table":[],"steps":[["explanation":"24 min = 0,4 h"]],"finalResult":"30 km/h"]
+        let result: AccountAPI.Object = ["documentId":id.uuidString,"cloudRunId":id.uuidString,"exercises":[exercise]]
+        replies.queue = [(200,user),(200,result)]
+        try await account.perform(.restore)
+        let access = try XCTUnwrap(account.access)
+        let page = Data([255,216,255,1,2,3,255,217])
+        let operation = UUID()
+        let book = try await account.solve([2:page],english:false,resultsOnly:false,operation:operation,access:access)
+        XCTAssertEqual(book.id,id)
+        XCTAssertTrue(book.text.contains("30 km/h"))
+        XCTAssertEqual(replies.sent.count,2)
+        let request = try XCTUnwrap(replies.sent.last)
+        XCTAssertEqual(request.url?.path,"/functions/v1/ai-solve")
+        XCTAssertEqual(request.value(forHTTPHeaderField:"Idempotency-Key"),operation.uuidString.lowercased())
+        let input = try XCTUnwrap(JSONSerialization.jsonObject(with:XCTUnwrap(request.httpBody)) as? AccountAPI.Object)
+        XCTAssertEqual(Set(input.keys),["action","answerMode","language","pages"])
+        let pages = try XCTUnwrap(input["pages"] as? [AccountAPI.Object])
+        XCTAssertEqual(pages.count,1)
+        XCTAssertEqual(pages.first?["number"] as? Int,2)
+        XCTAssertEqual(pages.first?["image"] as? String,page.base64EncodedString())
+        let raw = try JSONSerialization.data(withJSONObject:result)
+        XCTAssertThrowsError(try WorksheetReply.notebook(raw,pages:[1],english:false))
+        do {
+            _ = try await account.solve([7:page],english:false,resultsOnly:false,operation:operation,access:access)
+            XCTFail("Unselected page accepted")
+        } catch SyncFailure.unsupported {}
+        XCTAssertEqual(replies.sent.count,2)
+    }
+
+    @MainActor func testSingleExerciseReview() async throws {
+        memory.state.session = try AccountAPI.session(grant,now:clock)
+        let account = client()
+        let id = UUID()
+        let values = ["08:28","30 km/h","08:37"]
+        let exercises: [AccountAPI.Object] = ["a","b","c"].enumerated().map { n,label in
+            ["exerciseId":label,"sourcePage":1,"recognizedQuestion":"Question \(n)","steps":[],"table":[],
+             "finalResult":values[n]]
+        }
+        let source:AccountAPI.Object = ["documentId":id.uuidString,"cloudRunId":id.uuidString,"exercises":exercises]
+        let book = try WorksheetReply.notebook(JSONSerialization.data(withJSONObject:source),pages:[1],english:false)
+        let block = try ReviewBlock.blocks(book)[1]
+        var raw:AccountAPI.Object = ["documentId":id.uuidString,"baseRevision":1,"runId":UUID().uuidString,
+            "kind":"explanation","taskId":"1/b","reason":"24 / 60 = 0,4","steps":[],"answer":""]
+        replies.queue = [(200,user),(200,raw)]
+        try await account.perform(.restore)
+        let access = try XCTUnwrap(account.access)
+        func send(_ revise: Bool, _ consent: Bool) async throws -> ReviewReply {
+            try await account.review(book,revision:1,block:block,instruction:"Dreisatz",revise:revise,
+                                     english:false,operation:UUID(),consent:consent,access:access)
+        }
+        do { _ = try await send(false,false); XCTFail("Missing consent") } catch SyncFailure.unsupported {}
+        XCTAssertEqual(replies.sent.count,1)
+        let explanation = try await send(false,true)
+        XCTAssertFalse(book.text.contains("24 / 60"))
+        XCTAssertTrue(try explanation.preview(book,revision:1,block:block).text.contains("24 / 60"))
+        raw["kind"]="proposal"
+        raw["steps"]=["24 min = 12 km","1 min = 0,5 km","60 min = 30 km"]
+        raw["answer"]="30 km/h"
+        replies.queue=[(200,raw)]
+        let proposal = try await send(true,true)
+        let result = try proposal.preview(book,revision:1,block:block)
+        XCTAssertTrue(result.text.hasPrefix("a)  08:28\nb)  24 min"))
+        XCTAssertTrue(result.text.hasSuffix("c)  08:37\nKI-Lernhilfe"))
+        XCTAssertEqual(try ReviewBlock.blocks(result).map(\.answer),values)
+        XCTAssertThrowsError(try proposal.preview(book,revision:2,block:block))
+        XCTAssertThrowsError(try proposal.preview(book,revision:1,block:ReviewBlock.blocks(book)[0]))
+        let sent=try XCTUnwrap(replies.sent.last?.httpBody)
+        let body=try XCTUnwrap(JSONSerialization.jsonObject(with:sent) as? AccountAPI.Object)
+        XCTAssertEqual(Set(body.keys),["action","language","consent","documentId","baseRevision","taskId","instruction"])
+        XCTAssertEqual(replies.sent.count,3)
+    }
+
     func testPasswordAndAddress() {
         XCTAssertFalse(AccountRules.validPassword(String(repeating: "🙂", count: 7)))
         XCTAssertTrue(AccountRules.validPassword(String(repeating: "🙂", count: 18)))
@@ -180,7 +257,15 @@ final class AccountTests: XCTestCase {
         try permission.check()
         do { try await account.perform(.restore); XCTFail("Expected outage") }
         catch AccountFailure.offline {}
-        try permission.check()
+        XCTAssertThrowsError(try permission.check())
+        XCTAssertNil(account.access)
+        XCTAssertNotNil(memory.state.session)
+        replies.queue = [(200, user)]
+        try await account.perform(.restore)
+        let restored = try XCTUnwrap(account.access)
+        XCTAssertFalse(restored === permission)
+        XCTAssertThrowsError(try permission.check())
+        try restored.check()
         replies.queue = [(401, [:])]
         do { try await account.perform(.restore); XCTFail("Session revoked") }
         catch AccountFailure.expired {}

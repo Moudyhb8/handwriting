@@ -49,7 +49,7 @@ for phase in phase_list:
         if t["status"] in {"IN_PROGRESS","TESTING","NEEDS_USER","BLOCKED"}:
             board.append(f'  - {t["id"]} · {t["description"]} · {t["status"]}')
         doc += ["## "+t["id"]+" · "+t["description"], "",f'{t["priority"]} · {t["status"]} · Teststatus: {t["test"]}', "",
-                "Ziel: "+t["goal"], "","Komponenten: "+t["components"]+"  ","Abhängigkeiten: "+t["depends"], "",
+                "Ziel: "+t["goal"], "","Komponenten: "+t["components"]+("<br>" if t["acceptance"].startswith("PRODUCT_FLOW.md") or "release/flow-17/" in t["evidence"] else "  "),"Abhängigkeiten: "+t["depends"], "",
                 "Abnahme: "+t["acceptance"], ""]
         if t["evidence"]:
             doc += ["- Nachweis: "+t["evidence"], "- Offen: "+(t["issues"] or "Kein offener Punkt im geprüften Umfang."), "- Nächster Schritt: "+t["next"], ""]
@@ -62,7 +62,7 @@ state["last_known_commit"] = subprocess.check_output(["git","rev-parse","HEAD"],
 state["last_updated"] = datetime.now().astimezone().isoformat(timespec="seconds")
 state["progress"] = {"verified":verified,"total":len(tasks)}
 write("02_CURRENT_STATUS.md",f'# Stand\n\n{state["last_updated"]} · {state["branch"]} · {state["last_known_commit"][:10]}\n\n{state["current_phase"]} · {state["current_task"]} · {state["status"]}\n\n{state["current_subtask"]}\n\n{verified}/{len(tasks)} Karten verifiziert.\n\nLetzter Nachweis: {state["last_verified_task"]}.')
-write("03_NEXT_ACTION.md",f'# Nächste Aktion\n\n{state["next_action"]}\n\n{state["next_command"]}')
+write("03_NEXT_ACTION.md",f'# Nächste Aktion · {state["next_action"]}\n\n{state["next_command"]}')
 # The first write may itself change git status on a clean checkout.
 # Refresh the two files that include the dirty-file inventory once more if needed.
 def write_handover():
@@ -94,7 +94,7 @@ Zuletzt abgeschlossen wurde {state["last_completed_task"]}. Der letzte verifizie
 
 {chr(10).join("- " + item for item in state["open_problems"] + state["pending_user_actions"])}
 
-Früherer Einzelversuch abgeschlossen. Keine neuen Modellkosten. Rechnerischer Rest nach SQL-Kostenansatz {state["remaining_authorized_budget_usd"]} USD. Keine weitere Anfrage freigegeben. [Kosten und Freigaben](11_COST_ANALYSIS.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
+Früherer Einzelversuch abgeschlossen. Keine neuen Modellkosten. Freigegebener Betrag für diesen Lauf {state["remaining_authorized_budget_usd"]} USD. Der frühere rechnerische Rest ist keine Freigabe. [Kosten und Freigaben](11_COST_ANALYSIS.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
 
 {state["working_tree_summary"]} [Dateiliste und Commit](PROJECT_STATE.json).
 

@@ -41,7 +41,7 @@ private struct RenderPreview: Sendable {
 
 struct DocumentEditor: View {
     private enum Sheet: String, Identifiable {
-        case style, sample, text, details
+        case style, sample, text, details, review, comparison
         var id: String { rawValue }
     }
     let source: Data?
@@ -53,6 +53,9 @@ struct DocumentEditor: View {
     @State private var saveError: String?
     @State private var message: String?
     @State private var exporting = false
+    @State private var output: Data?
+    @State private var fileOperation = UUID()
+    @State private var fetchSaved = false
     @State private var sheet: Sheet?
     @State private var showSampleAfterStyle = false
     @State private var accepted = false
@@ -61,10 +64,18 @@ struct DocumentEditor: View {
     @State private var profileError: String?
     @State private var confirmDiscard = false
     @State private var committing = false
+    @State private var previous: Notebook?
+    @State private var changedBook: Notebook?
+    @State private var basis: Int
+    @State private var conflict=false
+    @State private var alternate:Notebook?
+    @State private var copyID=UUID()
+    @State private var copyOperation=UUID()
 
     init(workspace: Workspace) {
         source = workspace.source
         _book = State(initialValue: workspace.book)
+        _basis = State(initialValue: workspace.basis)
     }
 
     private var profile: InkProfile? {
@@ -73,7 +84,7 @@ struct DocumentEditor: View {
     private var request: RenderRequest { RenderRequest(book: book, revision: profile?.updated, retry: retry) }
     private var current: RenderPreview? { preview?.request == request ? preview : nil }
     private var canExport: Bool {
-        guard studio.access.valid, let current, profile?.ready == true else { return false }
+        guard studio.access.valid, !conflict, saveError==nil, let current, profile?.ready == true else { return false }
         let doc = current.document
         return !current.needsLetters && doc.missing.isEmpty && !doc.overflow && ((doc.unchanged.isEmpty && doc.omitted.isEmpty) || accepted)
     }
@@ -129,6 +140,10 @@ struct DocumentEditor: View {
         .task(id: request) { await render(request) }
         .sheet(item: $sheet, onDismiss: {
             if showSampleAfterStyle { showSampleAfterStyle = false; sheet = .sample }
+            if fetchSaved {
+                fetchSaved = false
+                Task { await exportPDF(existing:true) }
+            }
         }) { item in
             switch item {
             case .style:
@@ -156,10 +171,40 @@ struct DocumentEditor: View {
                 }
             case .details:
                 if let current { details(current) }
+            case .comparison:
+                NavigationStack {
+                    List {
+                        version(book, tr("Dieses Gerät","This device"))
+                        if let alternate { version(alternate,tr("Anderes Gerät","Other device")) }
+                        else { Text(tr("Auf dem anderen Gerät gelöscht.","Deleted on the other device.")) }
+                    }
+                    .navigationTitle(tr("Vergleichen","Compare"))
+                    .toolbar {
+                        ToolbarItem(placement:.cancellationAction) { CloseButton() }
+                        ToolbarItem(placement:.confirmationAction) {
+                            Button(tr("Als Kopie behalten","Keep as a copy")) {
+                                sheet=nil
+                                Task { await keepCopy() }
+                            }.disabled(committing)
+                        }
+                    }
+                }
+            case .review:
+                if let current, let profile {
+                    SolutionReview(book:book,profile:profile,before:current.document.data,
+                                   revision:basis) { updated in
+                        basis=studio.revision(updated.id)
+                        previous = book
+                        changedBook = updated
+                        book = updated
+                        sheet = nil
+                    }
+                }
             }
         }
-        .fileExporter(isPresented: $exporting, document: current.map { PDFFile($0.document.data, access: studio.access) },
+        .fileExporter(isPresented: $exporting, document: output.map { PDFFile($0, access: studio.access) },
                        contentType: .pdf, defaultFilename: filename) { result in
+            output = nil
             switch result {
             case .success: message = tr("PDF gespeichert", "PDF saved")
             case .failure(let error): message = error.localizedDescription
@@ -180,8 +225,33 @@ struct DocumentEditor: View {
                 warnings(current)
                 if let saveError {
                     Text(saveError).font(.footnote).foregroundStyle(.red)
-                    Button(tr("Erneut sichern", "Retry saving")) { retry += 1 }
+                    if conflict {
+                        Button(tr("Vergleichen","Compare")) { Task { await compareVersions() } }.disabled(committing)
+                        Button(tr("Als Kopie behalten","Keep as a copy")) { Task { await keepCopy() } }.disabled(committing)
+                    } else { Button(tr("Erneut sichern", "Retry saving")) { retry += 1 } }
                 }
+            }
+            if book.solution, book.solutionStructure != nil, book.structuredText == book.text {
+                HStack {
+                    Button(tr("Lösung anpassen", "Adjust solution")) { sheet = .review }
+                        .disabled(current == nil || saveError != nil || profile == nil || committing || studio.revision(book.id)==0)
+                    if let previous, changedBook == book {
+                        Spacer()
+                        Button(tr("Rückgängig","Undo")) {
+                            committing = true
+                            Task {
+                                defer { committing = false }
+                                do {
+                                    try await studio.save(.store(previous,nil),expected:basis)
+                                    basis=studio.revision(previous.id)
+                                    book = previous
+                                    self.previous = nil
+                                    changedBook = nil
+                                } catch { message = error.localizedDescription }
+                            }
+                        }.disabled(committing)
+                    }
+                }.frame(minHeight:44)
             }
             HStack {
                 Button { sheet = .style } label: {
@@ -194,9 +264,9 @@ struct DocumentEditor: View {
                         .frame(minHeight: 44).accessibilityLabel(tr("Details anzeigen", "Show details"))
                 }
             }.font(.subheadline.bold())
-            Button { if canExport { exporting = true } } label: {
+            Button { Task { await exportPDF(existing:false) } } label: {
                 Label(tr("PDF speichern", "Save PDF"), systemImage: "arrow.down.doc")
-            }.buttonStyle(PrimaryButton()).disabled(!canExport).accessibilityIdentifier("editor.export")
+            }.buttonStyle(PrimaryButton()).disabled(!canExport || committing || saveError != nil).accessibilityIdentifier("editor.export")
         }.padding(.horizontal, 18).padding(.vertical, 10).frame(maxWidth: 700)
             .frame(maxWidth: .infinity)
     }
@@ -270,6 +340,12 @@ struct DocumentEditor: View {
                             "Check labels, tables and formulas. Text in images stays unchanged in the original layout."))
                 }
                 if book.solution { Text(tr("Prüfe Rechenwege und Ergebnisse.", "Check the steps and results.")) }
+                if !book.hasOriginal && studio.revision(book.id)>0 {
+                    Button(tr("Gespeicherte PDF laden","Download saved PDF")) {
+                        fetchSaved = true
+                        sheet = nil
+                    }.disabled(committing)
+                }
                 if !result.estimates.isEmpty {
                     Button(tr("Schriftprobe ergänzen", "Add handwriting sample")) {
                         showSampleAfterStyle = true
@@ -281,7 +357,83 @@ struct DocumentEditor: View {
         }.presentationDetents([.medium, .large])
     }
 
+    @MainActor private func exportPDF(existing:Bool) async {
+        guard !committing, studio.access.valid, let current, existing || (canExport && saveError == nil) else { return }
+        let original=request
+        committing=true
+        defer { committing=false }
+        do {
+            let bytes: Data
+            if book.hasOriginal { bytes=current.document.data }
+            else {
+                guard studio.revision(book.id)==basis else { throw SyncFailure.conflict }
+                bytes=try await studio.transferPDF(book.id,upload:existing ? nil : current.document.data,operation:fileOperation)
+                basis=studio.revision(book.id)
+            }
+            try studio.access.check()
+            guard original == request else { throw SyncFailure.conflict }
+            output=bytes
+            fileOperation=UUID()
+            exporting=true
+        } catch SyncFailure.conflict {
+            conflict=true
+            saveError=SyncFailure.conflict.errorDescription
+        } catch SyncFailure.unsupported {
+            message=existing ? tr("Für diese Fassung ist keine geprüfte PDF verfügbar.","No verified PDF is available for this version.")
+                             : tr("Die PDF konnte nicht im Konto gespeichert werden. Maximale Größe 16 MB.",
+                                  "The PDF could not be saved to your account. Maximum size 16 MB.")
+        } catch {
+            message=tr("PDF nicht übertragen. Prüfe deine Verbindung und versuche es erneut.",
+                       "PDF transfer failed. Check your connection and try again.")
+        }
+    }
+
+    private func version(_ value:Notebook,_ label:String) -> some View {
+        Section(label) {
+            Text(value.title).bold()
+            Text((value.style.letterPaper ? "Letter" : "A4") + " · \(Int(value.style.size)) pt")
+            Text(tr("Rand","Margin") + " · \(Int(value.style.margin)) mm")
+            Text(tr("Zeichenabstand","Letter spacing") + " · \(value.style.tracking)")
+            if alternate?.text != book.text { Text(value.text) }
+            else { Text(tr("Gleicher Text","Identical text")).foregroundStyle(.secondary) }
+        }
+    }
+
+    @MainActor private func compareVersions() async {
+        guard !committing, conflict else { return }
+        committing=true
+        defer { committing=false }
+        do {
+            alternate=try await studio.latestNote(book.id)
+            try studio.access.check()
+            sheet = .comparison
+        } catch { message=error.localizedDescription }
+    }
+
+    @MainActor private func keepCopy() async {
+        guard conflict, !committing, studio.access.valid else { return }
+        committing=true
+        defer { committing=false }
+        do {
+            let name=String(book.title.prefix(85))+tr(" – Kopie"," – Copy")
+            let copy=try AccountNote.independent(book,id:copyID,title:name)
+            try await studio.save(.store(copy,nil),expected:0,operation:copyOperation)
+            try studio.access.check()
+            basis=studio.revision(copy.id)
+            book=copy
+            previous=nil
+            changedBook=nil
+            saveError=nil
+            conflict=false
+            alternate=nil
+            copyID=UUID()
+            copyOperation=UUID()
+            message=tr("Kopie im Konto gespeichert","Copy saved to your account")
+        } catch { message=error.localizedDescription }
+    }
+
     @MainActor private func render(_ request: RenderRequest) async {
+        fileOperation=UUID()
         let access = studio.access
         guard access.valid else { return }
         let picked = profile ?? InkProfile(name: "Handwriting")
@@ -299,17 +451,178 @@ struct DocumentEditor: View {
             try Task.checkCancellation()
             guard access.valid, self.request == request else { return }
             preview = ready
+            // Opening a downloaded revision or a just-saved proposal is a read.
+            if var stored = studio.archive.notebooks.first(where: { $0.id == request.book.id }) {
+                stored.modified = request.book.modified
+                if stored == request.book && studio.revision(request.book.id)>0 {
+                    basis=studio.revision(request.book.id)
+                    conflict=false
+                    return
+                }
+            }
             committing = true
             defer { committing = false }
-            do { try await studio.save(.store(request.book, input)) }
-            catch {
+            do {
+                try await studio.save(.store(request.book, input),expected:basis)
+                basis=studio.revision(request.book.id)
+                conflict=false
+            } catch SyncFailure.conflict {
                 if !Task.isCancelled {
-                    saveError = tr("Nicht in der Bibliothek gesichert. Prüfe den freien Speicher.",
-                                   "Could not save to your library. Check available storage.")
+                    conflict=true
+                    saveError=SyncFailure.conflict.errorDescription
+                }
+            } catch {
+                if !Task.isCancelled {
+                    saveError = (error as? SyncFailure)?.errorDescription ??
+                        tr("Speichern fehlgeschlagen. Prüfe deine Verbindung und den Speicherplatz.",
+                           "Saving failed. Check your connection and free space.")
                 }
             }
         } catch is CancellationError { return }
         catch { if !Task.isCancelled { failure = error.localizedDescription } }
+    }
+}
+
+private struct SolutionReview: View {
+    @EnvironmentObject private var studio: Studio
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.horizontalSizeClass) private var width
+    let book: Notebook
+    let profile: InkProfile
+    let before: Data
+    let revision: Int
+    let apply: (Notebook) -> Void
+    @State private var selected: ReviewBlock?
+    @State private var revise = false
+    @State private var prompt = ""
+    @State private var consent = false
+    @State private var busy = false
+    @State private var reply: ReviewReply?
+    @State private var draft: Notebook?
+    @State private var rendered: Data?
+    @State private var problem: String?
+    @State private var operation = UUID()
+    @State private var nextRequest = Date.distantPast
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(alignment:.leading,spacing:16) {
+                    if let blocks = try? ReviewBlock.blocks(book) {
+                        ScrollView(.horizontal,showsIndicators:false) {
+                            HStack {
+                                ForEach(blocks) { item in
+                                    Button(item.label + ")") {
+                                        selected = item
+                                        reset()
+                                    }.buttonStyle(.bordered).tint(selected == item ? Color.accentColor : Color.secondary)
+                                    .disabled(item.answer.isEmpty)
+                                    .frame(minHeight:44)
+                                }
+                            }
+                        }
+                    } else { Text(tr("Aufgabenstruktur prüfen.","Check the exercise structure.")) }
+                    if let selected {
+                        Text(selected.question)
+                        Text(selected.answer).font(.headline)
+                        if let reply {
+                            Text(reply.reason)
+                            if reply.kind == "explanation" && draft == nil {
+                                Button(tr("In Lösung übernehmen","Include in solution")) {
+                                    Task { await compare(reply,selected) }
+                                }
+                            }
+                            if let rendered, let draft {
+                                let layout = width == .regular ? AnyLayout(HStackLayout()) : AnyLayout(VStackLayout())
+                                layout {
+                                    VStack { Text(tr("Bisher","Current")); PDFPreview(data:before).frame(height:350) }
+                                    VStack { Text(tr("Vorschlag","Proposed")); PDFPreview(data:rendered).frame(height:350) }
+                                }
+                                Button(tr("Übernehmen","Apply")) { Task { await accept(draft) } }
+                                    .buttonStyle(PrimaryButton())
+                            }
+                            Button(tr("Weiter anpassen","Adjust again")) { reset() }
+                        } else {
+                            Picker(tr("Aktion","Action"),selection:$revise) {
+                                Text(tr("Frage stellen","Ask a question")).tag(false)
+                                Text(tr("Lösung ändern","Revise answer")).tag(true)
+                            }.pickerStyle(.segmented)
+                            .onChange(of:revise) { _,_ in consent=false; operation=UUID() }
+                            TextField(tr("Deine Nachricht","Your message"),text:$prompt,axis:.vertical)
+                                .lineLimit(2...5).textFieldStyle(.roundedBorder)
+                                .onChange(of:prompt) { _,_ in consent=false; operation=UUID() }
+                            Toggle(tr("Gewählte Aufgabe, Antwort und Nachricht an OpenAI senden. Das verbraucht Kontingent.",
+                                      "Send this exercise, answer and message to OpenAI. This uses quota."),isOn:$consent)
+                            TimelineView(.periodic(from: .now, by:1)) { time in
+                                let wait = Int(ceil(nextRequest.timeIntervalSince(time.date)))
+                                let title = revise ? tr("Vorschlag anfordern","Request proposal") : tr("Frage senden","Send question")
+                                Button(wait > 0 ? tr("Weiter in \(wait) s","Continue in \(wait) s") : title) {
+                                    Task { await submit(selected) }
+                                }.buttonStyle(PrimaryButton()).disabled(!consent || wait>0 || prompt.utf16.count>600 ||
+                                    prompt.trimmingCharacters(in:.whitespacesAndNewlines).isEmpty)
+                            }
+                        }
+                    } else { Text(tr("Wähle eine Teilaufgabe.","Choose an exercise.")) }
+                    if busy { ProgressView() }
+                }.frame(maxWidth:980).padding()
+            }
+            .navigationTitle(tr("Lösung anpassen","Adjust solution"))
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement:.cancellationAction) {
+                Button(tr("Verwerfen","Discard")) { dismiss() }.disabled(busy)
+            } }
+            .disabled(busy)
+        }.interactiveDismissDisabled(busy).problem($problem)
+    }
+
+    private func reset() {
+        consent=false
+        reply=nil
+        draft=nil
+        rendered=nil
+        prompt=""
+        operation=UUID()
+    }
+
+    @MainActor private func submit(_ block:ReviewBlock) async {
+        guard !busy, consent, Date()>=nextRequest else { return }
+        busy=true
+        defer { busy=false }
+        do {
+            let item = try await studio.review(book,revision:revision,block:block,instruction:prompt,
+                                               revise:revise,operation:operation,consent:consent)
+            nextRequest=Date().addingTimeInterval(5.1)
+            reply=item
+            if item.kind == "proposal" { await compare(item,block) }
+        } catch { problem=error.localizedDescription }
+    }
+
+    @MainActor private func compare(_ item:ReviewReply,_ block:ReviewBlock) async {
+        busy=true
+        defer { busy=false }
+        do {
+            let next=try item.preview(book,revision:revision,block:block)
+            let permission=studio.access
+            let pen=profile
+            let result=try await Task.detached(priority:.userInitiated) {
+                try WritingEngine.render(access:permission,pdf:nil,text:next.text,profile:pen,style:next.style)
+            }.value
+            try permission.check()
+            guard !result.overflow else { throw SyncFailure.unsupported }
+            rendered=result.data
+            draft=next
+        } catch { problem=error.localizedDescription }
+    }
+
+    @MainActor private func accept(_ next:Notebook) async {
+        guard !busy, studio.revision(book.id)==revision else { return }
+        busy=true
+        defer { busy=false }
+        do {
+            try await studio.save(.store(next,nil),expected:revision)
+            try studio.access.check()
+            apply(next)
+        } catch { problem=error.localizedDescription }
     }
 }
 

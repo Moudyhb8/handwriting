@@ -1,5 +1,3 @@
-# Nächste Aktion
+# Nächste Aktion · In android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt bei prepareInput die Behandlung reiner Bildseiten vom Lösungsweg trennen. Zuerst in PreviewJourneyTest.kt mit synthetischer Scan-PDF prüfen, dass vor Zustimmung kein Auftrag entsteht und das eigene Schriftprofil unverändert bleibt.
 
-Build 16 auf iPhone und iPad mit der freigegebenen Kontoumgebung abnehmen. Prüfzugang mit synthetischer Schrift und Datenschutzangaben vor der Apple-Einreichung prüfen.
-
-Get-Content PROJECT_MANAGEMENT/reports/V07_APPLE_16.md -Encoding utf8
+Get-Content android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt -Encoding UTF8 | Select-String 'private suspend fun prepareInput' -Context 0,28

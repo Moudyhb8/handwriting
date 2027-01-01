@@ -1,14 +1,12 @@
 # Handwriting für iPhone und iPad
 
-Dieses Xcode-Projekt enthält die deutsch- und englischsprachige Apple-Fassung von Handwriting (Build 16). Es verwendet SwiftUI, PDFKit, Core Graphics und Vision. Alle Abhängigkeiten kommen mit dem Apple-SDK. iOS und iPadOS 17 sind als Mindestversion eingestellt.
+Dieses Xcode-Projekt enthält die deutsch- und englischsprachige Apple-Fassung von Handwriting (lokaler Arbeitsstand 17). Es verwendet SwiftUI, PDFKit, Core Graphics und Vision. Alle Abhängigkeiten kommen mit dem Apple-SDK. iOS und iPadOS 17 sind als Mindestversion eingestellt.
 
-**Stand der Prüfung** · 47 plattformunabhängige Swift-Tests bestanden. Der Apple-Build, die Simulator-Tests und die Prüfung auf einem echten Gerät sind noch offen. Das Paket enthält den Quellcode. Für eine installierbare App muss Xcode ihn bauen und signieren.
+**Stand der Prüfung** · 50 plattformunabhängige Swift-Tests bestanden. Der Apple-Build, die Simulator-Tests und die Prüfung auf einem echten Gerät sind noch offen. Das Paket enthält den Quellcode. Für eine installierbare App muss Xcode ihn bauen und signieren.
 
 ## Persönliche Bibliothek für iPhone und iPad
 
-**Schriften im Konto** auf der Startseite öffnet die gesicherten Schriftprofile. Wähle **Handschrift sichern**, tippe auf das gewünschte Profil, prüfe die Zieladresse und bestätige. Supabase erhält Profilname, Einstellungen und Zeichenformen einschließlich eventuell gespeicherter Wörter. Der Upload erfolgt nur für die gewählte Fassung. Die App sendet keine PDFs, Dokumenttexte, Fotos, Originalvorlagen oder lokalen Profilkennungen an die Schriftbibliothek.
-
-Melde dich auf dem zweiten Gerät mit demselben Konto an. **Schriften im Konto → Als Kopie verwenden** legt ein neues lokales Profil an und wählt es aus. Änderungen bleiben auf diesem Gerät, bis du wieder eine Sicherung erstellst. Pro Konto sind bis zu 20 Stände möglich, jeweils bis zu 1,5 MiB Profildaten vor der Übertragungskodierung. Der Papierkorb löscht nur den gewählten Online-Stand. Lokale Kopien bleiben unabhängig.
+Nach Bestätigung der Sitzung lädt die App den Kontostand mit aktiver Schrift und Dokumenten. Änderungen an bestätigten Schriften und geeigneten Textdokumenten auf neuem Papier werden über hw_flow gespeichert. Verwende auf dem zweiten Gerät dasselbe Konto. Dieser Weg ist mit Swift unter Linux und dem Android-Emulator geprüft. Die vollständige iPhone- und iPad-Abnahme steht aus. Die alte Bibliothek aus Build 16 bleibt getrennt. Alte Sicherungen werden noch nicht automatisch übernommen.
 
 Jedes Konto hat auf diesem Gerät eigene Dokumente und Schriftprofile. Bei Daten aus einer früheren gemeinsamen Bibliothek erscheint die Option **Frühere Gerätedaten übernehmen**. Prüfe, dass es deine eigenen Daten und die richtige Konto-Adresse sind. Nach Bestätigung und Geräteauthentifizierung ist die frühere Bibliothek diesem Konto zugeordnet, auch wenn ein abgebrochener Import wiederholt werden muss. Die App erhält die ursprünglichen Dateien und lädt dabei nichts hoch. Frühere Installationen bleiben unverändert.
 
@@ -16,9 +14,9 @@ Jedes Konto hat auf diesem Gerät eigene Dokumente und Schriftprofile. Bei Daten
 
 ## Verbindliche Anmeldung mit Supabase
 
-Vor dem Öffnen der Bibliothek, dem Import und jeder PDF-Ausgabe ist ein bestätigtes Konto erforderlich. Ohne Konfiguration bleibt nur der Sperrbildschirm mit Datenschutzhinweis erreichbar. Nach einem Kaltstart prüft die App eine vorhandene Sitzung online. Bei Verbindungsverlust während der Nutzung endet der Zugriff spätestens mit Ablauf des zuletzt geprüften Tokens. Abmeldung und Kontolöschung sperren auch schon begonnene Exporte.
+Vor dem Öffnen der Bibliothek, dem Import und jeder PDF-Ausgabe ist ein bestätigtes Konto erforderlich. Ohne Konfiguration bleibt nur der Sperrbildschirm mit Datenschutzhinweis erreichbar. Nach einem Kaltstart prüft die App eine vorhandene Sitzung online. Bei Verbindungsverlust während der Nutzung verdeckt die App bei erkanntem Ausfall die Bibliothek und sperrt Produktaktionen. Abmeldung und Kontolöschung sperren auch schon begonnene Exporte.
 
-Um Konten zu testen, verwende eine genehmigte Testinstanz mit aktivierter E-Mail-Bestätigung, Bestätigung beider Adressen beim Wechsel und dem eingerichteten Löschdienst. Für die Schriftbibliothek ist zusätzlich die [Migration von Build 16](../supabase/migrations/20261231010000_ink_library.sql) nach den bisherigen neun Migrationen des Projekts erforderlich. Das Archiv enthält die neue Migration als separate Datei. Sie wird beim Bauen der App nicht ausgeführt. Nur das Schema `public` für die App-Schnittstellen freigeben. `hw_ink` bleibt privat.
+Um Konten zu testen, verwende eine genehmigte Testinstanz mit aktivierter E-Mail-Bestätigung, Bestätigung beider Adressen beim Wechsel und dem eingerichteten Löschdienst. Für Stand 17 sind im isolierten Backend alle zwölf Migrationen in Zeitreihenfolge und die aktuellen Edge Functions nötig. Die App führt keine Migrationen aus. Die Schemas hw_ink und hw_flow bleiben privat. Die lokale Simulation lässt keine externen Modellaufrufe zu. Einen Apple-Testzugang nur auf eine genehmigte isolierte Umgebung mit kontrollierten Testantworten richten.
 
 Wähle in Xcode **Handwriting → TARGETS → Handwriting → Build Settings → + → Add User-Defined Setting**. Setze für die gewünschte Konfiguration die folgenden drei Werte. Zugangsdaten und private Schlüssel gehören weder ins Projekt noch in das App-Paket.
 
@@ -36,7 +34,7 @@ Unter **Online-Konto** kannst du dich registrieren, anmelden, ein neues Passwort
 
 ## GitHub Actions unter Windows
 
-Die lokale Konfiguration liegt in `.github/workflows/ios.yml` im Projektstamm. Ohne Kontokonfiguration bleibt die Simulator-App gesperrt. Das Paket `HANDWRITING-iOS-16.zip` enthält den Workflow zusammen mit dem Ordner `ios`. Erst ein späterer manueller Start auf GitHub würde die App für den Simulator bauen und den Testbericht mit Bildschirmaufnahmen und PDF-Vergleich erstellen. Die lokale Vorprüfung läuft im Projektstamm über `python -B ios/Scripts/test_ci.py` mit Git für Windows und Python ab 3.10. Sie benötigt keinen Netzwerkzugriff.
+Die lokale Konfiguration liegt in `.github/workflows/ios.yml` im Projektstamm. Ohne Kontokonfiguration bleibt die Simulator-App gesperrt. Ein GitHub-Upload ist nicht freigegeben. Das lokale Quellpaket 17 ist für Xcode vorgesehen. Erst ein späterer manueller Start auf GitHub würde die App für den Simulator bauen und den Testbericht mit Bildschirmaufnahmen und PDF-Vergleich erstellen. Die lokale Vorprüfung läuft im Projektstamm über `python -B ios/Scripts/test_ci.py` mit Git für Windows und Python ab 3.10. Sie benötigt keinen Netzwerkzugriff.
 
 ## Auf dem Mac starten
 
@@ -48,14 +46,11 @@ Die lokale Konfiguration liegt in `.github/workflows/ios.yml` im Projektstamm. O
 
 ## Erster Durchlauf
 
-- Wähle **Anmelden oder Konto erstellen**. Bestätige eine neue Registrierung über den neuesten Link auf diesem Gerät. Nach einem Passwort-Reset ist eine Anmeldung erforderlich.
-- **Beispiel ansehen** zeigt getippten Text und die handgeschriebene Ausgabe. Du kannst die Beispiel-PDF sofort sichern.
-- **Handschrift einrichten** öffnet die Auswahl für Vorlage, eigene Notizen, direktes Schreiben und JSON-Profil. Du kannst die PDF-Vorlage in der Dateien-App mit „Markierungen“ ausfüllen. Verwende dunkle Tinte und lass die Eckmarken frei.
-- Prüfe die erkannten Formen und speichere das Profil. Acht verschiedene Buchstaben reichen für Fließtext. Für ein Mathematikprofil genügen acht verschiedene Mathematikzeichen, darunter zwei Operatoren.
-- **Getippte PDF wählen** öffnet eine PDF mit markierbarem Text. **Stil ändern** steuert Papier, Tintenfarbe, Schriftgröße, Abstand und Bewegung. Auf neuem Papier lässt sich der Text bearbeiten. Grafiken bleiben dabei außen vor.
-- Prüfe die Vorschau. Die App kennzeichnet Schätzungen, fehlende Zeichen und Platzprobleme. Gemischte Dokumente mit ganz unveränderten oder ausgelassenen Seiten erfordern eine Bestätigung. **PDF speichern** öffnet den Systemdialog. Über das Teilen-Symbol gibst du die PDF weiter.
-- Der Ordner öffnet die lokale Bibliothek mit Suche, Sortierung, Kopieren, Umbenennen und Löschen. Die Person oben rechts öffnet die Sprachwahl und den optionalen Anzeigenamen.
-- **Hausaufgaben lösen** verarbeitet PDF, Kamera und Fotos auf dem Gerät. Prüfe erkannte Aufgaben und Rechenwege vor dem Export. Die lokale Rechenfunktion unterstützt ausgewählte Aufgabentypen. Allgemeine Bildfragen bleiben offen.
+1. E-Mail und Passwort im Testsystem bestätigen. Im neuen Konto über die Einführung eine der zwei Hauptaktionen wählen.
+2. Schrift mit der Vorlage oder einer eigenen Mitschrift anlegen. Nur synthetische Muster verwenden. Ein bereits bestätigtes Kontoprofil muss sich ohne erneute Probe auf dem zweiten Gerät öffnen.
+3. **Aufgaben lösen** mit einer einzigen ausgewählten Testseite prüfen. Die Zustimmung zur Verarbeitung ist getrennt von der Kontospeicherung. Über **Lösung anpassen** zuerst eine Frage stellen, dann einen Vorschlag vergleichen, übernehmen und rückgängig machen.
+4. Über **PDF umwandeln** eine getippte Testdatei importieren, Stil ändern und über die Dateien-App ausgeben. Scans und Originalebenen sind noch nicht vollständig zwischen Geräten übertragbar.
+5. Mit derselben Identität auf dem zweiten Gerät frühere Revisionen kontrollieren. Danach mit einer anderen Identität die Trennung testen.
 
 ## Vergleich mit Android
 
@@ -77,10 +72,10 @@ Der Befehl baut zunächst das iOS-Ziel ohne Signatur und startet danach die Test
 
 ## Unterschiede und Grenzen
 
-- Schriftproben, Arbeitsblätter und lokale Dokumente werden auf diesem Gerät verarbeitet. Die Bibliothek ist vom Geräte-Backup ausgenommen. Sichere wichtige PDFs vor dem Löschen der App. Android-Daten werden nicht automatisch übernommen.
+- Bestätigte Schriftformen und portable Dokumente werden im Konto gespeichert. Die ausgewählten Aufgabenseiten sowie Fragen werden nur nach separat bestätigtem Versand verarbeitet. Die Bibliothek ist vom Geräte-Backup ausgenommen. Sichere wichtige PDFs vor dem Löschen der App. Für Exporte auf neuem Papier ist der private Dateidienst eingebunden. Der Swift-Test liest echte Android-PDFs und speichert eine weitere Version. Auf Apple-Geräten müssen CryptoKit, Transfer und Dateien-Dialog noch geprüft werden.
 - Die Preview und der Export benutzen dieselben PDF-Daten. Für das Originalformat wird der Hintergrund gerastert, der erkannte Text abgedeckt und die Handschrift als Vektorgrafik darüber gezeichnet. Prüfe besonders gedrehte Beschriftungen, Text auf Bildern und enge Tabellen. Interaktive Elemente und eingebettete Dateien werden nicht übernommen.
 - Der PDF-Editor verarbeitet bis zu 40 MB, 150 Seiten und 50.000 UTF-16-Einheiten, zusätzlich gelten Grenzen für Seitenfläche und Stiftpunkte. Bildscans ohne markierbaren Text können über die Aufgabenansicht gelesen werden. Notiz-PDFs sind auf sechs Seiten begrenzt.
 - Vorlagen, Apple-Pencil-Eingabe und Vision-Erkennung brauchen die Prüfung auf realen Geräten. Android und Apple verwenden verschiedene PDF- und Texterkennungssysteme. Eine identische Ausgabe für jede Datei ist noch nicht nachgewiesen.
-- Die Apple-Fassung enthält keine Cloud-KI oder Käufe. Für die Anmeldung ist eine Internetverbindung erforderlich. Vor Einreichung den Gerätewechsel mit einem echten Prüfzugang abnehmen und die Bedeutung der Kontofunktionen nach [App Review 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) prüfen. Es sind keine Zugangsdaten, Zertifikate oder Store-Freigaben hinterlegt.
+- Die Apple-Fassung enthält einen Zugang zur geschützten Aufgabenfunktion. Echte Käufe wurden nicht geprüft. Für die Nutzung ist eine Internetverbindung erforderlich. Vor Einreichung den Gerätewechsel mit einem echten Prüfzugang abnehmen und die Bedeutung der Kontofunktionen nach [App Review 5.1.1(v)](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage) prüfen. Es sind keine Zugangsdaten, Zertifikate oder Store-Freigaben hinterlegt.
 
 Die Begrüßung verwendet Caveat. Die Lizenz liegt unter `Handwriting/Resources/OFL-Caveat.txt`.

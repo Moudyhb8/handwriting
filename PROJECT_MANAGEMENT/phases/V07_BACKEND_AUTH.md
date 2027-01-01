@@ -701,7 +701,7 @@ Ziel: E-Mail-Konto mit Bestätigung und Selbstverwaltung, Löschung und Gastzuga
 Komponenten: android, ios, supabase  
 Abhängigkeiten: V07-002, V06-063
 
-Abnahme: Konto anlegen und bestätigen, Daten und Anmeldedaten ändern, Sitzungen beenden und Konto löschen. Auth-Dienst, Geräte und Store-Angaben getrennt prüfen.
+Abnahme: Konto anlegen und bestätigen, Daten und Anmeldedaten ändern, Sitzungen beenden und Konto löschen. Auth-Dienst, Geräte und Store-Angaben getrennt prüfen. Historisch bis 16. Ab 17 gelten V07-050 und V07-051 mit verpflichtender Online-Prüfung und Synchronisierung.
 
 - Nachweis: reports/V07_SUPABASE_14.md
 - Offen: Apple-Abnahme mit Xcode, externe Zustellung, öffentliche Löschseite und Serverfreigabe offen. Cloud-Passwortminimum sechs, Schutz älterer Sitzungen aus und Rückweg für Adresswechsel fehlt.
@@ -731,8 +731,113 @@ Ziel: Gerätewechsel mit privaten, ausdrücklich gesicherten Schriftprofilen erm
 Komponenten: ios, Supabase Auth, PostgREST  
 Abhängigkeiten: V07-048
 
-Abnahme: Konto A kann eigene Schriftstände sichern, auf einem zweiten Gerät wiederherstellen und löschen. Konto B hat keinen Zugriff. Kein automatischer Upload. Alte Daten werden nur nach Zustimmung übernommen.
+Abnahme: Konto A kann eigene Schriftstände sichern, auf einem zweiten Gerät wiederherstellen und löschen. Konto B hat keinen Zugriff. Kein automatischer Upload. Alte Daten werden nur nach Zustimmung übernommen. Historisch bis 16. Ab 17 gelten V07-050 und V07-051 mit verpflichtender Online-Prüfung und Synchronisierung.
 
 - Nachweis: reports/V07_APPLE_16.md
 - Offen: Xcode, Geräteauthentifizierung, TLS in der Zielumgebung, Bereitstellung und Entscheidung von Apple offen.
 - Nächster Schritt: Build 16 auf iPhone und iPad mit der freigegebenen Kontoumgebung abnehmen. Prüfzugang mit synthetischer Schrift und Datenschutzangaben vor der Apple-Einreichung prüfen.
+
+## V07-050 · Onlinepflicht, Wiederanmeldung und Zugangssperre auf Android, iOS und iPadOS
+
+P0 · IN_PROGRESS · Teststatus: Auth02 schreibgeschützt im Flugmodus. Fünf UI-Tests, zwei App-Reisen DE und EN mit Registrierung, Mailpit, PKCE, Profilabgleich, simulierter Netzsperre und erneuter Freigabe sowie ein PDF-Test bestanden. Das Start-Intent wurde beim Rücksprung zu stark verändert. Die Korrektur ist auf dem Emulator bestätigt.
+
+Ziel: Onlinepflicht, Wiederanmeldung und Zugangssperre auf Android, iOS und iPadOS
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-049
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 1–3, 4a, 13
+
+- Nachweis: [Emulator](../test-results/Flow17/device5.txt) · [12 E-Mail-Vorlagen](../test-results/Flow17/mail.txt)
+- Offen: Google, Apple, Identitätsverknüpfung und echte Postfächer offen.
+- Nächster Schritt: In AuthRepository.kt und AccountService.swift die Providerpfade mit isolierten Anbieterantworten ergänzen.
+
+## V07-051 · Privater Kontospeicher, revisionssichere Dokumente und Schriftwechsel
+
+P0 · IN_PROGRESS · Teststatus: Android-Dokumente nach HTTP 409 vergleichen und als unabhängige Kopie sichern. Zwei Anmeldungen, zwei Neustarts, 19 und 24 mm Rand in den beiden Fassungen. Die Swift-Kernprüfung bestätigt die unabhängige Aufgaben-ID.
+
+Ziel: Privater Kontospeicher, revisionssichere Dokumente und Schriftwechsel
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-050
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 4a, 7, 14
+
+- Nachweis: [Android](../test-results/Flow17/device21.txt) · [Tablet](../test-results/Flow17/device22.txt) · [Swift](../test-results/Flow17/swift9.txt) · [Private Dateien](../test-results/Flow17/storage5.txt)
+- Offen: Übernahme von Altbeständen, Originalebenen, Wiederaufnahme ab Byteposition sowie parallele Profiländerung offen. Für Apple fehlt der native Konflikttest nach Prozessende.
+- Nächster Schritt: In AccountReplica.publish(profile) einen konkurrierenden Wechsel der aktiven Schrift sicher behandeln. Erneut nach Prozessende prüfen.
+
+## V07-052 · Einführung, zwei Hauptaktionen und Schriftfreigabe
+
+P0 · IN_PROGRESS · Teststatus: Android-App mit leerer und ausgefüllter synthetischer Vorlage über den PDF-Import. Speicherung in der Prüfansicht und Zeichentransfer zum Swift-Client bestätigt. Die Systemdateiauswahl bleibt offen.
+
+Ziel: Einführung, zwei Hauptaktionen und Schriftfreigabe
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-051
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 4–7
+
+- Nachweis: [Leer](../test-results/Flow17/phone-de-blank.png) · [Ausgefüllt](../test-results/Flow17/phone-de-filled.png) · [Prüfung](../test-results/Flow17/device28.txt)
+- Offen: Keine persönliche Handschriftenbewertung, kein vollständiger Weg über den Systemdialog, Mitschriften und unsichere Formen noch nicht komplett abgenommen.
+- Nächster Schritt: In PreviewJourneyTest.kt die Dateiauswahl und eine unvollständige Probe abnehmen. Danach denselben Versuch auf einem Apple-Simulator vorbereiten.
+
+## V07-053 · Arbeitsblatt bis zur PDF und verlustarme Umwandlung
+
+P0 · IN_PROGRESS · Teststatus: Zwei echte A4-Exporte aus dem Android-Renderer im zweiten PDF-Leser verglichen. Buchstabenwahl und Stiftverlauf hängen bei Lösungen jetzt vom Abschnitt ab. 72 dpi unterscheiden sich nur in Zeilen 242 bis 311, 144 dpi in 485 bis 623. a), Endergebnis, c) und Fußzeile pixelgleich. Acht Android-PDFs aus einer per Vorlage bestätigten Schrift für beide Modi geprüft. Getippte Umwandlung ohne zusätzlichen Modellauftrag oder Profiländerung. Vier weitere Prüfungen mit fünfseitigen und 24-seitigen PDF-Dateien einschließlich Speicherstichproben bestanden.
+
+Ziel: Arbeitsblatt bis zur PDF und verlustarme Umwandlung
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-052
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 8, 9, 11
+
+- Nachweis: [Pixelvergleich](../test-results/Flow17/pdf-comparison.txt) · [Vorher](../test-results/Flow17/Vorher.pdf) · [Nachher](../test-results/Flow17/Dreisatz.pdf) · [Zwei Wege](../test-results/Flow17/pages.txt) · [Fünf und 24 Seiten](../test-results/Flow17/measurements.txt)
+- Offen: Fremdschrift-Transkription, PDF-Quellschichten im Konto, Messung bis zur ersten sichtbaren Seite, Spitzenlast und Zeitkorrektur fehlen.
+- Nächster Schritt: In StudioModel.prepareInput den Scanpfad vom Lösungspfad getrennt implementieren.
+
+## V07-054 · Korrekturdialog, Verbrauch und Versionswechsel
+
+P0 · IN_PROGRESS · Teststatus: Apple-Dialog mit Auswahl, Zustimmung, Vorschau, Übernahme und Rücknahme in SwiftUI implementiert. 50 portable Swift-Tests einschließlich Seitenauswahl und Einzeländerung bestanden. SwiftUI nur syntaktisch geprüft. Android-Abgleich jetzt mit Farbwahl, Papier, Zeichenabstand und vollständiger Test-PDF. Testbrücke nach einem Verbindungsfehler beim Upload korrigiert.
+
+Ziel: Korrekturdialog, Verbrauch und Versionswechsel
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-053
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 10, 12
+
+- Nachweis: [Swift](../test-results/Flow17/swift8.txt) · [DE und EN](../test-results/Flow17/device19.txt)
+- Offen: Apple-Oberfläche nur syntaktisch geprüft. Querabhängigkeiten, Dialogkontext und Quotenansicht offen.
+- Nächster Schritt: In ExerciseReply.kt ein strukturiertes, bestätigungspflichtiges Änderungspaket für a) und c) samt Tests einführen.
+
+## V07-055 · Vier Geräteklassen, Store-Vorbereitung und Gesamtabnahme
+
+P0 · IN_PROGRESS · Teststatus: Identische Test-APKs auf den beiden Auth02-Bildschirmgrößen installiert und per SHA-256 verglichen. Je 16 Tests bestanden. 298 Android-Debug- und 289 Release-Unit-Tests, 195 Deno-Tests, 12 lokale Apple-Buildprüfungen, 9 Pilotauswertungen und 3 Tests des Projektboards bestanden. Unsigniertes Android-Bundle. Lint 0 Fehler und 43 Warnungen.
+
+Ziel: Vier Geräteklassen, Store-Vorbereitung und Gesamtabnahme
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-054
+
+Abnahme: PRODUCT_FLOW.md · Abschnitte 15–18
+
+- Nachweis: [Telefon](../test-results/Flow17/device19.txt) · [Tablet](../test-results/Flow17/device18.txt) · [Prüfsummen](../../release/flow-17/SHA256SUMS.txt)
+- Offen: Keine realen Geräte, kein Xcode, kein Pilot, keine Store-Freigabe. Frühere 42 Geräte- und 100 PDF-Prüfungen nicht vollständig wiederholt.
+- Nächster Schritt: In ios/Scripts/test-apple.sh auf einem Mac beide Simulatorfamilien testen. Danach native Provider und Dateien-Dialog prüfen.
+
+## V07-056 · Lokales Prüfpaket 17 und kontrollierte Testreise
+
+P0 · VERIFIED · Teststatus: Zwei Auth02-Ansichten mit identischen Prüfsummen, 48 Instrumentierungsprüfungen, 71 Apple-Quelldateien und PDF-Vergleich bestanden.
+
+Ziel: APK-Paar, Quellarchiv, Test-PDFs und reproduzierbare lokale Belege hinterlegen.
+
+Komponenten: Android, iOS, iPadOS, Supabase<br>
+Abhängigkeiten: V07-050 bis V07-055 im dokumentierten Teilumfang
+
+Abnahme: Verifizierte Debug-APK, Test-APK, unveröffentlichte Apple-Quellen und Belege für das Labor.
+
+- Nachweis: [Paket](../../release/flow-17/ANLEITUNG.md) · [Abnahme](../reports/PRODUCT_FLOW_ABNAHME.md)
+- Offen: Ausschließlich lokales Prüfpaket. Keine Freigabe auf Hardware oder für Stores.
+- Nächster Schritt: Bei weiteren Änderungen die betroffenen Prüfungen neu ausführen und die Paketprüfsummen abgleichen.

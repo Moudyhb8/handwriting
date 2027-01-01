@@ -5,7 +5,11 @@ import UniformTypeIdentifiers
 
 struct HomeworkView: View {
     let incoming: [URL]
-    let onComplete: (String) -> Void
+    let onComplete: (Notebook) -> Void
+    @EnvironmentObject private var account: AccountModel
+    @State private var resultsOnly = false
+    @State private var sending = false
+    @State private var english = tr("de", "en") == "en"
 
     @Environment(\.dismiss) private var dismiss
     @State private var reader = WorksheetImages()
@@ -21,8 +25,6 @@ struct HomeworkView: View {
     @State private var progress = ""
     @State private var failure: String?
     @State private var work: Task<Void, Never>?
-    @State private var sheet: HomeworkSheet?
-    @State private var showReview = false
 
     private var selectedCount: Int { pages.filter(\.included).count }
 
@@ -32,6 +34,14 @@ struct HomeworkView: View {
                 VStack(alignment: .leading, spacing: 16) {
                     if pages.indices.contains(current) {
                         pageControls(pages[current])
+                        Picker(tr("Antwort", "Answer"), selection: $resultsOnly) {
+                            Text(tr("Mit Lösungsweg", "Show working")).tag(false)
+                            Text(tr("Nur Ergebnisse", "Results only")).tag(true)
+                        }.pickerStyle(.segmented)
+                        Picker(tr("Antwortsprache","Answer language"), selection: $english) {
+                            Text("Deutsch").tag(false)
+                            Text("English").tag(true)
+                        }
                     } else {
                         sources
                     }
@@ -55,24 +65,27 @@ struct HomeworkView: View {
                         Button(tr("Abbrechen", "Cancel")) { work?.cancel() }
                     }.padding().background(.bar)
                 } else if !pages.isEmpty {
-                    Button(action: solve) {
-                        Label(tr("Blatt einlesen", "Read worksheet"), systemImage: "text.viewfinder")
+                    Button { sending = true } label: {
+                        Label(tr("Aufgaben lösen", "Solve homework"), systemImage: "text.viewfinder")
                     }
                     .buttonStyle(PrimaryButton()).disabled(selectedCount == 0)
                     .padding(.horizontal).padding(.vertical, 8).background(.bar)
                 }
             }
-            .navigationTitle(tr("Lokal rechnen", "Solve offline"))
+            .navigationTitle(tr("Aufgaben lösen", "Solve homework"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(tr("Schließen", "Close")) { work?.cancel(); dismiss() }
                 }
             }
-            .navigationDestination(isPresented: $showReview) {
-                if let sheet {
-                    HomeworkReview(sheet: sheet, pages: pages, reader: reader, onComplete: onComplete)
-                }
+            .confirmationDialog(tr("Auswahl an OpenAI senden?", "Send selection to OpenAI?"),
+                                isPresented: $sending, titleVisibility: .visible) {
+                Button(tr("Senden und lösen", "Send and solve"), action: solve)
+                Button(tr("Abbrechen", "Cancel"), role: .cancel) {}
+            } message: {
+                Text(tr("\(selectedCount) ausgewählte Seiten werden als Bilder an OpenAI gesendet. Entferne persönliche Daten vorher. Die Anfrage verbraucht Kontingent.",
+                        "\(selectedCount) selected pages will be sent as images to OpenAI. Remove personal data first. This request uses quota."))
             }
             .onAppear {
                 guard !imported else { return }
@@ -117,8 +130,8 @@ struct HomeworkView: View {
     private var sources: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(tr("Aufgabenblatt wählen", "Choose a worksheet")).font(.title2.bold())
-            Text(tr("Eine PDF oder bis zu sechs Bilder, auch Screenshots. Alles wird auf diesem Gerät berechnet.",
-                    "One PDF or up to six images, including screenshots. Everything is solved on this device."))
+            Text(tr("Eine PDF oder bis zu sechs Bilder, auch Screenshots. Prüfe die Seiten vor dem Senden.",
+                    "One PDF or up to six images, including screenshots. Review the pages before sending."))
                 .foregroundStyle(Color.hwMuted)
             Button { showPDF = true } label: {
                 Label(tr("PDF wählen", "Choose PDF"), systemImage: "doc")
@@ -270,32 +283,36 @@ struct HomeworkView: View {
 
     private func solve() {
         guard work == nil, selectedCount > 0 else { return }
-        let english = tr("de", "en") == "en"
+        guard let login = account.access, login.valid else { return }
+        let operation = UUID()
         failure = nil
         work = Task { @MainActor in
             defer { work = nil }
             do {
-                var text: [HomeworkPageText] = []
-                var count = 0
+                var images = [Int: Data]()
                 for (i, page) in pages.enumerated() where page.included {
-                    progress = tr("Seite \(text.count + 1) von \(selectedCount)", "Page \(text.count + 1) of \(selectedCount)")
-                    let source = try await reader.recognize(page, number: i + 1, english: english)
-                    count += source.embedded.utf16.count + source.scan.utf16.count
-                    guard count <= 100_000 else { throw HomeworkSheet.Failure.tooLarge }
-                    text.append(source)
+                    progress = tr("Seite \(images.count + 1) von \(selectedCount)", "Page \(images.count + 1) of \(selectedCount)")
+                    let bitmap = try await reader.preview(page)
+                    guard i < 6, let jpeg = bitmap.jpegData(compressionQuality: 0.85),
+                          jpeg.count <= 900_000 else { throw HomeworkSheet.Failure.tooLarge }
+                    images[i + 1] = jpeg
                 }
                 try Task.checkCancellation()
-                let result = try await Task.detached(priority: .userInitiated) { [text] in
-                    try HomeworkSheet(pages: text, english: english)
-                }.value
+                progress = tr("Aufgaben werden gelöst …", "Solving worksheet…")
+                let book = try await account.solve(images, english: english, resultsOnly: resultsOnly,
+                                                   operation: operation, login: login)
                 try Task.checkCancellation()
-                sheet = result
-                showReview = true
+                guard account.access === login, login.valid else { return }
+                onComplete(book)
+            } catch AccountFailure.rate {
+                failure = tr("Kontingent erreicht. Bitte später prüfen.", "Usage limit reached. Check again later.")
             } catch HomeworkSheet.Failure.tooLarge {
-                failure = tr("Das Blatt ist zu umfangreich. Wähle weniger Seiten oder einen kleineren Ausschnitt.",
-                             "The worksheet is too large. Select fewer pages or a smaller crop.")
+                failure = tr("Wähle bis zu sechs kleinere Seiten.", "Select up to six smaller pages.")
             } catch {
-                if !Task.isCancelled { failure = error.localizedDescription }
+                if !Task.isCancelled {
+                    failure = tr("Keine bestätigte Lösung. Deine Auswahl bleibt erhalten.",
+                                 "No confirmed solution. Your selection is still here.")
+                }
             }
         }
     }

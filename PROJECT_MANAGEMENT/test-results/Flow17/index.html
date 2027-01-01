@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' file:; base-uri 'none'; form-action 'none'">
+<title>HANDWRITING 17 · Ein Blatt, zwei Ergebnisse</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17203a;--blue:#3547d2;--line:#d7deee;--bg:#f4f6fb;--paper:#fff}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.53 system-ui,sans-serif}
+main{width:min(1160px,93%);margin:auto;padding:32px 0 64px}
+header,fieldset,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}
+.logo{font-size:.92em;letter-spacing:.13em;font-weight:800}
+small,.eyebrow{font-size:.84rem;color:#4e5974}
+h1{font-size:clamp(2rem,4vw,3.8rem);line-height:1.04;letter-spacing:-.043em;margin:40px 0 16px}
+h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.2;letter-spacing:-.025em;margin:40px 0 12px}
+h3{margin:0 0 6px;font-size:1.14rem}
+p{margin:0 0 16px;max-width:71ch}
+a{color:var(--blue);text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,select:focus-visible{outline:3px solid #995900;outline-offset:3px}
+nav{margin:25px 0 14px;justify-content:space-between}
+button,select{font:inherit;min-height:44px;background:white;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white}
+fieldset{border:0;margin:0;padding:0;gap:6px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+article,.journey{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:20px}
+article p{font-size:.94rem;color:#43506d}
+article a{display:block;font-weight:650}
+article img{display:block;margin:14px auto 0;width:100%;height:auto;border-radius:4px;border:1px solid var(--line)}
+.journey{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:22px}
+.journey figure{margin:0;padding:16px;background:var(--bg);border-radius:12px;align-self:start}
+.journey img{display:block;max-height:640px;object-fit:contain;max-width:100%;margin:auto;border-radius:8px}
+.steps{display:grid;gap:6px;margin-bottom:20px}.steps button{text-align:left}
+footer{padding-top:24px;margin-top:30px;border-top:1px solid var(--line);justify-content:space-between}
+#detail{min-height:5em}
+@media(max-width:720px){.cards,.journey{grid-template-columns:minmax(0,1fr)}article,.journey{padding:14px}.steps{grid-template-columns:1fr 1fr}.steps button{font-size:.9rem;padding:6px 9px}header{gap:4px}main{padding-top:20px}#detail{min-height:0}}
+@media print{body{background:white}nav,.steps{display:none}.journey,article{break-inside:avoid}h2{break-after:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header><span class="logo">HANDWRITING &nbsp;17</span><small>Lokales Prüflabor · Android · 01.01.2027</small></header>
+<h1>Ein Blatt, zwei Ergebnisse</h1>
+<p>Eine synthetische Schriftprobe und dasselbe <a href="../../../android/app/src/androidTest/assets/flow17.pdf">Arbeitsblatt zum Schulweg</a>. Die App hat beide PDFs gerendert. Ein lokaler Testdienst lieferte die vorgegebenen Antworten.</p>
+<nav aria-label="Ansicht">
+<fieldset aria-label="Android-Ansicht"><button data-device="phone" aria-pressed="true">Telefon</button><button data-device="tablet" aria-pressed="false">Tablet</button></fieldset>
+<label>App-Sprache &nbsp;<select id="lang"><option value="de">Deutsch</option><option value="en">English</option></select></label>
+</nav>
+<div class="cards">
+<article><h3>Aufgaben lösen</h3><p>Die Lösung nach dem Wechsel auf kariertes Papier mit blauer Tinte. Die PDF wurde im Testkonto gespeichert und erneut geladen.</p><a id="solve" href="phone-de-template.pdf">Lösung als PDF öffnen<img alt="Lösung mit Zeittabelle und drei Teilaufgaben" src="phone-de-template.png"></a></article>
+<article><h3>PDF umwandeln</h3><p>Die Fragen und das Seitenlayout bleiben erhalten. Die App hat für diese Umwandlung keinen Modellauftrag gesendet.</p><a id="convert" href="phone-de-convert.pdf">Umwandlung als PDF öffnen<img alt="Arbeitsblatt mit drei offenen Fragen in der importierten Testschrift" src="phone-de-convert.png"></a></article>
+</div>
+<h2>Vom ersten Start bis zum Vergleich</h2>
+<p>Die Aufnahmen zeigen zwei Bildschirmgrößen desselben Android-Emulators. Die Prüfansicht der Vorlage wurde über die Testoberfläche geöffnet. iPhone und iPad sind noch nicht auf Geräten abgenommen.</p>
+<section class="journey" aria-label="Bildschirmaufnahmen">
+<div>
+<div id="steps" class="steps"></div>
+<p id="detail" aria-live="polite"></p>
+<a id="full" href="phone-de-intro.png">Bild in voller Größe öffnen</a>
+</div>
+<figure><img id="shot" src="phone-de-intro.png" alt="Einführung"></figure>
+</section>
+<h2>Was ändert sich bei b)?</h2>
+<p>In diesem separaten A4-Vergleich wird nur der Rechenweg geändert. Die beiden Renderläufe verwenden eine feste Musterschrift. Der <a href="pdf-comparison.txt">Pixelvergleich</a> prüft auch die unveränderten Zeilen.</p>
+<div class="cards">
+<article><a href="Vorher.pdf">Bisherige Lösung<img loading="lazy" src="Vorher.png" alt="Vorheriger Rechenweg"></a></article>
+<article><a href="Dreisatz.pdf">Mit Dreisatz<img loading="lazy" src="Dreisatz.png" alt="Dreisatz in b)"></a></article>
+</div>
+<footer><small>Alle Dateien liegen lokal. Kein produktiver KI-Aufruf.</small><a href="../../reports/PRODUCT_FLOW_ABNAHME.md">Prüfbericht und offene Arbeiten</a></footer>
+</main>
+<script>
+const steps=[
+ ["intro","Einführung","Nach der E-Mail-Bestätigung kann die Einführung übersprungen werden."],
+ ["home","Startseite","Die beiden Hauptaktionen führen zum Lösen oder zur reinen Umwandlung einer PDF."],
+ ["setup","Schrift anlegen","Für die erste Schrift gibt es eine Vorlage und einen eigenen Weg für Mitschriften. Dieser Test prüft die Vorlage."],
+ ["blank","Leere Vorlage","Ohne verwertbare Zeichen bleibt das Speichern deaktiviert."],
+ ["filled","Ausgefüllte Vorlage","Die synthetische Vorlage zeigt einen Probesatz. Erst nach der Bestätigung wurde das Profil ins Testkonto geschrieben."],
+ ["paused","Ohne Verbindung","Ein simuliertes Verbindungsereignis sperrt den Zugriff auf private Inhalte."],
+ ["compare","Zwei Fassungen","Im Test bleibt die Fassung mit 24 mm Seitenrand bestehen. Die App speichert die eigenen 19 mm in einer unabhängigen Kopie."]
+];
+let device="phone",step=0;
+const el=id=>document.getElementById(id);
+function update(){
+ const base=device+"-"+el("lang").value+"-";
+ for(const [id,file] of [["solve","template"],["convert","convert"]]){
+   el(id).href=base+file+".pdf";
+   el(id).querySelector("img").src=base+file+".png";
+ }
+ for(const button of document.querySelectorAll("[data-device]"))button.setAttribute("aria-pressed",button.dataset.device===device);
+ const [file,label,text]=steps[step];
+ el("detail").textContent=text;
+ el("shot").alt=label;
+ el("shot").src=el("full").href=base+file+".png";
+ Array.from(el("steps").children).forEach((button,index)=>button.setAttribute("aria-pressed",index===step));
+}
+steps.forEach(([,title],index)=>{
+ const button=document.createElement("button");
+ button.textContent=title;
+ button.onclick=()=>{step=index;update()};
+ el("steps").appendChild(button);
+});
+document.querySelectorAll("[data-device]").forEach(button=>button.onclick=()=>{device=button.dataset.device;update()});
+el("lang").onchange=update;
+update();
+</script>
+</body>
+</html>

@@ -19,12 +19,13 @@ class CustomerUiTest {
 
     @Test fun welcomeOffersAuthenticationAndPoliciesOnly() {
         var opened = false
-        ui.setContent { HandScriptTheme { Welcome { opened=true } } }
+        ui.setContent { HandScriptTheme { Welcome({ opened=true }) } }
         ui.onNodeWithText(tr("Anzeigenamen festlegen","Set a display name")).assertDoesNotExist()
         ui.onNodeWithText(tr("Beispiel ansehen","View example")).assertDoesNotExist()
         ui.onNodeWithText(tr("Ohne Anmeldung starten","Start without signing in")).assertDoesNotExist()
         ui.onNodeWithText(tr("Datenschutz","Privacy policy")).assertExists()
-        ui.onNodeWithText(tr("Online-Konto","Online account"))
+        ui.onNodeWithText(tr("Konto erstellen","Create account")).assertExists()
+        ui.onNodeWithText(tr("Ich habe schon ein Konto – Anmelden","I already have an account – Sign in"))
             .performScrollTo().assertHeightIsAtLeast(48.dp).performClick()
         ui.runOnIdle { assertTrue(opened) }
     }

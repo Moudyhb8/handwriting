@@ -2,6 +2,7 @@
 package com.handscript.app.presentation.studio
 
 import com.handscript.app.ai.local.allowsLocalCorrection
+import com.handscript.app.ai.remote.keyForReview
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
@@ -48,7 +49,7 @@ import androidx.compose.ui.layout.onSizeChanged
 fun PageView(paper: Paper,page: Int,strip: Boolean=false, reveal: FitNote?=null, revealed: ()->Unit={}) {
     val painter=remember(paper) { PaperPainter(paper) }
     val cfg=paper.dimensions(page)
-    val ctx=LocalContext.current
+    val ctx=LocalLibraryContext.current ?: LocalContext.current
     val sourceIndex=paper.pages[page].originalPage
     val layer=paper.layerId
     var failed by remember(layer,sourceIndex) { mutableStateOf(false) }
@@ -125,6 +126,11 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
     var accepted by rememberSaveable(d.id,doc.newPaper) { mutableStateOf(false) }
     var jump by remember(d.id) { mutableStateOf(false) }
     var details by rememberSaveable(d.id) { mutableStateOf(false) }
+    var adjusting by remember(d.id) { mutableStateOf(false) }
+    if (adjusting) ReviewDialog(vm,d) {
+        vm.proposal.value=null
+        adjusting=false
+    }
     var correction by remember(d.id) { mutableStateOf<Int?>(null) }
     correction?.let { position ->
         doc.solution?.exercises?.getOrNull(position)?.let { item ->
@@ -195,6 +201,10 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
             doc.solution?.cloudRunId?.takeIf { it.isNotBlank() }?.let {
                 Detail(tr("Prüfe die KI-Antworten. Rechenwege oder Ergebnisse können falsch sein.",
                     "AI can make mistakes. Check the steps and results."))
+                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween) {
+                    TextButton({ adjusting=true }) { Text(tr("Lösung anpassen","Adjust solution")) }
+                    TextButton({vm.history(true)}) { Text(tr("Rückgängig","Undo")) }
+                }
                 ReportButton(vm,it)
             }
             if(paper!=null && paper.pages.isNotEmpty()) {
@@ -280,6 +290,9 @@ fun Editor(vm: StudioModel,profiles: List<HandwritingProfile>,setup: ()->Unit) {
                     TextButton(setup) { Text(tr("Schriftprobe ergänzen","Add handwriting sample")) }
                 Disclosure(details,tr("Details anzeigen","Show details"),tr("Details ausblenden","Hide details")) { details=!details }
                 if(details) {
+                    if (vm.hasSavedPdf(d.id)) TextButton(onClick={
+                        vm.saveExistingPdf(d) { save.launch("HANDWRITING.pdf") }
+                    }) { Text(tr("Gespeicherte PDF laden","Download saved PDF")) }
                     if(total>0 && (own*2>=total || paper.missing.isNotEmpty()))
                         Detail(tr("$own von $total Zeichen aus deinen Proben","$own of $total characters from your samples"))
                     if(estimates.isNotEmpty()) Detail(tr("Angenähert · ","Estimated · ")+estimates.joinToString(" "))
@@ -547,3 +560,88 @@ private fun Level(label: String,text: String,value: Float,range: ClosedFloatingP
 }
 
 private fun pageSizeName(value: String) = if (value == "LETTER") tr("US-Briefformat", "US Letter") else value
+
+@Composable
+private fun ReviewDialog(vm:StudioModel,d:Draft,close:()->Unit) {
+    val items=d.doc.solution?.exercises.orEmpty()
+    val reply by vm.proposal.collectAsState()
+    val work by vm.busy.collectAsState()
+    var selected by remember(d.id) { mutableStateOf(items.singleOrNull()) }
+    var edit by remember { mutableStateOf(false) }
+    var instruction by remember { mutableStateOf("") }
+    var consent by remember { mutableStateOf(false) }
+    val nextRequest by vm.nextReviewAt.collectAsState()
+    var cooldown by remember(nextRequest) {
+        val left=nextRequest-android.os.SystemClock.elapsedRealtime()
+        mutableIntStateOf(((left.coerceAtLeast(0L)+999L)/1000L).toInt())
+    }
+    LaunchedEffect(nextRequest) {
+        while (true) {
+            val left=nextRequest-android.os.SystemClock.elapsedRealtime()
+            cooldown=((left.coerceAtLeast(0L)+999L)/1000L).toInt()
+            if (left<=0) break
+            withContext(Dispatchers.Default) { delay(minOf(left,250L)) }
+        }
+    }
+    var show by remember { mutableStateOf(false) }
+    val current=selected
+    val answer=reply?.takeIf { it.taskId==current?.keyForReview && it.documentId==d.id }
+    val preview=remember(answer,d) { answer?.let { runCatching { it.preview(d.doc,vm.revision(d.id)) }.getOrNull() } }
+    fun reset() { vm.proposal.value=null; show=false; consent=false }
+    ModalBottomSheet(onDismissRequest={ if(work==null) close() },
+        sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),
+            verticalArrangement=Arrangement.spacedBy(12.dp)) {
+            SectionTitle(tr("Lösung anpassen","Adjust solution"))
+            Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                items.forEach { item ->
+                    FilterChip(selected==item,{ reset(); instruction=""; selected=item },
+                        { Text(item.exerciseId.trimEnd(')', '.')+")") },enabled=work==null)
+                }
+            }
+            if (current!=null) {
+                Text(current.recognizedQuestion)
+                Text(current.finalResult,fontWeight=FontWeight.Bold)
+                if (answer==null) {
+                    Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        FilterChip(!edit,{ edit=false; consent=false },{ Text(tr("Frage stellen","Ask a question")) })
+                        FilterChip(edit,{ edit=true; consent=false },{ Text(tr("Lösung ändern","Revise answer")) })
+                    }
+                    val hints=if(edit) listOf(tr("Kürzer","Shorter"),tr("Mehr Rechenschritte","More steps"),
+                        tr("Anderer Lösungsweg","Another method")) else
+                        listOf(tr("Einfacher erklären","Explain simply"),tr("Ergebnis prüfen","Check the result"))
+                    Row(Modifier.horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                        hints.forEach { hint -> AssistChip({ instruction=hint; consent=false },{ Text(hint) }) }
+                    }
+                    OutlinedTextField(instruction,{instruction=it.take(600);consent=false},Modifier.fillMaxWidth().testTag("review.question"),
+                        minLines=2,maxLines=5,label={Text(tr("Was möchtest du ändern oder verstehen?",
+                            "What do you want to change or understand?"))})
+                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                        Checkbox(consent,{consent=it},Modifier.testTag("review.consent"))
+                        Text(tr("Die ausgewählte Aufgabe, ihre Lösung und meine Nachricht an OpenAI senden. Das verbraucht Kontingent.",
+                            "Send the selected exercise, its answer and my message to OpenAI. This uses quota."))
+                    }
+                    Action(if (cooldown>0) tr("Weiter in $cooldown s","Continue in $cooldown s")
+                        else if(edit) tr("Vorschlag anfordern","Request proposal") else tr("Frage senden","Send question"),
+                        true,enabled=cooldown==0 && consent && instruction.isNotBlank() && work==null && vm.lunaAvailable) {
+                        vm.review(d,current.keyForReview,instruction.trim(),edit)
+                    }
+                } else {
+                    Text(answer.reason)
+                    if (answer.kind=="explanation" && !show && preview!=null)
+                        TextButton({show=true}) { Text(tr("In Lösung übernehmen","Include in solution")) }
+                    if (preview!=null && (show || answer.kind=="proposal")) {
+                        listOf(d.doc,preview).forEachIndexed { index,doc ->
+                            Detail(if(index==0) tr("Bisher","Current") else tr("Vorschlag","Proposed"))
+                            val paper=remember(doc) { preparePaper(doc,d.profile) }
+                            for (page in paper.pages.indices) PageView(paper,page)
+                        }
+                        Action(tr("Übernehmen","Apply"),true,enabled=work==null) {vm.accept(d,answer,close)}
+                    }
+                    TextButton({ reset(); instruction="" }) { Text(tr("Weiter anpassen","Adjust again")) }
+                }
+            }
+            TextButton(close,enabled=work==null) { Text(tr("Verwerfen","Discard")) }
+        }
+    }
+}

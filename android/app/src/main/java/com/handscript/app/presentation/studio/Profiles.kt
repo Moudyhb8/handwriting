@@ -48,7 +48,7 @@ private fun MissingLetters(c:Coverage,needsText:Boolean) {
 
 @Composable
 fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingProfile>,
-             nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit,profileFile:()->Unit) {
+             nextStep:String?,expanded:Boolean,template:()->Unit,notes:()->Unit,typed:()->Unit) {
     val needsText by vm.needsText.collectAsState()
     val c=remember(p) { p?.coverage() }
     var choose by rememberSaveable(p?.id,p?.revision,expanded) { mutableStateOf(expanded || p==null) }
@@ -56,8 +56,8 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
     var name by rememberSaveable(p?.id,p?.revision) { mutableStateOf(p?.name.orEmpty()) }
     var remove by remember(p?.id) { mutableStateOf(false) }
     var manage by rememberSaveable(p?.id) { mutableStateOf(false) }
-    if (remove && p!=null) Confirm(tr("Schrift mit allen Varianten löschen? Die Texte bleiben erhalten.",
-        "Delete all variants? Your documents keep their text."),{remove=false}) {
+    if (remove && p!=null) Confirm(tr("Schrift auf allen Geräten löschen? Die Texte bleiben erhalten.",
+        "Delete handwriting on all devices? Your documents keep their text."),{remove=false}) {
         vm.removeProfile(p.id)
         remove=false
     }
@@ -93,22 +93,19 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 }
             }
         }
+        if (p==null) Detail(tr("Deine Handschrift und deine Dokumente werden in deinem Konto gespeichert. So kannst du auf deinen anderen Geräten weiterarbeiten.",
+            "Your handwriting and documents are saved to your account so you can continue on your other devices."))
         if(choose || p==null) {
             Detail(tr("Nur eigene Handschrift verwenden. Unterschriften und Angaben zu anderen Personen weglassen.",
                 "Use your own handwriting. Leave out signatures and other people’s details."))
             Group {
-                Option(Icons.Outlined.GridView,tr("Vorlage verwenden","Use a template"),
+                Option(Icons.Outlined.GridView,tr("Vorlage ausfüllen","Fill in a template"),
                     tr("Empfohlen zum Start. Fülle die Felder in einer PDF aus.",
                         "Best for getting started. Fill in the boxes on a PDF."),onClick=template)
                 Rule()
-                Option(Icons.Outlined.HistoryEdu,tr("Eigene Notizen importieren","Import my notes"),
+                Option(Icons.Outlined.HistoryEdu,tr("Eigene Mitschrift hochladen","Upload my notes"),
                     tr("Prüfe deine Schrift in einer PDF mit bis zu sechs Seiten.",
                         "Review handwriting in a PDF of up to six pages."),onClick=notes)
-            }
-            TextButton(onClick=profileFile) {
-                Icon(Icons.Outlined.FileOpen,null,Modifier.size(20.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(tr("Schriftprofil importieren","Import writing profile"))
             }
             if(p!=null && c?.fits(needsText)==true && nextStep==null)
                 TextButton({choose=false}) { Text(tr("Zurück zum Profil","Back to profile")) }

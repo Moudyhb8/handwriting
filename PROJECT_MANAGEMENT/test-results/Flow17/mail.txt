@@ -1,0 +1,1 @@
+OK 12 Auth templates in HTML and text, single action per version, language fallback, no external assets

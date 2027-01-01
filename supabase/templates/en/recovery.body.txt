@@ -1,0 +1,9 @@
+HANDWRITING
+
+Reset your password
+
+Open the link on the device where you requested a reset. Choose a new password in HANDWRITING.
+If you did not request a reset, ignore this message. Your password stays the same.
+
+Choose a new password
+{{ .ConfirmationURL }}

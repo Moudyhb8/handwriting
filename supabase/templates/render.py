@@ -8,26 +8,26 @@ HERE = Path(__file__).parent
 MESSAGES = {
     "confirmation": [
         ("Bestätige deine E-Mail-Adresse",
-         "Öffne den Link auf dem Android-Gerät, auf dem du dein HANDWRITING-Konto erstellt hast.",
+         "Öffne den Link auf dem Gerät, auf dem du dein HANDWRITING-Konto erstellt hast.",
          "Adresse bestätigen", "Du hast dich nicht registriert? Ignoriere diese Nachricht."),
         ("Confirm your email address",
-         "Open the link on the Android device where you signed up for HANDWRITING.",
+         "Open the link on the device where you signed up for HANDWRITING.",
          "Confirm address", "If you did not sign up, ignore this message.")
     ],
     "welcome": [
         ("Dein Konto ist bereit",
-         "Deine E-Mail-Adresse ist bestätigt. Öffne HANDWRITING und melde dich an, wenn du die Online-Funktionen nutzen möchtest.",
-         "", "Für lokale Dokumente brauchst du kein Konto."),
+         "Deine E-Mail-Adresse ist bestätigt. Öffne HANDWRITING und richte deine Handschrift ein.",
+         "", "Für HANDWRITING brauchst du Internet. Mit demselben Konto findest du deine Schrift und gespeicherten Lösungen auf deinen anderen Geräten."),
         ("Your account is ready",
-         "Your email address is confirmed. Open HANDWRITING and sign in when you want to use online features.",
-         "", "Local documents work without an account.")
+         "Your email address is confirmed. Open HANDWRITING to set up your handwriting.",
+         "", "HANDWRITING requires an internet connection. Sign in with the same account on your other devices to find your handwriting and saved solutions.")
     ],
     "recovery": [
         ("Passwort zurücksetzen",
-         "Öffne den Link auf dem Android-Gerät, auf dem du ein neues Passwort angefordert hast. Wähle anschließend ein neues Passwort in HANDWRITING.",
+         "Öffne den Link auf dem Gerät, auf dem du ein neues Passwort angefordert hast. Wähle anschließend ein neues Passwort in HANDWRITING.",
          "Neues Passwort wählen", "Du hast das nicht angefordert? Ignoriere diese Nachricht. Dein Passwort bleibt unverändert."),
         ("Reset your password",
-         "Open the link on the Android device where you requested a reset. Choose a new password in HANDWRITING.",
+         "Open the link on the device where you requested a reset. Choose a new password in HANDWRITING.",
          "Choose a new password", "If you did not request a reset, ignore this message. Your password stays the same.")
     ],
     "password_changed": [
@@ -59,7 +59,28 @@ def render(event, languages):
             '<b>HANDWRITING</b>\n' + '\n'.join(sections) + '\n' + link + '</main></body></html>\n')
     return "HANDWRITING · " + " / ".join(titles), html
 
+def alternatives(event, languages):
+    lines = ["HANDWRITING"]
+    actions = []
+    for lang in languages:
+        title, body, action, footer = MESSAGES[event][int(lang == "en")]
+        lines.extend(["", title, "", body, footer])
+        if action:
+            actions.append(action)
+    if actions:
+        lines.extend(["", " / ".join(actions), "{{ .ConfirmationURL }}"])
+    return "\n".join(lines)+"\n"
+
+
+def locales(preferred):
+    # Unknown or absent language gets one bilingual email with one action.
+    primary = (preferred or "").lower().replace("_", "-").split("-")[0]
+    return [primary] if primary in {"de", "en"} else ["de","en"]
+
+
 def main(check):
+    assert locales("de-AT")==["de"] and locales("en_US")==["en"]
+    assert locales(None)==locales("ar")==["de","en"]
     for langs in (["de"],["en"],["de","en"]):
         directory = HERE / "-".join(langs)
         if not check:
@@ -72,13 +93,20 @@ def main(check):
             assert all(key not in html for key in ["src=", "https:", "<script", ".Token", ".Data", ".Email"])
             assert all(f'lang="{lang}"' in html for lang in langs)
             assert "\n" not in subject and "\r" not in subject
-            for suffix, data in [("html",html),("subject.txt",subject+"\n")]:
+            plain = alternatives(event, langs)
+            for version in (plain,html):
+                assert version.count("{{ .ConfirmationURL }}")==int(has_link)
+                assert version.count("{{")==int(has_link) and version.count("}}")==int(has_link)
+                assert not any(term in version for term in ("Android", "kein Konto", "without an account"))
+                if event=="welcome":
+                    assert "internet" in version.lower()
+            for suffix, data in [("html",html),("subject.txt",subject+"\n"),("body.txt",plain)]:
                 path = directory / f"{event}.{suffix}"
                 if check:
                     assert path.read_text("utf8") == data, path
                 else:
                     path.write_text(data,"utf8")
-    print("OK 12 Auth templates with subjects, single action links, no external assets")
+    print("OK 12 Auth templates in HTML and text, single action per version, language fallback, no external assets")
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()

@@ -37,6 +37,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collectLatest
 import javax.inject.Inject
+import kotlinx.serialization.json.*
+import java.util.UUID
+
+internal val LocalLibraryContext = staticCompositionLocalOf<android.content.Context?> { null }
+internal enum class Reachability { CHECKING, READY, OFFLINE, SERVER }
 
 @HiltViewModel
 class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
@@ -44,11 +49,77 @@ class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
     private var workspace: StudioAccess? = null
     private var studio: StudioModel? = null
     var open by mutableStateOf(false)
+    var creating by mutableStateOf(false)
+    internal var connection by mutableStateOf(Reachability.CHECKING)
+        private set
+    internal var manifest by mutableStateOf<AccountIndex?>(null)
+        private set
+    private var generation = 0L
+    private var detached = false
+    private var verifying = false
+    private var verifyAgain = false
+    private var introSeen: StudioAccess? = null
+
+    fun showLogin(create: Boolean) { creating = create; open = true }
+
+    private fun block(reason: Reachability) {
+        flushStudio()
+        auth.paused = true
+        connection = reason
+    }
+
+    fun networkChanged(online: Boolean) {
+        detached = !online
+        if (!online) {
+            generation++
+            block(Reachability.OFFLINE)
+        } else if (connection != Reachability.READY && !verifying) checkSession()
+    }
+
+    internal fun finishIntro() {
+        val access = auth.currentAccess() ?: return
+        introSeen = access
+        manifest = manifest?.copy(intro=1)
+        viewModelScope.launch {
+            try {
+                auth.flowRequest(access, "intro", buildJsonObject { put("operation",UUID.randomUUID().toString()) })
+            } catch (e: CancellationException) { throw e }
+            catch (_: Exception) { /* Intro persistence is optional. Retry after a new sign-in. */ }
+        }
+    }
+
+    private suspend fun confirm(expected: StudioAccess?, ticket: Long) {
+        try {
+            val result = if (expected == null) null else
+                AccountIndex.decode(auth.flowRequest(expected,"state"), requireNotNull(auth.currentSession()).userId)
+            if (ticket != generation || auth.access.value !== expected || detached) return
+            manifest = if (expected != null && expected === introSeen) result?.copy(intro=1) else result
+            auth.paused = false
+            connection = Reachability.READY
+        } catch (e: CancellationException) { throw e }
+        catch (_: Exception) {
+            if (generation == ticket && !detached) {
+                if (auth.access.value == null) {
+                    connection = Reachability.READY
+                    auth.paused = false
+                    expired = true
+                    open = true
+                } else block(Reachability.SERVER)
+            }
+        }
+    }
 
     init {
         viewModelScope.launch {
             auth.access.collect { current ->
                 if (workspace !== current) clearStudio()
+                if (current == null) {
+                    manifest = null
+                    introSeen = null
+                } else if (manifest == null && !detached) {
+                    block(Reachability.CHECKING)
+                    if (!verifying) confirm(current,generation)
+                }
             }
         }
         viewModelScope.launch {
@@ -96,13 +167,35 @@ class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
     var success by mutableIntStateOf(0)
         private set
 
-    fun checkSession() {
-        if (!busy) run(true) { restoreSession() }
+    fun checkSession(background: Boolean = false) {
+        if (detached) return
+        if (!background) block(Reachability.CHECKING)
+        if (verifying || busy) { if (!background) verifyAgain = true; return }
+        verifying = true
+        val ticket = ++generation
+        viewModelScope.launch {
+            try {
+                val result = auth.restoreSession()
+                if (ticket != generation || detached) return@launch
+                if (result is AuthResult.Error && !result.expired) {
+                    block(Reachability.SERVER)
+                } else {
+                    if (result is AuthResult.Error) {
+                        expired = true
+                        message = result.message
+                        open = true
+                    }
+                    confirm(auth.access.value, ticket)
+                }
+            } finally {
+                verifying = false
+                if (verifyAgain && !busy) { verifyAgain = false; checkSession() }
+            }
+        }
     }
 
     fun refreshIfNeeded() {
-        val session = auth.session.value ?: return
-        if (session.expiresAtEpochSec <= System.currentTimeMillis() / 1000 + 60) checkSession()
+        if (connection == Reachability.READY && auth.session.value != null) checkSession(background=true)
     }
 
     fun callback(uri: Uri) {
@@ -136,10 +229,17 @@ class AccountModel @Inject constructor(val auth: AuthRepository) : ViewModel() {
                 if (!error) {
                     expired = false
                     signedOut = false
-                    if (result is AuthResult.Success && !result.session.recovery) success++
+                    if (result is AuthResult.Success && !result.session.recovery) {
+                        success++
+                        if (manifest == null || connection == Reachability.CHECKING) open = false
+                    }
                     done()
                 }
-            } finally { busy = --running > 0 }
+            } finally {
+                busy = --running > 0
+                if (!busy && verifyAgain) { verifyAgain = false; checkSession() }
+                if (!busy && auth.session.value == null && !detached && connection != Reachability.READY) checkSession()
+            }
         }
     }
 }
@@ -230,6 +330,7 @@ fun Account(model: AccountModel, back: () -> Unit) {
         user?.recovery == true -> Mode.RECOVERY
         user != null -> Mode.PROFILE
         waiting != null -> Mode.INBOX
+        model.creating -> Mode.CREATE
         else -> Mode.LOGIN
     }
     var mode by remember(initial, user?.userId) { mutableStateOf(initial) }
@@ -321,8 +422,8 @@ fun Account(model: AccountModel, back: () -> Unit) {
                 if (mode == Mode.RESET) Detail(tr("Wir schicken dir einen Link, wenn der Zugang dafür eingerichtet ist.",
                     "If your account is eligible, we'll send you a reset link."))
                 if (mode == Mode.DELETE) {
-                    Detail(tr("Konto, Einstellungen, Kontingente, KI-Vorgänge und Meldungen werden endgültig gelöscht. Dokumente und Schriften bleiben auf diesem Gerät. Für Anbieterprotokolle gelten eigene Fristen.",
-                        "Your account, settings, quotas, AI runs and reports will be deleted permanently. Documents and handwriting stay on this device. Providers have separate log retention periods."))
+                    Detail(tr("Konto, Einstellungen, Kontingente, KI-Vorgänge und Meldungen werden endgültig gelöscht. Gespeicherte Schriften und Dokumente im Konto werden auf allen Geräten entfernt. Lokale Kopien bleiben gesperrt. Für Anbieterprotokolle gelten eigene Fristen.",
+                        "Your account, settings, quotas, AI runs and reports will be deleted permanently. Saved handwriting and documents are deleted from the account on all devices. Local copies remain locked. Providers have separate log retention periods."))
                     Detail(tr("Ein Google-Play-Abo musst du zusätzlich bei Google Play kündigen.",
                         "Cancel any Google Play subscription separately in Google Play."))
                 }
@@ -441,8 +542,8 @@ fun Account(model: AccountModel, back: () -> Unit) {
                             Option(Icons.Outlined.Settings, tr("Kontoeinstellungen", "Account settings"),
                                 tr("Profil, Sicherheit und Sprache", "Profile, security and language")) { switch(Mode.SETTINGS) }
                         }
-                        Detail(tr("Lokale Dateien und Schriften bleiben bei einem Kontowechsel auf diesem Gerät sichtbar. Nutzt getrennte Android-Profile, wenn ihr ein Gerät teilt.",
-                            "Local files and handwriting remain visible on this device across accounts. Use separate Android profiles on shared devices."))
+                        Detail(tr("Nur dieses Konto kann seine Bibliothek öffnen. Melde dich auf allen Geräten mit demselben Konto an.",
+                            "Only this account can open its library. Sign in with the same account on all your devices."))
                         Action(tr("Zurück zur App", "Back to app"), true, onClick = back)
                     }
                     Mode.SETTINGS -> {

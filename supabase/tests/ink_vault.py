@@ -39,11 +39,11 @@ def temporary_stack():
 
     def launch(name, *args, **kwargs):
         if name == "gateway":
-            # Nginx's default 1 MiB body limit would prevent testing the upper boundary.
+            # Allow the private 16 MiB object test. Each RPC enforces its own smaller limit.
             gateway = lab.LAB / "gateway.conf"
             source = gateway.read_text("utf-8")
             ensure(source.count("http {") == 1)
-            gateway.write_text(source.replace("http {", "http {\n client_max_body_size 3m;"), "utf-8")
+            gateway.write_text(source.replace("http {", "http {\n client_max_body_size 17m;"), "utf-8")
             # Copy these two inputs instead of exposing host directories to the test network.
             cid = docker("create", "--pull=never", "--log-driver", "none", "--network", lab.PRIVATE,
                          "--network-alias", name, "--name", lab.PREFIX + name, "--label", lab.LABEL,
@@ -180,9 +180,9 @@ def check_limits(session):
 
 
 @contextmanager
-def deleter():
+def deleter(*, start_only=False, local_settings=None, school=False):
     from lab_accounts import auth, request
-    key = lab.settings()["SERVICE_ROLE_KEY"]
+    key = (local_settings or lab.settings())["SERVICE_ROLE_KEY"]
     if not os.getenv("HW_DENO"):
         def direct(session):
             auth("admin/users/" + str(UUID(session["user"]["id"])), method="DELETE",
@@ -197,6 +197,7 @@ def deleter():
                str(ROOT / "supabase/tests/lab_edge.ts")]
     env = {k: v for k, v in os.environ.items() if not k.startswith(("SUPABASE_", "OPENAI_", "POSTGRES_", "GOTRUE_"))}
     env["SUPABASE_SERVICE_ROLE_KEY"] = key
+    if school: command.append("--school")
     with subprocess.Popen(command, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as edge:
         try:
             for _ in range(60):
@@ -212,7 +213,7 @@ def deleter():
                 ensure(request(lab.EDGE + "/functions/v1/delete-account", {},
                                token=session["access_token"]) == {"deleted": True})
             yield remove
-            print("PASS local Deno delete-account handler for both users")
+            if not start_only: print("PASS local Deno delete-account handler for both users")
         finally:
             edge.terminate()
 

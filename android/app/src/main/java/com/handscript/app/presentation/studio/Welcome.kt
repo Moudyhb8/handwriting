@@ -45,7 +45,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
 
 @Composable
-fun Welcome(account: (() -> Unit)?) {
+fun Welcome(account: (() -> Unit)?, create: (() -> Unit)? = account) {
     val wash=if(!isSystemInDarkTheme()) listOf(Color(0xfff8faff),Color(0xffe6ebff),Color.White)
         else listOf(Color(0xff101426),Color(0xff252945),Color(0xff101118))
     BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(wash)).safeDrawingPadding(),
@@ -61,24 +61,17 @@ fun Welcome(account: (() -> Unit)?) {
                 Stationery(Modifier.fillMaxWidth().height((h*.32f).coerceIn(100.dp,265.dp)))
             }
             Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                Text(tr("Deine PDF.","Your PDF."),fontSize=if(short) 25.sp else 36.sp,
-                    lineHeight=if(short) 30.sp else 42.sp,fontWeight=FontWeight.Bold,
-                    letterSpacing=(-1).sp,textAlign=TextAlign.Center)
-                Text(tr("Deine Schrift.","Your handwriting."),fontSize=if(short) 25.sp else 32.sp,
-                    lineHeight=if(short) 30.sp else 38.sp,fontWeight=FontWeight.Bold,
-                    letterSpacing=(-1).sp,textAlign=TextAlign.Center,color=accent)
-                Spacer(Modifier.height(12.dp))
-                Text(tr("Mit einer Schriftprobe verwandelst du getippten Text in eine handgeschriebene PDF.",
-                    "Use a sample of your writing to turn typed text into a handwritten PDF."),
-                    color=muted,textAlign=TextAlign.Center,fontSize=16.sp,lineHeight=23.sp)
+                Text(tr("Deine PDFs in deiner Handschrift","Your PDFs in your handwriting"),
+                    fontSize=if(short) 25.sp else 34.sp,lineHeight=if(short) 31.sp else 41.sp,
+                    fontWeight=FontWeight.Bold,letterSpacing=(-1).sp,textAlign=TextAlign.Center)
             }
             Column(Modifier.padding(top=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                if (account != null) {
-                    Detail(tr("Melde dich mit einem bestätigten Konto an, um HANDWRITING zu verwenden.",
-                        "Sign in with a verified account to use HANDWRITING."))
-                    Spacer(Modifier.height(12.dp))
-                    Action(tr("Online-Konto", "Online account"),true,
-                        icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=account)
+                if (account != null && create != null) {
+                    Action(tr("Konto erstellen", "Create account"),true,
+                        icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=create)
+                    TextButton(onClick=account,modifier=Modifier.heightIn(min=48.dp)) {
+                        Text(tr("Ich habe schon ein Konto – Anmelden","I already have an account – Sign in"))
+                    }
                 } else Detail(tr("Der Kontodienst ist in dieser Version nicht eingerichtet. Ohne Anmeldung bleiben die App und der PDF-Export gesperrt.",
                     "Account services aren't configured in this build. The app and PDF export stay locked until you sign in."))
                 AccountPolicies()
@@ -138,11 +131,8 @@ fun Personal(startName: String,back: ()->Unit,done: (String)->Unit,account: (()-
                     }
                 }
                 LanguagePicker()
-                Detail(if(com.handscript.app.BuildConfig.HW_LUNA) tr(
-                    "Dokumente und Schriften bleiben auf diesem Gerät. Luna erhält nur freigegebene Inhalte.",
-                    "Documents and handwriting stay on this device. Luna only receives content you approve.")
-                    else tr("Dokumente und Schriften bleiben auf diesem Gerät.",
-                            "Documents and handwriting stay on this device."))
+                Detail(tr("Profile und Textlösungen werden mit deinem Konto abgeglichen. PDFs mit Originalhintergrund bleiben derzeit auf diesem Gerät. Nur bestätigte Inhalte gehen an OpenAI.",
+                    "Profiles and text solutions sync with your account. PDFs with original backgrounds currently stay on this device. Only approved content goes to OpenAI."))
                 PrivacyNotice()
             }
         }

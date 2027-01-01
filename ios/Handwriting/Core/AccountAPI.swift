@@ -129,7 +129,7 @@ final class AccountHTTP: NSObject, URLSessionTaskDelegate, AccountTransport {
         config.httpCookieStorage = nil
         config.urlCache = nil
         config.urlCredentialStorage = nil
-        config.timeoutIntervalForResource = 30
+        config.timeoutIntervalForResource = min(95,max(30,request.timeoutInterval+5))
         let session = URLSession(configuration: config, delegate: self, delegateQueue: nil)
         defer { session.finishTasksAndInvalidate() }
         let (data, response) = try await session.data(for: request)

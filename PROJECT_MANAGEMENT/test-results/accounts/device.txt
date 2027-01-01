@@ -340,3 +340,9 @@
 2026-12-30 17:54:10 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
 2026-12-30 17:55:23 OfflineCorpusTest#digitalWorksheets OK (1 test) 100 synthetic PDF inputs and 100 re-opened exports
 2026-12-30 17:56:00 Auth02 installed digest verified, logcat counts {'session': 0, 'jwt': 0, 'callback': 0, 'sensitiveFields': 0, 'syntheticMail': 0}
+2027-01-01 19:00:24 com.handscript.app.authpreview SHA256 ead4bff7ad0dea96dd93f0985ab21a4ee41886f677c7ef3aeccf169daf6c98d2 installed
+2027-01-01 19:00:25 com.handscript.app.authpreview.test SHA256 343a2cd16cf0a2bae2a59a455143f56ff85af1066a0eb8c6dba3983d1847c936 installed
+2027-01-01 19:00:30 PreviewJourneyTest#templateEncoding FAILED 5.3s
+2027-01-01 19:01:00 com.handscript.app.authpreview SHA256 5f7b166b26a9a23cb42a3fda1918ef34010679f3c9afb7f899811eb974d23970 installed
+2027-01-01 19:01:01 com.handscript.app.authpreview.test SHA256 343a2cd16cf0a2bae2a59a455143f56ff85af1066a0eb8c6dba3983d1847c936 installed
+2027-01-01 19:01:06 PreviewJourneyTest#templateEncoding OK (1 test) 5.5s
