@@ -292,12 +292,12 @@ fun Studio(vm: StudioModel,received: MutableStateFlow<Intent?>, account: Account
             "Once your handwriting is ready, you’ll return to the preview.")
         pdf!=null -> tr("Deine PDF wartet. Sobald die Schrift passt, öffnet sich die Vorschau automatisch.",
             "Your PDF is waiting. The preview opens automatically when your handwriting is ready.")
-        creating && solveAfterSetup -> tr("Nach deiner Schriftprobe geht es mit dem Aufgabenblatt weiter.",
-            "After your writing sample, continue with the worksheet.")
+        creating && solveAfterSetup -> tr("Danach geht es mit deinem Aufgabenblatt weiter.",
+            "Your worksheet is next.")
         creating && route=="review" -> tr("Nach dem Speichern wählst du die getippte PDF mit deinem Text.",
             "After saving, choose the typed PDF with your text.")
-        creating && route==Routes.Handwriting -> tr("Wähle eine Schriftprobe. Danach öffnest du die getippte PDF.",
-            "Choose a handwriting sample. Then open the typed PDF.")
+        creating && route==Routes.Handwriting -> tr("Danach wählst du die PDF zum Umwandeln.",
+            "Next, choose the PDF to convert.")
         else -> null
     }
     Scaffold(snackbarHost={ SnackbarHost(snackbar) },topBar={

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="de">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Handwriting · Design 18</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17213b;background:#f5f7fc;font:16px/1.53 system-ui,sans-serif}
+main{max-width:1070px;margin:auto;padding:28px clamp(16px,4vw,48px) 65px}
+header,.top,.grid,.nav,.metrics{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,.top{justify-content:space-between}header{font-weight:750;padding-bottom:24px;border-bottom:1px solid #dfe5f0}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(29px,4.2vw,48px);letter-spacing:-.04em;line-height:1.13;margin:28px 0 12px}
+h2{font-size:clamp(23px,3vw,30px);letter-spacing:-.035em;margin:28px 0 8px}p{color:#4f5c74;max-width:68ch}
+a{color:#3144bb;text-underline-offset:3px}header span{color:#3649c5}
+.nav{gap:7px;margin:22px 0 14px}button,select{min-height:44px;background:white;color:#17213b;border:1px solid #c6cfe4;border-radius:14px;padding:8px 14px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{color:white;background:#3649c5;border-color:#3649c5}
+:focus-visible{outline:3px solid #086b65;outline-offset:3px}
+.grid{flex-wrap:nowrap;align-items:stretch;justify-content:center;gap:clamp(12px,4vw,44px);margin:16px 0 20px}
+figure{margin:0;max-width:335px;flex:1;min-width:0}figcaption{text-align:center;font-weight:650;margin-bottom:12px}
+img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:0 6px 24px #17213b10;border:1px solid #dce2f1;background:white}
+.tablet{max-width:840px} .note{font-size:14px}.top p{font-size:15px}
+.box{background:#fff;border:1px solid #dfe5f0;border-radius:24px;padding:clamp(16px,3vw,32px);margin-top:18px}
+.metrics{align-items:flex-start;gap:20px}.metrics div{flex:1;min-width:175px}
+input[type=range]{width:100%;accent-color:#3649c5;min-height:38px;display:block;margin:4px 0 0}
+output{color:#3649c5;font-weight:650;float:right}strong{font-variant-numeric:tabular-nums;color:#086b65}
+.total{margin-top:14px;font-size:21px;color:#17213b;font-weight:650}.total strong{font-size:32px}
+[hidden]{display:none!important}@media(max-width:500px){.grid{gap:10px}img{border-radius:11px}button,select{font-size:14px;padding:8px 10px}.metrics{display:block}.metrics div+div{margin-top:14px}}
+</style>
+<main>
+<header>Handwriting <span>Design 18</span></header>
+<h1>Die eigene Schrift zuerst</h1>
+<p>Am Anfang steht die Schriftprobe im Mittelpunkt. Sobald die Schrift fertig ist, genügt eine kleine Vorschau. Die beiden PDF-Wege bleiben immer erreichbar.</p>
+<nav class="nav" aria-label="Ansicht" id="nav"></nav>
+<div class="top">
+<select id="device" aria-label="Bildschirm und Sprache">
+<option value="phone-de">Telefon · 450 dp · Deutsch</option>
+<option value="compact-de">Kleines Telefon · 320 dp · Deutsch</option>
+<option value="tablet-en">Tablet · 900 dp · Englisch</option>
+</select>
+<p>Tippe auf ein Bild für die volle Größe.</p>
+</div>
+<div class="grid">
+<figure id="old"><figcaption>Version 17</figcaption><a><img alt=""></a></figure>
+<figure id="current"><figcaption>Version 18</figcaption><a><img alt=""></a></figure>
+</div>
+<p id="caption" aria-live="polite"></p>
+<p class="note">Lokale Android-Testansichten mit synthetischen Daten. Der direkte Vergleich ist bei gleicher Telefonbreite für Start und Einführung verfügbar. Die Einrichtung wird zusätzlich mit dem alten Aufgabenblatt-Einstieg gezeigt.</p>
+<h2>Wie viele erreichen ihre erste PDF?</h2>
+<p>Verändere die drei Annahmen für 1.000 angemeldete Personen ohne fertige Schrift. Die Anteile beziehen sich jeweils auf die vorherige Gruppe. Die Rechnung ist ein Szenario ohne erhobene Nutzerdaten.</p>
+<div class="box">
+<div class="metrics" id="metrics"></div>
+<p class="total" aria-live="polite"><strong id="total"></strong> von 1.000 speichern ihre erste PDF.</p>
+<p id="steps"></p><br>
+<button id="reset">Annahmen zurücksetzen</button>
+</div>
+<h2>Grundlagen</h2>
+<p><a href="../../reports/DESIGN18_MARKT.md">14 Apps und Dienste, Quellen und Schätzungen</a> · <a href="../../reports/DESIGN18.md">Designregeln und Tests</a> · <a href="device.txt">Android-Prüfprotokoll</a></p>
+</main>
+<script>
+const screens={
+home:['Start','Die große blaue Fläche öffnet mit einem Tipp die Auswahl der Schriftprobe.','home'],
+choices:['Schriftprobe','Vorlage und eigene Mitschrift sind sofort sichtbar. Version 17 zeigt zusätzlich den Hinweis zum bereits gewählten Aufgabenblatt.','setup'],
+ready:['Mit Profil','Das eingerichtete Profil ist über die kleine Vorschau erreichbar.'],
+welcome:['Begrüßung','Die Sprache lässt sich bereits vor dem Anmelden auswählen.'],
+intro:['Einführung','Die Beispiele zeigen beide Wege. Tippen öffnet die zugehörige Aufgabe.','intro'],
+template:['Vorlage','Auswahl und Vorschau helfen, die passende Vorlage zu speichern.'],
+dark:['Dunkelmodus','Die Schriftprobe bleibt auch im Dunkelmodus gut erkennbar.'],
+'choices-dark':['Auswahl im Dunkeln','Die Empfehlung ist durch Text, Umrandung und Symbol erkennbar.'],
+large:['Große Schrift','Bei zweifacher Schriftgröße kann die Ansicht scrollen. Die Illustration macht dem Text Platz.']};
+const el=id=>document.getElementById(id);
+let screenKey='home';
+function picture(figure,path,label){const link=figure.querySelector('a'),img=link.firstElementChild;link.href=path;img.src=path;img.alt=label}
+function render(){
+ const form=el('device').value,[title,caption,previous]=screens[screenKey];
+ el('old').hidden=!(previous && form==='phone-de');
+ if(!el('old').hidden)picture(el('old'),'../Flow17/phone-de-'+previous+'.png',title+' in Version 17');
+ el('current').classList.toggle('tablet',form==='tablet-en');
+ picture(el('current'),form+'-'+screenKey+'.png',title+' in Version 18');
+ el('caption').textContent=caption;
+ for(const b of el('nav').children)b.setAttribute('aria-pressed',String(b.value===screenKey));
+}
+for(const [key,[title]] of Object.entries(screens)){
+ const b=document.createElement('button');b.value=key;b.textContent=title;
+ b.onclick=()=>{screenKey=key;render()};el('nav').append(b)
+}
+el('device').onchange=render;render();
+const rates=[60,50,50],labels=['Einrichtung starten','Schrift bestätigen','PDF speichern'];
+labels.forEach((text,i)=>{
+ const d=document.createElement('div');
+ d.innerHTML='<label for="r'+i+'">'+text+'</label> <output for="r'+i+'" id="o'+i+'"></output><input type="range" min="0" max="100" value="'+rates[i]+'" id="r'+i+'">';
+ el('metrics').append(d);el('r'+i).oninput=calculate;
+});
+function calculate(){
+ let n=1000;
+ const result=rates.map((_,i)=>{const v=Number(el('r'+i).value);el('o'+i).value=v+' %';n*=v/100;return Math.round(n)});
+ el('total').textContent=result[2].toLocaleString('de-DE');
+ el('steps').textContent=result[0]+' starten die Einrichtung. '+result[1]+' bestätigen die Schrift. Auf ganze Personen gerundet.';
+}
+el('reset').onclick=()=>{rates.forEach((v,i)=>el('r'+i).value=v);calculate()};calculate();
+</script>
+</html>

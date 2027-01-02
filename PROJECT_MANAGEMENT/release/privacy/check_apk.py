@@ -33,6 +33,15 @@ def resource(name):
     return "@"+match.group(1)
 
 
+def compiled_xml(name):
+    # Resource shrinking may rename XML files, so use the APK's resource table.
+    entry = re.search(r"resource 0x[a-f0-9]+ xml/"+re.escape(name)+
+                      r"\s+\(\) \(file\) (res/\S+[.]xml)\s", resources)
+    if not entry:
+        sys.exit("Missing compiled XML file for "+name)
+    return dump("xmltree", "--file", entry.group(1))
+
+
 def attribute(data, name, value):
     return bool(re.search(r":"+name+r"\(0x\w+\)="+re.escape(value)+r"(?:\s|$)",data))
 
@@ -46,15 +55,15 @@ def check_shared_resources(manifest, package):
     require(attribute(manifest,"fullBackupContent",resource("backup_rules"))
             and attribute(manifest,"dataExtractionRules",resource("data_extraction_rules")),
             "both compiled backup resources referenced")
-    require(exclusions(dump("xmltree","--file","res/xml/backup_rules.xml")),"nine legacy exclusions")
-    settings = dump("xmltree","--file","res/xml/data_extraction_rules.xml")
+    require(exclusions(compiled_xml("backup_rules")),"nine legacy exclusions")
+    settings = compiled_xml("data_extraction_rules")
     cloud, transfer = settings.split("E: device-transfer ")
     require("E: cloud-backup " in cloud and exclusions(cloud) and exclusions(transfer),
             "nine cloud and nine transfer exclusions")
     provider = next(part for part in manifest.split("E: provider ") if '"androidx.core.content.FileProvider"' in part)
     require(attribute(provider,"exported","false") and attribute(provider,"grantUriPermissions","true")
             and attribute(provider,"resource",resource("file_paths")),"private FileProvider")
-    paths = dump("xmltree","--file","res/xml/file_paths.xml")
+    paths = compiled_xml("file_paths")
     require(re.findall(r"E: ([\w-]+) ",paths)==["paths","cache-path","cache-path"] and
             sorted(re.findall('path="([^"]+)"',paths))==["exports/","worksheets/"], "two private cache shares")
     require(any(attribute(s,"isolatedProcess","true") and attribute(s,"exported","false")

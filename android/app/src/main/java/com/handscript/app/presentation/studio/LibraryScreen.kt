@@ -32,7 +32,7 @@ internal fun LibraryScreen(vm:StudioModel, open:()->Unit) {
     val visible=remember(rows,query,order,AppLanguage.current) { libraryRows(rows,query,order,AppLanguage.locale) }
     val labels=mapOf(DocumentOrder.RECENT to tr("Neueste zuerst","Newest first"),
         DocumentOrder.OLDEST to tr("Älteste zuerst","Oldest first"),DocumentOrder.TITLE to tr("Name","Name"))
-    LazyColumn(Modifier.fillMaxSize(),contentPadding=PaddingValues(20.dp,10.dp,20.dp,34.dp),
+    LazyColumn(Modifier.fillMaxSize().wrapContentWidth().widthIn(max=760.dp).fillMaxWidth(),contentPadding=PaddingValues(20.dp,10.dp,20.dp,34.dp),
         verticalArrangement=Arrangement.spacedBy(12.dp)) {
         if(rows.size>1 || query.isNotEmpty()) item {
             OutlinedTextField(query,{ query=it.take(100) },Modifier.fillMaxWidth(),singleLine=true,

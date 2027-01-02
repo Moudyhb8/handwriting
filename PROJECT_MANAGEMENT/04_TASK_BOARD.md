@@ -2,7 +2,7 @@
 
 Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen Zeitaufwand. Anforderungen und Prüfkriterien stehen auf den Phasenkarten.
 
-**482 von 687 Karten verifiziert.**
+**484 von 689 Karten verifiziert.**
 
 - [PM](phases/PM.md) · 2 VERIFIED
 - [AUDIT](phases/AUDIT.md) · 5 VERIFIED
@@ -69,7 +69,7 @@ Jeder Eintrag zählt gleich. Der Anteil misst abgenommene Aufgabenkarten, keinen
   - V06-046 · Abnahme · V6.5 BEDIENBARKEIT · TESTING
   - V06-055 · TalkBack · TESTING
   - V06-063 · Lokale Version 13 für iPhone und iPad · TESTING
-- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 40 VERIFIED, 6 IN_PROGRESS
+- [V07_BACKEND_AUTH](phases/V07_BACKEND_AUTH.md) · 10 TESTING, 42 VERIFIED, 6 IN_PROGRESS
   - V07-001 · Abnahme · V7 – REGISTRIERUNG, SMTP UND BACKEND · TESTING
   - V07-017 · Abnahme · V7.2 SMTP · TESTING
   - V07-018 · Zustellbarkeit · TESTING

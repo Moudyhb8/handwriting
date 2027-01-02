@@ -62,7 +62,7 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
         remove=false
     }
     PageColumn {
-        if(p==null) Heading(tr("Meine Handschrift einrichten","Set up my handwriting"),28)
+        if(p==null) Heading(tr("Wähle deine Schriftprobe","Choose your sample"),30)
         if(nextStep!=null) Detail(nextStep)
         if(p!=null) {
             Row(verticalAlignment=Alignment.CenterVertically) {
@@ -93,20 +93,8 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
                 }
             }
         }
-        if (p==null) Detail(tr("Deine Handschrift und deine Dokumente werden in deinem Konto gespeichert. So kannst du auf deinen anderen Geräten weiterarbeiten.",
-            "Your handwriting and documents are saved to your account so you can continue on your other devices."))
         if(choose || p==null) {
-            Detail(tr("Nur eigene Handschrift verwenden. Unterschriften und Angaben zu anderen Personen weglassen.",
-                "Use your own handwriting. Leave out signatures and other people’s details."))
-            Group {
-                Option(Icons.Outlined.GridView,tr("Vorlage ausfüllen","Fill in a template"),
-                    tr("Empfohlen zum Start. Fülle die Felder in einer PDF aus.",
-                        "Best for getting started. Fill in the boxes on a PDF."),onClick=template)
-                Rule()
-                Option(Icons.Outlined.HistoryEdu,tr("Eigene Mitschrift hochladen","Upload my notes"),
-                    tr("Prüfe deine Schrift in einer PDF mit bis zu sechs Seiten.",
-                        "Review handwriting in a PDF of up to six pages."),onClick=notes)
-            }
+            SampleChoices(template,notes)
             if(p!=null && c?.fits(needsText)==true && nextStep==null)
                 TextButton({choose=false}) { Text(tr("Zurück zum Profil","Back to profile")) }
         } else Action(tr("Schriftprobe ergänzen","Add handwriting sample"),
@@ -119,6 +107,46 @@ fun Profiles(vm: StudioModel,p: HandwritingProfile?,profiles: List<HandwritingPr
             }
             if(details) CoverageInfo(p)
         }
+    }
+}
+
+@Composable
+internal fun SampleChoices(template: () -> Unit, notes: () -> Unit) {
+    SampleChoice(true,template)
+    SampleChoice(false,notes)
+    Row(Modifier.fillMaxWidth().padding(4.dp),horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+        Icon(Icons.Outlined.Lock,null,Modifier.padding(top=2.dp).size(18.dp),tint=muted)
+        Column(verticalArrangement=Arrangement.spacedBy(6.dp)) {
+            Detail(tr("Nur deine eigene Schrift verwenden. Lass Unterschriften und Daten anderer Personen weg.",
+                "Use your own handwriting. Leave out signatures and other people’s details."))
+            Detail(tr("Deine Handschrift und Dokumente werden in deinem Konto gespeichert.",
+                "Your handwriting and documents are saved to your account."))
+        }
+    }
+}
+
+@Composable
+private fun SampleChoice(template: Boolean, onClick: () -> Unit) {
+    val tint=if (template) accent else scheme.secondary
+    val shape=RoundedCornerShape(20.dp)
+    Column(Modifier.fillMaxWidth().clip(shape).background(scheme.surface)
+        .border(1.dp,if(template) accent else scheme.outlineVariant,shape)
+        .clickable(role=Role.Button,onClick=onClick).padding(18.dp),
+        verticalArrangement=Arrangement.spacedBy(10.dp)) {
+        Row(verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+            Badge(if(template) Icons.Outlined.GridView else Icons.Outlined.HistoryEdu,tint)
+            if (template) Text(tr("Empfohlen zum Start","Recommended for beginners"),
+                Modifier.weight(1f),fontSize=14.sp,lineHeight=19.sp,fontWeight=FontWeight.SemiBold,color=tint)
+            else Spacer(Modifier.weight(1f))
+            Icon(Icons.Outlined.ChevronRight,null,tint=tint)
+        }
+        Text(if(template) tr("Vorlage ausfüllen","Fill in a template")
+            else tr("Eigene Mitschrift hochladen","Upload my notes"),
+            fontSize=21.sp,lineHeight=27.sp,fontWeight=FontWeight.Bold,color=scheme.onSurface)
+        Detail(if(template) tr("Speichere die PDF, fülle die Felder mit deinem Stift aus und lade sie wieder hoch.",
+            "Save the PDF, fill in the boxes with your pen, then upload it here.")
+            else tr("Wähle eine PDF mit bis zu sechs Seiten. Eine gut lesbare Seite reicht für den Anfang.",
+            "Choose a PDF of up to six pages. One legible page is enough to get started."))
     }
 }
 

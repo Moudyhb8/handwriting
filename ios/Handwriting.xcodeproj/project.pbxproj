@@ -596,8 +596,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = Handwriting/Info.plist;
@@ -611,8 +611,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				INFOPLIST_FILE = Handwriting/Info.plist;
@@ -837,8 +837,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				GENERATE_INFOPLIST_FILE = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -852,8 +852,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				GENERATE_INFOPLIST_FILE = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
@@ -950,8 +950,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				GENERATE_INFOPLIST_FILE = YES;
 				TEST_TARGET_NAME = Handwriting;
@@ -964,8 +964,8 @@
 				CODE_SIGN_STYLE = Automatic;
 				PRODUCT_BUNDLE_IDENTIFIER = com.handscript.app.HandwritingUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				CURRENT_PROJECT_VERSION = 17;
-				MARKETING_VERSION = 1.0.2;
+				CURRENT_PROJECT_VERSION = 18;
+				MARKETING_VERSION = 1.0.4;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @loader_path/Frameworks";
 				GENERATE_INFOPLIST_FILE = YES;
 				TEST_TARGET_NAME = Handwriting;

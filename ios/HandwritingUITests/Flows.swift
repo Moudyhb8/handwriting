@@ -16,7 +16,8 @@ final class Flows: XCTestCase {
 
     @MainActor private func assertLocked(_ app: XCUIApplication) {
         for key in ["welcome.start", "welcome.example", "account.guest", "home.pdf", "home.homework",
-                    "home.documents", "home.personal", "home.example", "example.export", "editor.export",
+                    "home.documents", "home.personal", "home.setup", "home.profiles", "setup.notes", "setup.template",
+                    "setup.save", "setup.filled", "home.example", "example.export", "editor.export",
                     "home.inkLibrary", "inkLibrary.save", "inkLibrary.restore", "inkLibrary.delete"] {
             XCTAssertFalse(app.buttons[key].exists, key)
         }
@@ -49,6 +50,22 @@ final class Flows: XCTestCase {
         app.activate()
         XCTAssertTrue(app.staticTexts["welcome.unconfigured"].waitForExistence(timeout: 10))
         assertLocked(app)
+    }
+
+    @MainActor func testPrivacyRemainsReachableWithLargeText() {
+        let app = XCUIApplication()
+        app.launchEnvironment["HW_UI_FIXTURE"] = "welcome"
+        app.launchArguments = ["-appLanguage", "de", "-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXL"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["welcome.unconfigured"].waitForExistence(timeout: 10))
+        let privacy = app.descendants(matching: .any)["welcome.privacy"].firstMatch
+        XCTAssertTrue(privacy.waitForExistence(timeout: 5))
+        for _ in 0..<4 where !privacy.isHittable { app.swipeUp() }
+        XCTAssertTrue(privacy.isHittable)
+        XCTAssertGreaterThanOrEqual(privacy.frame.height, 44)
+        privacy.tap()
+        assertLocked(app)
+        keep(app, "DE Datenschutz mit großer Schrift")
     }
 
     @MainActor private func keep(_ app: XCUIApplication, _ name: String) {

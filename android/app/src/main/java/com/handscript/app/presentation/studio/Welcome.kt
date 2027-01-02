@@ -1,14 +1,15 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 package com.handscript.app.presentation.studio
 
-import android.content.Intent
-import android.net.Uri
+import android.app.Activity
+import android.app.KeyguardManager
 import androidx.activity.compose.*
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.*
 import androidx.compose.material.icons.outlined.*
@@ -16,67 +17,119 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
-import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.*
-import androidx.navigation.compose.*
-import com.handscript.app.document.pdf.*
-import com.handscript.app.document.sample.*
-import com.handscript.app.handwriting.model.*
-import com.handscript.app.handwriting.render.*
-import kotlinx.coroutines.flow.MutableStateFlow
-
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
-import com.handscript.app.data.model.DocumentContent
-
-import android.app.KeyguardManager
-import android.app.Activity
-import com.handscript.app.i18n.AppLanguage
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.*
+import com.handscript.app.i18n.AppLanguage
 
 @Composable
 fun Welcome(account: (() -> Unit)?, create: (() -> Unit)? = account) {
-    val wash=if(!isSystemInDarkTheme()) listOf(Color(0xfff8faff),Color(0xffe6ebff),Color.White)
-        else listOf(Color(0xff101426),Color(0xff252945),Color(0xff101118))
-    BoxWithConstraints(Modifier.fillMaxSize().background(Brush.verticalGradient(wash)).safeDrawingPadding(),
-        contentAlignment=Alignment.TopCenter) {
-        val h=maxHeight
-        val scale=LocalDensity.current.fontScale
-        val short=h<510.dp || scale>=1.5f
-        Column(Modifier.widthIn(max=500.dp).fillMaxWidth().verticalScroll(rememberScrollState()).heightIn(min=h)
-            .padding(horizontal=22.dp,vertical=18.dp),horizontalAlignment=Alignment.CenterHorizontally,
-            verticalArrangement=Arrangement.SpaceBetween) {
-            if(!short) {
-                Logo()
-                Stationery(Modifier.fillMaxWidth().height((h*.32f).coerceIn(100.dp,265.dp)))
+    val wash = Brush.verticalGradient(listOf(
+        scheme.background, lerp(scheme.background, scheme.primaryContainer, .52f), scheme.background
+    ))
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(wash).safeDrawingPadding(),
+        contentAlignment = Alignment.TopCenter
+    ) {
+        val height = maxHeight
+        val scale = LocalDensity.current.fontScale
+        val wide = maxWidth >= 760.dp && scale < 1.4f
+        val short = height < 520.dp || scale >= 1.5f
+        val inset = if (maxWidth < 360.dp) 16.dp else 22.dp
+        val markOnly = maxWidth < 160.dp + (140 * scale).dp
+        Column(
+            Modifier.widthIn(max = if (wide) 988.dp else 520.dp).fillMaxWidth()
+                .verticalScroll(rememberScrollState()).heightIn(min = height)
+                .padding(horizontal = inset, vertical = if (short) 6.dp else 14.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween) {
+                Logo(markOnly)
+                WelcomeLanguage()
             }
-            Column(horizontalAlignment=Alignment.CenterHorizontally) {
-                Text(tr("Deine PDFs in deiner Handschrift","Your PDFs in your handwriting"),
-                    fontSize=if(short) 25.sp else 34.sp,lineHeight=if(short) 31.sp else 41.sp,
-                    fontWeight=FontWeight.Bold,letterSpacing=(-1).sp,textAlign=TextAlign.Center)
+            if (wide) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(32.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    Stationery(Modifier.weight(1f).aspectRatio(340f / 256f))
+                    WelcomeActions(account, create, short, Modifier.weight(1f))
+                }
+            } else {
+                Column(Modifier.padding(vertical = if (short) 12.dp else 22.dp),
+                    verticalArrangement = Arrangement.spacedBy(20.dp)) {
+                    if (!short) Stationery(Modifier.fillMaxWidth().height((height * .32f).coerceAtMost(290.dp)))
+                    WelcomeActions(account, create, short, Modifier.fillMaxWidth())
+                }
             }
-            Column(Modifier.padding(top=20.dp),horizontalAlignment=Alignment.CenterHorizontally) {
-                if (account != null && create != null) {
-                    Action(tr("Konto erstellen", "Create account"),true,
-                        icon=Icons.AutoMirrored.Outlined.ArrowForward,onClick=create)
-                    TextButton(onClick=account,modifier=Modifier.heightIn(min=48.dp)) {
-                        Text(tr("Ich habe schon ein Konto – Anmelden","I already have an account – Sign in"))
-                    }
-                } else Detail(tr("Der Kontodienst ist in dieser Version nicht eingerichtet. Ohne Anmeldung bleiben die App und der PDF-Export gesperrt.",
-                    "Account services aren't configured in this build. The app and PDF export stay locked until you sign in."))
-                AccountPolicies()
-                LanguagePicker()
+            Box(Modifier.widthIn(max = 440.dp)) { AccountPolicies() }
+        }
+    }
+}
+
+@Composable
+private fun WelcomeActions(account: (() -> Unit)?, create: (() -> Unit)?, short: Boolean, modifier: Modifier) {
+    val size = if (short) 26 else 34
+    val ink = accent
+    val title = tr("Deine PDFs in deiner Handschrift", "Your PDFs in your handwriting")
+    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(buildAnnotatedString {
+            append(title)
+            addStyle(SpanStyle(color = ink), title.lastIndexOf(' ') + 1, title.length)
+        }, Modifier.semantics { heading() }, color = scheme.onBackground,
+            style = MaterialTheme.typography.headlineMedium.copy(lineBreak = LineBreak.Heading),
+            fontSize = size.sp, lineHeight = (size + 7).sp, letterSpacing = (-.8).sp,
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Spacer(Modifier.height(if (short) 18.dp else 32.dp))
+        if (account != null && create != null) {
+            Action(tr("Konto erstellen", "Create account"), true,
+                icon = Icons.AutoMirrored.Outlined.ArrowForward, onClick = create)
+            Spacer(Modifier.height(6.dp))
+            TextButton(onClick = account, modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                Text(tr("Ich habe schon ein Konto – Anmelden", "I already have an account – Sign in"),
+                    textAlign = TextAlign.Center, fontSize = 16.sp, lineHeight = 22.sp)
             }
+        } else {
+            Detail(tr("Der Kontodienst ist in dieser Version nicht eingerichtet. Ohne Anmeldung bleiben die App und der PDF-Export gesperrt.",
+                "Account services aren't configured in this build. The app and PDF export stay locked until you sign in."))
+        }
+    }
+}
+
+@Composable
+private fun WelcomeLanguage() {
+    val activity = LocalActivity.current ?: return
+    var expanded by remember { mutableStateOf(false) }
+    val choice = remember(activity, expanded) { AppLanguage.preference(activity) }
+    Box {
+        TextButton(onClick = { expanded = true }, modifier = Modifier.heightIn(min = 48.dp),
+            colors = ButtonDefaults.textButtonColors(containerColor = scheme.surface, contentColor = scheme.onSurface)) {
+            Icon(Icons.Outlined.Language, tr("App-Sprache", "App language"), Modifier.size(20.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(if (AppLanguage.german) "DE" else "EN", fontWeight = FontWeight.SemiBold)
+            Icon(Icons.Outlined.ExpandMore, null, Modifier.size(20.dp))
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            listOf("" to tr("Gerätesprache", "Device language"), "de" to "Deutsch", "en" to "English")
+                .forEach { (tag, label) ->
+                    DropdownMenuItem(
+                        text = { Text(label) },
+                        modifier = Modifier.heightIn(min = 48.dp).semantics { selected = choice == tag },
+                        trailingIcon = { if (choice == tag) Icon(Icons.Outlined.Check, null, tint = accent) },
+                        onClick = {
+                            expanded = false
+                            AppLanguage.select(activity, tag)
+                        }
+                    )
+                }
         }
     }
 }

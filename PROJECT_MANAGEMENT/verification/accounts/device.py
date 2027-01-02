@@ -39,6 +39,9 @@ def run(test):
     record(test+' '+(passed[0] if passed else 'FAILED')+' '+str(round(time.monotonic()-start,1))+'s')
     if not passed:
         for line in output.splitlines():
+            if test=="Design18Test" and line.startswith(("java.lang.AssertionError:", "java.lang.IllegalStateException:")):
+                # This class only exercises hardcoded demo strings on the disposable AVD.
+                print(line[:180])
             if test=="PreviewJourneyTest#productFlow":
                 summary = re.search(r"Expected exactly [0-9]+ node|but [0-9]+ were found|Failed to perform|ComposeTimeoutException|[A-Za-z]+Test[.]kt:[0-9]+|Condition still not satisfied|No compose hierarchies|Waited for idle",line)
                 if summary: print(summary[0])

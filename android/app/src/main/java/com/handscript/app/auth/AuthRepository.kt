@@ -83,14 +83,14 @@ class AuthRepository internal constructor(
     internal val waiting = MutableStateFlow<PendingLink?>(null)
     private val restoreUnavailable = MutableStateFlow(false)
     val canRetryRestore = restoreUnavailable.asStateFlow()
-    private val callback = context.packageName + ".auth://callback/"
+    private val callback = BuildConfig.AUTH_SCHEME + "://callback/"
     private val badLink get() = AuthResult.Error(tr("Link ungültig oder abgelaufen. Auf diesem Gerät einen neuen Link anfordern.",
         "Invalid or expired link. Request another link on this device."))
     private val expired get() = AuthResult.Error(tr("Sitzung abgelaufen. Bitte erneut anmelden.", "Session expired. Sign in again."), expired = true)
 
     fun isConfigured() = origin.startsWith("https://") && publicKey.isNotBlank()
     fun currentSession() = current.value?.takeIf { it.expiresAtEpochSec > now() && !it.recovery }
-    fun accepts(uri: Uri) = uri.isHierarchical && uri.scheme == context.packageName + ".auth" &&
+    fun accepts(uri: Uri) = uri.isHierarchical && uri.scheme == BuildConfig.AUTH_SCHEME &&
         uri.encodedAuthority == "callback" && uri.encodedPath in listOf("/confirm", "/reset", "/email")
 
     @Synchronized private fun publish(value: AuthSession?) {

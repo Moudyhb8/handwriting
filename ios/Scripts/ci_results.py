@@ -14,7 +14,7 @@ import tempfile
 from zipfile import ZipFile
 
 FAMILIES = ("iPhone", "iPad")
-MIN_TESTS = 62
+MIN_TESTS = 65
 IMAGE_FORMATS = {b"\x89PNG\r\n\x1a\n": "png", b"\xff\xd8\xff": "jpg"}
 
 

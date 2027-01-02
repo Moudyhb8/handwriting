@@ -142,7 +142,7 @@ class PreviewJourneyTest {
         shown(tr("So geht’s","How it works"))
         captureFlow("intro")
         click("Überspringen","Skip")
-        shown(tr("Handschrift anlegen","Set up handwriting"))
+        shown(tr("Handschrift hinterlegen","Set up handwriting"))
         check(visible(tr("Aufgaben lösen","Solve homework")) && visible(tr("PDF umwandeln","Convert a PDF")))
         captureFlow("home")
         click("Aufgaben lösen","Solve homework")

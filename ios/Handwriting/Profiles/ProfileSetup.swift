@@ -34,6 +34,7 @@ private enum ProfileSource: Sendable {
 
 struct ProfileSetup: View {
     @EnvironmentObject private var studio: Studio
+    @Environment(\.dynamicTypeSize) private var type
     private enum Route: Hashable { case template, review, notes, examples, pad }
     private let missing: [String]
     private let incoming: URL?
@@ -69,11 +70,17 @@ struct ProfileSetup: View {
         NavigationStack(path: $route) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    if !draft.forms.isEmpty { overview }
+                    if draft.forms.isEmpty {
+                        Text(tr("Handschrift hinterlegen", "Set up handwriting"))
+                            .font(.title.bold()).foregroundStyle(Color.hwInk)
+                            .accessibilityAddTraits(.isHeader)
+                    } else { overview }
                     options
-                }.padding(20)
+                }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
             }
-            .navigationTitle(draft.forms.isEmpty ? tr("Schrift einrichten", "Set up handwriting") : tr("Meine Schrift", "My handwriting"))
+            .background(Color.hwPaper.ignoresSafeArea())
+            .navigationTitle(draft.forms.isEmpty ? "" : tr("Meine Handschrift", "My handwriting"))
+            .navigationBarTitleDisplayMode(.inline)
             .navigationDestination(for: Route.self) { target in
                 switch target {
                 case .template: template
@@ -152,13 +159,17 @@ struct ProfileSetup: View {
             .font(.title2.bold()).textFieldStyle(.roundedBorder)
             ProfileProgress(profile: draft)
             if draft.ready { SampleCard(profile: draft) }
+            Text(tr("Deine bestätigten Schriftproben werden in deinem Konto gespeichert.",
+                    "Your confirmed handwriting samples are saved to your account."))
+                .font(.subheadline).foregroundStyle(Color.hwMuted)
             Button(draft.ready ? tr("Profil speichern", "Save profile") : tr("Später weitermachen", "Save for later")) {
                 onSave(draft)
             }
             .buttonStyle(PrimaryButton())
+            .accessibilityIdentifier("setup.save")
             .disabled(draft.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             Button { route.append(.examples) } label: {
-                Label(tr("Zeichen prüfen", "Review samples"), systemImage: "square.grid.3x3")
+                Label(tr("Zeichen prüfen", "Review samples"), systemImage: "square.grid.3x3").frame(minHeight: 44)
             }
             Divider()
         }
@@ -166,49 +177,55 @@ struct ProfileSetup: View {
 
     private var options: some View {
         VStack(alignment: .leading, spacing: 16) {
-            if !draft.forms.isEmpty { Text(tr("Schriftprobe ergänzen", "Add handwriting")).font(.headline) }
-            Text(tr("Verwende nur deine eigene Handschrift. Lass Unterschriften und Angaben zu anderen Personen weg.",
-                    "Use your own handwriting. Leave out signatures and other people’s details."))
-                .foregroundStyle(Color.hwMuted).font(.subheadline)
+            if !draft.forms.isEmpty {
+                Text(tr("Schriftprobe ergänzen", "Add handwriting")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+            }
             if let incoming, incoming.pathExtension.lowercased() == "pdf" {
                 Button { chooseSource = true } label: {
                     Label(incoming.lastPathComponent, systemImage: "doc").lineLimit(1)
                 }.buttonStyle(SecondaryButton())
             }
-            VStack(spacing: 0) {
-                option("square.grid.3x3", tr("Vorlage ausfüllen", "Fill in a template"),
-                       tr("Zum Start empfohlen. Fülle eine PDF aus.", "Recommended for getting started. Fill in a PDF.")) {
-                    route.append(.template)
+            Button { route.append(.template) } label: {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(tr("Empfohlen zum Start", "Recommended for beginners"))
+                        .font(.subheadline.weight(.semibold)).foregroundStyle(Color.hwAccent)
+                    PaperLabel(symbol: "square.grid.3x3", title: tr("Vorlage ausfüllen", "Fill in a template"),
+                               detail: tr("Speichere die PDF, fülle die Felder mit deinem Stift aus und lade sie wieder hoch.",
+                                          "Save the PDF, fill in the boxes with your pen, then upload it here."))
                 }
-                Divider().padding(.leading, 50)
-                option("doc.text", tr("Eigene Mitschrift hochladen", "Upload my notes"),
-                       tr("Wähle eine PDF mit bis zu sechs Seiten.", "Choose a PDF with up to six pages.")) { choose(.notes) }
-            }.padding(.horizontal, 12).background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 18))
+            }.buttonStyle(PaperButton(outlined: true)).accessibilityIdentifier("setup.template")
+            Button { choose(.notes) } label: {
+                PaperLabel(symbol: "doc.text", title: tr("Eigene Mitschrift hochladen", "Upload my notes"),
+                           detail: tr("Am schnellsten mit einer gut lesbaren PDF. Bis zu sechs Seiten.",
+                                      "Fastest with a clear, handwritten PDF. Up to six pages."), tint: .hwTeal)
+            }.buttonStyle(PaperButton()).accessibilityIdentifier("setup.notes")
+            Label {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(tr("Nutze nur deine eigene Schrift. Lass Unterschriften und Angaben zu anderen Personen weg.",
+                            "Use only your own handwriting. Leave out signatures and other people’s details."))
+                    if draft.forms.isEmpty {
+                        Text(tr("Deine Handschrift und Dokumente werden in deinem Konto gespeichert.",
+                                "Your handwriting and documents are saved to your account."))
+                    }
+                }
+            } icon: { Image(systemName: "lock") }
+            .foregroundStyle(Color.hwMuted).font(.subheadline)
         }
     }
 
-    private func option(_ icon: String, _ title: String, _ detail: String, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 12) {
-                Image(systemName: icon).font(.title2).foregroundStyle(Color.hwAccent).frame(width: 32)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(title).font(.headline)
-                    Text(detail).font(.subheadline).foregroundStyle(Color.hwMuted)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Color.hwMuted).accessibilityHidden(true)
-            }.padding(.vertical, 16).contentShape(Rectangle())
-        }.buttonStyle(.plain)
+    private var templatePicker: some View {
+        Picker(tr("Vorlage", "Template"), selection: $book) {
+            Text(tr("Allgemein", "General")).tag(ProfileWorkbook.full)
+            Text(tr("Mathematik", "Math")).tag(ProfileWorkbook.math)
+        }
     }
 
     private var template: some View {
         let needed = ProfileAlphabet.missing(real: draft.realCharacters, mathOnly: book == .math, preferred: missing)
         return ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                Picker(tr("Vorlage", "Template"), selection: $book) {
-                    Text(tr("Komplett", "Complete")).tag(ProfileWorkbook.full)
-                    Text(tr("Mathematik", "Math")).tag(ProfileWorkbook.math)
-                }.pickerStyle(.segmented)
+                if type >= .xxLarge { templatePicker.pickerStyle(.menu).frame(minHeight: 44) }
+                else { templatePicker.pickerStyle(.segmented) }
                 Text(book == .full ? tr("Zwei Seiten mit Buchstaben, Zahlen und Zeichen.", "Two pages of letters, digits and symbols.") :
                         tr("Eine Seite mit Zahlen und Rechenzeichen.", "One page of digits and math symbols."))
                 if !draft.forms.isEmpty && !needed.isEmpty {
@@ -219,6 +236,8 @@ struct ProfileSetup: View {
                     PDFPreview(data: worksheet, interactive: false).frame(height: 185)
                         .accessibilityLabel(tr("A4-Vorlage", "A4 sheet"))
                 }
+                Text(tr("1. Vorlage ausfüllen", "1. Fill in the template"))
+                    .font(.title3.bold()).accessibilityAddTraits(.isHeader)
                 Button {
                     guard let worksheet, studio.access.valid else { return }
                     export = PDFFile(worksheet, access: studio.access)
@@ -232,10 +251,13 @@ struct ProfileSetup: View {
                         tr("Schreibe acht verschiedene Zeichen, davon zwei Rechenzeichen.",
                            "Write eight different characters, including two math symbols."))
                     .foregroundStyle(Color.hwMuted)
+                Text(tr("2. Schrift prüfen", "2. Review your handwriting"))
+                    .font(.title3.bold()).accessibilityAddTraits(.isHeader)
                 Button(tr("Ausgefüllte PDF wählen", "Choose filled PDF")) { choose(.template) }
                     .buttonStyle(PrimaryButton())
-            }.padding(20)
-        }
+                    .accessibilityIdentifier("setup.filled")
+            }.padding(20).frame(maxWidth: 620).frame(maxWidth: .infinity)
+        }.background(Color.hwPaper.ignoresSafeArea())
         .navigationTitle(tr("Vorlage", "Template"))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: book.rawValue + (supplement ? String(needed) : "")) {

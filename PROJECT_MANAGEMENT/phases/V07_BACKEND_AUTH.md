@@ -841,3 +841,33 @@ Abnahme: Verifizierte Debug-APK, Test-APK, unveröffentlichte Apple-Quellen und 
 - Nachweis: [Paket](../../release/flow-17/ANLEITUNG.md) · [Abnahme](../reports/PRODUCT_FLOW_ABNAHME.md)
 - Offen: Ausschließlich lokales Prüfpaket. Keine Freigabe auf Hardware oder für Stores.
 - Nächster Schritt: Bei weiteren Änderungen die betroffenen Prüfungen neu ausführen und die Paketprüfsummen abgleichen.
+
+## V07-057 · Eine aktuelle Installation auf dem Galaxy A51
+
+P0 · VERIFIED · Teststatus: Galaxy A51 mit Version 17 gestartet. Prüfsumme, Erstinstallation und einzelner Starteintrag bestätigt. 593 Unit-Tests und isolierter Updateversuch bestanden.
+
+Ziel: Version 13 unter derselben Kennung aktualisieren und die getrennte Debug-App unter Erhalt ihrer Daten entfernen.
+
+Komponenten: Android, Gradle, Paketverwaltung<br>
+Abhängigkeiten: V07-056, ausdrücklicher Installationsauftrag
+
+Abnahme: PRODUCT_FLOW.md · Updatepfad und ausdrücklicher Geräteauftrag. Aktualisierung ohne Zurücksetzen, Prüfsummenvergleich, Start und genau ein installiertes Paket mit Startsymbol für den Hauptnutzer.
+
+- Nachweis: [Geräteprotokoll](../reports/V07_PHONE_17.md)
+- Offen: Auf dem gesperrten Telefon keine Prüfung persönlicher Inhalte. Kontobindung der Altbestände und produktiver Serverbetrieb sind offen.
+- Nächster Schritt: Für die spätere Übernahme den berechtigten Gerätenutzer bestätigen und beide Bibliotheken getrennt berücksichtigen.
+
+## V07-058 · Design 18 für den ersten Einstieg und die eigene Handschrift
+
+P0 · VERIFIED · Teststatus: 593 Android-Unit-Tests, 16 UI-Tests, 2 lokale Kontodurchläufe, 51 Swift- und 12 Skriptprüfungen erfolgreich. 27 Ansichten und 54 Galeriekombinationen geprüft. Galaxy A51 mit Version 18 gestartet.
+
+Ziel: App-Vergleich, Skills, Schätzmethoden und adaptive Bedienung von Einstieg, Startseite und Schrifteinrichtung.
+
+Komponenten: Android, iOS, iPadOS, Produktmarketing<br>
+Abhängigkeiten: V07-057, neuer Designauftrag
+
+Abnahme: PRODUCT_FLOW.md · Zwei PDF-Wege bleiben erreichbar. Große Schrifteinrichtung bis zur fertigen Probe. Prüfbilder ohne persönliche Daten, Kontrast, Bedienung und Grenzen der Schätzungen dokumentiert.
+
+- Nachweis: [Designbericht](../reports/DESIGN18.md) · [Galerie](../test-results/Design18/index.html) · [Marktvergleich](../reports/DESIGN18_MARKT.md)
+- Offen: Echte Nutzung und Produktionskonto ungemessen. Native Apple-Ausführung in Xcode offen.
+- Nächster Schritt: Native Apple-Prüfung und freiwilliger Bedienversuch gemäß Marktbericht.

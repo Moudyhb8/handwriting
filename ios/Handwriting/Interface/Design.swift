@@ -7,12 +7,23 @@ extension Color {
         self.init(red: Double(rgb >> 16 & 255) / 255, green: Double(rgb >> 8 & 255) / 255,
                   blue: Double(rgb & 255) / 255)
     }
-    static let hwAccent = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark ? UIColor(red: 0.72, green: 0.77, blue: 1, alpha: 1)
-            : UIColor(red: 0.24, green: 0.30, blue: 0.83, alpha: 1)
-    })
-    static let hwMuted = Color(uiColor: .secondaryLabel)
-    static let card = Color(uiColor: .secondarySystemGroupedBackground)
+    private static func inkColor(light: Int, dark: Int) -> Color {
+        Color(uiColor: UIColor { traits in
+            let rgb = traits.userInterfaceStyle == .dark ? dark : light
+            return UIColor(red: CGFloat(rgb >> 16 & 255) / 255, green: CGFloat(rgb >> 8 & 255) / 255,
+                           blue: CGFloat(rgb & 255) / 255, alpha: 1)
+        })
+    }
+
+    static let hwPaper = inkColor(light: 0xf5f7fc, dark: 0x101524)
+    static let card = inkColor(light: 0xffffff, dark: 0x1b2337)
+    static let hwInk = inkColor(light: 0x17213b, dark: 0xf1f4ff)
+    static let hwMuted = inkColor(light: 0x505c75, dark: 0xb9c4dc)
+    static let hwAccent = inkColor(light: 0x3649c5, dark: 0xb5c2ff)
+    static let hwTeal = inkColor(light: 0x086b65, dark: 0x85e2d6)
+    static let hwBlue = Color(rgb: 0x3649c5)
+    static let hwGradient = LinearGradient(colors: [.hwBlue, Color(rgb: 0x25359c)],
+                                           startPoint: .topLeading, endPoint: .bottomTrailing)
 }
 
 struct PrimaryButton: ButtonStyle {
@@ -21,9 +32,8 @@ struct PrimaryButton: ButtonStyle {
         configuration.label.font(.headline).multilineTextAlignment(.center)
             .foregroundStyle(.white).padding(.horizontal, 12).padding(.vertical, 11)
             .frame(maxWidth: .infinity, minHeight: 56)
-            .background(LinearGradient(colors: [Color(rgb: 0x445ff4), Color(rgb: 0x4246d9)],
-                                       startPoint: .topLeading, endPoint: .bottomTrailing),
-                        in: RoundedRectangle(cornerRadius: 18))
+            .background(Color.hwGradient, in: RoundedRectangle(cornerRadius: 18))
+            .contentShape(RoundedRectangle(cornerRadius: 18))
             .opacity(enabled ? (configuration.isPressed ? 0.78 : 1) : 0.48)
     }
 }
@@ -36,7 +46,65 @@ struct SecondaryButton: ButtonStyle {
             .frame(maxWidth: .infinity, minHeight: 52)
             .background(Color.card, in: RoundedRectangle(cornerRadius: 18))
             .overlay(RoundedRectangle(cornerRadius: 18).stroke(Color.hwAccent.opacity(0.28)))
+            .contentShape(RoundedRectangle(cornerRadius: 18))
             .opacity(enabled ? (configuration.isPressed ? 0.65 : 1) : 0.48)
+    }
+}
+
+/// Keep the entire label, including its padding, inside the pressable area.
+struct PaperButton: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    @Environment(\.colorSchemeContrast) private var contrast
+    var prominent = false
+    var outlined = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: prominent ? 24 : 20, style: .continuous)
+        configuration.label
+            .multilineTextAlignment(.leading)
+            .foregroundStyle(prominent ? .white : Color.hwInk)
+            .padding(prominent ? 20 : 16)
+            .frame(maxWidth: .infinity, minHeight: prominent ? 176 : 56, alignment: .leading)
+            .background {
+                if prominent { shape.fill(Color.hwGradient) }
+                else { shape.fill(Color.card) }
+            }
+            .overlay {
+                if configuration.isPressed { shape.fill(Color.hwInk.opacity(0.12)) }
+                shape.strokeBorder(outlined ? Color.hwAccent : Color.hwInk.opacity(contrast == .increased ? 0.65 : 0.08))
+            }
+            .contentShape(shape)
+            .opacity(enabled ? 1 : 0.48)
+    }
+}
+
+/// Shared labels for the PDF routes and handwriting sources. Give the text all
+/// available space at larger sizes instead of shrinking it between two icons.
+struct PaperLabel: View {
+    let symbol: String
+    let title: String
+    let detail: String
+    var tint = Color.hwAccent
+    @Environment(\.dynamicTypeSize) private var type
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if type < .xxLarge {
+                Image(systemName: symbol).font(.title3.weight(.semibold)).foregroundStyle(tint)
+                    .frame(width: 44, height: 44)
+                    .background(tint.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                    .accessibilityHidden(true)
+            }
+            VStack(alignment: .leading, spacing: 5) {
+                Text(title).font(.title3.bold())
+                Text(detail).font(.subheadline).foregroundStyle(Color.hwMuted)
+            }.fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !type.isAccessibilitySize {
+                Image(systemName: "chevron.forward").font(.footnote.weight(.semibold))
+                    .foregroundStyle(Color.hwMuted).accessibilityHidden(true)
+            }
+        }
     }
 }
 
@@ -52,6 +120,8 @@ struct Brand: View {
 }
 
 struct Stationery: View {
+    var monogram = false
+
     var body: some View {
         Canvas { canvas, size in
             let k = min(size.width / 340, size.height / 256)
@@ -74,9 +144,10 @@ struct Stationery: View {
                         c.stroke(Path { $0.move(to: CGPoint(x: 65, y: y))
                             $0.addLine(to: CGPoint(x: 266, y: y)) }, with: .color(Color(rgb: 0xdce6fa)))
                     }
-                    let greeting = Text(tr("Hallo!", "Hello!")).font(.custom("Caveat-Regular", fixedSize: 68))
+                    let greeting = Text(monogram ? "Aa" : tr("Hallo!", "Hello!"))
+                        .font(.custom("Caveat-Regular", fixedSize: monogram ? 96 : 68))
                         .foregroundColor(Color(rgb: 0x344ec4))
-                    c.draw(greeting, at: CGPoint(x: 79, y: 116), anchor: .leading)
+                    c.draw(greeting, at: CGPoint(x: monogram ? 101 : 79, y: 116), anchor: .leading)
                     c.stroke(Path { $0.move(to: CGPoint(x: 87, y: 165))
                         $0.addQuadCurve(to: CGPoint(x: 208, y: 163), control: CGPoint(x: 150, y: 150)) },
                              with: .color(Color(rgb: 0x344ec4)), style: StrokeStyle(lineWidth: 3.5, lineCap: .round))
@@ -162,13 +233,14 @@ struct SampleCard: View {
     @EnvironmentObject private var studio: Studio
     let profile: InkProfile
     var style = PageStyle()
+    var height: CGFloat = 86
     private struct Key: Equatable { let id: UUID; let revision: Date; let style: PageStyle }
     @State private var bytes: Data?
     var body: some View {
         Group {
             if let bytes { PDFPreview(data: bytes, interactive: false) }
             else { Text(profile.name).foregroundStyle(.black) }
-        }.frame(maxWidth: .infinity).frame(height: 86)
+        }.frame(maxWidth: .infinity).frame(height: height)
             .background(.white, in: RoundedRectangle(cornerRadius: 16))
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .accessibilityElement(children: .ignore).accessibilityLabel(profile.name)

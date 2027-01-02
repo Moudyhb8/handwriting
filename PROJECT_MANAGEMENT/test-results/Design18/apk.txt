@@ -1,0 +1,15 @@
+PASS same signer as version 13
+PASS in-place phone ID, version and launcher
+PASS release without lab trust, backup, cleartext or debugging
+PASS release callback scheme and paths
+PASS both compiled backup resources referenced
+PASS nine legacy exclusions
+PASS nine cloud and nine transfer exclusions
+PASS private FileProvider
+PASS two private cache shares
+PASS private isolated service
+PASS no broad file, media, camera or billing permission
+PASS account enabled, no mock AI, matching client redirect
+PASS configured HTTPS service packaged instead of the loopback lab
+PASS same signer as version 17
+3f35fb26592acd4d8b3d89a119b9deb889c3848e28048e48e0f06664317546ad  HANDWRITING-18.apk

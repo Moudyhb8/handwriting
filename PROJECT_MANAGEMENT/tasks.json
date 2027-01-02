@@ -5205,6 +5205,36 @@
     "next": "Bei weiteren Änderungen die betroffenen Prüfungen neu ausführen und die Paketprüfsummen abgleichen."
   },
   {
+    "id": "V07-057",
+    "phase": "V07_BACKEND_AUTH",
+    "description": "Eine aktuelle Installation auf dem Galaxy A51",
+    "goal": "Version 13 unter derselben Kennung aktualisieren und die getrennte Debug-App unter Erhalt ihrer Daten entfernen.",
+    "priority": "P0",
+    "depends": "V07-056, ausdrücklicher Installationsauftrag",
+    "components": "Android, Gradle, Paketverwaltung",
+    "status": "VERIFIED",
+    "test": "Galaxy A51 mit Version 17 gestartet. Prüfsumme, Erstinstallation und einzelner Starteintrag bestätigt. 593 Unit-Tests und isolierter Updateversuch bestanden.",
+    "acceptance": "PRODUCT_FLOW.md · Updatepfad und ausdrücklicher Geräteauftrag. Aktualisierung ohne Zurücksetzen, Prüfsummenvergleich, Start und genau ein installiertes Paket mit Startsymbol für den Hauptnutzer.",
+    "evidence": "[Geräteprotokoll](../reports/V07_PHONE_17.md)",
+    "issues": "Auf dem gesperrten Telefon keine Prüfung persönlicher Inhalte. Kontobindung der Altbestände und produktiver Serverbetrieb sind offen.",
+    "next": "Für die spätere Übernahme den berechtigten Gerätenutzer bestätigen und beide Bibliotheken getrennt berücksichtigen."
+  },
+  {
+    "id": "V07-058",
+    "phase": "V07_BACKEND_AUTH",
+    "description": "Design 18 für den ersten Einstieg und die eigene Handschrift",
+    "goal": "App-Vergleich, Skills, Schätzmethoden und adaptive Bedienung von Einstieg, Startseite und Schrifteinrichtung.",
+    "priority": "P0",
+    "depends": "V07-057, neuer Designauftrag",
+    "components": "Android, iOS, iPadOS, Produktmarketing",
+    "status": "VERIFIED",
+    "test": "593 Android-Unit-Tests, 16 UI-Tests, 2 lokale Kontodurchläufe, 51 Swift- und 12 Skriptprüfungen erfolgreich. 27 Ansichten und 54 Galeriekombinationen geprüft. Galaxy A51 mit Version 18 gestartet.",
+    "acceptance": "PRODUCT_FLOW.md · Zwei PDF-Wege bleiben erreichbar. Große Schrifteinrichtung bis zur fertigen Probe. Prüfbilder ohne persönliche Daten, Kontrast, Bedienung und Grenzen der Schätzungen dokumentiert.",
+    "evidence": "[Designbericht](../reports/DESIGN18.md) · [Galerie](../test-results/Design18/index.html) · [Marktvergleich](../reports/DESIGN18_MARKT.md)",
+    "issues": "Echte Nutzung und Produktionskonto ungemessen. Native Apple-Ausführung in Xcode offen.",
+    "next": "Native Apple-Prüfung und freiwilliger Bedienversuch gemäß Marktbericht."
+  },
+  {
     "id": "V08-001",
     "phase": "V08_MONETIZATION",
     "description": "Abnahme · V8 – MONETARISIERUNG UND GOOGLE PLAY BILLING",

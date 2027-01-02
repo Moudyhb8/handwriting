@@ -1,15 +1,17 @@
 # Übergabe
 
-2027-01-01T19:17:26+01:00 · main · 3a0d8c360d
+2027-01-02T17:17:17+01:00 · main · 4ab3320827
 
 V07-053 in [dieser Phase](phases/V07_BACKEND_AUTH.md). In android/app/src/main/java/com/handscript/app/presentation/studio/StudioModel.kt bei prepareInput die Behandlung reiner Bildseiten vom Lösungsweg trennen. Zuerst in PreviewJourneyTest.kt mit synthetischer Scan-PDF prüfen, dass vor Zustimmung kein Auftrag entsteht und das eigene Schriftprofil unverändert bleibt.
 
-Zuletzt abgeschlossen wurde V07-056. Der letzte verifizierte Schritt war V07-056.
+Zuletzt abgeschlossen wurde V07-058. Der letzte verifizierte Schritt war V07-058.
 
 ## Prüfstand
 
-Start-Labor.ps1 -Modus Starttest mit endgültigem Paket und beiden Startarten erfolgreich. Die Demo nutzt die synthetisch ausgefüllte Vorlage. Kein externer Dienst wurde verändert. Lauf 24 und 25. Speichern der ausgefüllten Vorlage wegen nicht unterstützter Zeichen abgelehnt. Nach Korrektur des Vorlagenalphabets und Trennung der beiden erzeugten Ersatzformen behoben.
+Test-Design18.ps1 -Journey erfolgreich auf Deutsch und Englisch. Galaxy A51 per adb install -r von 17 auf 18 aktualisiert. Prüfsumme, einzelner Starteintrag und Start geprüft. Erste UI-Prüfung mit zu kleiner Überspringen-Schaltfläche und fehlerhafter Zentrierungsmessung. Auf 52 dp korrigiert, Aufnahmen stabilisiert und alle drei Fenstergrößen erneut erfolgreich geprüft.
 
+- [Design 18](reports/DESIGN18.md) · [Galerie und Schätzungen](test-results/Design18/index.html) · [14 Produkte](reports/DESIGN18_MARKT.md). 593 Android-Unit-Tests, 16 UI-Tests, zwei lokale Kontodurchläufe, 51 portable Swift-Tests und 12 Skriptprüfungen bestanden. Galaxy A51 auf Version 18 aktualisiert, eine App, Start bestätigt.
+- [Galaxy A51](reports/V07_PHONE_17.md) · 13 auf 17 aktualisiert, Version 5 mit Datenaufbewahrung entfernt. Prüfsumme und Start bestätigt. 292 Release- und 301 Debug-Tests bestanden. Private Testdatei auf dem Emulator nach Wiederinstallation vorhanden.
 - [Lokale Galerie](test-results/Flow17/index.html) und [Prüfprotokoll](test-results/Flow17/gallery.txt) · [PowerShell-Helfer](test-results/Flow17/starttest2.txt) · [E-Mail-Texte](test-results/Flow17/mail.txt) · [Gesamtbericht](reports/PRODUCT_FLOW_ABNAHME.md).
 - Zusätzlich vier [Prüfungen mit fünf und 24 Seiten](test-results/Flow17/measurements.txt) bestanden. 24 Seiten mit Renderfassung 2 in 0,977 s exportiert. Erster Bildpuffer nach 4,629 s. Sichtbare erste Seite noch nicht getrennt gemessen.
 - [Telefon](test-results/Flow17/device28.txt) und [Tablet-Ansicht](test-results/Flow17/device29.txt) je 24 Prüfungen bestanden. Leere und ausgefüllte Vorlage, Swift-Transfer, Lösung, private Exportdatei, Dokumentkonflikt und getippte Umwandlung. [Acht PDF-Dateien](test-results/Flow17/pages.txt).
@@ -29,6 +31,8 @@ Start-Labor.ps1 -Modus Starttest mit endgültigem Paket und beiden Startarten er
 
 ## Offene Punkte
 
+- [Design 18](reports/DESIGN18.md) · Native Apple-Abnahme in Xcode und erster freiwilliger Bedienversuch stehen aus. Die Schätzungen sind Szenarien ohne erhobene Nutzerdaten.
+- Die [Telefonversion](reports/V07_PHONE_17.md) erfordert ein Online-Konto. Keine Live-Abnahme von Anmeldung, hw_flow und Dateidienst. Keine automatische Übernahme lokaler Bibliotheken. Auf dem gesperrten Telefon waren die privaten Dateien der entfernten Version nicht direkt prüfbar.
 - Siehe [Gesamtbericht](reports/PRODUCT_FLOW_ABNAHME.md). Ungeprüfte persönliche Schriftqualität, Übernahme von Altbeständen, Originalebenen, Transkription und Folgewerte. Konfliktkopie nur für Dokumente auf neuem Papier auf Android lokal geprüft.
 - Google, Apple und Identitätsverknüpfung unvollständig. Kein Nachweis echter Zustellung, Kaufrechte, Freigabe, Signierung oder Pilot.
 - SwiftUI und CryptoKit erfordern Xcode. Kein Apple-Hardwaretest. Die Datenübertragung wurde unter Linux geprüft.
@@ -37,7 +41,7 @@ Start-Labor.ps1 -Modus Starttest mit endgültigem Paket und beiden Startarten er
 
 Früherer Einzelversuch abgeschlossen. Keine neuen Modellkosten. Freigegebener Betrag für diesen Lauf 0 USD. Der frühere rechnerische Rest ist keine Freigabe. [Kosten und Freigaben](11_COST_ANALYSIS.md) · [Externe Voraussetzungen](10_EXTERNAL_REQUIREMENTS.md)
 
-216 Einträge in git status --short. Details in modified_files. [Dateiliste und Commit](PROJECT_STATE.json).
+87 Einträge in git status --short. Details in modified_files. [Dateiliste und Commit](PROJECT_STATE.json).
 
 ## Nächster Schritt
 

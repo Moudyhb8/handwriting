@@ -13,7 +13,8 @@ import bridge
 sys.path.insert(0,str(ROOT/"PROJECT_MANAGEMENT/verification/accounts"))
 import device
 
-output = ROOT / "PROJECT_MANAGEMENT/test-results/Flow17"
+output = ROOT / "PROJECT_MANAGEMENT/test-results" / ("Design18/journey" if "--design18" in sys.argv else "Flow17")
+output.mkdir(exist_ok=True,parents=True)
 device.dest = output
 ensure(os.environ.get("ANDROID_SERIAL") == "emulator-5592")
 device.guard()

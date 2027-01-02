@@ -1,8 +1,14 @@
 # Handwriting für iPhone und iPad
 
-Dieses Xcode-Projekt enthält die deutsch- und englischsprachige Apple-Fassung von Handwriting (lokaler Arbeitsstand 17). Es verwendet SwiftUI, PDFKit, Core Graphics und Vision. Alle Abhängigkeiten kommen mit dem Apple-SDK. iOS und iPadOS 17 sind als Mindestversion eingestellt.
+Dieses Xcode-Projekt enthält die deutsch- und englischsprachige Apple-Fassung von Handwriting (lokaler Arbeitsstand 18, Version 1.0.4). Es verwendet SwiftUI, PDFKit, Core Graphics und Vision. Alle Abhängigkeiten kommen mit dem Apple-SDK. iOS und iPadOS 17 sind als Mindestversion eingestellt.
 
-**Stand der Prüfung** · 50 plattformunabhängige Swift-Tests bestanden. Der Apple-Build, die Simulator-Tests und die Prüfung auf einem echten Gerät sind noch offen. Das Paket enthält den Quellcode. Für eine installierbare App muss Xcode ihn bauen und signieren.
+**Stand der Prüfung** · 51 portable Swift-Tests und zwölf lokale Prüfungen der Buildskripte bestanden. Der Apple-Build, die Simulator-Tests und die Prüfung auf einem echten Gerät sind noch offen. Das Paket enthält den Quellcode. Für eine installierbare App muss Xcode ihn bauen und signieren.
+
+## Handschrift hinterlegen
+
+Nach der Einführung führt die große blaue Fläche **Handschrift hinterlegen** direkt zur Wahl zwischen Vorlage und eigener Mitschrift. Eine angefangene Probe lässt sich über **Handschrift fertigstellen** ergänzen. Nach dem Speichern der fertigen Schrift erscheint oben **Meine Handschrift**. Wer vor der Einrichtung bereits **Aufgaben lösen** oder **PDF umwandeln** gewählt hat, setzt den gewählten Weg fort. Eine separat eingerichtete Schrift führt zurück zur Startseite.
+
+Die Hauptfläche ist mindestens 176 Punkte hoch und wächst mit der Systemschrift. Bei großer Schrift oder sehr wenig Platz macht die Illustration dem Text Platz. Für den Mac sind zusätzliche Prüfungen bei 292, 350 und 810 Punkten Inhaltsbreite sowie ein Test für die Erreichbarkeit des Datenschutzhinweises mit großer Systemschrift vorbereitet. Die Gestaltung orientiert sich an Apples Empfehlungen für [Schaltflächen](https://developer.apple.com/design/human-interface-guidelines/buttons) und [skalierbare Schrift](https://developer.apple.com/design/human-interface-guidelines/typography).
 
 ## Persönliche Bibliothek für iPhone und iPad
 
@@ -16,7 +22,7 @@ Jedes Konto hat auf diesem Gerät eigene Dokumente und Schriftprofile. Bei Daten
 
 Vor dem Öffnen der Bibliothek, dem Import und jeder PDF-Ausgabe ist ein bestätigtes Konto erforderlich. Ohne Konfiguration bleibt nur der Sperrbildschirm mit Datenschutzhinweis erreichbar. Nach einem Kaltstart prüft die App eine vorhandene Sitzung online. Bei Verbindungsverlust während der Nutzung verdeckt die App bei erkanntem Ausfall die Bibliothek und sperrt Produktaktionen. Abmeldung und Kontolöschung sperren auch schon begonnene Exporte.
 
-Um Konten zu testen, verwende eine genehmigte Testinstanz mit aktivierter E-Mail-Bestätigung, Bestätigung beider Adressen beim Wechsel und dem eingerichteten Löschdienst. Für Stand 17 sind im isolierten Backend alle zwölf Migrationen in Zeitreihenfolge und die aktuellen Edge Functions nötig. Die App führt keine Migrationen aus. Die Schemas hw_ink und hw_flow bleiben privat. Die lokale Simulation lässt keine externen Modellaufrufe zu. Einen Apple-Testzugang nur auf eine genehmigte isolierte Umgebung mit kontrollierten Testantworten richten.
+Um Konten zu testen, verwende eine genehmigte Testinstanz mit aktivierter E-Mail-Bestätigung, Bestätigung beider Adressen beim Wechsel und dem eingerichteten Löschdienst. Für Stand 18 sind im isolierten Backend alle zwölf Migrationen in Zeitreihenfolge und die aktuellen Edge Functions nötig. Die App führt keine Migrationen aus. Die Schemas hw_ink und hw_flow bleiben privat. Die lokale Simulation lässt keine externen Modellaufrufe zu. Einen Apple-Testzugang nur auf eine genehmigte isolierte Umgebung mit kontrollierten Testantworten richten.
 
 Wähle in Xcode **Handwriting → TARGETS → Handwriting → Build Settings → + → Add User-Defined Setting**. Setze für die gewünschte Konfiguration die folgenden drei Werte. Zugangsdaten und private Schlüssel gehören weder ins Projekt noch in das App-Paket.
 
@@ -34,11 +40,11 @@ Unter **Online-Konto** kannst du dich registrieren, anmelden, ein neues Passwort
 
 ## GitHub Actions unter Windows
 
-Die lokale Konfiguration liegt in `.github/workflows/ios.yml` im Projektstamm. Ohne Kontokonfiguration bleibt die Simulator-App gesperrt. Ein GitHub-Upload ist nicht freigegeben. Das lokale Quellpaket 17 ist für Xcode vorgesehen. Erst ein späterer manueller Start auf GitHub würde die App für den Simulator bauen und den Testbericht mit Bildschirmaufnahmen und PDF-Vergleich erstellen. Die lokale Vorprüfung läuft im Projektstamm über `python -B ios/Scripts/test_ci.py` mit Git für Windows und Python ab 3.10. Sie benötigt keinen Netzwerkzugriff.
+Die lokale Konfiguration liegt in `.github/workflows/ios.yml` im Projektstamm. Ohne Kontokonfiguration bleibt die Simulator-App gesperrt. Ein GitHub-Upload ist nicht freigegeben. Das lokale Projekt ist für Xcode vorgesehen. Erst ein späterer manueller Start auf GitHub würde die App für den Simulator bauen und den Testbericht mit Bildschirmaufnahmen und PDF-Vergleich erstellen. Die lokale Vorprüfung läuft im Projektstamm über `python -B ios/Scripts/test_ci.py` mit Git für Windows und Python ab 3.10. Sie benötigt keinen Netzwerkzugriff.
 
 ## Auf dem Mac starten
 
-1. Entpacke das ZIP vollständig. Öffne `ios/Handwriting.xcodeproj` in [Xcode](https://developer.apple.com/support/xcode/).
+1. Falls du ein ZIP verwendest, entpacke es vollständig. Öffne `ios/Handwriting.xcodeproj` in [Xcode](https://developer.apple.com/support/xcode/).
 2. Wähle oben das Schema **Handwriting** und einen iPhone- oder iPad-Simulator mit mindestens OS 17.
 3. Richte für die Nutzung die oben beschriebenen Einstellungen ein und drücke **⌘R**. Für den Simulator brauchst du keine persönlichen Signierdaten.
 4. Für ein Gerät wähle im Projekt das App-Ziel **Handwriting** und unter **Signing & Capabilities** dein Team. Die vorläufige Kennung lautet `com.handscript.app`. Verwende eine eigene freie Kennung, falls sie in deinem Team nicht verfügbar ist.

@@ -1,5 +1,12 @@
 import Foundation
 
+// Only an expressly chosen PDF action may continue after a handwriting setup.
+// The presenting sheet owns the action and its staged files until it closes.
+enum WritingTask: Equatable {
+    case convert(URL?)
+    case solve([URL])
+}
+
 // Preserve the character order and slot IDs shared by both mobile clients.
 enum ProfileAlphabet {
     static let lower = "abcdefghijklmnopqrstuvwxyzäöüß"
@@ -33,6 +40,10 @@ enum ProfileAlphabet {
 }
 
 extension InkProfile {
+    func resume(_ task: WritingTask?) -> WritingTask? {
+        ready ? task : nil
+    }
+
     var realCharacters: Set<Character> {
         Set(forms.compactMap { key, variants in
             guard key.count == 1, variants.contains(where: { !$0.estimated }) else { return nil }

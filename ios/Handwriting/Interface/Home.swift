@@ -5,24 +5,28 @@ import LocalAuthentication
 @MainActor
 struct WelcomeView: View {
     @EnvironmentObject private var account: AccountModel
-    @Environment(\.colorScheme) private var colors
     @Environment(\.dynamicTypeSize) private var type
     private var needsCheck: Bool { account.hasStoredSession && !account.unlocked && !account.recovery }
+    private var starting: Bool {
+        account.configured && !account.recovery && !needsCheck && !account.canResume && account.pending == nil
+    }
 
     var body: some View {
-        let wash = colors == .dark ? [0x101426, 0x252945, 0x101118] : [0xf8faff, 0xe6ebff, 0xffffff]
         GeometryReader { geo in
             let compact = geo.size.height < 560 || type.isAccessibilitySize
             ScrollView {
-                VStack(spacing: compact ? 14 : 24) {
+                VStack(spacing: compact ? 14 : 20) {
                     Brand(compact: type.isAccessibilitySize)
+                    if !compact && starting {
+                        Stationery().frame(height: min(212, geo.size.height * 0.24))
+                    }
                     VStack(spacing: 16) {
-                        if !compact {
+                        if !compact && !starting {
                             Image(systemName: "lock.fill").font(.largeTitle)
                                 .foregroundStyle(Color.hwAccent).frame(width: 76, height: 76)
                                 .background(Color.hwAccent.opacity(0.10), in: Circle()).accessibilityHidden(true)
                         }
-                        Text(heading).font(.title.bold()).accessibilityAddTraits(.isHeader)
+                        Text(heading).font(.title.bold()).foregroundStyle(Color.hwInk).accessibilityAddTraits(.isHeader)
                         if account.configured {
                             Text(instructions).foregroundStyle(Color.hwMuted)
                             access
@@ -34,7 +38,7 @@ struct WelcomeView: View {
                     }
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
                     .padding(geo.size.width < 360 ? 16 : 24).frame(maxWidth: .infinity)
-                    .background(Color.card, in: RoundedRectangle(cornerRadius: 28))
+                    .background(Color.card, in: RoundedRectangle(cornerRadius: 24))
                     DisclosureGroup {
                         VStack(alignment: .leading, spacing: 12) { AccountPrivacy() }
                             .font(.subheadline).padding(.vertical, 8)
@@ -45,7 +49,7 @@ struct WelcomeView: View {
                 }.padding(geo.size.width < 360 ? 14 : 22).frame(maxWidth: 500, minHeight: geo.size.height)
                     .frame(maxWidth: .infinity)
             }
-        }.background(LinearGradient(colors: wash.map { Color(rgb: $0) }, startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        }.background(Color.hwPaper.ignoresSafeArea())
     }
 
     private var heading: String {
@@ -69,8 +73,8 @@ struct WelcomeView: View {
             return tr("Öffne den neuesten Link aus deiner E-Mail auf diesem Gerät.",
                       "Open the latest email link on this device.")
         }
-        return tr("Dein bestätigtes Konto öffnet deine persönliche Bibliothek. Damit kannst du eine Handschrift auf dem iPad sichern und auf dem iPhone verwenden.",
-                  "Your verified account opens your private library. Save your handwriting on iPad and use it on iPhone.")
+        return tr("Mit deinem Konto nutzt du dieselbe Handschrift auf iPhone und iPad.",
+                  "Use the same handwriting on iPhone and iPad with your account.")
     }
 
     @ViewBuilder private var access: some View {
@@ -110,9 +114,48 @@ struct WelcomeView: View {
     }
 }
 
+struct HandwritingInvitation: View {
+    let resume: Bool
+    let width: CGFloat
+    let setup: () -> Void
+    @Environment(\.dynamicTypeSize) private var type
+    @ScaledMetric(relativeTo: .title) private var wordWidth: CGFloat = 172
+
+    init(resume: Bool, width: CGFloat, setup: @escaping () -> Void) {
+        self.resume = resume
+        self.width = width
+        self.setup = setup
+    }
+
+    var body: some View {
+        let title = resume ? tr("Handschrift fertigstellen", "Finish handwriting setup")
+                           : tr("Handschrift hinterlegen", "Set up handwriting")
+        let detail = resume ? tr("Ergänze die fehlenden Zeichen deiner Schriftprobe.", "Add the missing characters to your sample.")
+                            : tr("Nutze eine Vorlage oder deine eigene Mitschrift.", "Use a template or a page of your own notes.")
+        let artWidth = min(210, width * 0.32)
+        Button(action: setup) {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(title).font(width >= 560 ? .largeTitle.bold() : .title.bold())
+                    Text(detail).font(.body)
+                    Image(systemName: "arrow.forward").font(.headline).foregroundStyle(Color.hwBlue)
+                        .frame(width: 36, height: 36).background(.white, in: Circle()).accessibilityHidden(true)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if type < .xxLarge && width - artWidth - 48 >= wordWidth {
+                    Stationery(monogram: true).frame(width: artWidth, height: artWidth * 0.8)
+                }
+            }
+        }.buttonStyle(PaperButton(prominent: true))
+            .accessibilityLabel(title).accessibilityHint(detail).accessibilityIdentifier("home.setup")
+    }
+}
+
 struct HomeView: View {
     let example: () -> Void
     let personal: () -> Void
+    let setup: () -> Void
     let profiles: () -> Void
     let inkLibrary: () -> Void
     let documents: () -> Void
@@ -121,49 +164,44 @@ struct HomeView: View {
     let open: (Notebook) -> Void
     @EnvironmentObject private var studio: Studio
     @EnvironmentObject private var account: AccountModel
-    @Environment(\.colorScheme) private var colors
     @Environment(\.dynamicTypeSize) private var type
     private var archive: Archive { studio.archive }
 
     var body: some View {
         GeometryReader { geo in
-            let wide = geo.size.width >= 700 && !type.isAccessibilitySize
+            let wide = geo.size.width >= 700 && type < .xxLarge
             let compact = geo.size.height < 540 || type >= .xxxLarge
+            let intro = account.index?.intro == 0
+            let inset: CGFloat = geo.size.width < 360 ? 14 : 20
+            let width = min(wide ? 1024 : 600, geo.size.width)
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
                     HStack {
                         Brand(compact: geo.size.width < 345 || type >= .xxLarge)
                         Spacer()
-                        Button(action: documents) { Image(systemName: "folder").roundIcon() }
-                            .accessibilityLabel(tr("Meine Dokumente", "My documents")).accessibilityIdentifier("home.documents")
+                        if compact || intro {
+                            Button(action: documents) { Image(systemName: "folder").roundIcon() }
+                                .accessibilityLabel(tr("Meine Dokumente", "My documents")).accessibilityIdentifier("home.documents")
+                        }
                         Button(action: personal) {
-                            if archive.name.isEmpty { Image(systemName: "person").roundIcon() }
+                            if archive.name.isEmpty || type.isAccessibilitySize { Image(systemName: "person").roundIcon() }
                             else { Text(archive.name.prefix(1).uppercased()).roundIcon() }
                         }.accessibilityLabel(tr("Mein Profil", "My profile")).accessibilityIdentifier("home.personal")
                     }
-                    if !archive.name.isEmpty && !compact {
+                    if !archive.name.isEmpty && !compact && !intro {
                         Text(tr("Hallo, ", "Hi, ") + archive.name).font(.title2.bold()).lineLimit(2)
                     }
-                    let intro = account.index?.intro == 0
                     if intro {
+                        Text(tr("So geht’s", "How it works")).font(.title.bold()).accessibilityAddTraits(.isHeader)
                         Text(tr("Beispiele mit einer Musterschrift", "Examples using sample handwriting"))
                             .foregroundStyle(Color.hwMuted)
                     } else if let profile = archive.active, profile.ready {
-                        Button(action: profiles) {
-                            OptionRow(symbol: "signature", title: tr("Meine Handschrift", "My handwriting"), detail: profile.name)
-                        }.buttonStyle(.plain)
-                        if !compact { SampleCard(profile: profile) }
+                        readyProfile(profile)
                     } else {
-                        Button(action: typed) {
-                            Label(archive.active == nil ? tr("Handschrift anlegen","Set up handwriting") :
-                                  tr("Handschrift fertigstellen","Finish handwriting setup"), systemImage: "signature")
-                        }.buttonStyle(PrimaryButton())
-                        Text(tr("Deine Handschrift und deine Dokumente werden in deinem Konto gespeichert. So kannst du auf deinen anderen Geräten weiterarbeiten.",
-                                "Your handwriting and documents are saved to your account so you can continue on your other devices."))
-                            .font(.subheadline).foregroundStyle(Color.hwMuted)
+                        HandwritingInvitation(resume: archive.active != nil, width: width - 2 * inset, setup: setup)
                     }
                     if wide {
-                        HStack(alignment: .top, spacing: 20) { route(true, intro); route(false, intro) }
+                        HStack(alignment: .top, spacing: 16) { route(true, intro); route(false, intro) }
                     } else {
                         route(true, intro)
                         route(false, intro)
@@ -171,50 +209,79 @@ struct HomeView: View {
                     if intro {
                         Button(tr("Weiter","Continue"), action: account.completeIntro).buttonStyle(PrimaryButton())
                         Button(tr("Überspringen","Skip"), action: account.completeIntro).buttonStyle(SecondaryButton())
-                    } else { otherActions }
-                }.padding(.horizontal, geo.size.width < 360 ? 14 : 20).padding(.vertical, 12)
-                    .frame(maxWidth: wide ? 1024 : 600).frame(maxWidth: .infinity)
+                    } else { otherActions(showDocuments: !compact) }
+                }.padding(.horizontal, inset).padding(.vertical, 12)
+                    .frame(maxWidth: width).frame(maxWidth: .infinity)
             }
-        }.background((colors == .dark ? Color(rgb: 0x101118) : Color(rgb: 0xf5f6fb)).ignoresSafeArea())
+        }.foregroundStyle(Color.hwInk).background(Color.hwPaper.ignoresSafeArea())
+    }
+
+    private func readyProfile(_ profile: InkProfile) -> some View {
+        Button(action: profiles) {
+            HStack(spacing: 12) {
+                if type < .xxLarge {
+                    SampleCard(profile: profile, height: 48).frame(width: 90)
+                        .allowsHitTesting(false).accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(tr("Meine Handschrift", "My handwriting")).font(.headline)
+                    Text(profile.name).font(.subheadline).foregroundStyle(Color.hwMuted)
+                }.fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                if !type.isAccessibilitySize {
+                    Image(systemName: "chevron.forward").foregroundStyle(Color.hwMuted).accessibilityHidden(true)
+                }
+            }
+        }.buttonStyle(PaperButton()).accessibilityIdentifier("home.profiles")
     }
 
     private func route(_ solve: Bool, _ intro: Bool) -> some View {
-        Button {
+        let detail: String
+        if intro {
+            detail = solve
+                ? tr("Lade dein Aufgabenblatt hoch. Die KI erklärt den Lösungsweg und du bekommst eine PDF in deiner Handschrift.",
+                     "Upload a worksheet. AI explains the steps and you get a PDF in your handwriting.")
+                : tr("Verwandle getippten oder handgeschriebenen Text aus einer PDF in deine eigene Handschrift.",
+                     "Turn typed or handwritten text in a PDF into your own handwriting.")
+        } else {
+            detail = solve
+                ? tr("Die KI erklärt jeden Schritt.", "AI explains each step.")
+                : tr("Gleicher Inhalt in deiner Handschrift.", "The same content in your handwriting.")
+        }
+        return Button {
             if intro { account.completeIntro() }
             if solve { homework() } else { typed() }
         } label: {
             VStack(alignment: .leading, spacing: 14) {
-                Label(solve ? tr("Aufgaben lösen","Solve homework") : tr("PDF umwandeln","Convert a PDF"),
-                      systemImage: solve ? "function" : "doc.text")
-                    .font(.title2.bold())
-                Text(solve
-                     ? tr("Lade dein Aufgabenblatt hoch. Die KI erklärt den Lösungsweg und du bekommst eine PDF in deiner Handschrift.",
-                          "Upload a worksheet. AI explains the steps and you get a PDF in your handwriting.")
-                     : tr("Verwandle getippten oder handgeschriebenen Text aus einer PDF in deine eigene Handschrift.",
-                          "Turn typed or handwritten text in a PDF into your own handwriting."))
+                PaperLabel(symbol: solve ? "function" : "doc.text",
+                           title: solve ? tr("Aufgaben lösen", "Solve homework") : tr("PDF umwandeln", "Convert a PDF"),
+                           detail: detail, tint: solve ? .hwAccent : .hwTeal)
                 if intro {
                     Text(solve ? tr("2x + 4 = 10   also x = 3", "2x + 4 = 10   so x = 3") : tr("Heute ist es sonnig.", "Today is sunny."))
-                        .font(.custom("Noteworthy", size: 23)).padding().frame(maxWidth: .infinity)
-                        .background(Color.card, in: RoundedRectangle(cornerRadius: 12))
+                        .font(.custom("Caveat-Regular", size: 26, relativeTo: .title2))
+                        .foregroundStyle(Color.hwInk).padding(12).frame(maxWidth: .infinity)
+                        .background(Color.hwPaper, in: RoundedRectangle(cornerRadius: 12))
                 }
-            }.multilineTextAlignment(.leading).padding(20).frame(maxWidth: .infinity, alignment: .leading)
-                .background(solve ? Color.hwAccent.opacity(0.12) : Color.card, in: RoundedRectangle(cornerRadius: 22))
-        }.buttonStyle(.plain).accessibilityIdentifier(solve ? "home.homework" : "home.pdf")
+            }
+        }.buttonStyle(PaperButton()).accessibilityIdentifier(solve ? "home.homework" : "home.pdf")
     }
 
-    private var otherActions: some View {
+    private func otherActions(showDocuments: Bool) -> some View {
         VStack(alignment: .leading, spacing: 16) {
-            Button(tr("Meine Dokumente","My documents"), action: documents).frame(maxWidth: .infinity, minHeight: 48)
+            if showDocuments {
+                Button(action: documents) {
+                    HStack(spacing: 12) {
+                        Label(tr("Meine Dokumente", "My documents"), systemImage: "folder").font(.headline)
+                        Spacer()
+                        Image(systemName: "chevron.forward").foregroundStyle(Color.hwMuted).accessibilityHidden(true)
+                    }.padding(.horizontal, 6).frame(minHeight: 56).contentShape(Rectangle())
+                }.accessibilityIdentifier("home.documents")
+            }
             if !archive.notebooks.isEmpty {
                 Text(tr("Zuletzt bearbeitet", "Recently edited")).font(.title2.bold()).accessibilityAddTraits(.isHeader)
                 ForEach(archive.recent.prefix(3)) { book in
                     Button { open(book) } label: {
-                        BookRow(book: book).padding(14).background(Color.card, in: RoundedRectangle(cornerRadius: 20))
-                    }.buttonStyle(.plain)
-                }
-                if archive.notebooks.count > 3 {
-                    Button(tr("Alle Dokumente", "All documents") + " (\(archive.notebooks.count))", action: documents)
-                        .frame(maxWidth: .infinity, minHeight: 48)
+                        BookRow(book: book)
+                    }.buttonStyle(PaperButton())
                 }
             }
         }.frame(maxWidth: .infinity)
@@ -232,15 +299,22 @@ struct OptionRow: View {
     let symbol: String
     let title: String
     let detail: String
+    @Environment(\.dynamicTypeSize) private var type
     var body: some View {
         HStack(spacing: 12) {
-            Image(systemName: symbol).font(.title3).foregroundStyle(Color.hwAccent)
-                .frame(width: 42, height: 42).background(Color.hwAccent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+            if type < .xxLarge {
+                Image(systemName: symbol).font(.title3).foregroundStyle(Color.hwAccent)
+                    .frame(width: 42, height: 42).background(Color.hwAccent.opacity(0.10), in: RoundedRectangle(cornerRadius: 14))
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 4) {
                 Text(title).font(.headline).foregroundStyle(.primary)
                 Text(detail).font(.subheadline).foregroundStyle(Color.hwMuted)
             }.frame(maxWidth: .infinity, alignment: .leading)
-            Image(systemName: "chevron.right").foregroundStyle(Color.hwMuted).font(.footnote.weight(.semibold))
+            if !type.isAccessibilitySize {
+                Image(systemName: "chevron.forward").foregroundStyle(Color.hwMuted).font(.footnote.weight(.semibold))
+                    .accessibilityHidden(true)
+            }
         }.frame(minHeight: 48).contentShape(Rectangle())
     }
 }

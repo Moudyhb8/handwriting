@@ -15,27 +15,29 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val Ink = Color(0xFF171A2C)
-private val Paper = Color(0xFFF4F5FA)
-private val Accent = Color(0xFF4058DA)
-private val AccentSoft = Color(0xFFE6EBFF)
+private val Ink = Color(0xFF17213B)
+private val Paper = Color(0xFFF5F7FC)
+internal val InkBlue = Color(0xFF3649C5)
+internal val DeepBlue = Color(0xFF25359C)
+private val AccentSoft = Color(0xFFE8ECFF)
 private val Warn = Color(0xFF9A3412)
 
 private val LightColors = lightColorScheme(
-    primary = Accent,
+    primary = InkBlue,
     onPrimary = Color.White,
     primaryContainer = AccentSoft,
     onPrimaryContainer = Ink,
-    secondaryContainer = AccentSoft,
-    onSecondaryContainer = Ink,
-    secondary = Color(0xFF3D4F5F),
+    secondaryContainer = Color(0xFFDCF4F0),
+    onSecondaryContainer = Color(0xFF064B47),
+    secondary = Color(0xFF086B65),
     onSecondary = Color.White,
     background = Paper,
     onBackground = Ink,
     surface = Color.White,
-    onSurfaceVariant = Color(0xFF565D72),
-    outlineVariant = Color(0xFFE0E3EF),
-    surfaceContainerLow = Color(0xFFF4F5FA),
+    onSurfaceVariant = Color(0xFF4F5C74),
+    outline = Color(0xFF707C95),
+    outlineVariant = Color(0xFFDFE5F0),
+    surfaceContainerLow = Paper,
     surfaceContainer = Color.White,
     surfaceContainerHigh = Color.White,
     onSurface = Ink,
@@ -43,20 +45,24 @@ private val LightColors = lightColorScheme(
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFFADBFFF),
+    primary = Color(0xFFBBC7FF),
     onPrimary = Color(0xFF142052),
     primaryContainer = Color(0xFF283865),
     onPrimaryContainer = Color(0xFFE6EBFF),
-    secondary = Color(0xFFB7C5D1),
-    onSecondary = Color(0xFF22303B),
-    background = Color(0xFF101118),
-    onBackground = Color(0xFFE8EEF2),
-    surface = Color(0xFF1E202B),
-    secondaryContainer=Color(0xFF323959),
-    onSecondaryContainer=Color(0xFFDFE5FF),
-    onSurfaceVariant = Color(0xFFA8B0CC),
-    outlineVariant = Color(0xFF363B52),
-    onSurface = Color(0xFFE8EEF2),
+    secondary = Color(0xFF89DFD4),
+    onSecondary = Color(0xFF003732),
+    background = Color(0xFF101629),
+    onBackground = Color(0xFFF0F4FF),
+    surface = Color(0xFF1B243B),
+    surfaceContainerLow = Color(0xFF141D32),
+    surfaceContainer = Color(0xFF1B243B),
+    surfaceContainerHigh = Color(0xFF26314D),
+    secondaryContainer=Color(0xFF163F40),
+    onSecondaryContainer=Color(0xFFACF2E9),
+    onSurfaceVariant = Color(0xFFB8C5DC),
+    outline = Color(0xFF93A2C1),
+    outlineVariant = Color(0xFF33415F),
+    onSurface = Color(0xFFF0F4FF),
     error = Color(0xFFFFB4A1),
 )
 
@@ -77,6 +83,8 @@ private val AppTypography = androidx.compose.material3.Typography(
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.SemiBold,
         fontSize = 20.sp,
+        lineHeight = 26.sp,
+        letterSpacing = (-.35).sp,
     ),
     bodyLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
@@ -86,8 +94,9 @@ private val AppTypography = androidx.compose.material3.Typography(
     ),
     labelLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Medium,
-        fontSize = 14.sp,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 15.sp,
+        lineHeight = 21.sp,
     ),
 )
 

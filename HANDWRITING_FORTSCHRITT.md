@@ -712,3 +712,13 @@ Im isolierten Handwriting01 wurde ein Profil mit einem Buchstaben über eine ind
 ## 01.01.2027 · Prüfpaket 17
 
 Zwei Auth02-Ansichten, 48 Instrumentierungsprüfungen, 593 Android-Unit-Tests, 195 Deno-Tests, 50 portable Swift-Tests und 12 lokale Prüfungen der Apple-Buildskripte bestanden. Private Dateien und Versionswechsel im isolierten Backend mit Android und Swift unter Linux geprüft. Ausgefüllte synthetische Vorlage importiert, [beide PDF-Wege](PROJECT_MANAGEMENT/test-results/Flow17/index.html) und [Konfliktkopie nach Neustart](PROJECT_MANAGEMENT/test-results/Flow17/phone-de-compare.png) geprüft. Der App-Renderer hat die [Vorher-Fassung](PROJECT_MANAGEMENT/test-results/Flow17/Vorher.pdf) und den [Dreisatz](PROJECT_MANAGEMENT/test-results/Flow17/Dreisatz.pdf) erzeugt. Null echte Modellaufrufe und keine Veröffentlichung. Apple-Hardware, vollständige Übernahme, Anbieter und weitere Produktpfade offen. [Bericht und nächste Schritte](PROJECT_MANAGEMENT/reports/PRODUCT_FLOW_ABNAHME.md) · [Labor und Mac](release/flow-17/ANLEITUNG.md).
+
+## 02.01.2027 · Galaxy A51
+
+[Version 17 für das Handy](release/phone-17/INSTALLATION.md) als Update über Version 13 installiert. Alte Debug-App mit Androids Option zur Datenaufbewahrung entfernt. Android bestätigt genau ein installiertes Paket und einen Starteintrag. 292 Release- und 301 Debug-Tests sowie der isolierte Updateversuch bestanden. Der Test mit einer wiederhergestellten privaten Datei erfolgte auf dem Emulator. Persönliche Anmeldung, Serverbetrieb und Zuordnung der früheren lokalen Bibliotheken bleiben offen. [Geräteprotokoll](PROJECT_MANAGEMENT/reports/V07_PHONE_17.md)
+
+## 02.01.2027 · Design 18
+
+Auf dem Galaxy A51 ist 1.0.4 als einzige HANDWRITING-App installiert. „Handschrift hinterlegen“ ist auf dem 450 dp breiten Testtelefon 3,6-mal so hoch wie zuvor. Sobald das Profil fertig ist, stehen beide PDF-Aktionen im Vordergrund. [Galerie und Schätzrechner](PROJECT_MANAGEMENT/test-results/Design18/index.html) · [Marktvergleich mit 14 Angeboten](PROJECT_MANAGEMENT/reports/DESIGN18_MARKT.md) · [Designbericht und Testnachweise](PROJECT_MANAGEMENT/reports/DESIGN18.md)
+
+593 Android-Unit-Tests, 16 Oberflächentests, zwei lokale Kontodurchläufe, 51 portable Swift-Tests und 12 Prüfungen der Apple-Buildskripte bestanden. [Apple-Projekt für den Mac](release/design-18/INSTALLATION.md) vorbereitet. Xcode, echte Konten und die Wirkung bei Nutzern bleiben offen. Keine Veröffentlichung und keine kostenpflichtigen KI-Aufrufe.

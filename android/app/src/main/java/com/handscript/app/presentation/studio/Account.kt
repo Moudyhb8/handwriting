@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.*
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.SecureFlagPolicy
@@ -277,7 +278,12 @@ private fun AccountInput(id: String, label: String, text: String, enabled: Boole
     }
     OutlinedTextField(text, update, target, enabled = enabled, singleLine = true, isError = invalid,
         label = { Text(label) }, shape = MaterialTheme.shapes.large,
-        supportingText = if (hint.isEmpty()) null else ({ Text(hint) }),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedContainerColor = scheme.surface, unfocusedContainerColor = scheme.surface,
+            errorContainerColor = scheme.surface, unfocusedBorderColor = scheme.outline,
+            unfocusedLabelColor = scheme.onSurfaceVariant
+        ),
+        supportingText = if (hint.isEmpty()) null else ({ Text(hint, fontSize = 14.sp, lineHeight = 20.sp) }),
         visualTransformation = if (secret && !show) PasswordVisualTransformation() else VisualTransformation.None,
         keyboardOptions = KeyboardOptions(keyboardType = when {
             secret -> KeyboardType.Password
@@ -414,11 +420,10 @@ fun Account(model: AccountModel, back: () -> Unit) {
                 if (mode == Mode.CONFIRM) Detail(tr(
                     "Gib die Adresse deiner Registrierung ein. Wenn eine Bestätigung aussteht, erhältst du einen neuen Link.",
                     "Enter the email you registered with. If confirmation is pending, you'll receive a new link."))
-                if (mode == Mode.LOGIN || mode == Mode.CREATE) {
-                    Detail(tr(
-                        "Du brauchst ein bestätigtes Konto. Lokale PDFs und Schriften bleiben für andere angemeldete Personen im selben Android-Profil sichtbar.",
-                        "A verified account is required. Other people who sign in within the same Android profile can see local files and handwriting."))
-                }
+                if (mode == Mode.LOGIN) Detail(tr("Melde dich mit deinem bestätigten Konto an, um deine Bibliothek zu öffnen.",
+                    "Sign in with your verified account to open your library."))
+                if (mode == Mode.CREATE) Detail(tr("Bestätige nach der Registrierung deine E-Mail-Adresse.",
+                    "Verify your email address after signing up."))
                 if (mode == Mode.RESET) Detail(tr("Wir schicken dir einen Link, wenn der Zugang dafür eingerichtet ist.",
                     "If your account is eligible, we'll send you a reset link."))
                 if (mode == Mode.DELETE) {

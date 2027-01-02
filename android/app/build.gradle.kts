@@ -1,3 +1,4 @@
+import com.android.build.api.variant.BuildConfigField
 import java.util.Base64
 
 plugins {
@@ -35,16 +36,29 @@ require(publicKey.isEmpty() || publicKey.matches(Regex("sb_publishable_[a-zA-Z0-
     "Only a public Supabase publishable or anon key can be packaged"
 }
 
+// Opt in only for the locally signed update of the existing phone installation.
+// Keep its outputs separate from both the lab and the unsigned store build.
+val phoneVersion = providers.gradleProperty("HW_PHONE_UPDATE").orNull
+val phoneUpdate = phoneVersion == "true" || phoneVersion == "18"
+val phoneCode = if (phoneVersion == "18") 18 else 17
+val storeId = "com.handscript.app"
+if (phoneUpdate) {
+    require(lunaEnabled && authEnabled && authUrl.matches(Regex("https://[a-z0-9-]+[.]supabase[.]co"))) {
+        "The phone update needs the configured account service and HW_LUNA=true"
+    }
+    layout.buildDirectory.set(file("build/phone$phoneCode"))
+}
+
 android {
     namespace = "com.handscript.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.handscript.app"
+        applicationId = if (phoneUpdate) "$storeId.ui11" else storeId
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.0.0"
+        versionCode = if (phoneUpdate) phoneCode else 6
+        versionName = if (phoneUpdate) (if (phoneCode == 18) "1.0.4" else "1.0.3") else "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -91,6 +105,7 @@ android {
             buildConfigField("boolean", "USE_MOCK_AI", "true")
         }
         release {
+            if (phoneUpdate) signingConfig = signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
@@ -125,6 +140,17 @@ android {
 
     testOptions {
         unitTests.isIncludeAndroidResources = true
+    }
+}
+
+androidComponents {
+    if (phoneUpdate) beforeVariants(selector().withBuildType("debug")) { it.enable = false }
+    onVariants { variant ->
+        // The account service knows the release redirects even for the older phone ID.
+        // Debug and lab variants keep their own isolated redirect schemes.
+        val scheme = variant.applicationId.map { id -> (if (phoneUpdate) storeId else id) + ".auth" }
+        variant.manifestPlaceholders.put("authScheme", scheme)
+        variant.buildConfigFields.put("AUTH_SCHEME", scheme.map { BuildConfigField("String", "\"$it\"", null) })
     }
 }
 

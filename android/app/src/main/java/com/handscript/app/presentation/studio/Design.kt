@@ -21,6 +21,8 @@ import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.*
 import androidx.compose.ui.res.painterResource
 import com.handscript.app.R
+import com.handscript.app.presentation.theme.InkBlue
+import com.handscript.app.presentation.theme.DeepBlue
 import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -50,19 +52,19 @@ import android.graphics.Path as Curve
 val scheme @Composable get()=MaterialTheme.colorScheme
 val muted @Composable get()=scheme.onSurfaceVariant
 val accent @Composable get()=scheme.primary
-internal val actionColors = listOf(Color(0xff445ff4), Color(0xff4246d9))
+internal val actionColors = listOf(InkBlue, DeepBlue)
 val blueGradient = Brush.linearGradient(actionColors)
 val panel=RoundedCornerShape(24.dp)
 
 @Composable
 fun Heading(text: String, size: Int=32) {
     Text(text,Modifier.semantics { heading() },fontSize=size.sp,lineHeight=(size+5).sp,fontWeight=FontWeight.Bold,
-        letterSpacing=(-size*.037).sp)
+        letterSpacing=(-size*.026).sp)
 }
 
 @Composable
 fun Detail(text:String,modifier:Modifier=Modifier) {
-    Text(text,modifier,fontSize=15.sp,lineHeight=21.sp,color=muted)
+    Text(text,modifier,fontSize=15.sp,lineHeight=22.sp,color=muted)
 }
 
 @Composable
@@ -89,8 +91,8 @@ fun Option(icon: ImageVector,title: String,detail: String="",tint: Color=accent,
         .heightIn(min=56.dp).padding(14.dp,14.dp),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
         if (!large) Badge(icon,tint)
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
-            Text(title,fontSize=16.sp,lineHeight=20.sp,fontWeight=FontWeight.SemiBold)
-            if (detail.isNotEmpty()) Text(detail,color=muted,fontSize=14.sp,lineHeight=19.sp)
+            Text(title,fontSize=17.sp,lineHeight=23.sp,fontWeight=FontWeight.SemiBold)
+            if (detail.isNotEmpty()) Text(detail,color=muted,fontSize=15.sp,lineHeight=21.sp)
         }
         Icon(Icons.Outlined.ChevronRight,null,Modifier.size(20.dp),tint=muted)
     }
@@ -108,14 +110,15 @@ fun Rule() = HorizontalDivider(Modifier.padding(start=72.dp),thickness=.6.dp,col
 fun Action(label: String,primary: Boolean=false,enabled: Boolean=true,icon: ImageVector?=null,onClick: ()->Unit) {
     val bg=if(primary) blueGradient else Brush.linearGradient(listOf(scheme.surface,scheme.surface))
     val color=if(primary) Color.White else accent
-    Row(Modifier.fillMaxWidth().alpha(if(enabled) 1f else .45f).clip(RoundedCornerShape(18.dp)).background(bg)
-        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).heightIn(min=56.dp).padding(horizontal=16.dp,vertical=10.dp),
+    val showIcon=icon!=null && LocalDensity.current.fontScale < 1.4f
+    Row(Modifier.fillMaxWidth().alpha(if(enabled) 1f else .5f).clip(RoundedCornerShape(18.dp)).background(bg)
+        .clickable(enabled=enabled,role=Role.Button,onClick=onClick).heightIn(min=56.dp).padding(horizontal=16.dp,vertical=13.dp),
         horizontalArrangement=Arrangement.Center,verticalAlignment=Alignment.CenterVertically) {
-        if (icon!=null) {
+        if (showIcon && icon!=null) {
             Icon(icon,null,Modifier.size(21.dp),color)
             Spacer(Modifier.width(9.dp))
         }
-        Text(label,Modifier.weight(1f,fill=false),fontWeight=FontWeight.SemiBold,color=color,fontSize=16.sp,lineHeight=20.sp,textAlign=TextAlign.Center)
+        Text(label,Modifier.weight(1f,fill=!showIcon),fontWeight=FontWeight.SemiBold,color=color,fontSize=17.sp,lineHeight=23.sp,textAlign=TextAlign.Center)
     }
 }
 
@@ -146,10 +149,10 @@ fun PageColumn(content: @Composable ColumnScope.()->Unit) {
 
 /** Original pen and stationery illustration. The sample on the card is Caveat (OFL), never a user profile. */
 @Composable
-fun Stationery(modifier: Modifier,grid: Boolean=false) {
+fun Stationery(modifier: Modifier,grid: Boolean=false, monogram: Boolean=false) {
     val assets=LocalContext.current.assets
     val face=remember { Typeface.createFromAsset(assets,"fonts/caveat.ttf") }
-    val hello=tr("Hallo!","Hello!")
+    val hello=if (monogram) "Aa" else tr("Hallo!","Hello!")
     Canvas(modifier) {
         val c=drawContext.canvas.nativeCanvas
         c.save()
@@ -178,12 +181,12 @@ fun Stationery(modifier: Modifier,grid: Boolean=false) {
         }
         p.color=0xff344ec4.toInt()
         p.typeface=face
-        p.textSize=if(grid) 34f else 68f
+        p.textSize=if(grid) 34f else if (monogram) 96f else 68f
         if(grid) {
             c.drawText("a    b    c    s",81f,112f,p)
             c.drawText("√   ( )   π   +",82f,168f,p)
         } else {
-            c.drawText(hello,79f,145f,p)
+            c.drawText(hello,if(monogram) 101f else 79f,145f,p)
             p.strokeWidth=3.5f
             p.strokeCap=Pen.Cap.ROUND
             p.style=Pen.Style.STROKE

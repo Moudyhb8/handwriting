@@ -187,7 +187,8 @@ final class Studio: ObservableObject {
 }
 
 private enum Panel: Identifiable {
-    case example, personal, profiles, inkLibrary, documents, setup(URL?), homework([URL]), route(URL)
+    case example, personal, profiles, inkLibrary, documents, homework([URL]), route(URL)
+    case setup(URL?, forTask: WritingTask? = nil)
     var id: String {
         switch self {
         case .example: return "example"
@@ -211,6 +212,19 @@ struct Workspace: Identifiable {
 
 private enum NextAction {
     case panel(Panel), picker, open(Notebook), pdf(URL), edit(Workspace)
+}
+
+private extension WritingTask {
+    var destination: NextAction {
+        switch self {
+        case .convert(let url): return url.map(NextAction.pdf) ?? .picker
+        case .solve(let urls): return .panel(.homework(urls))
+        }
+    }
+
+    func start(using profile: InkProfile?) -> NextAction {
+        profile?.ready == true ? destination : .panel(.setup(nil, forTask: self))
+    }
 }
 
 @MainActor
@@ -274,8 +288,6 @@ private struct SignedInStudio: View {
     @State private var pending: NextAction?
     @State private var staged: URL?
     @State private var incoming: URL?
-    @State private var waitingForProfile: URL?
-    @State private var waitingForHomework = false
     @State private var busy = false
     @State private var savingProfile = false
     @State private var setupError: String?
@@ -289,13 +301,11 @@ private struct SignedInStudio: View {
                 if !studio.loadFailed { ProgressView() }
                 else { Button(tr("Erneut versuchen", "Try again")) { Task { await studio.load(account); presentIncoming() } } }
             } else {
-                HomeView(example: { panel = .example }, personal: { panel = .personal },
+                HomeView(example: { panel = .example }, personal: { panel = .personal }, setup: { panel = .setup(nil) },
                          profiles: { panel = .profiles }, inkLibrary: { panel = .inkLibrary },
                          documents: { panel = .documents },
-                         homework: {
-                             if active?.ready == true { panel = .homework([]) }
-                             else { waitingForHomework = true; panel = .setup(nil) }
-                         }, typed: { waitingForHomework = false; startPDF(nil) },
+                         homework: { run(WritingTask.solve([]).start(using: active)) },
+                         typed: { run(WritingTask.convert(nil).start(using: active)) },
                          open: { run(.open($0)) })
                     .safeAreaInset(edge: .bottom) {
                         if studio.legacyAvailable {
@@ -352,7 +362,7 @@ private struct SignedInStudio: View {
                     book.profileID = active?.id
                     queue(.edit(Workspace(book: book)))
                 }
-            case .setup(let url):
+            case .setup(let url, let task):
                 ProfileSetup(initial: active, incoming: url) { profile in
                     guard !savingProfile else { return }
                     savingProfile = true
@@ -360,11 +370,8 @@ private struct SignedInStudio: View {
                         defer { savingProfile = false }
                         do {
                             try await studio.save(.profile(profile))
-                            if profile.ready {
-                                if waitingForHomework { waitingForHomework = false; queue(.panel(.homework([]))) }
-                                else if let waitingForProfile { queue(.pdf(waitingForProfile)) }
-                                else { queue(.picker) }
-                            } else { panel = nil }
+                            if let chosen = profile.resume(task) { queue(chosen.destination) }
+                            else { panel = nil }
                         } catch { setupError = error.localizedDescription }
                     }
                 }
@@ -373,14 +380,9 @@ private struct SignedInStudio: View {
             case .route(let url):
                 ImportOptions(url: url) { choice in
                     switch choice {
-                    case .typed:
-                        if active?.ready == true { queue(.pdf(url)) }
-                        else {
-                            waitingForProfile = url
-                            queue(.panel(.setup(nil)))
-                        }
+                    case .typed: queue(WritingTask.convert(url).start(using: active))
                     case .profile: queue(.panel(.setup(url)))
-                    case .exercises: queue(.panel(.homework([url])))
+                    case .exercises: queue(WritingTask.solve([url]).start(using: active))
                     }
                 }
             }
@@ -402,15 +404,6 @@ private struct SignedInStudio: View {
         .problem($studio.problem)
         .onDisappear { cleanStage() }
         .environmentObject(studio)
-    }
-
-    private func startPDF(_ url: URL?) {
-        if active?.ready == true {
-            if let url { run(.pdf(url)) } else { picking = true }
-        } else {
-            waitingForProfile = url
-            panel = .setup(nil)
-        }
     }
 
     private func queue(_ next: NextAction) {
@@ -441,7 +434,6 @@ private struct SignedInStudio: View {
     private func cleanStage() {
         if let staged { try? FileManager.default.removeItem(at: staged.deletingLastPathComponent()) }
         staged = nil
-        waitingForProfile = nil
     }
 
     private func presentIncoming() {

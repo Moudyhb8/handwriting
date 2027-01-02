@@ -38,6 +38,7 @@ XCTMain([
         ("profileImport", ProfileTests.testPortableProfileKeepsDotsAndLocalIdentity),
         ("malformed", ProfileTests.testMalformedTracesAreRejected),
         ("mathCoverage", ProfileTests.testMathCoverageAndReplacingEstimates),
+        ("setupDestination", ProfileTests.testSetupResumesOnlyAnExplicitPDFTaskAfterEnoughLetters),
         ("noise", ProfileTests.testNoiseAndEdgeDetection),
         ("dots", ProfileTests.testDistantDotsDoNotShrinkOrLiftBody),
         ("crop", ProfileTests.testCropKeepsWordAndRequiresOptInForIndividualLetters)

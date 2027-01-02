@@ -1,4 +1,4 @@
-# App Review für iPhone und iPad · Arbeitsstand 17
+# App Review für iPhone und iPad · Arbeitsstand 18
 
 ## Vor der Einreichung
 
@@ -12,7 +12,7 @@ Dieser Entwurf ist gesperrt. Die portable Swift-Prüfung deckt weder die Apple-O
 
 Handwriting needs an internet connection and a confirmed account. The account stores your writing profile and supported documents so that you can continue on a second device. Opening the library does not request an AI response.
 
-1. Sign in with the provided review account. Open My documents and select the supplied worksheet. Verify that your writing profile is available after signing in on the second device.
+1. Sign in with the provided review account. Open My documents and select the supplied worksheet. Verify that your writing profile is available after signing in on the second device. With the empty test account, choose Set up handwriting, then Fill in a template. Save the confirmed sample and verify that My handwriting replaces the setup button.
 2. Choose Solve homework. Inspect the selected test page before consenting to send it for processing. In Adjust solution, select b), ask why the answer uses hours, then request an alternative method. Compare the preview before applying or discarding the change.
 3. Choose Convert a PDF for the selectable-text example. Change paper and ink, then save an independent copy to Files. Conversion must not solve the exercises.
 4. To test deletion with a disposable account, open My profile, then Online account and Delete account. Reauthenticate and confirm. Check that the other device loses access. Exported copies in Files are independent of the account.

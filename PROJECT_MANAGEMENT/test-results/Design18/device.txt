@@ -1,0 +1,11 @@
+2027-01-02 17:12:07 com.handscript.app.authpreview SHA256 b68dade756ed5036a333634807cfeee5e16116f5a6d6a803d6064cf5c6eec471 installed
+2027-01-02 17:12:09 com.handscript.app.authpreview.test SHA256 779633ffd2eb82f3e9bcf60f6dc9509e7652e3692fe7e6526075a945f5cb173a installed
+2027-01-02 17:12:33 StudioAccessibilityTest OK (2 tests) 23.6s
+2027-01-02 17:12:49 CustomerUiTest OK (5 tests) 16.3s
+2027-01-02 17:12:52 phone reset 320dpi de
+2027-01-02 17:13:04 Design18Test OK (3 tests) 12.4s
+2027-01-02 17:13:07 compact 640x1420 320dpi de
+2027-01-02 17:13:18 Design18Test OK (3 tests) 11.3s
+2027-01-02 17:13:21 tablet 1800x1600 320dpi en
+2027-01-02 17:13:32 Design18Test OK (3 tests) 10.4s
+2027-01-02 17:13:32 PASS 16 instrumentation tests, three viewports, two languages, no backend

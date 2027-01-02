@@ -29,7 +29,7 @@ class PreviewAccessTest {
         ui.onNodeWithText(tr("Beispiel ansehen","View example")).assertDoesNotExist()
         ui.onNodeWithText(tr("Vorlage speichern","Save template")).assertDoesNotExist()
         ui.onNodeWithContentDescription(tr("Meine Dokumente","My documents")).assertDoesNotExist()
-        ui.onNodeWithText(tr("Handschrift einrichten","Set up handwriting")).assertDoesNotExist()
+        ui.onNodeWithText(tr("Handschrift hinterlegen","Set up handwriting")).assertDoesNotExist()
     }
     private fun ready() {
         val model = account

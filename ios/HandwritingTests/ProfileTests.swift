@@ -3,6 +3,7 @@ import XCTest
 #if canImport(PDFKit)
 import PDFKit
 import UIKit
+import SwiftUI
 #endif
 
 final class ProfileTests: XCTestCase {
@@ -57,6 +58,18 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(profile.textReady)
     }
 
+    func testSetupResumesOnlyAnExplicitPDFTaskAfterEnoughLetters() throws {
+        var profile = InkProfile(name: "Probe")
+        let sample = try XCTUnwrap(try TraceReader.decode(Data(trace.utf8)).forms["i"]?.first)
+        let shared = URL(fileURLWithPath: "/sample/shared.pdf")
+        let tasks: [WritingTask] = [.solve([]), .solve([shared]), .convert(nil), .convert(shared)]
+        for letter in "abcdefg" { XCTAssertTrue(profile.addForm(sample, for: String(letter))) }
+        for task in tasks { XCTAssertNil(profile.resume(task)) }
+        XCTAssertTrue(profile.addForm(sample, for: "h"))
+        for task in tasks { XCTAssertEqual(profile.resume(task), task) }
+        XCTAssertNil(profile.resume(nil), "A standalone setup must not open the PDF picker.")
+    }
+
     func testNoiseAndEdgeDetection() throws {
         var pixels = [UInt8](repeating: 0, count: 96 * 96)
         pixels[1] = 1
@@ -87,6 +100,28 @@ final class ProfileTests: XCTestCase {
     }
 
     #if canImport(PDFKit)
+    @MainActor func testHandwritingInvitationGrowsWithTextOnPhoneAndTablet() throws {
+        for width: CGFloat in [292, 350, 810] {
+            var regularHeight: CGFloat = 0
+            for size: DynamicTypeSize in [.large, .accessibility3] {
+                let invitation = HandwritingInvitation(resume: width == 292, width: width) {}
+                    .environment(\.dynamicTypeSize, size)
+                    .environment(\.colorScheme, size.isAccessibilitySize ? .dark : .light)
+                let host = UIHostingController(rootView: invitation)
+                let fitted = host.sizeThatFits(in: CGSize(width: width, height: 3000))
+                XCTAssertEqual(fitted.width, width, accuracy: 1)
+                XCTAssertGreaterThanOrEqual(fitted.height, 176)
+                if size.isAccessibilitySize { XCTAssertGreaterThan(fitted.height, regularHeight) }
+                else { regularHeight = fitted.height }
+                let renderer = ImageRenderer(content: invitation.frame(width: width))
+                let attachment = XCTAttachment(image: try XCTUnwrap(renderer.uiImage))
+                attachment.name = "Handwriting-\(Int(width))-\(size.isAccessibilitySize ? "AX" : "Standard")"
+                attachment.lifetime = .keepAlways
+                add(attachment)
+            }
+        }
+    }
+
     func testCompactTemplateRoundTripAndDuplicatePageRejection() async throws {
         let (_, access) = try await signedInFixture()
         let data = try ProfileWorkbook.full.pdf(access: access, included: ["a", "s"]) { context, index in
